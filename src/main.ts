@@ -23,7 +23,7 @@ import {
   getSaveSlotSummaries,
 } from './core/state.ts';
 import { audio } from './core/audio.ts';
-import { OVERWORLD_GRID, LOCATION_MAP, getLocationAt } from './data/overworld.ts';
+import { OVERWORLD_GRID, LOCATION_MAP, getLocationInFootprint } from './data/overworld.ts';
 import { SCENES } from './data/scenes.ts';
 import { BATTLES, EVENTS } from './data/events.ts';
 import { ITEMS } from './data/items.ts';
@@ -77,6 +77,26 @@ const charCreateScreen = byId('char-create-screen');
 const hudLayer = byId('hud-layer');
 const guideScreen = byId('guide-screen');
 const endingScreen = byId('ending-screen');
+const sceneTransition = byId('scene-transition');
+let isTransitioning = false;
+
+function runSceneTransition(onMidpoint: () => void): void {
+  if (isTransitioning) return;
+  isTransitioning = true;
+  walkPath = [];
+  heldDirs = [];
+  pendingInteract = null;
+  sceneTransition.classList.add('active');
+  setTimeout(() => {
+    onMidpoint();
+    setTimeout(() => {
+      sceneTransition.classList.remove('active');
+      setTimeout(() => {
+        isTransitioning = false;
+      }, 720);
+    }, 160);
+  }, 660);
+}
 
 const effects = new EffectsManager();
 const renderer = new GameRenderer(canvas, minimapCanvas, effects);
@@ -216,8 +236,8 @@ function isTileWalkableForPlayer(x: number, y: number): boolean {
 function getNearbyInteractable(): InteractTarget | null {
   if (!gameState || battle) return null;
   if (gameState.mode === 'overworld') {
-    const loc = getLocationAt(gameState.overworldPos.x, gameState.overworldPos.y);
-    if (loc) return { kind: 'landmark', loc, label: `按空格进入「${loc.name}」` };
+    const loc = getLocationInFootprint(gameState.overworldPos.x, gameState.overworldPos.y);
+    if (loc) return { kind: 'landmark', loc, label: `进入「${loc.name}」` };
     return null;
   }
   const sc = currentScene();
@@ -248,43 +268,82 @@ function refreshHud(): void {
   });
 }
 
-function enterScene(locId: string): void {
+function enterScene(locId: string, instant = false): void {
   if (!gameState) return;
   const loc = LOCATION_MAP[locId];
   const sc = loc ? SCENES[loc.sceneId] : SCENES[locId];
   if (!sc) return;
-  eventRunner.cancel();
-  gameState.mode = 'scene';
-  gameState.sceneId = sc.id;
-  gameState.scenePos = { x: sc.spawn.x, y: sc.spawn.y };
-  if (loc) {
-    gameState.overworldPos = { x: loc.x, y: loc.y };
-    if (!gameState.discoveredLocations.includes(loc.id)) {
-      gameState.discoveredLocations.push(loc.id);
+  const apply = (): void => {
+    if (!gameState) return;
+    eventRunner.cancel();
+    gameState.mode = 'scene';
+    gameState.sceneId = sc.id;
+    gameState.scenePos = { x: sc.spawn.x, y: sc.spawn.y };
+    if (loc) {
+      gameState.overworldPos = { x: loc.x, y: loc.y };
+      if (!gameState.discoveredLocations.includes(loc.id)) {
+        gameState.discoveredLocations.push(loc.id);
+      }
     }
+    walkPath = [];
+    stepFromPos = null;
+    stepAnimMs = 0;
+    pendingInteract = null;
+    snapCameraToPlayer();
+    refreshHud();
+    audio.playBgm('scene');
+    saveGameToSlot(0, gameState);
+    showToast(`进入「${sc.name}」`);
+  };
+  if (instant) {
+    apply();
+  } else {
+    runSceneTransition(apply);
   }
-  walkPath = [];
-  snapCameraToPlayer();
-  refreshHud();
-  audio.playBgm('scene');
-  saveGameToSlot(0, gameState);
-  showToast(`进入「${sc.name}」`);
 }
 
-function exitToOverworld(): void {
+function exitToOverworld(instant = false): void {
   if (!gameState) return;
-  eventRunner.cancel();
-  gameState.mode = 'overworld';
-  const ox = gameState.overworldPos.x;
-  const oy = gameState.overworldPos.y;
-  if (oy + 1 < OVERWORLD_SIZE && WALKABLE_LAND.has(OVERWORLD_GRID[oy + 1][ox])) {
-    gameState.overworldPos = { x: ox, y: oy + 1 };
+  const apply = (): void => {
+    if (!gameState) return;
+    eventRunner.cancel();
+    gameState.mode = 'overworld';
+    const ox = gameState.overworldPos.x;
+    const oy = gameState.overworldPos.y;
+    const exitCandidates: Coord[] = [
+      { x: ox, y: oy + 1 },
+      { x: ox + 1, y: oy },
+      { x: ox + 1, y: oy + 1 },
+      { x: ox - 1, y: oy + 1 },
+      { x: ox + 1, y: oy - 1 },
+      { x: ox - 2, y: oy },
+      { x: ox, y: oy - 2 },
+    ];
+    const exitTile =
+      exitCandidates.find(
+        (c) =>
+          c.x >= 0 &&
+          c.y >= 0 &&
+          c.x < OVERWORLD_SIZE &&
+          c.y < OVERWORLD_SIZE &&
+          (WALKABLE_LAND.has(OVERWORLD_GRID[c.y][c.x]) ||
+            (gameState!.hasBoat && WALKABLE_WATER.has(OVERWORLD_GRID[c.y][c.x])))
+      ) || { x: ox, y: oy };
+    gameState.overworldPos = exitTile;
+    walkPath = [];
+    stepFromPos = null;
+    stepAnimMs = 0;
+    pendingInteract = null;
+    snapCameraToPlayer();
+    refreshHud();
+    audio.playBgm('overworld');
+    saveGameToSlot(0, gameState);
+  };
+  if (instant) {
+    apply();
+  } else {
+    runSceneTransition(apply);
   }
-  walkPath = [];
-  snapCameraToPlayer();
-  refreshHud();
-  audio.playBgm('overworld');
-  saveGameToSlot(0, gameState);
 }
 
 function fastTravelTo(locId: string): void {
@@ -321,7 +380,7 @@ function openChest(chest: ChestDef): void {
 }
 
 function interact(target: InteractTarget | null = null): void {
-  if (!gameState || battle || dialogueUI.active || menuUI.isOpen()) return;
+  if (!gameState || battle || dialogueUI.active || menuUI.isOpen() || isTransitioning) return;
   const item = target || getNearbyInteractable();
   if (!item) return;
 
@@ -342,7 +401,7 @@ function interact(target: InteractTarget | null = null): void {
 }
 
 function tryStep(dx: number, dy: number, facingName: Facing): boolean {
-  if (!gameState || battle || dialogueUI.active || menuUI.isOpen()) return false;
+  if (!gameState || battle || dialogueUI.active || menuUI.isOpen() || isTransitioning) return false;
   gameState.facing = facingName;
   const pos = gameState.mode === 'overworld' ? gameState.overworldPos : gameState.scenePos;
   const nx = pos.x + dx;
@@ -364,10 +423,10 @@ function tryStep(dx: number, dy: number, facingName: Facing): boolean {
       return true;
     }
   } else {
-    const loc = getLocationAt(nx, ny);
-    if (loc && !gameState.discoveredLocations.includes(loc.id)) {
-      gameState.discoveredLocations.push(loc.id);
-      showToast(`发现新地点：「${loc.name}」`);
+    const loc = getLocationInFootprint(nx, ny);
+    if (loc) {
+      enterScene(loc.id);
+      return true;
     }
   }
   refreshHud();
@@ -536,7 +595,7 @@ canvas.addEventListener('mousemove', (e) => {
 
 canvas.addEventListener('click', (e) => {
   audio.unlock();
-  if (!gameState) return;
+  if (!gameState || isTransitioning) return;
   if (dialogueUI.active) {
     eventRunner.cancel();
     return;
@@ -551,12 +610,18 @@ canvas.addEventListener('click', (e) => {
   pendingInteract = null;
   if (gameState.mode === 'overworld') {
     if (tile.x < 0 || tile.y < 0 || tile.x >= OVERWORLD_SIZE || tile.y >= OVERWORLD_SIZE) return;
-    const loc = getLocationAt(tile.x, tile.y);
-    if (loc && manhattan(gameState.overworldPos, tile) === 0) {
+    const loc = getLocationInFootprint(tile.x, tile.y);
+    if (loc && getLocationInFootprint(gameState.overworldPos.x, gameState.overworldPos.y)?.id === loc.id) {
       enterScene(loc.id);
       return;
     }
-    walkPath = findPath(OVERWORLD_SIZE, OVERWORLD_SIZE, gameState.overworldPos, tile, isTileWalkableForPlayer, 80);
+    const isPathTileAllowed = (x: number, y: number): boolean => {
+      if (!isTileWalkableForPlayer(x, y)) return false;
+      const stepLoc = getLocationInFootprint(x, y);
+      if (stepLoc && stepLoc.id !== loc?.id) return false;
+      return true;
+    };
+    walkPath = findPath(OVERWORLD_SIZE, OVERWORLD_SIZE, gameState.overworldPos, tile, isPathTileAllowed, 80);
     if (loc) pendingInteract = { kind: 'landmark', loc };
     return;
   }
@@ -817,7 +882,10 @@ function stepFromHeldOrPath(overshootMs: number, stepDuration: number): void {
     if (walkPath.length === 0 && pendingInteract) {
       const tgt = pendingInteract;
       pendingInteract = null;
-      if (tgt.kind !== 'landmark' || manhattan(gameState.overworldPos, tgt.loc) === 0) {
+      if (
+        tgt.kind !== 'landmark' ||
+        getLocationInFootprint(gameState.overworldPos.x, gameState.overworldPos.y)?.id === tgt.loc.id
+      ) {
         interact(tgt);
       }
     }
@@ -829,7 +897,7 @@ function tick(now: number): void {
   lastFrameTime = now;
 
   const stepDuration = gameState?.mode === 'overworld' ? OVERWORLD_STEP_MS : SCENE_STEP_MS;
-  const canWalk = Boolean(gameState && !battle && !dialogueUI.active && !menuUI.isOpen());
+  const canWalk = Boolean(gameState && !battle && !dialogueUI.active && !menuUI.isOpen() && !isTransitioning);
 
   if (stepFromPos) {
     stepAnimMs += dt;

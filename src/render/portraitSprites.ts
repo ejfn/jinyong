@@ -46,6 +46,7 @@ import yanJiUrl from '../assets/portraits/yan_ji.jpg';
 import zhaohuiUrl from '../assets/portraits/zhaohui.jpg';
 import innkeeperUrl from '../assets/portraits/innkeeper.jpg';
 import sectDiscipleUrl from '../assets/portraits/sect_disciple.jpg';
+import shaolinMonkUrl from '../assets/portraits/shaolin_monk.jpg';
 import steleUrl from '../assets/portraits/stele.jpg';
 import rogueUrl from '../assets/portraits/rogue.jpg';
 
@@ -96,6 +97,7 @@ export type PortraitKey =
   | 'zhaohui'
   | 'innkeeper'
   | 'sect_disciple'
+  | 'shaolin_monk'
   | 'stele'
   | 'rogue';
 
@@ -146,6 +148,7 @@ export const PORTRAIT_URLS: Record<PortraitKey, string> = {
   zhaohui: zhaohuiUrl,
   innkeeper: innkeeperUrl,
   sect_disciple: sectDiscipleUrl,
+  shaolin_monk: shaolinMonkUrl,
   stele: steleUrl,
   rogue: rogueUrl,
 };
@@ -217,7 +220,7 @@ export function resolvePortraitKey(name: string, portrait?: Partial<PortraitSpec
 
   // Generic inn staff, sect guides, disciples, guards, bandits
   if (n.includes('店小二') || n.includes('掌柜') || n.includes('小二')) return 'innkeeper';
-  if (n.includes('知客僧') || n.includes('少林') || n.includes('僧')) return 'xuzhu';
+  if (n.includes('知客僧') || n.includes('少林') || n.includes('僧')) return 'shaolin_monk';
   if (n.includes('武当') || n.includes('道长')) return 'zhang_sanfeng';
   if (n.includes('弟子') || n.includes('守卫') || n.includes('卫') || n.includes('众')) return 'sect_disciple';
   if (n.includes('山贼') || n.includes('豪客') || n.includes('贼') || n.includes('匪')) {
@@ -226,7 +229,7 @@ export function resolvePortraitKey(name: string, portrait?: Partial<PortraitSpec
 
   // Fallback by portrait metadata
   if (portrait) {
-    if (portrait.style === 'monk') return 'xuzhu';
+    if (portrait.style === 'monk') return 'shaolin_monk';
     if (portrait.gender === 'f') {
       return portrait.style === 'lady' ? 'huang_rong' : 'xiao_longnv';
     }

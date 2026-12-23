@@ -57,6 +57,23 @@ html, body {
   display: none !important;
 }
 
+/* Scene Transition Curtain */
+.scene-transition {
+  position: absolute;
+  inset: 0;
+  background: #0b0806;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 35;
+  transition: opacity 720ms ease-out;
+}
+
+.scene-transition.active {
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity 640ms ease-in;
+}
+
 /* Overlays */
 .overlay-screen {
   position: absolute;
