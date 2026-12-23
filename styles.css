@@ -314,6 +314,12 @@ html, body {
   height: 44px;
 }
 
+.portrait-frame.xs {
+  width: 34px;
+  height: 36px;
+  border-width: 1px;
+}
+
 /* Character Create */
 .char-create-body {
   display: grid;
@@ -545,12 +551,21 @@ html, body {
 .party-mini-card {
   pointer-events: auto;
   flex: 0 0 auto;
-  min-width: 126px;
-  padding: 6px 9px;
-  background: rgba(24, 16, 11, 0.88);
+  min-width: 152px;
+  padding: 6px 8px;
+  background: rgba(24, 16, 11, 0.9);
   border: 1px solid var(--border-soft);
-  border-radius: 4px;
+  border-radius: 5px;
   cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+}
+
+.party-mini-info {
+  flex: 1;
+  min-width: 0;
 }
 
 .party-mini-card:hover {
@@ -881,7 +896,90 @@ html, body {
   font-weight: 700;
 }
 
-/* World Map Grid */
+/* World Map View */
+.world-map-hero {
+  display: grid;
+  grid-template-columns: 270px 1fr;
+  gap: 14px;
+  margin-bottom: 12px;
+  align-items: start;
+}
+
+.world-map-canvas-wrap {
+  padding: 8px;
+  background: rgba(16, 11, 7, 0.85);
+  border: 1px solid var(--gold-dim);
+  border-radius: 5px;
+  box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.6);
+}
+
+#world-map-canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 3px;
+  border: 1px solid rgba(224, 179, 84, 0.35);
+  cursor: crosshair;
+}
+
+.world-map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 7px;
+  font-size: 11px;
+  color: var(--muted-text);
+}
+
+.world-map-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.legend-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.7);
+}
+
+.legend-dot.player { background: #ff3b30; box-shadow: 0 0 4px #ff3b30; }
+.legend-dot.book { background: #ffe066; box-shadow: 0 0 4px #ffe066; }
+.legend-dot.discovered { background: #6ee0a8; }
+.legend-dot.unknown { background: #d7cbb4; }
+
+.map-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.map-filter-pill {
+  font-family: var(--font-serif);
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-soft);
+  background: rgba(18, 12, 8, 0.75);
+  color: var(--muted-text);
+  cursor: pointer;
+}
+
+.map-filter-pill:hover {
+  border-color: var(--gold-dim);
+  color: var(--paper);
+}
+
+.map-filter-pill.active {
+  border-color: var(--gold-bright);
+  background: rgba(184, 50, 39, 0.3);
+  color: var(--gold-bright);
+}
+
 .world-map-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
@@ -896,10 +994,17 @@ html, body {
   display: flex;
   flex-direction: column;
   gap: 4px;
+  cursor: pointer;
 }
 
 .map-loc-card.discovered {
   border-color: var(--gold-dim);
+}
+
+.map-loc-card.selected {
+  border-color: var(--gold-bright);
+  background: rgba(74, 34, 22, 0.55);
+  box-shadow: 0 0 0 1px rgba(244, 210, 122, 0.3) inset;
 }
 
 /* Battle HUD */
@@ -982,9 +1087,47 @@ html, body {
   padding: 9px 11px;
   background: var(--lacquer-dark);
   border: 1px solid var(--border-gold);
-  border-radius: 4px;
+  border-radius: 5px;
   font-size: 12px;
-  line-height: 1.5;
+  line-height: 1.45;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+}
+
+.battle-unit-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.team-badge {
+  font-size: 10px;
+  padding: 1px 5px;
+  border-radius: 3px;
+  border: 1px solid transparent;
+}
+
+.team-badge.ally {
+  color: #b6e5ff;
+  background: rgba(45, 111, 159, 0.28);
+  border-color: rgba(93, 182, 232, 0.45);
+}
+
+.team-badge.enemy {
+  color: #ffc4bc;
+  background: rgba(184, 50, 39, 0.3);
+  border-color: rgba(217, 74, 56, 0.5);
+}
+
+.battle-unit-bars {
+  margin-top: 2px;
+}
+
+.battle-bar-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--paper-soft);
 }
 
 .battle-log {
@@ -1235,6 +1378,10 @@ html, body {
   }
 
   .menu-split {
+    grid-template-columns: 1fr;
+  }
+
+  .world-map-hero {
     grid-template-columns: 1fr;
   }
 

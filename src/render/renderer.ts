@@ -8,6 +8,7 @@ import type {
   SceneDef,
   SkillDef,
   SpriteSpec,
+  TileId,
 } from '../types.ts';
 import { OVERWORLD_SIZE, TILES } from '../core/constants.ts';
 import { tileToScreen, screenToTile, tileKey, getAffectedTiles, manhattan } from '../core/iso.ts';
@@ -26,14 +27,14 @@ const COMPANIONS_RECORD: Record<string, { sprite?: SpriteSpec }> = COMPANIONS;
 const ENEMIES_RECORD: Record<string, { sprite?: SpriteSpec }> = ENEMIES;
 const NPC_PROFILES_RECORD: Record<string, { sprite: SpriteSpec }> = NPC_PROFILES;
 
-const MINIMAP_COLORS: Record<number, string> = {
+export const MINIMAP_COLORS: Record<number, string> = {
   [TILES.GRASS]: '#5c8244',
-  [TILES.FLOWER]: '#7fa360',
+  [TILES.FLOWER]: '#7ca25c',
   [TILES.ROAD]: '#b89a6e',
-  [TILES.FOREST]: '#35592b',
+  [TILES.FOREST]: '#34582a',
   [TILES.BAMBOO]: '#3e6e3e',
   [TILES.MOUNTAIN]: '#6e665a',
-  [TILES.SNOW]: '#d2e0ea',
+  [TILES.SNOW]: '#d6e3ec',
   [TILES.DESERT]: '#cba464',
   [TILES.WATER]: '#2c7199',
   [TILES.DEEP_WATER]: '#1c4666',
@@ -52,17 +53,32 @@ type RenderWorldState = {
   party: { id: string; name: string; sprite?: SpriteSpec }[];
 };
 
+type AmbientMote = {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  size: number;
+  phase: number;
+};
+
+function isWaterTile(t: TileId | undefined): boolean {
+  return t === TILES.WATER || t === TILES.DEEP_WATER;
+}
+
 export class GameRenderer {
   canvas: HTMLCanvasElement;
   ctx: CanvasRenderingContext2D;
   minimapCanvas: HTMLCanvasElement | null;
   minimapCtx: CanvasRenderingContext2D | null;
+  minimapCache: HTMLCanvasElement | null;
   effects: EffectsManager;
   camX: number;
   camY: number;
   width: number;
   height: number;
   dpr: number;
+  motes: AmbientMote[];
 
   constructor(canvas: HTMLCanvasElement, minimapCanvas: HTMLCanvasElement | null, effects: EffectsManager) {
     this.canvas = canvas;
@@ -71,12 +87,21 @@ export class GameRenderer {
     this.ctx = ctx;
     this.minimapCanvas = minimapCanvas;
     this.minimapCtx = minimapCanvas ? minimapCanvas.getContext('2d') : null;
+    this.minimapCache = null;
     this.effects = effects;
     this.camX = 0;
     this.camY = 0;
     this.width = 800;
     this.height = 600;
     this.dpr = 1;
+    this.motes = Array.from({ length: 28 }, (_, i) => ({
+      x: ((i * 137.5) % 100) / 100,
+      y: ((i * 73.1) % 100) / 100,
+      vx: 0.004 + (i % 5) * 0.0018,
+      vy: 0.008 + (i % 4) * 0.003,
+      size: 1.4 + (i % 3) * 0.85,
+      phase: i * 1.1,
+    }));
     this.resize();
   }
 
@@ -199,13 +224,32 @@ export class GameRenderer {
 
         const tile = grid[ty][tx];
         const loc = isOverworld && tile === TILES.LANDMARK ? getLocationAt(tx, ty) : null;
+        const neighbors =
+          isWaterTile(tile)
+            ? {
+                n: grid[ty - 1]?.[tx],
+                s: grid[ty + 1]?.[tx],
+                e: grid[ty]?.[tx + 1],
+                w: grid[ty]?.[tx - 1],
+              }
+            : undefined;
+
         drawIsoTile(ctx, tile, p.sx, p.sy, tx, ty, time, {
           location: loc,
           hasUncollectedBook: Boolean(loc && loc.bookId && !collectedBooks.has(loc.bookId)),
+          neighbors,
         });
 
         if (hoverTile && hoverTile.x === tx && hoverTile.y === ty) {
-          drawTileOverlay(ctx, p.sx, p.sy, 'rgba(244, 210, 122, 0.2)', 'rgba(244, 210, 122, 0.85)', 1.8);
+          const pulse = 0.7 + Math.sin(time * 0.008) * 0.25;
+          drawTileOverlay(
+            ctx,
+            p.sx,
+            p.sy,
+            'rgba(244, 210, 122, 0.2)',
+            `rgba(244, 210, 122, ${pulse})`,
+            1.8
+          );
         }
 
         const ents = entitiesByKey.get(tileKey(tx, ty));
@@ -216,7 +260,7 @@ export class GameRenderer {
         if (loc) {
           labels.push({
             sx: p.sx,
-            sy: p.sy - 44,
+            sy: p.sy - 46,
             name: loc.name,
             hasBook: Boolean(loc.bookId && !collectedBooks.has(loc.bookId)),
           });
@@ -224,15 +268,31 @@ export class GameRenderer {
       }
     }
 
+    // Traditional lacquer landmark plaques
     ctx.font = 'bold 12px "Noto Serif SC", serif';
     ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
     for (const lb of labels) {
-      ctx.lineWidth = 3.5;
-      ctx.strokeStyle = 'rgba(12, 8, 5, 0.92)';
-      ctx.strokeText(lb.name, lb.sx, lb.sy);
-      ctx.fillStyle = lb.hasBook ? '#ffe08a' : '#f0e2c4';
-      ctx.fillText(lb.name, lb.sx, lb.sy);
+      const display = lb.hasBook ? `✦ ${lb.name}` : lb.name;
+      const tw = ctx.measureText(display).width;
+      const pw = tw + 14;
+      const ph = 20;
+      const px = lb.sx - pw / 2;
+      const py = lb.sy - ph / 2;
+
+      ctx.fillStyle = lb.hasBook ? 'rgba(64, 22, 16, 0.88)' : 'rgba(20, 14, 10, 0.84)';
+      ctx.beginPath();
+      ctx.roundRect(px, py, pw, ph, 4);
+      ctx.fill();
+
+      ctx.strokeStyle = lb.hasBook ? 'rgba(244, 210, 122, 0.85)' : 'rgba(224, 179, 84, 0.42)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      ctx.fillStyle = lb.hasBook ? '#ffe699' : '#f0e2c4';
+      ctx.fillText(display, lb.sx, lb.sy + 0.5);
     }
+    ctx.textBaseline = 'alphabetic';
   }
 
   renderBattle(ctx: CanvasRenderingContext2D, battle: BattleState, hoverTile: Coord | null, time: number): void {
@@ -261,11 +321,27 @@ export class GameRenderer {
       }
     }
 
+    // Soft diorama shadow beneath the 16x16 battle stage
+    const topP = tileToScreen(0, 0);
+    const rightP = tileToScreen(w - 1, 0);
+    const botP = tileToScreen(w - 1, h - 1);
+    const leftP = tileToScreen(0, h - 1);
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.48)';
+    ctx.beginPath();
+    ctx.moveTo(topP.sx, topP.sy - 10);
+    ctx.lineTo(rightP.sx + 34, rightP.sy + 14);
+    ctx.lineTo(botP.sx, botP.sy + 32);
+    ctx.lineTo(leftP.sx - 34, leftP.sy + 14);
+    ctx.closePath();
+    ctx.fill();
+
     const unitsByKey = new Map<string, BattleUnit>();
     for (const u of battle.units) {
       if (u.hp <= 0) continue;
       unitsByKey.set(tileKey(u.x, u.y), u);
     }
+
+    const pulse = 0.55 + Math.sin(time * 0.0065) * 0.25;
 
     for (let sum = 0; sum <= w + h - 2; sum++) {
       for (let tx = 0; tx < w; tx++) {
@@ -276,7 +352,14 @@ export class GameRenderer {
 
         const k = tileKey(tx, ty);
         if (reachable && reachable.has(k)) {
-          drawTileOverlay(ctx, p.sx, p.sy, 'rgba(93, 182, 232, 0.24)', 'rgba(130, 210, 255, 0.55)', 1);
+          drawTileOverlay(
+            ctx,
+            p.sx,
+            p.sy,
+            `rgba(86, 178, 232, ${0.18 + pulse * 0.12})`,
+            `rgba(140, 218, 255, ${0.42 + pulse * 0.25})`,
+            1.1
+          );
         } else if (
           active &&
           skillDef &&
@@ -285,15 +368,27 @@ export class GameRenderer {
             : manhattan(active, { x: tx, y: ty }) <= skillDef.range)
         ) {
           const isHeal = skillDef.category === 'medical';
-          drawTileOverlay(ctx, p.sx, p.sy, isHeal ? 'rgba(91, 191, 144, 0.2)' : 'rgba(217, 74, 56, 0.16)');
-        } else if (active && itemDef && itemDef.type === 'throwing' && manhattan(active, { x: tx, y: ty }) <= (itemDef.range || 4)) {
-          drawTileOverlay(ctx, p.sx, p.sy, 'rgba(255, 173, 90, 0.18)');
+          drawTileOverlay(
+            ctx,
+            p.sx,
+            p.sy,
+            isHeal ? 'rgba(91, 191, 144, 0.24)' : 'rgba(217, 74, 56, 0.2)',
+            isHeal ? 'rgba(130, 235, 180, 0.45)' : 'rgba(255, 130, 112, 0.4)',
+            1
+          );
+        } else if (
+          active &&
+          itemDef &&
+          itemDef.type === 'throwing' &&
+          manhattan(active, { x: tx, y: ty }) <= (itemDef.range || 4)
+        ) {
+          drawTileOverlay(ctx, p.sx, p.sy, 'rgba(255, 173, 90, 0.22)', 'rgba(255, 200, 120, 0.45)', 1);
         }
 
         if (aoeSet && aoeSet.has(k)) {
-          drawTileOverlay(ctx, p.sx, p.sy, 'rgba(244, 210, 122, 0.34)', '#ffe08a', 1.8);
+          drawTileOverlay(ctx, p.sx, p.sy, `rgba(244, 210, 122, ${0.28 + pulse * 0.16})`, '#ffe494', 2);
         } else if (hoverTile && hoverTile.x === tx && hoverTile.y === ty) {
-          drawTileOverlay(ctx, p.sx, p.sy, 'rgba(255,255,255,0.14)', '#fff2c2', 1.6);
+          drawTileOverlay(ctx, p.sx, p.sy, 'rgba(255,255,255,0.16)', '#fff2c2', 1.7);
         }
 
         const unit = unitsByKey.get(k);
@@ -303,13 +398,74 @@ export class GameRenderer {
             time,
             isActive: Boolean(active && active.uid === unit.uid),
             lunge: unit.lunge || 0,
-            hpRatio: unit.hp / unit.maxHp,
+            hpRatio: unit.hp / Math.max(1, unit.maxHp),
+            mpRatio: unit.mp / Math.max(1, unit.maxMp),
             team: unit.team,
             name: unit.name,
             poisoned: unit.poisonLevel > 0,
           });
         }
       }
+    }
+  }
+
+  renderAtmosphere(
+    ctx: CanvasRenderingContext2D,
+    state: GameState | null,
+    scene: SceneDef | null,
+    battle: BattleState | null,
+    time: number
+  ): void {
+    const w = this.width;
+    const h = this.height;
+
+    // Subtle ambient drifting particles in overworld
+    if (!battle && (!state || state.mode === 'overworld' || !scene)) {
+      const pos = state?.overworldPos || { x: 40, y: 40 };
+      const isSnow = pos.y < 24;
+      const isDesert = pos.x < 22 && pos.y >= 24;
+      const tSec = time * 0.001;
+
+      for (const m of this.motes) {
+        const px = ((m.x + tSec * m.vx + Math.sin(tSec * 0.7 + m.phase) * 0.025) % 1 + 1) % 1;
+        const py = ((m.y + tSec * m.vy) % 1 + 1) % 1;
+        const x = px * w;
+        const y = py * h;
+        const alpha = 0.28 + Math.sin(tSec * 1.4 + m.phase) * 0.16;
+
+        if (isSnow) {
+          ctx.fillStyle = `rgba(235, 245, 255, ${alpha + 0.18})`;
+          ctx.beginPath();
+          ctx.arc(x, y, m.size, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (isDesert) {
+          ctx.fillStyle = `rgba(235, 198, 130, ${alpha * 0.85})`;
+          ctx.fillRect(x, y, m.size * 2.2, 1.2);
+        } else {
+          // Soft peach blossom / sunlit dust motes
+          ctx.fillStyle = m.phase % 2 > 1 ? `rgba(255, 206, 218, ${alpha * 0.78})` : `rgba(255, 236, 175, ${alpha * 0.55})`;
+          ctx.beginPath();
+          ctx.ellipse(x, y, m.size * 1.3, m.size * 0.7, tSec + m.phase, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+
+    // Room warm lantern glow
+    if (!battle && state?.mode === 'scene' && scene) {
+      const lantern = ctx.createRadialGradient(w * 0.5, h * 0.48, 40, w * 0.5, h * 0.5, Math.max(w, h) * 0.56);
+      lantern.addColorStop(0, 'rgba(255, 204, 128, 0.08)');
+      lantern.addColorStop(0.65, 'rgba(20, 12, 7, 0.08)');
+      lantern.addColorStop(1, 'rgba(8, 5, 3, 0.54)');
+      ctx.fillStyle = lantern;
+      ctx.fillRect(0, 0, w, h);
+    } else {
+      // Soft ink vignette framing overworld & battle
+      const vig = ctx.createRadialGradient(w * 0.5, h * 0.5, Math.min(w, h) * 0.34, w * 0.5, h * 0.5, Math.max(w, h) * 0.72);
+      vig.addColorStop(0, 'rgba(0, 0, 0, 0)');
+      vig.addColorStop(1, battle ? 'rgba(8, 5, 4, 0.46)' : 'rgba(10, 7, 4, 0.32)');
+      ctx.fillStyle = vig;
+      ctx.fillRect(0, 0, w, h);
     }
   }
 
@@ -325,12 +481,32 @@ export class GameRenderer {
     ctx.save();
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
 
-    ctx.fillStyle = '#120d0a';
+    // Rich contextual backdrop gradient
+    const bg = ctx.createRadialGradient(
+      this.width * 0.5,
+      this.height * 0.45,
+      40,
+      this.width * 0.5,
+      this.height * 0.5,
+      Math.max(this.width, this.height) * 0.75
+    );
+    if (battle) {
+      bg.addColorStop(0, '#2a1b18');
+      bg.addColorStop(1, '#100a0a');
+    } else if (state?.mode === 'scene') {
+      bg.addColorStop(0, '#241812');
+      bg.addColorStop(1, '#0d0907');
+    } else {
+      bg.addColorStop(0, '#1a252c');
+      bg.addColorStop(1, '#0f1316');
+    }
+    ctx.fillStyle = bg;
     ctx.fillRect(0, 0, this.width, this.height);
 
     const sxOff = this.effects.shake > 0 ? (Math.random() - 0.5) * this.effects.shake : 0;
     const syOff = this.effects.shake > 0 ? (Math.random() - 0.5) * this.effects.shake : 0;
 
+    ctx.save();
     ctx.translate(this.width / 2 - this.camX + sxOff, this.height / 2 - this.camY + syOff);
 
     if (battle) {
@@ -351,12 +527,60 @@ export class GameRenderer {
     this.effects.render(ctx);
     ctx.restore();
 
+    this.renderAtmosphere(ctx, state, scene, battle, time);
+    ctx.restore();
+
     if (state && !battle && this.minimapCtx && this.minimapCanvas) {
-      this.renderMinimap(state);
+      this.renderMinimap(state, time);
     }
   }
 
-  renderMinimap(state: GameState): void {
+  private ensureMinimapCache(cw: number): HTMLCanvasElement | null {
+    if (this.minimapCache && this.minimapCache.width === cw) {
+      return this.minimapCache;
+    }
+    if (typeof document === 'undefined') return null;
+    const off = document.createElement('canvas');
+    off.width = cw;
+    off.height = cw;
+    const octx = off.getContext('2d');
+    if (!octx) return null;
+
+    const size = OVERWORLD_SIZE;
+    const scale = cw / size;
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        const t = OVERWORLD_GRID[y][x];
+        octx.fillStyle = MINIMAP_COLORS[t] || '#557840';
+        octx.fillRect(x * scale, y * scale, Math.ceil(scale), Math.ceil(scale));
+
+        // Subtle coastline contour
+        if (!isWaterTile(t)) {
+          if (
+            isWaterTile(OVERWORLD_GRID[y - 1]?.[x]) ||
+            isWaterTile(OVERWORLD_GRID[y + 1]?.[x]) ||
+            isWaterTile(OVERWORLD_GRID[y]?.[x - 1]) ||
+            isWaterTile(OVERWORLD_GRID[y]?.[x + 1])
+          ) {
+            octx.fillStyle = 'rgba(24, 18, 12, 0.35)';
+            octx.fillRect(x * scale, y * scale, Math.ceil(scale), Math.ceil(scale));
+          }
+        }
+      }
+    }
+
+    // Subtle antique parchment vignette on minimap
+    const vig = octx.createRadialGradient(cw / 2, cw / 2, cw * 0.28, cw / 2, cw / 2, cw * 0.68);
+    vig.addColorStop(0, 'rgba(0,0,0,0)');
+    vig.addColorStop(1, 'rgba(18, 12, 8, 0.35)');
+    octx.fillStyle = vig;
+    octx.fillRect(0, 0, cw, cw);
+
+    this.minimapCache = off;
+    return off;
+  }
+
+  renderMinimap(state: GameState, time = 0): void {
     const mctx = this.minimapCtx;
     const mcanvas = this.minimapCanvas;
     if (!mctx || !mcanvas) return;
@@ -365,26 +589,49 @@ export class GameRenderer {
     const scale = cw / size;
     mctx.clearRect(0, 0, cw, cw);
 
-    for (let y = 0; y < size; y++) {
-      for (let x = 0; x < size; x++) {
-        mctx.fillStyle = MINIMAP_COLORS[OVERWORLD_GRID[y][x]] || '#557840';
-        mctx.fillRect(x * scale, y * scale, Math.ceil(scale), Math.ceil(scale));
-      }
+    const cache = this.ensureMinimapCache(cw);
+    if (cache) {
+      mctx.drawImage(cache, 0, 0);
     }
 
     const collected = new Set(state.collectedBooks || []);
     for (const loc of LOCATIONS) {
-      mctx.fillStyle = loc.bookId && !collected.has(loc.bookId) ? '#ffdd57' : '#fff3db';
-      mctx.fillRect(loc.x * scale - 1, loc.y * scale - 1, 3, 3);
+      const hasBook = Boolean(loc.bookId && !collected.has(loc.bookId));
+      const lx = loc.x * scale;
+      const ly = loc.y * scale;
+      if (hasBook) {
+        mctx.fillStyle = 'rgba(255, 224, 102, 0.45)';
+        mctx.beginPath();
+        mctx.arc(lx, ly, 3.2, 0, Math.PI * 2);
+        mctx.fill();
+      }
+      mctx.fillStyle = hasBook ? '#ffdf5e' : '#f7ebd2';
+      mctx.fillRect(lx - 1.2, ly - 1.2, 2.5, 2.5);
     }
 
+    // Pulsing player beacon
     const p = state.overworldPos;
+    const px = p.x * scale;
+    const py = p.y * scale;
+    const ring = 4 + (Math.sin(time * 0.006) * 0.5 + 0.5) * 3;
+    mctx.strokeStyle = 'rgba(255, 90, 75, 0.7)';
+    mctx.lineWidth = 1;
+    mctx.beginPath();
+    mctx.arc(px, py, ring, 0, Math.PI * 2);
+    mctx.stroke();
+
     mctx.fillStyle = '#ff3b30';
     mctx.beginPath();
-    mctx.arc(p.x * scale, p.y * scale, 3.2, 0, Math.PI * 2);
+    mctx.arc(px, py, 3, 0, Math.PI * 2);
     mctx.fill();
     mctx.strokeStyle = '#fff';
     mctx.lineWidth = 1;
     mctx.stroke();
+
+    // Tiny compass N indicator
+    mctx.font = 'bold 9px "Noto Serif SC", serif';
+    mctx.fillStyle = 'rgba(244, 210, 122, 0.85)';
+    mctx.textAlign = 'right';
+    mctx.fillText('北', cw - 4, 11);
   }
 }

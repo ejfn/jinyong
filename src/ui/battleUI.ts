@@ -3,6 +3,7 @@ import { SKILLS, getSkillPowerAtLevel, getSkillHealAtLevel } from '../data/skill
 import { ITEMS } from '../data/items.ts';
 import { getActiveUnit, getLivingUnits } from '../systems/battle.ts';
 import { getEffectiveStats, hasZuoyouHubo } from '../systems/progression.ts';
+import { generatePortraitSvg } from '../render/sprites.ts';
 import { byId } from './dom.ts';
 
 const SKILLS_RECORD: Record<string, SkillDef> = SKILLS;
@@ -123,13 +124,32 @@ export class BattleUI {
     if (showUnit) {
       const teamUnits = getLivingUnits(battle, showUnit.team);
       const eff = getEffectiveStats(showUnit, teamUnits);
+      const hpPct = Math.round((showUnit.hp / Math.max(1, showUnit.maxHp)) * 100);
+      const mpPct = Math.round((showUnit.mp / Math.max(1, showUnit.maxMp)) * 100);
+      const teamBadge =
+        showUnit.team === 'enemy'
+          ? '<span class="team-badge enemy">敌方</span>'
+          : '<span class="team-badge ally">我方</span>';
       this.unitCardEl.innerHTML = `
-        <div style="font-size:14px;font-weight:700;color:var(--gold-bright)">${showUnit.name} <span style="font-size:11px;color:var(--muted-text)">Lv.${showUnit.level}</span></div>
-        <div>气血 ${showUnit.hp}/${showUnit.maxHp} ｜ 内力 ${showUnit.mp}/${showUnit.maxMp}</div>
-        <div>攻 ${eff.atk} ｜ 防 ${eff.def} ｜ 速 ${eff.spd} ｜ 体 ${showUnit.stamina}</div>
-        ${showUnit.poisonLevel > 0 ? `<div style="color:#6ee07e">中毒 ${showUnit.poisonLevel}</div>` : ''}
-        ${hasZuoyouHubo(showUnit) ? `<div style="color:#ffd166">左右互搏已激活（双连击）</div>` : ''}
-        ${eff.wuxueAura ? `<div style="color:#a8e6cf">王语嫣光环 +15%</div>` : ''}
+        <div class="battle-unit-head">
+          <div class="portrait-frame sm">${generatePortraitSvg(showUnit.portrait)}</div>
+          <div style="flex:1;min-width:0">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:4px">
+              <span style="font-size:14px;font-weight:700;color:var(--gold-bright)">${showUnit.name}</span>
+              ${teamBadge}
+            </div>
+            <div style="font-size:11px;color:var(--muted-text)">Lv.${showUnit.level} · 攻${eff.atk} 防${eff.def} 速${eff.spd}</div>
+          </div>
+        </div>
+        <div class="battle-unit-bars">
+          <div class="battle-bar-row"><span>气血</span><span>${showUnit.hp}/${showUnit.maxHp}</span></div>
+          <div class="bar-track"><div class="bar-fill hp" style="width:${hpPct}%"></div></div>
+          <div class="battle-bar-row" style="margin-top:4px"><span>内力</span><span>${showUnit.mp}/${showUnit.maxMp}</span></div>
+          <div class="bar-track"><div class="bar-fill mp" style="width:${mpPct}%"></div></div>
+        </div>
+        ${showUnit.poisonLevel > 0 ? `<div style="color:#6ee07e;margin-top:4px">中毒 ${showUnit.poisonLevel}</div>` : ''}
+        ${hasZuoyouHubo(showUnit) ? `<div style="color:#ffd166;margin-top:3px">✦ 左右互搏（双连击）</div>` : ''}
+        ${eff.wuxueAura ? `<div style="color:#a8e6cf;margin-top:3px">✦ 王语嫣光环 +15%</div>` : ''}
       `;
     }
 

@@ -1,6 +1,7 @@
 import type { GameState } from '../types.ts';
 import { getRegionAt } from '../data/overworld.ts';
 import { SCENES } from '../data/scenes.ts';
+import { generatePortraitSvg } from '../render/sprites.ts';
 import { byId } from './dom.ts';
 
 export function showToast(text: string, variant = ''): void {
@@ -61,12 +62,15 @@ export function updateHud(
     const hpPct = Math.round((m.hp / Math.max(1, m.maxHp)) * 100);
     const mpPct = Math.round((m.mp / Math.max(1, m.maxMp)) * 100);
     card.innerHTML = `
-      <div class="name-row">
-        <span>${m.name}</span>
-        <span>Lv.${m.level}</span>
+      <div class="portrait-frame xs">${generatePortraitSvg(m.portrait)}</div>
+      <div class="party-mini-info">
+        <div class="name-row">
+          <span>${m.name}</span>
+          <span>Lv.${m.level}</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill hp" style="width:${hpPct}%"></div></div>
+        <div class="bar-track"><div class="bar-fill mp" style="width:${mpPct}%"></div></div>
       </div>
-      <div class="bar-track"><div class="bar-fill hp" style="width:${hpPct}%"></div></div>
-      <div class="bar-track"><div class="bar-fill mp" style="width:${mpPct}%"></div></div>
     `;
     if (onOpenParty) {
       card.addEventListener('click', () => onOpenParty(m.id));
