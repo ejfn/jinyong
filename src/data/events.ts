@@ -1,0 +1,930 @@
+import type { BattleDef, EventStep } from '../types.ts';
+
+export const BATTLES = {
+  sparring_heluo: {
+    id: 'sparring_heluo',
+    name: '河洛客栈 · 切磋比试',
+    arena: 'inn',
+    enemies: ['inn_sparrer', 'bandit'],
+    silverReward: 140,
+    expReward: 120,
+    drops: [{ id: 'zhixue_cao', qty: 2 }, { id: 'xiaohuan_dan', qty: 1 }],
+  },
+  fuwei_bandits: {
+    id: 'fuwei_bandits',
+    name: '福威镖局 · 击退强敌',
+    arena: 'plains',
+    enemies: ['bully', 'bully'],
+    silverReward: 200,
+    expReward: 150,
+    drops: [{ id: 'yuzhen_san', qty: 2 }],
+  },
+  shaolin_spar: {
+    id: 'shaolin_spar',
+    name: '少林寺 · 罗汉阵试炼',
+    arena: 'temple',
+    enemies: ['shaolin_monk', 'shaolin_monk'],
+    silverReward: 180,
+    expReward: 220,
+    drops: [{ id: 'xiaohuan_dan', qty: 3 }],
+  },
+  wudang_spar: {
+    id: 'wudang_spar',
+    name: '武当山 · 请教张三丰',
+    arena: 'temple',
+    enemies: ['zhang_sanfeng'],
+    silverReward: 300,
+    expReward: 380,
+    drops: [{ id: 'manual_taiji_fist', qty: 1 }],
+  },
+  feng_qingyang_spar: {
+    id: 'feng_qingyang_spar',
+    name: '思过崖 · 剑宗试招',
+    arena: 'cliff',
+    enemies: ['feng_qingyang'],
+    silverReward: 250,
+    expReward: 340,
+    drops: [{ id: 'manual_dugu', qty: 1 }],
+  },
+  book_01_battle: {
+    id: 'book_01_battle',
+    name: '苗人凤居 · 恶医阎基',
+    arena: 'snow',
+    enemies: ['yan_ji', 'bandit'],
+    silverReward: 260,
+    expReward: 220,
+    drops: [{ id: 'book_01', qty: 1 }, { id: 'chuangwang_blade', qty: 1 }],
+    onVictoryFlags: ['book_01_done'],
+    moralityDelta: 6,
+  },
+  book_02_battle: {
+    id: 'book_02_battle',
+    name: '闯王宝藏 · 天龙门伏击',
+    arena: 'snow',
+    enemies: ['tian_guinong', 'bully'],
+    silverReward: 420,
+    expReward: 280,
+    drops: [{ id: 'book_02', qty: 1 }],
+    onVictoryFlags: ['book_02_done'],
+  },
+  book_03_battle: {
+    id: 'book_03_battle',
+    name: '唐诗山洞 · 血刀老祖',
+    arena: 'snow',
+    enemies: ['xuedao_laozu', 'bandit'],
+    silverReward: 350,
+    expReward: 300,
+    drops: [{ id: 'book_03', qty: 1 }],
+    onVictoryFlags: ['book_03_done'],
+    moralityDelta: 6,
+  },
+  book_04_battle: {
+    id: 'book_04_battle',
+    name: '燕子坞 · 决战慕容复',
+    arena: 'island',
+    enemies: ['murong_fu', 'jiumozhi'],
+    silverReward: 450,
+    expReward: 360,
+    drops: [{ id: 'book_04', qty: 1 }],
+    onVictoryFlags: ['book_04_done'],
+  },
+  book_05_battle: {
+    id: 'book_05_battle',
+    name: '桃花岛 · 西毒搅局',
+    arena: 'island',
+    enemies: ['ouyang_feng', 'ouyang_ke'],
+    silverReward: 480,
+    expReward: 380,
+    drops: [{ id: 'book_05', qty: 1 }],
+    onVictoryFlags: ['book_05_done'],
+  },
+  book_06_battle: {
+    id: 'book_06_battle',
+    name: '高昌迷宫 · 大漠守卫',
+    arena: 'desert',
+    enemies: ['gaochang_guardian', 'gaochang_guardian'],
+    silverReward: 360,
+    expReward: 280,
+    drops: [{ id: 'book_06', qty: 1 }],
+    onVictoryFlags: ['book_06_done'],
+  },
+  book_07_battle: {
+    id: 'book_07_battle',
+    name: '神龙岛 · 力战洪安通',
+    arena: 'island',
+    enemies: ['hong_antong', 'ding_chunqiu'],
+    silverReward: 500,
+    expReward: 390,
+    drops: [{ id: 'book_07', qty: 1 }],
+    onVictoryFlags: ['book_07_done'],
+  },
+  book_08_battle: {
+    id: 'book_08_battle',
+    name: '黑木崖 · 决战东方不败',
+    arena: 'cliff',
+    enemies: ['dongfang_bubai', 'ren_woxing'],
+    silverReward: 620,
+    expReward: 480,
+    drops: [{ id: 'book_08', qty: 1 }],
+    onVictoryFlags: ['book_08_done'],
+  },
+  book_09_battle: {
+    id: 'book_09_battle',
+    name: '回族部落 · 击退清军',
+    arena: 'desert',
+    enemies: ['desert_general', 'bandit'],
+    silverReward: 340,
+    expReward: 290,
+    drops: [{ id: 'book_09', qty: 1 }],
+    onVictoryFlags: ['book_09_done'],
+    moralityDelta: 5,
+  },
+  book_10_battle: {
+    id: 'book_10_battle',
+    name: '绝情谷 · 迎战金轮法王',
+    arena: 'plains',
+    enemies: ['jinlun_fawang', 'ouyang_ke'],
+    silverReward: 480,
+    expReward: 380,
+    drops: [{ id: 'book_10', qty: 1 }],
+    onVictoryFlags: ['book_10_done'],
+  },
+  book_11_battle: {
+    id: 'book_11_battle',
+    name: '侠客岛 · 龙木二岛主',
+    arena: 'island',
+    enemies: ['longmu_master', 'mu_master'],
+    silverReward: 650,
+    expReward: 500,
+    drops: [{ id: 'book_11', qty: 1 }],
+    onVictoryFlags: ['book_11_done'],
+  },
+  book_12_battle: {
+    id: 'book_12_battle',
+    name: '光明顶 · 破混元霹雳手',
+    arena: 'desert',
+    enemies: ['cheng_kun', 'miejue_shitai'],
+    silverReward: 520,
+    expReward: 420,
+    drops: [{ id: 'book_12', qty: 1 }, { id: 'yitian_jian', qty: 1 }],
+    onVictoryFlags: ['book_12_done'],
+  },
+  book_13_battle: {
+    id: 'book_13_battle',
+    name: '金蛇山洞 · 切磋袁承志',
+    arena: 'cliff',
+    enemies: ['yuan_chengzhi'],
+    silverReward: 360,
+    expReward: 310,
+    drops: [{ id: 'book_13', qty: 1 }],
+    onVictoryFlags: ['book_13_done'],
+  },
+  book_14_battle: {
+    id: 'book_14_battle',
+    name: '鸳鸯岛 · 试刀萧中慧',
+    arena: 'island',
+    enemies: ['yuanyang_guard'],
+    silverReward: 320,
+    expReward: 270,
+    drops: [{ id: 'book_14', qty: 1 }],
+    onVictoryFlags: ['book_14_done'],
+  },
+  huashan_summit_battle: {
+    id: 'huashan_summit_battle',
+    name: '华山论剑 · 群雄争霸',
+    arena: 'summit',
+    enemies: ['qiao_feng', 'zhang_sanfeng', 'saodi_monk'],
+    silverReward: 1000,
+    expReward: 800,
+    drops: [{ id: 'sacred_key', qty: 1 }],
+    onVictoryFlags: ['huashan_won'],
+    openEndingAfter: true,
+  },
+} satisfies Record<string, BattleDef>;
+
+export type BattleId = keyof typeof BATTLES;
+
+export const EVENTS = {
+  // === 起始居所 ===
+  home_rest_event: [
+    { type: 'dialogue', speaker: '家传木牌', profile: 'stone_statue', text: '“千里江湖行，休养再出发。”是否在此调息恢复全队气血与内力？' },
+    {
+      type: 'choice',
+      options: [
+        {
+          label: '调息休息（免费）',
+          actions: [
+            { type: 'healParty' },
+            { type: 'dialogue', speaker: '小虾米', text: '睡了一觉，浑身舒坦，内力充盈！' },
+          ],
+        },
+        { label: '暂不需要', actions: [] },
+      ],
+    },
+  ],
+
+  // === 南贤居 ===
+  nanxian_talk: [
+    {
+      type: 'checkFlag',
+      flag: 'nanxian_met',
+      onFalse: [
+        { type: 'dialogue', speaker: '南贤', profile: 'nanxian', text: '少侠终于醒了！你来自异世，唯有集齐《飞雪连天射白鹿，笑书神侠倚碧鸳》十四部天书，前往华山圣堂，方可归返故乡。' },
+        { type: 'dialogue', speaker: '南贤', profile: 'nanxian', text: '老夫赠你「船契」一纸与「赏善罚恶令」一枚，凭此可渡东海访桃花、神龙、侠客、鸳鸯、冰火诸岛！先去右邻河洛客栈找胡斐同行吧。' },
+        { type: 'giveBoat' },
+        { type: 'giveItem', itemId: 'boat_deed', qty: 1 },
+        { type: 'giveItem', itemId: 'shangshan_token', qty: 1 },
+        { type: 'giveItem', itemId: 'hero_invite', qty: 1 },
+        { type: 'unlockLocation', locationId: 'taohua_island' },
+        { type: 'unlockLocation', locationId: 'shenlong_island' },
+        { type: 'unlockLocation', locationId: 'xiake_island' },
+        { type: 'unlockLocation', locationId: 'binghuo_island' },
+        { type: 'unlockLocation', locationId: 'yuanyang_island' },
+        { type: 'unlockLocation', locationId: 'huashan_summit' },
+        { type: 'setFlag', flag: 'nanxian_met', value: true },
+      ],
+      onTrue: [
+        { type: 'dialogue', speaker: '南贤', profile: 'nanxian', text: '十四天书散落大江南北，随时可打开「天书图鉴」查看线索。记住：你的「野球拳」若肯勤加修炼至第十级，威力天下无双！' },
+        { type: 'healParty' },
+        { type: 'toast', text: '南贤为你调理内息，全队恢复如初！' },
+      ],
+    },
+  ],
+
+  // === 客栈 ===
+  inn_rest_heluo: [
+    { type: 'dialogue', speaker: '店小二', profile: 'innkeeper', text: '客官住店还是打尖？只需 20 两银子，保您精神抖擞！旁边的胡大侠似乎在等有缘人呢。' },
+    {
+      type: 'choice',
+      options: [
+        {
+          label: '住店休息（20 两）',
+          actions: [
+            { type: 'spendSilver', amount: 20, onSuccess: [{ type: 'healParty' }, { type: 'toast', text: '一夜安眠，气血内力尽数恢复！' }], onFail: [{ type: 'dialogue', speaker: '店小二', profile: 'innkeeper', text: '客官，您的银两似乎不够啦。' }] },
+          ],
+        },
+        { label: '我再转转', actions: [] },
+      ],
+    },
+  ],
+
+  inn_rest_yuelai: [
+    { type: 'dialogue', speaker: '店小二', profile: 'innkeeper', text: '悦来客栈四海驰名！20 两歇一宿，全队满血满内力。' },
+    {
+      type: 'choice',
+      options: [
+        {
+          label: '歇宿一晚（20 两）',
+          actions: [
+            { type: 'spendSilver', amount: 20, onSuccess: [{ type: 'healParty' }, { type: 'toast', text: '精神饱满！' }], onFail: [{ type: 'dialogue', speaker: '店小二', profile: 'innkeeper', text: '银两不足呀客官。' }] },
+          ],
+        },
+        { label: '离开', actions: [] },
+      ],
+    },
+  ],
+
+  sparring_heluo: [
+    { type: 'dialogue', speaker: '江湖豪客', profile: 'inn_sparrer', text: '少侠好身手！可愿与在下切磋一番？既能练拳，又有赏银！（可重复挑战修炼秘籍）' },
+    {
+      type: 'choice',
+      options: [
+        { label: '痛快一战！', actions: [{ type: 'startBattle', battleId: 'sparring_heluo' }] },
+        { label: '改日再战', actions: [] },
+      ],
+    },
+  ],
+
+  // === 同伴招募 ===
+  recruit_hu_fei: [
+    {
+      type: 'checkFlag',
+      flag: 'recruited_hu_fei',
+      onFalse: [
+        { type: 'dialogue', speaker: '胡斐', companionId: 'hu_fei', text: '在下胡斐。听闻阁下欲寻十四天书、行侠仗义，胡某愿随你北上苗人凤居，查明先父往事！' },
+        {
+          type: 'choice',
+          options: [
+            {
+              label: '太好了，胡大哥请入队！',
+              actions: [
+                { type: 'recruit', companionId: 'hu_fei' },
+                { type: 'setFlag', flag: 'recruited_hu_fei', value: true },
+                { type: 'changeMorality', delta: 2 },
+              ],
+            },
+            { label: '日后再议', actions: [] },
+          ],
+        },
+      ],
+      onTrue: [
+        { type: 'dialogue', speaker: '胡斐', companionId: 'hu_fei', text: '随时出发，苗人凤居就在北方雪域之南！' },
+      ],
+    },
+  ],
+
+  recruit_duan_yu: [
+    {
+      type: 'checkFlag',
+      flag: 'recruited_duan_yu',
+      onFalse: [
+        { type: 'dialogue', speaker: '段誉', companionId: 'duan_yu', text: '小生大理段誉，愿随少侠游历江湖，顺道去燕子坞拜会王姑娘！' },
+        {
+          type: 'choice',
+          options: [
+            {
+              label: '邀段誉同行',
+              actions: [
+                { type: 'recruit', companionId: 'duan_yu' },
+                { type: 'setFlag', flag: 'recruited_duan_yu', value: true },
+              ],
+            },
+            { label: '暂不需要', actions: [] },
+          ],
+        },
+      ],
+      onTrue: [{ type: 'dialogue', speaker: '段誉', companionId: 'duan_yu', text: '王姑娘还好吗？我们快去燕子坞吧。' }],
+    },
+  ],
+
+  recruit_tian_boguang: [
+    {
+      type: 'checkFlag',
+      flag: 'recruited_tian_boguang',
+      onFalse: [
+        { type: 'dialogue', speaker: '田伯光', companionId: 'tian_boguang', text: '嘿嘿，少侠若是痛快人，不如一起喝酒闯江湖！不过正派君子大概嫌我名声不好吧？' },
+        {
+          type: 'choice',
+          options: [
+            {
+              label: '豪杰不论出身，入队吧！',
+              actions: [
+                { type: 'recruit', companionId: 'tian_boguang' },
+                { type: 'changeMorality', delta: -5 },
+                { type: 'setFlag', flag: 'recruited_tian_boguang', value: true },
+              ],
+            },
+            { label: '道不同不相为谋', actions: [] },
+          ],
+        },
+      ],
+      onTrue: [{ type: 'dialogue', speaker: '田伯光', companionId: 'tian_boguang', text: '狂风刀法随时为你开路！' }],
+    },
+  ],
+
+  recruit_wang_yuyan: [
+    {
+      type: 'checkFlag',
+      flag: 'recruited_wang_yuyan',
+      onFalse: [
+        { type: 'dialogue', speaker: '王语嫣', companionId: 'wang_yuyan', text: '小女子虽不会武艺，却熟读天下武学典籍，愿在一旁指点诸位招式破绽（全队攻防 +15%）。' },
+        {
+          type: 'choice',
+          options: [
+            {
+              label: '有劳王姑娘相助！',
+              actions: [
+                { type: 'recruit', companionId: 'wang_yuyan' },
+                { type: 'setFlag', flag: 'recruited_wang_yuyan', value: true },
+              ],
+            },
+            { label: '稍后再请', actions: [] },
+          ],
+        },
+      ],
+      onTrue: [{ type: 'dialogue', speaker: '王语嫣', companionId: 'wang_yuyan', text: '有我在，诸位只管放手施展！' }],
+    },
+  ],
+
+  recruit_xuzhu: [
+    {
+      type: 'checkFlag',
+      flag: 'recruited_xuzhu',
+      onFalse: [
+        { type: 'dialogue', speaker: '虚竹', companionId: 'xu_zhu', text: '阿弥陀佛，小僧虚竹。若施主心存善念，小僧愿随行护法。' },
+        {
+          type: 'choice',
+          options: [
+            {
+              label: '请虚竹小师父同行',
+              actions: [
+                { type: 'recruit', companionId: 'xu_zhu' },
+                { type: 'setFlag', flag: 'recruited_xuzhu', value: true },
+              ],
+            },
+            { label: '不打扰师父清修', actions: [] },
+          ],
+        },
+      ],
+      onTrue: [{ type: 'dialogue', speaker: '虚竹', companionId: 'xu_zhu', text: '阿弥陀佛，愿尽绵薄之力。' }],
+    },
+  ],
+
+  recruit_linghu: [
+    {
+      type: 'checkFlag',
+      flag: 'recruited_linghu',
+      onFalse: [
+        { type: 'dialogue', speaker: '令狐冲', companionId: 'linghu_chong', text: '哈哈！在思过崖闷久了，正想找个酒友一同去黑木崖会会东方不败！' },
+        {
+          type: 'choice',
+          options: [
+            {
+              label: '令狐兄快请入队！',
+              actions: [
+                { type: 'recruit', companionId: 'linghu_chong' },
+                { type: 'setFlag', flag: 'recruited_linghu', value: true },
+              ],
+            },
+            { label: '少候片刻', actions: [] },
+          ],
+        },
+      ],
+      onTrue: [{ type: 'dialogue', speaker: '令狐冲', companionId: 'linghu_chong', text: '独孤九剑在手，何惧黑木崖！' }],
+    },
+  ],
+
+  recruit_cheng_lingsu: [
+    {
+      type: 'checkFlag',
+      flag: 'recruited_cheng_lingsu',
+      onFalse: [
+        { type: 'dialogue', speaker: '程灵素', companionId: 'cheng_lingsu', text: '我是药王庄程灵素。江湖险恶，我随你们同行，也好照应伤病与奇毒。' },
+        {
+          type: 'choice',
+          options: [
+            {
+              label: '多谢程姑娘！',
+              actions: [
+                { type: 'recruit', companionId: 'cheng_lingsu' },
+                { type: 'setFlag', flag: 'recruited_cheng_lingsu', value: true },
+              ],
+            },
+            { label: '改日再来拜访', actions: [] },
+          ],
+        },
+      ],
+      onTrue: [{ type: 'dialogue', speaker: '程灵素', companionId: 'cheng_lingsu', text: '药囊已备齐，随时可出发。' }],
+    },
+  ],
+
+  recruit_zhang_wuji: [
+    {
+      type: 'checkFlag',
+      flag: 'recruited_zhang_wuji',
+      onFalse: [
+        { type: 'dialogue', speaker: '张无忌', companionId: 'zhang_wuji', text: '少侠若能助我揭破成昆阴谋，无忌愿以九阳神功与乾坤大挪移相随！' },
+        {
+          type: 'choice',
+          options: [
+            {
+              label: '邀张教主同行！',
+              actions: [
+                { type: 'recruit', companionId: 'zhang_wuji' },
+                { type: 'setFlag', flag: 'recruited_zhang_wuji', value: true },
+              ],
+            },
+            { label: '稍后再议', actions: [] },
+          ],
+        },
+      ],
+      onTrue: [{ type: 'dialogue', speaker: '张无忌', companionId: 'zhang_wuji', text: '我们快去会会成昆！' }],
+    },
+  ],
+
+  recruit_huang_rong: [
+    {
+      type: 'checkFlag',
+      flag: 'recruited_huang_rong',
+      onFalse: [
+        { type: 'dialogue', speaker: '黄蓉', companionId: 'huang_rong', text: '咯咯，你这小虾米倒是机灵！不如带上我，有打狗棒法与软猬甲保驾呢！' },
+        {
+          type: 'choice',
+          options: [
+            {
+              label: '欢迎黄帮主！',
+              actions: [
+                { type: 'recruit', companionId: 'huang_rong' },
+                { type: 'setFlag', flag: 'recruited_huang_rong', value: true },
+              ],
+            },
+            { label: '暂时不用', actions: [] },
+          ],
+        },
+      ],
+      onTrue: [{ type: 'dialogue', speaker: '黄蓉', companionId: 'huang_rong', text: '靖哥哥也在队里就更好啦！' }],
+    },
+  ],
+
+  recruit_xiaolongnv: [
+    {
+      type: 'checkFlag',
+      flag: 'recruited_xiaolongnv',
+      onFalse: [
+        { type: 'dialogue', speaker: '小龙女', companionId: 'xiao_longnv', text: '若你肯助过儿寻回安宁，我愿随你离开绝情谷。' },
+        {
+          type: 'choice',
+          options: [
+            {
+              label: '请龙姑娘入队',
+              actions: [
+                { type: 'recruit', companionId: 'xiao_longnv' },
+                { type: 'setFlag', flag: 'recruited_xiaolongnv', value: true },
+              ],
+            },
+            { label: '稍后再请', actions: [] },
+          ],
+        },
+      ],
+      onTrue: [{ type: 'dialogue', speaker: '小龙女', companionId: 'xiao_longnv', text: '双剑合璧，不负江湖。' }],
+    },
+  ],
+
+  // === 门派与支线 ===
+  fuwei_event: [
+    {
+      type: 'checkFlag',
+      flag: 'fuwei_done',
+      onFalse: [
+        { type: 'dialogue', speaker: '林平之', profile: 'lin_pingzhi', text: '青城派恶客登门强抢我林家镖局，少侠若肯出手相助，林家必有厚报！' },
+        {
+          type: 'choice',
+          options: [
+            { label: '拔刀相助！（道德+4）', actions: [{ type: 'changeMorality', delta: 4 }, { type: 'setFlag', flag: 'fuwei_done', value: true }, { type: 'startBattle', battleId: 'fuwei_bandits' }] },
+            { label: '冷眼旁观', actions: [] },
+          ],
+        },
+      ],
+      onTrue: [{ type: 'dialogue', speaker: '林平之', profile: 'lin_pingzhi', text: '多谢少侠仗义解围，祖屋暗匣里藏着林家旧物。' }],
+    },
+  ],
+
+  shaolin_event: [
+    { type: 'dialogue', speaker: '知客僧', profile: 'monk_guide', text: '阿弥陀佛！少林罗汉阵随时接受江湖少侠挑战，亦可借此磨砺武学。' },
+    {
+      type: 'choice',
+      options: [
+        { label: '闯关切磋', actions: [{ type: 'startBattle', battleId: 'shaolin_spar' }] },
+        { label: '礼佛离开', actions: [] },
+      ],
+    },
+  ],
+
+  wudang_event: [
+    { type: 'dialogue', speaker: '张三丰', enemyProfile: 'zhang_sanfeng', text: '少侠远道而来，可愿与老道试一试太极拳意？若能领悟一二，定有所得。' },
+    {
+      type: 'choice',
+      options: [
+        { label: '向张真人讨教！', actions: [{ type: 'startBattle', battleId: 'wudang_spar' }] },
+        { label: '改日再来请教', actions: [] },
+      ],
+    },
+  ],
+
+  huashan_sect_event: [
+    { type: 'dialogue', speaker: '华山弟子', profile: 'dao_guide', text: '令狐师兄在西边「思过崖」面壁，风老前辈也在那里指点剑法。集齐十四天书后，请直登北方「华山圣堂」！' },
+  ],
+
+  feng_qingyang_event: [
+    { type: 'dialogue', speaker: '风清扬', enemyProfile: 'feng_qingyang', text: '想学「独孤九剑」？先接老夫几招再说！（胜后获独孤九剑秘籍）' },
+    {
+      type: 'choice',
+      options: [
+        { label: '请前辈赐招！', actions: [{ type: 'startBattle', battleId: 'feng_qingyang_spar' }] },
+        { label: '暂且告退', actions: [] },
+      ],
+    },
+  ],
+
+  leigu_event: [
+    {
+      type: 'checkFlag',
+      flag: 'leigu_done',
+      onFalse: [
+        { type: 'dialogue', speaker: '苏星河', profile: 'su_xinghe', text: '你竟看破了珍珑棋局的一丝玄机！这本「六脉神剑谱」与珍贵灵药且收下，去助天下苍生吧。' },
+        { type: 'giveItem', itemId: 'manual_six_meridian', qty: 1 },
+        { type: 'giveItem', itemId: 'jiuhua_pill', qty: 2 },
+        { type: 'setFlag', flag: 'leigu_done', value: true },
+      ],
+      onTrue: [{ type: 'dialogue', speaker: '苏星河', profile: 'su_xinghe', text: '逍遥派绝学博大精深，少侠善加运用。' }],
+    },
+  ],
+
+  pili_event: [
+    {
+      type: 'checkFlag',
+      flag: 'pili_done',
+      onFalse: [
+        { type: 'dialogue', speaker: '孔八拉', profile: 'pili_master', text: '欢迎光临霹雳堂！送你几枚「霹雳弹」防身，关键时刻炸得敌人措手不及！' },
+        { type: 'giveItem', itemId: 'pili_bomb', qty: 4 },
+        { type: 'setFlag', flag: 'pili_done', value: true },
+      ],
+      onTrue: [{ type: 'dialogue', speaker: '孔八拉', profile: 'pili_master', text: '需要火器随时来霹雳堂。' }],
+    },
+  ],
+
+  binghuo_event: [
+    {
+      type: 'checkFlag',
+      flag: 'binghuo_done',
+      onFalse: [
+        { type: 'dialogue', speaker: '谢逊', profile: 'xie_xun', text: '哈哈！你既能远渡重洋来到冰火岛，这把屠龙宝刀就放在旁边宝匣中，替老夫好好照看无忌！' },
+        { type: 'changeMorality', delta: 3 },
+        { type: 'setFlag', flag: 'binghuo_done', value: true },
+      ],
+      onTrue: [{ type: 'dialogue', speaker: '谢逊', profile: 'xie_xun', text: '光明顶上定有一场恶战，万事小心！' }],
+    },
+  ],
+
+  zuoyou_event: [
+    {
+      type: 'checkFlag',
+      flag: 'zuoyou_given',
+      onFalse: [
+        { type: 'dialogue', speaker: '周伯通', profile: 'zhou_botong', text: '好玩好玩！我自创的「左右互搏术」送你啦！不过聪明人学不会，只有资质低于 45 的憨直小子才能练成哦！' },
+        { type: 'giveItem', itemId: 'manual_zuoyou', qty: 1 },
+        { type: 'setFlag', flag: 'zuoyou_given', value: true },
+      ],
+      onTrue: [{ type: 'dialogue', speaker: '周伯通', profile: 'zhou_botong', text: '左手画方，右手画圆，嘿嘿！' }],
+    },
+  ],
+
+  // === 十四天书主线任务 (book_01 .. book_14) ===
+  book_01_event: [
+    {
+      type: 'checkFlag',
+      flag: 'book_01_done',
+      onFalse: [
+        { type: 'dialogue', speaker: '苗人凤', enemyProfile: 'miao_renfeng', text: '恶医阎基盗走我与胡兄秘闻，还想下毒谋害！少侠若肯替苗某击败阎基，我便将《飞狐外传》与「闯王军刀」相赠！' },
+        {
+          type: 'choice',
+          options: [
+            { label: '替苗大侠擒下阎基！', actions: [{ type: 'startBattle', battleId: 'book_01_battle' }] },
+            { label: '暂且离开', actions: [] },
+          ],
+        },
+      ],
+      onTrue: [{ type: 'dialogue', speaker: '苗人凤', enemyProfile: 'miao_renfeng', text: '持「闯王军刀」北上闯王宝藏，自能寻得下一部天书。' }],
+    },
+  ],
+
+  book_02_event: [
+    {
+      type: 'checkFlag',
+      flag: 'book_02_done',
+      onFalse: [
+        {
+          type: 'checkItem',
+          itemId: 'chuangwang_blade',
+          onTrue: [
+            { type: 'dialogue', speaker: '田归农', enemyProfile: 'tian_guinong', text: '哼！想夺闯王宝藏与《雪山飞狐》？先问问我田归农手中长剑！' },
+            { type: 'startBattle', battleId: 'book_02_battle' },
+          ],
+          onFalse: [
+            { type: 'dialogue', speaker: '田归农', enemyProfile: 'tian_guinong', text: '没有「闯王军刀」，谁也休想打开闯王宝藏！（提示：先去苗人凤居获取军刀）' },
+          ],
+        },
+      ],
+      onTrue: [{ type: 'dialogue', speaker: '山洞石壁', profile: 'stone_statue', text: '《雪山飞狐》已入囊中。' }],
+    },
+  ],
+
+  book_03_event: [
+    {
+      type: 'checkFlag',
+      flag: 'book_03_done',
+      onFalse: [
+        { type: 'dialogue', speaker: '血刀老祖', enemyProfile: 'xuedao_laozu', text: '桀桀桀！唐诗山洞里的《连城诀》归老祖我了，小子想抢就拿命来换！' },
+        {
+          type: 'choice',
+          options: [
+            { label: '除魔卫道！', actions: [{ type: 'startBattle', battleId: 'book_03_battle' }] },
+            { label: '暂避锋芒', actions: [] },
+          ],
+        },
+      ],
+      onTrue: [{ type: 'dialogue', speaker: '石壁', profile: 'stone_statue', text: '血刀老祖已败，《连城诀》已收集。' }],
+    },
+  ],
+
+  book_04_event: [
+    {
+      type: 'checkFlag',
+      flag: 'book_04_done',
+      onFalse: [
+        { type: 'dialogue', speaker: '慕容复', enemyProfile: 'murong_fu', text: '大燕复国大业近在眼前！你们想拿走《天龙八部》？我和大轮明王绝不答应！' },
+        {
+          type: 'choice',
+          options: [
+            { label: '破他复国执念！', actions: [{ type: 'startBattle', battleId: 'book_04_battle' }] },
+            { label: '稍作整顿', actions: [] },
+          ],
+        },
+      ],
+      onTrue: [{ type: 'dialogue', speaker: '慕容复', enemyProfile: 'murong_fu', text: '罢了……天意如此。' }],
+    },
+  ],
+
+  book_05_event: [
+    {
+      type: 'checkFlag',
+      flag: 'book_05_done',
+      onFalse: [
+        { type: 'dialogue', speaker: '郭靖', companionId: 'guo_jing', text: '少侠来得正好！西毒欧阳锋父子又在桃花岛捣乱，助我击退他们，我便随你同行并奉上《射雕英雄传》！' },
+        {
+          type: 'choice',
+          options: [
+            { label: '与郭大侠并肩迎战！', actions: [{ type: 'recruit', companionId: 'guo_jing' }, { type: 'startBattle', battleId: 'book_05_battle' }] },
+            { label: '先作准备', actions: [] },
+          ],
+        },
+      ],
+      onTrue: [{ type: 'dialogue', speaker: '郭靖', companionId: 'guo_jing', text: '侠之大者，为国为民。' }],
+    },
+  ],
+
+  book_06_event: [
+    {
+      type: 'checkFlag',
+      flag: 'book_06_done',
+      onFalse: [
+        { type: 'dialogue', speaker: '高昌守卫', enemyProfile: 'gaochang_guardian', text: '闯入高昌迷宫者，唯有胜过我们，方可取走《白马啸西风》！' },
+        {
+          type: 'choice',
+          options: [
+            { label: '请赐教！', actions: [{ type: 'startBattle', battleId: 'book_06_battle' }] },
+            { label: '退出', actions: [] },
+          ],
+        },
+      ],
+      onTrue: [{ type: 'dialogue', speaker: '高昌守卫', enemyProfile: 'gaochang_guardian', text: '《白马啸西风》已归少侠。' }],
+    },
+  ],
+
+  book_07_event: [
+    {
+      type: 'checkFlag',
+      flag: 'book_07_done',
+      onFalse: [
+        { type: 'dialogue', speaker: '洪安通', enemyProfile: 'hong_antong', text: '敢闯我神龙岛！还请来星宿老怪助阵，今日定让你有来无回！' },
+        {
+          type: 'choice',
+          options: [
+            { label: '迎战神龙教！', actions: [{ type: 'startBattle', battleId: 'book_07_battle' }] },
+            { label: '暂退', actions: [] },
+          ],
+        },
+      ],
+      onTrue: [{ type: 'dialogue', speaker: '神龙碑', profile: 'stone_statue', text: '神龙岛已平定，《鹿鼎记》到手。' }],
+    },
+  ],
+
+  book_08_event: [
+    {
+      type: 'checkFlag',
+      flag: 'book_08_done',
+      onFalse: [
+        { type: 'dialogue', speaker: '东方不败', enemyProfile: 'dongfang_bubai', text: '日出东方，唯我不败！能走到黑木崖的人不多，接得下我手中绣花针，便给你《笑傲江湖》！' },
+        {
+          type: 'choice',
+          options: [
+            { label: '全力一战！', actions: [{ type: 'startBattle', battleId: 'book_08_battle' }] },
+            { label: '容我整备', actions: [] },
+          ],
+        },
+      ],
+      onTrue: [{ type: 'dialogue', speaker: '黑木崖', profile: 'stone_statue', text: '笑傲江湖，曲终人散。' }],
+    },
+  ],
+
+  book_09_event: [
+    {
+      type: 'checkFlag',
+      flag: 'book_09_done',
+      onFalse: [
+        { type: 'dialogue', speaker: '香香公主', profile: 'kasli', text: '少侠救命！清军先锋正围攻我回族部落，请助我们守护家园与《书剑恩仇录》！' },
+        {
+          type: 'choice',
+          options: [
+            { label: '拔刀相助！', actions: [{ type: 'startBattle', battleId: 'book_09_battle' }] },
+            { label: '稍后再来', actions: [] },
+          ],
+        },
+      ],
+      onTrue: [{ type: 'dialogue', speaker: '香香公主', profile: 'kasli', text: '多谢少侠大恩大德！' }],
+    },
+  ],
+
+  book_10_event: [
+    {
+      type: 'checkFlag',
+      flag: 'book_10_done',
+      onFalse: [
+        { type: 'dialogue', speaker: '杨过', companionId: 'yang_guo', text: '金轮法王追至绝情谷！少侠助我与姑姑击退法王，《神雕侠侣》相赠，我也愿入队相随！' },
+        {
+          type: 'choice',
+          options: [
+            { label: '迎战金轮法王！', actions: [{ type: 'recruit', companionId: 'yang_guo' }, { type: 'startBattle', battleId: 'book_10_battle' }] },
+            { label: '先作准备', actions: [] },
+          ],
+        },
+      ],
+      onTrue: [{ type: 'dialogue', speaker: '杨过', companionId: 'yang_guo', text: '十六年之约已圆，多谢兄弟！' }],
+    },
+  ],
+
+  book_11_event: [
+    {
+      type: 'checkFlag',
+      flag: 'book_11_done',
+      onFalse: [
+        { type: 'dialogue', speaker: '龙岛主', enemyProfile: 'longmu_master', text: '既持赏善罚恶令登岛，便来领教我兄弟二人的《太玄经》！胜者自可取走《侠客行》！' },
+        {
+          type: 'choice',
+          options: [
+            { label: '请二位岛主指教！', actions: [{ type: 'startBattle', battleId: 'book_11_battle' }] },
+            { label: '稍后再来', actions: [] },
+          ],
+        },
+      ],
+      onTrue: [{ type: 'dialogue', speaker: '龙岛主', enemyProfile: 'longmu_master', text: '太玄经后继有人，善哉善哉！' }],
+    },
+  ],
+
+  book_12_event: [
+    {
+      type: 'checkFlag',
+      flag: 'book_12_done',
+      onFalse: [
+        { type: 'dialogue', speaker: '成昆', enemyProfile: 'cheng_kun', text: '六大派与明教斗得两败俱伤，光明顶终归我手！想救明教拿《倚天屠龙记》？休想！' },
+        {
+          type: 'choice',
+          options: [
+            { label: '揭破阴谋，决战光明顶！', actions: [{ type: 'startBattle', battleId: 'book_12_battle' }] },
+            { label: '稍后再战', actions: [] },
+          ],
+        },
+      ],
+      onTrue: [{ type: 'dialogue', speaker: '光明顶', profile: 'stone_statue', text: '倚天屠龙，正义长存。' }],
+    },
+  ],
+
+  book_13_event: [
+    {
+      type: 'checkFlag',
+      flag: 'book_13_done',
+      onFalse: [
+        { type: 'dialogue', speaker: '袁承志', enemyProfile: 'yuan_chengzhi', text: '金蛇郎君遗宝便在此处，少侠可愿与袁某较量一招？胜后《碧血剑》双手奉上！' },
+        {
+          type: 'choice',
+          options: [
+            { label: '请袁兄赐教！', actions: [{ type: 'startBattle', battleId: 'book_13_battle' }] },
+            { label: '改日再来', actions: [] },
+          ],
+        },
+      ],
+      onTrue: [{ type: 'dialogue', speaker: '袁承志', enemyProfile: 'yuan_chengzhi', text: '少侠剑意凌厉，佩服！' }],
+    },
+  ],
+
+  book_14_event: [
+    {
+      type: 'checkFlag',
+      flag: 'book_14_done',
+      onFalse: [
+        { type: 'dialogue', speaker: '萧中慧', enemyProfile: 'yuanyang_guard', text: '鸳鸯刀的秘密乃是「仁者无敌」！少侠接我几招夫妻刀法，便可领走《鸳鸯刀》！' },
+        {
+          type: 'choice',
+          options: [
+            { label: '讨教夫妻刀法！', actions: [{ type: 'startBattle', battleId: 'book_14_battle' }] },
+            { label: '先作整顿', actions: [] },
+          ],
+        },
+      ],
+      onTrue: [{ type: 'dialogue', speaker: '萧中慧', enemyProfile: 'yuanyang_guard', text: '仁者无敌，愿少侠早日功成！' }],
+    },
+  ],
+
+  // === 华山论剑 & 圣堂 ===
+  sacred_hall_event: [
+    {
+      type: 'checkBooks',
+      count: 14,
+      onFalse: [
+        { type: 'dialogue', speaker: '圣堂石碑', profile: 'stone_statue', text: '十四部天书尚未集齐，圣堂之门紧闭。\n请继续游历江湖集齐「飞雪连天射白鹿，笑书神侠倚碧鸳」后再登华山绝顶！' },
+      ],
+      onTrue: [
+        { type: 'dialogue', speaker: '圣堂石碑', profile: 'stone_statue', text: '光芒万丈！十四部天书已齐聚华山圣堂！\n唯有通过「华山论剑」最终考验，方可开启时空之门返回故乡！' },
+        {
+          type: 'choice',
+          options: [
+            { label: '开启华山论剑最终战！', actions: [{ type: 'startBattle', battleId: 'huashan_summit_battle' }] },
+            { label: '再整顿一下队伍', actions: [] },
+          ],
+        },
+      ],
+    },
+  ],
+} satisfies Record<string, EventStep[]>;
+
+export type EventId = keyof typeof EVENTS;

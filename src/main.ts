@@ -1,0 +1,791 @@
+import type {
+  BattleDef,
+  BattleState,
+  ChestDef,
+  Coord,
+  EventStep,
+  Facing,
+  GameState,
+  InteractTarget,
+  ItemDef,
+  SceneDef,
+  SkillDef,
+  StarterStats,
+} from './types.ts';
+import { OVERWORLD_SIZE, WALKABLE_LAND, WALKABLE_WATER, DIRS } from './core/constants.ts';
+import { findPath, manhattan } from './core/iso.ts';
+import {
+  rollStarterStats,
+  createNewGameState,
+  saveGameToSlot,
+  loadGameFromSlot,
+  hasAnySave,
+  getSaveSlotSummaries,
+} from './core/state.ts';
+import { audio } from './core/audio.ts';
+import { OVERWORLD_GRID, LOCATION_MAP, getLocationAt } from './data/overworld.ts';
+import { SCENES } from './data/scenes.ts';
+import { BATTLES, EVENTS } from './data/events.ts';
+import { ITEMS } from './data/items.ts';
+import { SKILLS } from './data/skills.ts';
+import { addItemToInventory, changeMorality } from './systems/progression.ts';
+import {
+  createBattleState,
+  getActiveUnit,
+  getUnitAt,
+  moveUnit,
+  executeSkill,
+  executeBattleItem,
+  executeRest,
+  runAiTurn,
+  advanceTurn,
+} from './systems/battle.ts';
+import { EventRunner } from './systems/quest.ts';
+import { EffectsManager } from './render/effects.ts';
+import { GameRenderer } from './render/renderer.ts';
+import { updateHud, showToast } from './ui/hud.ts';
+import { DialogueUI } from './ui/dialogue.ts';
+import { MenuUI, renderCharacterCreateStats } from './ui/menus.ts';
+import { BattleUI, showBattleResultModal } from './ui/battleUI.ts';
+import { byId } from './ui/dom.ts';
+
+const BATTLES_RECORD: Record<string, BattleDef> = BATTLES;
+const EVENTS_RECORD: Record<string, EventStep[]> = EVENTS;
+const ITEMS_RECORD: Record<string, ItemDef> = ITEMS;
+const SKILLS_RECORD: Record<string, SkillDef> = SKILLS;
+
+// === App State ===
+let gameState: GameState | null = null;
+let battle: BattleState | null = null;
+let starterStats: StarterStats = rollStarterStats();
+let hoverTile: Coord | null = null;
+let walkPath: Coord[] = [];
+let walkTimer = 0;
+let pendingInteract: InteractTarget | null = null;
+let lastFrameTime = performance.now();
+let aiTimer: ReturnType<typeof setTimeout> | null = null;
+
+// === DOM Refs ===
+const canvas = byId<HTMLCanvasElement>('game-canvas');
+const minimapCanvas = byId<HTMLCanvasElement>('minimap-canvas');
+const titleScreen = byId('title-screen');
+const charCreateScreen = byId('char-create-screen');
+const hudLayer = byId('hud-layer');
+const guideScreen = byId('guide-screen');
+const endingScreen = byId('ending-screen');
+
+const effects = new EffectsManager();
+const renderer = new GameRenderer(canvas, minimapCanvas, effects);
+const dialogueUI = new DialogueUI();
+
+const eventRunner = new EventRunner({
+  showDialogue: (opts) => dialogueUI.show(opts),
+  hideDialogue: () => dialogueUI.hide(),
+  showToast: (text, variant) => showToast(text, variant),
+  startBattle: (battleId) => beginBattle(battleId),
+  openEnding: () => showEnding(),
+  onStateChange: () => refreshHud(),
+  playSfx: (name) => audio.sfx(name),
+});
+
+const menuUI = new MenuUI({
+  getState: () => gameState,
+  setState: (loaded) => {
+    gameState = loaded;
+    battle = null;
+    walkPath = [];
+    battleUI.hide();
+    titleScreen.classList.add('hidden');
+    hudLayer.classList.remove('hidden');
+    snapCameraToPlayer();
+    refreshHud();
+    audio.playBgm(gameState.mode === 'overworld' ? 'overworld' : 'scene');
+  },
+  fastTravel: (locId) => fastTravelTo(locId),
+  showToast: (text, variant) => showToast(text, variant),
+  onRefresh: () => refreshHud(),
+  playSfx: (name) => audio.sfx(name),
+});
+
+const battleUI = new BattleUI({
+  onPhaseSelect: (phase) => {
+    if (!battle) return;
+    battle.phase = phase;
+    battle.selectedSkillId = null;
+    battle.selectedItemId = null;
+    battleUI.render(battle);
+  },
+  onSkillPick: (skillId) => {
+    if (!battle) return;
+    battle.selectedSkillId = skillId;
+    battle.phase = 'skill_target';
+    battleUI.render(battle);
+  },
+  onItemPick: (itemId) => {
+    if (!battle) return;
+    const item = ITEMS_RECORD[itemId];
+    if (item && item.type === 'consumable') {
+      const active = getActiveUnit(battle);
+      if (!active) return;
+      executeBattleItem(battle, active, itemId, active.x, active.y);
+      flushBattleVfx();
+      audio.sfx('heal');
+      endActiveBattleTurn();
+      return;
+    }
+    battle.selectedItemId = itemId;
+    battle.phase = 'item_target';
+    battleUI.render(battle);
+  },
+  onRest: () => {
+    if (!battle) return;
+    const active = getActiveUnit(battle);
+    if (!active) return;
+    executeRest(battle, active);
+    flushBattleVfx();
+    audio.sfx('heal');
+    endActiveBattleTurn();
+  },
+  onToggleAuto: () => {
+    if (!battle) return;
+    battle.autoBattle = !battle.autoBattle;
+    battleUI.render(battle);
+    if (battle.autoBattle) maybeScheduleAiTurn();
+  },
+  onRetreat: () => {
+    if (!battle || !gameState) return;
+    if (aiTimer) clearTimeout(aiTimer);
+    battle = null;
+    battleUI.hide();
+    hudLayer.classList.remove('hidden');
+    snapCameraToPlayer();
+    refreshHud();
+    audio.playBgm(gameState.mode === 'overworld' ? 'overworld' : 'scene');
+    showToast('已撤出战斗。');
+  },
+  onRequestRender: () => {
+    if (battle) battleUI.render(battle);
+  },
+});
+
+function currentScene(): SceneDef | null {
+  if (!gameState || gameState.mode !== 'scene') return null;
+  return SCENES[gameState.sceneId] || SCENES.xiaoxiami_home;
+}
+
+function snapCameraToPlayer(): void {
+  if (battle) {
+    renderer.snapCamera(7.5, 7.5);
+  } else if (gameState) {
+    const p = gameState.mode === 'overworld' ? gameState.overworldPos : gameState.scenePos;
+    renderer.snapCamera(p.x, p.y);
+  }
+}
+
+function isTileWalkableForPlayer(x: number, y: number): boolean {
+  if (!gameState) return false;
+  if (gameState.mode === 'overworld') {
+    if (x < 0 || y < 0 || x >= OVERWORLD_SIZE || y >= OVERWORLD_SIZE) return false;
+    const t = OVERWORLD_GRID[y][x];
+    if (WALKABLE_LAND.has(t)) return true;
+    if (gameState.hasBoat && WALKABLE_WATER.has(t)) return true;
+    return false;
+  }
+  const sc = currentScene();
+  if (!sc || x < 0 || y < 0 || x >= sc.width || y >= sc.height) return false;
+  const t = sc.grid[y][x];
+  if (!WALKABLE_LAND.has(t)) return false;
+  if ((sc.chests || []).some((c) => c.x === x && c.y === y)) return false;
+  if (
+    (sc.npcs || []).some(
+      (n) => n.x === x && n.y === y && !(n.companionId && gameState!.party.some((m) => m.id === n.companionId))
+    )
+  ) {
+    return false;
+  }
+  return true;
+}
+
+function getNearbyInteractable(): InteractTarget | null {
+  if (!gameState || battle) return null;
+  if (gameState.mode === 'overworld') {
+    const loc = getLocationAt(gameState.overworldPos.x, gameState.overworldPos.y);
+    if (loc) return { kind: 'landmark', loc, label: `按空格进入「${loc.name}」` };
+    return null;
+  }
+  const sc = currentScene();
+  if (!sc) return null;
+  const p = gameState.scenePos;
+  if (sc.exit && manhattan(p, sc.exit) === 0) {
+    return { kind: 'exit', label: '离开前往江湖舆图' };
+  }
+  for (const npc of sc.npcs || []) {
+    if (npc.companionId && gameState.party.some((m) => m.id === npc.companionId)) continue;
+    if (manhattan(p, npc) <= 1) {
+      return { kind: 'npc', npc, label: `按空格与「${npc.name}」交谈` };
+    }
+  }
+  for (const ch of sc.chests || []) {
+    if (manhattan(p, ch) <= 1 && !gameState.openedChests.includes(ch.id)) {
+      return { kind: 'chest', chest: ch, label: `按空格开启「${ch.label || '宝箱'}」` };
+    }
+  }
+  return null;
+}
+
+function refreshHud(): void {
+  if (!gameState || battle) return;
+  const near = getNearbyInteractable();
+  updateHud(gameState, near?.label || '', (memberId) => {
+    menuUI.open('party', memberId);
+  });
+}
+
+function enterScene(locId: string): void {
+  if (!gameState) return;
+  const loc = LOCATION_MAP[locId];
+  const sc = loc ? SCENES[loc.sceneId] : SCENES[locId];
+  if (!sc) return;
+  gameState.mode = 'scene';
+  gameState.sceneId = sc.id;
+  gameState.scenePos = { x: sc.spawn.x, y: sc.spawn.y };
+  if (loc) {
+    gameState.overworldPos = { x: loc.x, y: loc.y };
+    if (!gameState.discoveredLocations.includes(loc.id)) {
+      gameState.discoveredLocations.push(loc.id);
+    }
+  }
+  walkPath = [];
+  snapCameraToPlayer();
+  refreshHud();
+  audio.playBgm('scene');
+  saveGameToSlot(0, gameState);
+  showToast(`进入「${sc.name}」`);
+}
+
+function exitToOverworld(): void {
+  if (!gameState) return;
+  gameState.mode = 'overworld';
+  const ox = gameState.overworldPos.x;
+  const oy = gameState.overworldPos.y;
+  if (oy + 1 < OVERWORLD_SIZE && WALKABLE_LAND.has(OVERWORLD_GRID[oy + 1][ox])) {
+    gameState.overworldPos = { x: ox, y: oy + 1 };
+  }
+  walkPath = [];
+  snapCameraToPlayer();
+  refreshHud();
+  audio.playBgm('overworld');
+  saveGameToSlot(0, gameState);
+}
+
+function fastTravelTo(locId: string): void {
+  if (!gameState) return;
+  const loc = LOCATION_MAP[locId];
+  if (!loc) return;
+  if (loc.requiresBoat && !gameState.hasBoat) {
+    showToast('需先前往「南贤居」领取船契方可渡海！');
+    return;
+  }
+  enterScene(locId);
+}
+
+function openChest(chest: ChestDef): void {
+  if (!gameState || gameState.openedChests.includes(chest.id)) return;
+  gameState.openedChests.push(chest.id);
+  const parts: string[] = [];
+  if (chest.silver) {
+    gameState.silver += chest.silver;
+    parts.push(`银两 +${chest.silver}`);
+  }
+  for (const it of chest.items || []) {
+    addItemToInventory(gameState, it.id, it.qty || 1);
+    parts.push(`${ITEMS_RECORD[it.id]?.name || it.id}×${it.qty || 1}`);
+  }
+  if (chest.moralityDelta) {
+    changeMorality(gameState, chest.moralityDelta);
+    parts.push(`道德 ${chest.moralityDelta > 0 ? '+' : ''}${chest.moralityDelta}`);
+  }
+  audio.sfx('chest');
+  showToast(`开启${chest.label || '宝箱'}：${parts.join('、') || '空空如也'}`);
+  refreshHud();
+  saveGameToSlot(0, gameState);
+}
+
+function interact(target: InteractTarget | null = null): void {
+  if (!gameState || battle || dialogueUI.active || menuUI.isOpen()) return;
+  const item = target || getNearbyInteractable();
+  if (!item) return;
+
+  if (item.kind === 'landmark') {
+    enterScene(item.loc.id);
+  } else if (item.kind === 'exit') {
+    exitToOverworld();
+  } else if (item.kind === 'chest') {
+    openChest(item.chest);
+  } else if (item.kind === 'npc') {
+    const script = EVENTS_RECORD[item.npc.eventId];
+    if (script) {
+      eventRunner.run(script, gameState);
+    } else {
+      showToast(`${item.npc.name}微笑点头。`);
+    }
+  }
+}
+
+function tryStep(dx: number, dy: number, facingName: Facing): boolean {
+  if (!gameState || battle || dialogueUI.active || menuUI.isOpen()) return false;
+  gameState.facing = facingName;
+  const pos = gameState.mode === 'overworld' ? gameState.overworldPos : gameState.scenePos;
+  const nx = pos.x + dx;
+  const ny = pos.y + dy;
+  if (!isTileWalkableForPlayer(nx, ny)) return false;
+
+  pos.x = nx;
+  pos.y = ny;
+  audio.sfx('step');
+
+  if (gameState.mode === 'scene') {
+    const sc = currentScene();
+    if (sc?.exit && nx === sc.exit.x && ny === sc.exit.y) {
+      exitToOverworld();
+      return true;
+    }
+  } else {
+    const loc = getLocationAt(nx, ny);
+    if (loc && !gameState.discoveredLocations.includes(loc.id)) {
+      gameState.discoveredLocations.push(loc.id);
+      showToast(`发现新地点：「${loc.name}」`);
+    }
+  }
+  refreshHud();
+  return true;
+}
+
+// === Battle Orchestration ===
+function flushBattleVfx(): void {
+  if (!battle) return;
+  while (battle.vfxQueue.length > 0) {
+    const v = battle.vfxQueue.shift()!;
+    const pt = renderer.tileToCanvasPoint(v.x, v.y);
+    const worldX = pt.x - renderer.width / 2 + renderer.camX;
+    const worldY = pt.y - renderer.height / 2 + renderer.camY;
+    effects.add(v, worldX, worldY);
+  }
+}
+
+function beginBattle(battleId: string): void {
+  const def = BATTLES_RECORD[battleId];
+  if (!def || !gameState) return;
+  walkPath = [];
+  battle = createBattleState(gameState, def);
+  hudLayer.classList.add('hidden');
+  battleUI.show();
+  snapCameraToPlayer();
+  battleUI.render(battle);
+  audio.playBgm('battle');
+  maybeScheduleAiTurn();
+}
+
+function endActiveBattleTurn(): void {
+  if (!battle || !gameState) return;
+  const stateCode = advanceTurn(battle, false);
+  flushBattleVfx();
+  if ((stateCode === 'victory' || stateCode === 'defeat') && battle.result) {
+    audio.playBgm(stateCode === 'victory' ? 'victory' : 'scene');
+    saveGameToSlot(0, gameState);
+    showBattleResultModal(battle.result, (res) => {
+      if (!gameState) return;
+      battle = null;
+      battleUI.hide();
+      hudLayer.classList.remove('hidden');
+      snapCameraToPlayer();
+      refreshHud();
+      audio.playBgm(gameState.mode === 'overworld' ? 'overworld' : 'scene');
+      if (res.openEndingAfter) {
+        showEnding();
+      }
+    });
+    return;
+  }
+  battleUI.render(battle);
+  maybeScheduleAiTurn();
+}
+
+function maybeScheduleAiTurn(): void {
+  if (aiTimer) clearTimeout(aiTimer);
+  if (!battle) return;
+  const active = getActiveUnit(battle);
+  if (!active) return;
+  if (active.team === 'enemy' || battle.autoBattle) {
+    aiTimer = setTimeout(() => {
+      if (!battle) return;
+      runAiTurn(battle);
+      flushBattleVfx();
+      audio.sfx('palm');
+      endActiveBattleTurn();
+    }, 520);
+  }
+}
+
+function handleBattleClick(tile: Coord): void {
+  if (!battle) return;
+  const active = getActiveUnit(battle);
+  if (!active || active.team !== 'ally' || battle.autoBattle) return;
+
+  if (battle.phase === 'move') {
+    const clickedUnit = getUnitAt(battle, tile.x, tile.y);
+    if (clickedUnit && clickedUnit.team === 'enemy') {
+      const quickSkill = (active.skills || []).find((s) => {
+        const sd = SKILLS_RECORD[s.id];
+        return sd && !sd.passive && sd.category !== 'medical' && active.mp >= sd.mpCost;
+      });
+      if (quickSkill && manhattan(active, clickedUnit) <= (SKILLS_RECORD[quickSkill.id].range || 1)) {
+        executeSkill(battle, active, quickSkill.id, clickedUnit.x, clickedUnit.y);
+        flushBattleVfx();
+        audio.sfx(SKILLS_RECORD[quickSkill.id].vfxType === 'slash' ? 'slash' : 'palm');
+        endActiveBattleTurn();
+        return;
+      }
+    }
+    const res = moveUnit(battle, active, tile.x, tile.y);
+    if (res.ok) {
+      audio.sfx('step');
+      battle.phase = 'skill_target';
+      const fallback = (active.skills || []).find((s) => {
+        const sd = SKILLS_RECORD[s.id];
+        return sd && !sd.passive && active.mp >= sd.mpCost;
+      });
+      battle.selectedSkillId = fallback ? fallback.id : null;
+      if (!fallback) battle.phase = 'move';
+      battleUI.render(battle);
+    }
+    return;
+  }
+
+  if (battle.phase === 'skill_target' && battle.selectedSkillId) {
+    const res = executeSkill(battle, active, battle.selectedSkillId, tile.x, tile.y);
+    if (res.ok) {
+      const vfxType = SKILLS_RECORD[battle.selectedSkillId]?.vfxType;
+      audio.sfx(
+        vfxType === 'slash'
+          ? 'slash'
+          : vfxType === 'heal'
+            ? 'heal'
+            : vfxType === 'poison'
+              ? 'poison'
+              : vfxType === 'fire' || vfxType === 'dragon'
+                ? 'fire'
+                : 'palm'
+      );
+      flushBattleVfx();
+      endActiveBattleTurn();
+    } else {
+      showToast(res.reason || '无法施展');
+    }
+    return;
+  }
+
+  if (battle.phase === 'item_target' && battle.selectedItemId) {
+    const res = executeBattleItem(battle, active, battle.selectedItemId, tile.x, tile.y);
+    if (res.ok) {
+      audio.sfx('fire');
+      flushBattleVfx();
+      endActiveBattleTurn();
+    } else {
+      showToast(res.reason || '无法使用');
+    }
+  }
+}
+
+function showEnding(): void {
+  if (!gameState) return;
+  gameState.endingReached = true;
+  const hero = gameState.party[0];
+  const moralLabel = gameState.morality >= 70 ? '一代正道大侠' : gameState.morality <= 30 ? '纵横邪道枭雄' : '逍遥自在浪子';
+  byId('ending-summary').innerHTML = `
+    <p>少侠 <strong>${gameState.playerName}</strong> 历经千难万险，集齐十四部天书并在华山论剑力压群雄！</p>
+    <p style="margin-top:8px">江湖称号：<strong>${moralLabel}</strong>（道德 ${gameState.morality}）</p>
+    <p>最终等级：<strong>Lv.${hero.level}</strong> ｜ 同伴人数：<strong>${gameState.party.length}</strong> ｜ 结余银两：<strong>${gameState.silver} 两</strong></p>
+    <p style="margin-top:10px;color:var(--gold-bright)">飞雪连天射白鹿，笑书神侠倚碧鸳。时空之门开启，而你的江湖传说将永载武林史册！</p>
+  `;
+  endingScreen.classList.remove('hidden');
+  audio.playBgm('victory');
+}
+
+// === Input Bindings ===
+canvas.addEventListener('mousemove', (e) => {
+  hoverTile = renderer.screenPointToTile(e.clientX, e.clientY);
+  if (battle) {
+    const hu = getUnitAt(battle, hoverTile.x, hoverTile.y);
+    battleUI.render(battle, hu);
+  }
+});
+
+canvas.addEventListener('click', (e) => {
+  audio.unlock();
+  if (!gameState || dialogueUI.active || menuUI.isOpen()) return;
+  const tile = renderer.screenPointToTile(e.clientX, e.clientY);
+  if (battle) {
+    handleBattleClick(tile);
+    return;
+  }
+
+  pendingInteract = null;
+  if (gameState.mode === 'overworld') {
+    if (tile.x < 0 || tile.y < 0 || tile.x >= OVERWORLD_SIZE || tile.y >= OVERWORLD_SIZE) return;
+    const loc = getLocationAt(tile.x, tile.y);
+    if (loc && manhattan(gameState.overworldPos, tile) === 0) {
+      enterScene(loc.id);
+      return;
+    }
+    walkPath = findPath(OVERWORLD_SIZE, OVERWORLD_SIZE, gameState.overworldPos, tile, isTileWalkableForPlayer, 80);
+    if (loc) pendingInteract = { kind: 'landmark', loc };
+    return;
+  }
+
+  const sc = currentScene();
+  if (!sc || tile.x < 0 || tile.y < 0 || tile.x >= sc.width || tile.y >= sc.height) return;
+
+  const npc = (sc.npcs || []).find(
+    (n) => n.x === tile.x && n.y === tile.y && !(n.companionId && gameState!.party.some((m) => m.id === n.companionId))
+  );
+  if (npc) {
+    if (manhattan(gameState.scenePos, npc) <= 1) {
+      interact({ kind: 'npc', npc });
+      return;
+    }
+    const adj = DIRS.map((d) => ({ x: npc.x + d.dx, y: npc.y + d.dy })).find((p) => isTileWalkableForPlayer(p.x, p.y));
+    if (adj) {
+      walkPath = findPath(sc.width, sc.height, gameState.scenePos, adj, isTileWalkableForPlayer, 40);
+      pendingInteract = { kind: 'npc', npc };
+    }
+    return;
+  }
+
+  const ch = (sc.chests || []).find((c) => c.x === tile.x && c.y === tile.y && !gameState!.openedChests.includes(c.id));
+  if (ch) {
+    if (manhattan(gameState.scenePos, ch) <= 1) {
+      openChest(ch);
+      return;
+    }
+    const adj = DIRS.map((d) => ({ x: ch.x + d.dx, y: ch.y + d.dy })).find((p) => isTileWalkableForPlayer(p.x, p.y));
+    if (adj) {
+      walkPath = findPath(sc.width, sc.height, gameState.scenePos, adj, isTileWalkableForPlayer, 40);
+      pendingInteract = { kind: 'chest', chest: ch };
+    }
+    return;
+  }
+
+  walkPath = findPath(sc.width, sc.height, gameState.scenePos, tile, isTileWalkableForPlayer, 40);
+});
+
+window.addEventListener('keydown', (e) => {
+  const tag = (e.target as HTMLElement | null)?.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+  audio.unlock();
+
+  if (dialogueUI.active) {
+    if (e.key === ' ' || e.key === 'Enter') {
+      e.preventDefault();
+      dialogueUI.advance();
+    }
+    return;
+  }
+
+  if (e.key === 'Escape') {
+    if (!guideScreen.classList.contains('hidden')) {
+      guideScreen.classList.add('hidden');
+      return;
+    }
+    if (menuUI.isOpen()) {
+      menuUI.close();
+      return;
+    }
+    if (gameState && !battle) {
+      menuUI.open('party');
+    }
+    return;
+  }
+
+  if (!gameState || battle) return;
+
+  const k = e.key.toLowerCase();
+  if (k === 'c') {
+    if (menuUI.isOpen()) menuUI.close();
+    else menuUI.open('party');
+    return;
+  }
+  if (k === 'i') {
+    menuUI.open('inventory');
+    return;
+  }
+  if (k === 'j') {
+    menuUI.open('books');
+    return;
+  }
+  if (k === 'm') {
+    menuUI.open('map');
+    return;
+  }
+  if (k === 'b') {
+    toggleAudio();
+    return;
+  }
+
+  if (menuUI.isOpen()) return;
+
+  if (k === ' ' || k === 'enter') {
+    e.preventDefault();
+    interact();
+    return;
+  }
+
+  if (k === 'w' || k === 'arrowup') {
+    walkPath = [];
+    tryStep(0, -1, 'n');
+  } else if (k === 's' || k === 'arrowdown') {
+    walkPath = [];
+    tryStep(0, 1, 's');
+  } else if (k === 'a' || k === 'arrowleft') {
+    walkPath = [];
+    tryStep(-1, 0, 'w');
+  } else if (k === 'd' || k === 'arrowright') {
+    walkPath = [];
+    tryStep(1, 0, 'e');
+  }
+});
+
+// === Buttons Wiring ===
+function toggleAudio(): void {
+  const muted = audio.toggleMute();
+  byId('hud-btn-audio').textContent = muted ? '音关' : '音开';
+}
+
+byId('btn-new-game').addEventListener('click', () => {
+  audio.unlock();
+  audio.sfx('click');
+  starterStats = rollStarterStats();
+  renderCharacterCreateStats(starterStats);
+  titleScreen.classList.add('hidden');
+  charCreateScreen.classList.remove('hidden');
+});
+
+byId('btn-reroll').addEventListener('click', () => {
+  audio.sfx('click');
+  starterStats = rollStarterStats();
+  renderCharacterCreateStats(starterStats);
+});
+
+byId('btn-back-title').addEventListener('click', () => {
+  charCreateScreen.classList.add('hidden');
+  titleScreen.classList.remove('hidden');
+});
+
+byId('btn-start-journey').addEventListener('click', () => {
+  audio.unlock();
+  audio.sfx('book');
+  const name = byId<HTMLInputElement>('player-name-input').value.trim() || '小虾米';
+  gameState = createNewGameState(name, starterStats);
+  saveGameToSlot(0, gameState);
+  charCreateScreen.classList.add('hidden');
+  hudLayer.classList.remove('hidden');
+  snapCameraToPlayer();
+  refreshHud();
+  audio.playBgm('scene');
+  showToast('欢迎踏入江湖！先打开右方旧木箱，再往南出门拜访南贤。');
+});
+
+byId('btn-continue').addEventListener('click', () => {
+  audio.unlock();
+  const summaries = getSaveSlotSummaries()
+    .filter((s): s is Extract<typeof s, { empty: false }> => !s.empty)
+    .sort((a, b) => b.updatedAt - a.updatedAt);
+  if (summaries.length === 0) {
+    showToast('尚无存档，请先点击「初入江湖」。');
+    return;
+  }
+  const loaded = loadGameFromSlot(summaries[0].slot);
+  if (loaded) {
+    gameState = loaded;
+    titleScreen.classList.add('hidden');
+    hudLayer.classList.remove('hidden');
+    snapCameraToPlayer();
+    refreshHud();
+    audio.playBgm(gameState.mode === 'overworld' ? 'overworld' : 'scene');
+    showToast(`继续存档：${gameState.playerName}`);
+  }
+});
+
+byId('btn-guide').addEventListener('click', () => guideScreen.classList.remove('hidden'));
+byId('btn-close-guide').addEventListener('click', () => guideScreen.classList.add('hidden'));
+
+byId('hud-btn-menu').addEventListener('click', () => menuUI.open('party'));
+byId('hud-btn-books').addEventListener('click', () => menuUI.open('books'));
+byId('hud-btn-map').addEventListener('click', () => menuUI.open('map'));
+byId('hud-btn-audio').addEventListener('click', () => toggleAudio());
+byId('minimap-wrap').addEventListener('click', () => menuUI.open('map'));
+byId('hud-interact-hint').addEventListener('click', () => interact());
+
+byId('btn-ending-continue').addEventListener('click', () => {
+  endingScreen.classList.add('hidden');
+  audio.playBgm('scene');
+});
+byId('btn-ending-new').addEventListener('click', () => {
+  endingScreen.classList.add('hidden');
+  hudLayer.classList.add('hidden');
+  gameState = null;
+  battle = null;
+  titleScreen.classList.remove('hidden');
+  audio.playBgm('title');
+});
+
+window.addEventListener('resize', () => renderer.resize());
+
+// === Main Loop ===
+function tick(now: number): void {
+  const dt = Math.min(50, now - lastFrameTime);
+  lastFrameTime = now;
+
+  if (gameState && !battle && !dialogueUI.active && !menuUI.isOpen() && walkPath.length > 0) {
+    walkTimer += dt;
+    if (walkTimer >= 120) {
+      walkTimer = 0;
+      const next = walkPath.shift()!;
+      const pos = gameState.mode === 'overworld' ? gameState.overworldPos : gameState.scenePos;
+      const dx = next.x - pos.x;
+      const dy = next.y - pos.y;
+      const facing: Facing = Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? 'e' : 'w') : dy > 0 ? 's' : 'n';
+      tryStep(dx, dy, facing);
+      if (walkPath.length === 0 && pendingInteract) {
+        const tgt = pendingInteract;
+        pendingInteract = null;
+        if (tgt.kind !== 'landmark' || manhattan(gameState.overworldPos, tgt.loc) === 0) {
+          interact(tgt);
+        }
+      }
+    }
+  }
+
+  if (battle) {
+    for (const u of battle.units) {
+      if (u.lunge > 0) u.lunge = Math.max(0, u.lunge - dt * 0.006);
+    }
+    const active = getActiveUnit(battle);
+    if (active) renderer.updateCamera(active.x, active.y, dt * 0.7);
+  } else if (gameState) {
+    const p = gameState.mode === 'overworld' ? gameState.overworldPos : gameState.scenePos;
+    renderer.updateCamera(p.x, p.y, dt);
+  } else {
+    renderer.updateCamera(40 + Math.sin(now * 0.0002) * 3, 40 + Math.cos(now * 0.00018) * 3, dt);
+  }
+
+  effects.update(dt);
+  renderer.render(gameState, currentScene(), battle, hoverTile, now, walkPath.length > 0);
+  requestAnimationFrame(tick);
+}
+
+// Initial Setup
+byId<HTMLButtonElement>('btn-continue').disabled = !hasAnySave();
+audio.playBgm('title');
+renderer.snapCamera(40, 40);
+requestAnimationFrame(tick);

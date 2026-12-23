@@ -1,0 +1,603 @@
+export type TileId = number;
+export type Grid = Uint8Array[];
+
+export type SkillCategory = 'fist' | 'sword' | 'blade' | 'special' | 'medical' | 'poison';
+export type Alignment = 'neutral' | 'yin' | 'yang';
+export type AoePattern = 'single' | 'line' | 'cross' | 'diamond' | 'self_aoe';
+export type VfxType = 'palm' | 'taiji' | 'dragon' | 'fire' | 'ice' | 'poison' | 'slash' | 'heal';
+export type Facing = 'n' | 's' | 'e' | 'w';
+
+export type Coord = {
+  x: number;
+  y: number;
+};
+
+export type DirDef = {
+  name: Facing;
+  dx: number;
+  dy: number;
+};
+
+export type StatKey =
+  | 'level'
+  | 'exp'
+  | 'hp'
+  | 'maxHp'
+  | 'mp'
+  | 'maxMp'
+  | 'stamina'
+  | 'maxStamina'
+  | 'atk'
+  | 'def'
+  | 'spd'
+  | 'aptitude'
+  | 'medical'
+  | 'poison'
+  | 'detox'
+  | 'fist'
+  | 'sword'
+  | 'blade'
+  | 'special';
+
+export type StarterStats = Record<StatKey, number>;
+
+export type SpriteSpec = {
+  robe: string;
+  trim: string;
+  hair: string;
+  skin: string;
+  weapon: 'none' | 'sword' | 'blade' | 'staff';
+};
+
+export type PortraitSpec = {
+  robe: string;
+  accent: string;
+  hair: string;
+  style: 'youth' | 'hero' | 'scholar' | 'rogue' | 'lady' | 'maiden' | 'monk' | 'elder';
+  gender: 'm' | 'f';
+};
+
+export type SkillDef = {
+  id: string;
+  name: string;
+  category: SkillCategory;
+  alignment: Alignment;
+  mpCost: number;
+  staminaCost: number;
+  pattern: AoePattern;
+  range: number;
+  radius: number;
+  basePower: number;
+  maxPower: number;
+  lv10Power?: number;
+  poisonPower?: number;
+  healPower?: number;
+  maxHealPower?: number;
+  mpDrain?: number;
+  curePoison?: boolean;
+  passive?: boolean;
+  vfxType: VfxType;
+  description: string;
+};
+
+export type BookMeta = {
+  id: string;
+  char: string;
+  name: string;
+  locationId: string;
+  hint: string;
+};
+
+export type ConsumableItem = {
+  id: string;
+  name: string;
+  type: 'consumable';
+  price: number;
+  hpRestore?: number;
+  mpRestore?: number;
+  staminaRestore?: number;
+  curePoison?: boolean;
+  description: string;
+};
+
+export type ThrowingItem = {
+  id: string;
+  name: string;
+  type: 'throwing';
+  price: number;
+  damage: number;
+  range: number;
+  radius?: number;
+  poisonPower?: number;
+  description: string;
+};
+
+export type WeaponItem = {
+  id: string;
+  name: string;
+  type: 'weapon';
+  price: number;
+  atkBonus?: number;
+  defBonus?: number;
+  spdBonus?: number;
+  description: string;
+};
+
+export type ArmorItem = {
+  id: string;
+  name: string;
+  type: 'armor';
+  price: number;
+  atkBonus?: number;
+  defBonus?: number;
+  spdBonus?: number;
+  description: string;
+};
+
+export type ManualItem = {
+  id: string;
+  name: string;
+  type: 'manual';
+  skillId: string;
+  expPerBattle: number;
+  statGrowth: Partial<Record<StatKey, number>>;
+  minAptitude?: number;
+  maxAptitude?: number;
+  description: string;
+};
+
+export type KeyItem = {
+  id: string;
+  name: string;
+  type: 'key';
+  price: number;
+  description: string;
+};
+
+export type BookItem = {
+  id: string;
+  name: string;
+  type: 'book';
+  bookId: string;
+  description: string;
+};
+
+export type ItemDef =
+  | ConsumableItem
+  | ThrowingItem
+  | WeaponItem
+  | ArmorItem
+  | ManualItem
+  | KeyItem
+  | BookItem;
+
+export type SkillEntry = {
+  id: string;
+  level: number;
+  exp: number;
+};
+
+export type SkillSeed = string | { id: string; level?: number; exp?: number };
+
+export type CharacterTemplate = {
+  id: string;
+  name: string;
+  title?: string;
+  isHero?: boolean;
+  alignment?: Alignment;
+  passiveAura?: string | null;
+  level?: number;
+  maxHp?: number;
+  maxMp?: number;
+  atk?: number;
+  def?: number;
+  spd?: number;
+  aptitude?: number;
+  medical?: number;
+  poison?: number;
+  detox?: number;
+  fist?: number;
+  sword?: number;
+  blade?: number;
+  special?: number;
+  equippedWeapon?: string | null;
+  equippedArmor?: string | null;
+  equippedManual?: string | null;
+  skills?: SkillSeed[];
+  sprite?: SpriteSpec;
+  portrait?: PortraitSpec;
+};
+
+export type NpcProfile = {
+  name: string;
+  title: string;
+  sprite: SpriteSpec;
+  portrait: PortraitSpec;
+};
+
+export type CharacterInstance = {
+  id: string;
+  name: string;
+  title: string;
+  isHero: boolean;
+  alignment: Alignment;
+  passiveAura: string | null;
+  sprite: SpriteSpec;
+  portrait: PortraitSpec;
+  level: number;
+  exp: number;
+  hp: number;
+  maxHp: number;
+  mp: number;
+  maxMp: number;
+  stamina: number;
+  maxStamina: number;
+  atk: number;
+  def: number;
+  spd: number;
+  aptitude: number;
+  medical: number;
+  poison: number;
+  detox: number;
+  fist: number;
+  sword: number;
+  blade: number;
+  special: number;
+  poisonLevel: number;
+  equippedWeapon: string | null;
+  equippedArmor: string | null;
+  equippedManual: string | null;
+  manualExp: number;
+  manualLevel: number;
+  skills: SkillEntry[];
+};
+
+export type InventoryEntry = {
+  id: string;
+  qty: number;
+};
+
+export type GameState = {
+  version: number;
+  playerName: string;
+  createdAt: number;
+  updatedAt: number;
+  playtimeSec: number;
+  mode: 'overworld' | 'scene';
+  sceneId: string;
+  scenePos: Coord;
+  overworldPos: Coord;
+  facing: Facing;
+  morality: number;
+  silver: number;
+  hasBoat: boolean;
+  collectedBooks: string[];
+  discoveredLocations: string[];
+  openedChests: string[];
+  flags: Record<string, boolean>;
+  dismissedMembers: string[];
+  party: CharacterInstance[];
+  roster: Record<string, CharacterInstance>;
+  inventory: InventoryEntry[];
+  endingReached: boolean;
+  activeEndingStats: Record<string, unknown> | null;
+};
+
+export type SaveSlotSummary =
+  | { slot: number; empty: true; label: string }
+  | {
+      slot: number;
+      empty: false;
+      label: string;
+      playerName: string;
+      books: number;
+      morality: number;
+      silver: number;
+      sceneId: string;
+      mode: 'overworld' | 'scene';
+      level: number;
+      updatedAt: number;
+    };
+
+export type LocationDef = {
+  id: string;
+  name: string;
+  region: string;
+  x: number;
+  y: number;
+  sceneId: string;
+  roofColor: string;
+  icon: string;
+  requiresBoat?: boolean;
+  bookId?: string;
+};
+
+export type ChestDef = {
+  id: string;
+  x: number;
+  y: number;
+  silver: number;
+  items: InventoryEntry[];
+  moralityDelta: number;
+  label: string;
+};
+
+export type NpcDef = {
+  id: string;
+  name: string;
+  x: number;
+  y: number;
+  eventId: string;
+  profile?: string;
+  companionId?: string;
+  enemyProfile?: string;
+};
+
+export type SceneDef = {
+  id: string;
+  name: string;
+  width: number;
+  height: number;
+  spawn: Coord;
+  exit: Coord;
+  grid: Grid;
+  chests: ChestDef[];
+  npcs: NpcDef[];
+};
+
+export type BattleArena = 'plains' | 'inn' | 'temple' | 'snow' | 'desert' | 'island' | 'cliff' | 'summit';
+
+export type BattleDef = {
+  id: string;
+  name: string;
+  arena: BattleArena;
+  enemies: string[];
+  silverReward: number;
+  expReward: number;
+  drops?: InventoryEntry[];
+  onVictoryFlags?: string[];
+  moralityDelta?: number;
+  openEndingAfter?: boolean;
+};
+
+export type EventChoiceOption = {
+  label: string;
+  actions: EventStep[];
+};
+
+export type EventStep =
+  | {
+      type: 'dialogue';
+      speaker?: string;
+      profile?: string;
+      companionId?: string;
+      enemyProfile?: string;
+      text: string;
+    }
+  | {
+      type: 'choice';
+      prompt?: string;
+      options: EventChoiceOption[];
+    }
+  | {
+      type: 'checkFlag';
+      flag: string;
+      onTrue?: EventStep[];
+      onFalse?: EventStep[];
+    }
+  | {
+      type: 'checkBooks';
+      count: number;
+      onTrue?: EventStep[];
+      onFalse?: EventStep[];
+    }
+  | {
+      type: 'checkMorality';
+      op?: 'lt' | 'gte';
+      value: number;
+      onTrue?: EventStep[];
+      onFalse?: EventStep[];
+    }
+  | {
+      type: 'checkItem';
+      itemId: string;
+      qty?: number;
+      onTrue?: EventStep[];
+      onFalse?: EventStep[];
+    }
+  | {
+      type: 'spendSilver';
+      amount: number;
+      onSuccess?: EventStep[];
+      onFail?: EventStep[];
+    }
+  | {
+      type: 'giveItem';
+      itemId: string;
+      qty?: number;
+    }
+  | {
+      type: 'removeItem';
+      itemId: string;
+      qty?: number;
+    }
+  | {
+      type: 'giveBook';
+      bookId: string;
+    }
+  | {
+      type: 'changeMorality';
+      delta: number;
+    }
+  | {
+      type: 'setFlag';
+      flag: string;
+      value?: boolean;
+    }
+  | {
+      type: 'recruit';
+      companionId: string;
+    }
+  | {
+      type: 'healParty';
+    }
+  | {
+      type: 'giveBoat';
+    }
+  | {
+      type: 'unlockLocation';
+      locationId: string;
+    }
+  | {
+      type: 'toast';
+      text: string;
+    }
+  | {
+      type: 'startBattle';
+      battleId: string;
+    }
+  | {
+      type: 'openEnding';
+    };
+
+export type BattleUnit = {
+  uid: string;
+  team: 'ally' | 'enemy';
+  sourceRef: CharacterInstance | null;
+  id: string;
+  name: string;
+  sprite: SpriteSpec;
+  portrait: PortraitSpec;
+  alignment: Alignment;
+  passiveAura: string | null;
+  level: number;
+  hp: number;
+  maxHp: number;
+  mp: number;
+  maxMp: number;
+  stamina: number;
+  maxStamina: number;
+  atk: number;
+  def: number;
+  spd: number;
+  aptitude: number;
+  medical: number;
+  poison: number;
+  detox: number;
+  fist: number;
+  sword: number;
+  blade: number;
+  special: number;
+  equippedWeapon: string | null;
+  equippedArmor: string | null;
+  poisonLevel: number;
+  skills: SkillEntry[];
+  x: number;
+  y: number;
+  facing: Facing;
+  moved: boolean;
+  acted: boolean;
+  lunge: number;
+};
+
+export type BattlePhase = 'move' | 'skill_target' | 'item_target' | 'busy' | 'victory' | 'defeat';
+
+export type VfxEvent = {
+  type: VfxType;
+  x: number;
+  y: number;
+  text?: string;
+  color?: string;
+  shake?: number;
+};
+
+export type BattleResult =
+  | {
+      outcome: 'victory';
+      silver: number;
+      exp: number;
+      rewards: string[];
+      growth: string[];
+      openEndingAfter: boolean;
+    }
+  | {
+      outcome: 'defeat';
+      openEndingAfter?: boolean;
+    };
+
+export type BattleState = {
+  def: BattleDef;
+  gameState: GameState;
+  width: number;
+  height: number;
+  grid: Grid;
+  units: BattleUnit[];
+  round: number;
+  turnQueue: string[];
+  activeUid: string | null;
+  phase: BattlePhase;
+  selectedSkillId: string | null;
+  selectedItemId: string | null;
+  autoBattle: boolean;
+  logs: string[];
+  vfxQueue: VfxEvent[];
+  result: BattleResult | null;
+};
+
+export type BgmTheme = 'title' | 'overworld' | 'scene' | 'battle' | 'victory';
+export type SfxName =
+  | 'click'
+  | 'step'
+  | 'slash'
+  | 'palm'
+  | 'fire'
+  | 'poison'
+  | 'heal'
+  | 'chest'
+  | 'levelup'
+  | 'book';
+
+export type ActionResult = { ok: true; message?: string } | { ok: false; reason: string };
+
+export type ReachableNode = {
+  x: number;
+  y: number;
+  cost: number;
+  prev: Coord | null;
+};
+
+export type EffectiveStats = {
+  atk: number;
+  def: number;
+  spd: number;
+  maxHp: number;
+  maxMp: number;
+  wuxueAura: boolean;
+};
+
+export type DialogueChoice = {
+  label: string;
+  onSelect: () => void;
+};
+
+export type DialogueShowOptions = {
+  speaker: string;
+  role: string;
+  portrait: PortraitSpec;
+  text: string;
+  choices: DialogueChoice[] | null;
+  onAdvance: (() => void) | null;
+};
+
+export type BookJournalEntry = BookMeta & {
+  collected: boolean;
+  locationName: string;
+};
+
+export type MenuTab = 'party' | 'inventory' | 'martial' | 'books' | 'map' | 'save';
+
+export type InteractTarget =
+  | { kind: 'landmark'; loc: LocationDef; label?: string }
+  | { kind: 'exit'; label?: string }
+  | { kind: 'npc'; npc: NpcDef; label?: string }
+  | { kind: 'chest'; chest: ChestDef; label?: string };

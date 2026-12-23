@@ -1,0 +1,265 @@
+import type { BattlePhase, BattleResult, BattleState, BattleUnit, ItemDef, SkillDef } from '../types.ts';
+import { SKILLS, getSkillPowerAtLevel, getSkillHealAtLevel } from '../data/skills.ts';
+import { ITEMS } from '../data/items.ts';
+import { getActiveUnit, getLivingUnits } from '../systems/battle.ts';
+import { getEffectiveStats, hasZuoyouHubo } from '../systems/progression.ts';
+import { byId } from './dom.ts';
+
+const SKILLS_RECORD: Record<string, SkillDef> = SKILLS;
+const ITEMS_RECORD: Record<string, ItemDef> = ITEMS;
+
+export type BattleUIHandlers = {
+  onPhaseSelect: (phase: BattlePhase) => void;
+  onSkillPick: (skillId: string) => void;
+  onItemPick: (itemId: string) => void;
+  onRest: () => void;
+  onToggleAuto: () => void;
+  onRetreat: () => void;
+  onRequestRender: () => void;
+};
+
+export class BattleUI {
+  handlers: BattleUIHandlers;
+  hud: HTMLElement;
+  nameEl: HTMLElement;
+  turnInfoEl: HTMLElement;
+  orderEl: HTMLElement;
+  unitCardEl: HTMLElement;
+  logEl: HTMLElement;
+  popoverEl: HTMLElement;
+  hintEl: HTMLElement;
+  btnMove: HTMLButtonElement;
+  btnSkill: HTMLButtonElement;
+  btnItem: HTMLButtonElement;
+  btnRest: HTMLButtonElement;
+  btnAuto: HTMLButtonElement;
+  btnRetreat: HTMLButtonElement;
+  popoverMode: 'skills' | 'items' | null;
+
+  constructor(handlers: BattleUIHandlers) {
+    this.handlers = handlers;
+    this.hud = byId('battle-hud');
+    this.nameEl = byId('battle-name');
+    this.turnInfoEl = byId('battle-turn-info');
+    this.orderEl = byId('battle-turn-order');
+    this.unitCardEl = byId('battle-unit-card');
+    this.logEl = byId('battle-log');
+    this.popoverEl = byId('battle-popover');
+    this.hintEl = byId('battle-phase-hint');
+
+    this.btnMove = byId<HTMLButtonElement>('b-btn-move');
+    this.btnSkill = byId<HTMLButtonElement>('b-btn-skill');
+    this.btnItem = byId<HTMLButtonElement>('b-btn-item');
+    this.btnRest = byId<HTMLButtonElement>('b-btn-rest');
+    this.btnAuto = byId<HTMLButtonElement>('b-btn-auto');
+    this.btnRetreat = byId<HTMLButtonElement>('b-btn-retreat');
+
+    this.popoverMode = null;
+
+    this.btnMove.addEventListener('click', () => {
+      this.closePopover();
+      this.handlers.onPhaseSelect('move');
+    });
+    this.btnSkill.addEventListener('click', () => {
+      if (this.popoverMode === 'skills') {
+        this.closePopover();
+      } else {
+        this.popoverMode = 'skills';
+        this.handlers.onRequestRender();
+      }
+    });
+    this.btnItem.addEventListener('click', () => {
+      if (this.popoverMode === 'items') {
+        this.closePopover();
+      } else {
+        this.popoverMode = 'items';
+        this.handlers.onRequestRender();
+      }
+    });
+    this.btnRest.addEventListener('click', () => {
+      this.closePopover();
+      this.handlers.onRest();
+    });
+    this.btnAuto.addEventListener('click', () => {
+      this.closePopover();
+      this.handlers.onToggleAuto();
+    });
+    this.btnRetreat.addEventListener('click', () => {
+      this.closePopover();
+      this.handlers.onRetreat();
+    });
+  }
+
+  show(): void {
+    this.hud.classList.remove('hidden');
+  }
+
+  hide(): void {
+    this.closePopover();
+    this.hud.classList.add('hidden');
+  }
+
+  closePopover(): void {
+    this.popoverMode = null;
+    this.popoverEl.classList.add('hidden');
+    this.popoverEl.innerHTML = '';
+  }
+
+  render(battle: BattleState | null, hoveredUnit: BattleUnit | null = null): void {
+    if (!battle) return;
+    this.nameEl.textContent = battle.def.name;
+    this.turnInfoEl.textContent = `第 ${battle.round} 回合`;
+
+    this.orderEl.innerHTML = battle.turnQueue
+      .map((uid, idx) => {
+        const u = battle.units.find((x) => x.uid === uid && x.hp > 0);
+        if (!u) return '';
+        return `<span class="turn-pill ${u.team} ${idx === 0 ? 'active' : ''}">${u.name}</span>`;
+      })
+      .join('');
+
+    const active = getActiveUnit(battle);
+    const showUnit = hoveredUnit || active;
+    if (showUnit) {
+      const teamUnits = getLivingUnits(battle, showUnit.team);
+      const eff = getEffectiveStats(showUnit, teamUnits);
+      this.unitCardEl.innerHTML = `
+        <div style="font-size:14px;font-weight:700;color:var(--gold-bright)">${showUnit.name} <span style="font-size:11px;color:var(--muted-text)">Lv.${showUnit.level}</span></div>
+        <div>气血 ${showUnit.hp}/${showUnit.maxHp} ｜ 内力 ${showUnit.mp}/${showUnit.maxMp}</div>
+        <div>攻 ${eff.atk} ｜ 防 ${eff.def} ｜ 速 ${eff.spd} ｜ 体 ${showUnit.stamina}</div>
+        ${showUnit.poisonLevel > 0 ? `<div style="color:#6ee07e">中毒 ${showUnit.poisonLevel}</div>` : ''}
+        ${hasZuoyouHubo(showUnit) ? `<div style="color:#ffd166">左右互搏已激活（双连击）</div>` : ''}
+        ${eff.wuxueAura ? `<div style="color:#a8e6cf">王语嫣光环 +15%</div>` : ''}
+      `;
+    }
+
+    this.logEl.innerHTML = battle.logs
+      .slice(0, 8)
+      .map((line) => `<div>${line}</div>`)
+      .join('');
+
+    const isPlayerTurn = Boolean(
+      active &&
+        active.team === 'ally' &&
+        !battle.autoBattle &&
+        battle.phase !== 'victory' &&
+        battle.phase !== 'defeat'
+    );
+    this.btnMove.disabled = !isPlayerTurn || Boolean(active?.moved);
+    this.btnSkill.disabled = !isPlayerTurn;
+    this.btnItem.disabled = !isPlayerTurn;
+    this.btnRest.disabled = !isPlayerTurn;
+    this.btnAuto.classList.toggle('active', battle.autoBattle);
+    this.btnAuto.textContent = battle.autoBattle ? '托管中' : '托管';
+
+    if (battle.phase === 'move') {
+      this.hintEl.textContent = isPlayerTurn && active ? `${active.name}：点击蓝格移动，或选择武功/物品` : '敌方行动中…';
+    } else if (battle.phase === 'skill_target') {
+      const sk = battle.selectedSkillId ? SKILLS_RECORD[battle.selectedSkillId] : undefined;
+      this.hintEl.textContent = `请选择「${sk?.name || '武功'}」目标格（点自己释放周身招式）`;
+    } else if (battle.phase === 'item_target') {
+      const it = battle.selectedItemId ? ITEMS_RECORD[battle.selectedItemId] : undefined;
+      this.hintEl.textContent = `请选择「${it?.name || '物品'}」使用目标`;
+    } else {
+      this.hintEl.textContent = battle.autoBattle ? '自动托管战斗中…' : '回合演算中…';
+    }
+
+    if (isPlayerTurn && active && this.popoverMode === 'skills') {
+      this.renderSkillPopover(active, battle);
+    } else if (isPlayerTurn && this.popoverMode === 'items') {
+      this.renderItemPopover(battle);
+    } else {
+      this.popoverEl.classList.add('hidden');
+    }
+  }
+
+  renderSkillPopover(active: BattleUnit, battle: BattleState): void {
+    const opts = (active.skills || [])
+      .map((entry) => {
+        const sk = SKILLS_RECORD[entry.id];
+        if (!sk || sk.passive) return '';
+        const noMp = active.mp < sk.mpCost;
+        const val =
+          sk.category === 'medical'
+            ? `治疗 ${getSkillHealAtLevel(sk, entry.level)}`
+            : `威力 ${getSkillPowerAtLevel(sk, entry.level)}`;
+        const selected = battle.selectedSkillId === sk.id ? 'selected' : '';
+        return `<button type="button" class="pop-opt ${selected}" data-skill="${sk.id}" ${noMp ? 'disabled' : ''}>
+          <div class="t">${sk.name} Lv.${entry.level}</div>
+          <div>${val} · 内力 ${sk.mpCost} · 射程 ${sk.range}</div>
+        </button>`;
+      })
+      .join('');
+
+    this.popoverEl.innerHTML = opts || '<div class="hint-text">无可用武功</div>';
+    this.popoverEl.classList.remove('hidden');
+
+    this.popoverEl.querySelectorAll<HTMLButtonElement>('[data-skill]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.skill;
+        if (!id) return;
+        this.closePopover();
+        this.handlers.onSkillPick(id);
+      });
+    });
+  }
+
+  renderItemPopover(battle: BattleState): void {
+    const usable = battle.gameState.inventory.filter((i) => {
+      const def = ITEMS_RECORD[i.id];
+      return def && (def.type === 'consumable' || def.type === 'throwing');
+    });
+
+    const opts = usable
+      .map((entry) => {
+        const def = ITEMS_RECORD[entry.id];
+        if (!def) return '';
+        return `<button type="button" class="pop-opt" data-item="${def.id}">
+          <div class="t">${def.name} ×${entry.qty}</div>
+          <div>${def.type === 'throwing' ? `暗器 射程${def.range} 伤${def.damage}` : def.description}</div>
+        </button>`;
+      })
+      .join('');
+
+    this.popoverEl.innerHTML = opts || '<div class="hint-text">背包中无战斗可用丹药或暗器</div>';
+    this.popoverEl.classList.remove('hidden');
+
+    this.popoverEl.querySelectorAll<HTMLButtonElement>('[data-item]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.item;
+        if (!id) return;
+        this.closePopover();
+        this.handlers.onItemPick(id);
+      });
+    });
+  }
+}
+
+export function showBattleResultModal(result: BattleResult, onContinue: (res: BattleResult) => void): void {
+  const screen = byId('battle-result-screen');
+  const seal = byId('battle-result-seal');
+  const title = byId('battle-result-title');
+  const body = byId('battle-result-body');
+  const btn = byId<HTMLButtonElement>('btn-battle-continue');
+
+  if (result.outcome === 'victory') {
+    seal.textContent = '胜';
+    title.textContent = '战斗胜利！';
+    const lines = [
+      `<p>获得经验 <strong>+${result.exp}</strong> · 银两 <strong>+${result.silver}</strong></p>`,
+      ...(result.rewards || []).map((r) => `<p style="color:var(--gold-bright)">• ${r}</p>`),
+      ...(result.growth || []).map((g) => `<p style="color:#a8f0cd">▲ ${g}</p>`),
+    ];
+    body.innerHTML = lines.join('');
+  } else {
+    seal.textContent = '败';
+    title.textContent = '暂避锋芒';
+    body.innerHTML = '<p>胜败乃兵家常事！全队已恢复五成气血内力，可去客栈休整或修炼秘籍后再战。</p>';
+  }
+
+  screen.classList.remove('hidden');
+  btn.onclick = () => {
+    screen.classList.add('hidden');
+    onContinue(result);
+  };
+}

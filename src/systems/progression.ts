@@ -1,0 +1,283 @@
+import type {
+  ActionResult,
+  CharacterInstance,
+  EffectiveStats,
+  GameState,
+  ItemDef,
+  StatKey,
+} from '../types.ts';
+import { ITEMS } from '../data/items.ts';
+import { SKILLS } from '../data/skills.ts';
+import { COMPANIONS } from '../data/characters.ts';
+import { createCharacterInstance } from '../core/state.ts';
+import { MAX_PARTY_SIZE, MAX_LEVEL, MAX_SKILL_LEVEL, ZUOYOU_HUBO_MAX_APTITUDE } from '../core/constants.ts';
+import { clamp } from '../core/rng.ts';
+
+const ITEMS_RECORD: Record<string, ItemDef> = ITEMS;
+
+type StatHolder = Pick<CharacterInstance, 'atk' | 'def' | 'spd' | 'maxHp' | 'maxMp' | 'equippedWeapon' | 'equippedArmor'>;
+
+export function hasPartyAura(party: readonly { hp: number; passiveAura: string | null }[], auraId: string): boolean {
+  return (party || []).some((m) => m && m.hp > 0 && m.passiveAura === auraId);
+}
+
+export function getEffectiveStats(
+  char: StatHolder,
+  party: readonly { hp: number; passiveAura: string | null }[] = []
+): EffectiveStats {
+  let atk = char.atk || 20;
+  let def = char.def || 15;
+  let spd = char.spd || 20;
+  const maxHp = char.maxHp || 60;
+  const maxMp = char.maxMp || 40;
+
+  if (char.equippedWeapon) {
+    const w = ITEMS_RECORD[char.equippedWeapon];
+    if (w && (w.type === 'weapon' || w.type === 'armor')) {
+      atk += w.atkBonus || 0;
+      def += w.defBonus || 0;
+      spd += w.spdBonus || 0;
+    }
+  }
+  if (char.equippedArmor) {
+    const a = ITEMS_RECORD[char.equippedArmor];
+    if (a && (a.type === 'weapon' || a.type === 'armor')) {
+      atk += a.atkBonus || 0;
+      def += a.defBonus || 0;
+      spd += a.spdBonus || 0;
+    }
+  }
+
+  // 王语嫣武学活字典光环：我方全体攻防 +15%
+  const wuxueAura = hasPartyAura(party, 'wuxue_encyclopedia');
+  if (wuxueAura) {
+    atk = Math.round(atk * 1.15);
+    def = Math.round(def * 1.15);
+  }
+
+  return { atk, def, spd, maxHp, maxMp, wuxueAura };
+}
+
+export function addItemToInventory(state: GameState, itemId: string, qty = 1): boolean {
+  const itemDef = ITEMS_RECORD[itemId];
+  if (!itemDef || qty <= 0) return false;
+  if (itemDef.type === 'book' && itemDef.bookId) {
+    if (!state.collectedBooks.includes(itemDef.bookId)) {
+      state.collectedBooks.push(itemDef.bookId);
+    }
+  }
+  const existing = state.inventory.find((i) => i.id === itemId);
+  if (existing) {
+    existing.qty += qty;
+  } else {
+    state.inventory.push({ id: itemId, qty });
+  }
+  return true;
+}
+
+export function removeItemFromInventory(state: GameState, itemId: string, qty = 1): boolean {
+  const idx = state.inventory.findIndex((i) => i.id === itemId);
+  if (idx < 0) return false;
+  if (state.inventory[idx].qty < qty) return false;
+  state.inventory[idx].qty -= qty;
+  if (state.inventory[idx].qty <= 0) {
+    state.inventory.splice(idx, 1);
+  }
+  return true;
+}
+
+export function hasItem(state: GameState, itemId: string, qty = 1): boolean {
+  const entry = state.inventory.find((i) => i.id === itemId);
+  return Boolean(entry && entry.qty >= qty);
+}
+
+export function getItemQty(state: GameState, itemId: string): number {
+  const entry = state.inventory.find((i) => i.id === itemId);
+  return entry ? entry.qty : 0;
+}
+
+export function canEquipManual(char: CharacterInstance, manualId: string): ActionResult {
+  const item = ITEMS_RECORD[manualId];
+  if (!item || item.type !== 'manual') return { ok: false, reason: '不是武学秘籍' };
+  if (item.minAptitude !== undefined && char.aptitude < item.minAptitude) {
+    return { ok: false, reason: `需要资质 ≥ ${item.minAptitude}` };
+  }
+  if (item.maxAptitude !== undefined && char.aptitude >= item.maxAptitude) {
+    return { ok: false, reason: `需要资质 < ${item.maxAptitude}` };
+  }
+  return { ok: true };
+}
+
+export function equipManual(char: CharacterInstance, manualId: string | null): ActionResult {
+  if (!manualId) {
+    char.equippedManual = null;
+    return { ok: true, message: '已卸下秘籍' };
+  }
+  const check = canEquipManual(char, manualId);
+  if (!check.ok) return check;
+  const item = ITEMS_RECORD[manualId];
+  if (!item || item.type !== 'manual') return { ok: false, reason: '不是武学秘籍' };
+  char.equippedManual = manualId;
+  char.manualExp = 0;
+
+  if (item.skillId && item.skillId in SKILLS) {
+    const existing = char.skills.find((s) => s.id === item.skillId);
+    if (!existing) {
+      char.skills.push({ id: item.skillId, level: 1, exp: 0 });
+    }
+    char.manualLevel = existing ? existing.level : 1;
+  }
+  return { ok: true, message: `${char.name}开始修炼《${item.name}》` };
+}
+
+export function equipGear(state: GameState, char: CharacterInstance, itemId: string): ActionResult {
+  const item = ITEMS_RECORD[itemId];
+  if (!item || !hasItem(state, itemId)) return { ok: false, reason: '物品不存在' };
+  if (item.type === 'weapon') {
+    if (char.equippedWeapon) addItemToInventory(state, char.equippedWeapon, 1);
+    removeItemFromInventory(state, itemId, 1);
+    char.equippedWeapon = itemId;
+    return { ok: true, message: `${char.name}装备了「${item.name}」` };
+  }
+  if (item.type === 'armor') {
+    if (char.equippedArmor) addItemToInventory(state, char.equippedArmor, 1);
+    removeItemFromInventory(state, itemId, 1);
+    char.equippedArmor = itemId;
+    return { ok: true, message: `${char.name}穿戴了「${item.name}」` };
+  }
+  return { ok: false, reason: '无法装备该物品' };
+}
+
+export function useConsumableOutsideBattle(state: GameState, char: CharacterInstance, itemId: string): ActionResult {
+  const item = ITEMS_RECORD[itemId];
+  if (!item || item.type !== 'consumable' || !hasItem(state, itemId)) {
+    return { ok: false, reason: '无法使用该物品' };
+  }
+  removeItemFromInventory(state, itemId, 1);
+  if (item.hpRestore) char.hp = Math.min(char.maxHp, char.hp + item.hpRestore);
+  if (item.mpRestore) char.mp = Math.min(char.maxMp, char.mp + item.mpRestore);
+  if (item.staminaRestore) char.stamina = Math.min(char.maxStamina, char.stamina + item.staminaRestore);
+  if (item.curePoison) char.poisonLevel = 0;
+  return { ok: true, message: `${char.name}服用了「${item.name}」` };
+}
+
+export function expForNextLevel(level: number): number {
+  return 60 + level * 45;
+}
+
+export function applyExpAndCultivation(
+  char: CharacterInstance,
+  expGain: number,
+  logs: string[] = []
+): { realExp: number; leveledUp: number } {
+  const aptBonus = 0.75 + (char.aptitude || 50) / 110;
+  const realExp = Math.max(10, Math.round(expGain * aptBonus));
+  char.exp = (char.exp || 0) + realExp;
+
+  let leveledUp = 0;
+  while (char.level < MAX_LEVEL && char.exp >= expForNextLevel(char.level)) {
+    char.exp -= expForNextLevel(char.level);
+    char.level += 1;
+    leveledUp += 1;
+    const hpInc = 12 + Math.round((char.aptitude || 50) / 12);
+    const mpInc = 10 + Math.round((char.aptitude || 50) / 14);
+    char.maxHp += hpInc;
+    char.maxMp += mpInc;
+    char.hp = char.maxHp;
+    char.mp = char.maxMp;
+    char.atk += 3;
+    char.def += 2;
+    char.spd += 2;
+  }
+  if (leveledUp > 0) {
+    logs.push(`${char.name}等级提升至 Lv.${char.level}！气血内力大增。`);
+  }
+
+  // Cultivate equipped manual
+  if (char.equippedManual) {
+    const manual = ITEMS_RECORD[char.equippedManual];
+    if (manual && manual.type === 'manual') {
+      const skillEntry = char.skills.find((s) => s.id === manual.skillId);
+      if (skillEntry && skillEntry.level < MAX_SKILL_LEVEL) {
+        const mGain = Math.round((manual.expPerBattle || 24) * aptBonus + expGain * 0.12);
+        skillEntry.exp = (skillEntry.exp || 0) + mGain;
+        let skillLeveled = false;
+        while (skillEntry.level < MAX_SKILL_LEVEL && skillEntry.exp >= 55 + skillEntry.level * 12) {
+          skillEntry.exp -= 55 + skillEntry.level * 12;
+          skillEntry.level += 1;
+          skillLeveled = true;
+          for (const [k, v] of Object.entries(manual.statGrowth) as [StatKey, number][]) {
+            char[k] = (char[k] || 0) + v;
+            if (k === 'maxHp') char.hp = Math.min(char.maxHp, char.hp + v);
+            if (k === 'maxMp') char.mp = Math.min(char.maxMp, char.mp + v);
+          }
+        }
+        char.manualLevel = skillEntry.level;
+        if (skillLeveled) {
+          const skDef = (SKILLS as Record<string, { name: string } | undefined>)[manual.skillId];
+          const skName = skDef?.name || manual.name;
+          const extra = manual.skillId === 'baseball_fist' && skillEntry.level === 10 ? '（神功大成！威力暴涨！）' : '';
+          logs.push(`${char.name}的「${skName}」突破至 ${skillEntry.level} 级！${extra}`);
+        }
+      }
+    }
+  }
+  return { realExp, leveledUp };
+}
+
+export function healParty(state: GameState): void {
+  for (const m of state.party) {
+    m.hp = m.maxHp;
+    m.mp = m.maxMp;
+    m.stamina = m.maxStamina;
+    m.poisonLevel = 0;
+  }
+}
+
+export function changeMorality(state: GameState, delta: number): number {
+  state.morality = clamp((state.morality ?? 50) + delta, 0, 100);
+  return state.morality;
+}
+
+export function recruitCompanion(
+  state: GameState,
+  companionId: string
+): { ok: true; member: CharacterInstance } | { ok: false; reason: string } {
+  if (state.party.some((m) => m.id === companionId)) {
+    return { ok: false, reason: '该同伴已在队伍中' };
+  }
+  if (state.party.length >= MAX_PARTY_SIZE) {
+    return { ok: false, reason: `队伍已满（最多 ${MAX_PARTY_SIZE} 人），请先在队伍界面请离一名同伴。` };
+  }
+  let member: CharacterInstance;
+  if (state.roster && state.roster[companionId]) {
+    member = state.roster[companionId];
+    delete state.roster[companionId];
+  } else {
+    const tpl = (COMPANIONS as Record<string, (typeof COMPANIONS)[keyof typeof COMPANIONS] | undefined>)[companionId];
+    if (!tpl) return { ok: false, reason: '未找到该角色' };
+    member = createCharacterInstance(tpl);
+  }
+  state.party.push(member);
+  return { ok: true, member };
+}
+
+export function dismissCompanion(
+  state: GameState,
+  memberId: string
+): { ok: true; member: CharacterInstance } | { ok: false; reason: string } {
+  const idx = state.party.findIndex((m) => m.id === memberId);
+  if (idx < 0) return { ok: false, reason: '队员不在队伍中' };
+  const member = state.party[idx];
+  if (member.isHero) return { ok: false, reason: '主角不可离队' };
+  if (!state.roster) state.roster = {};
+  state.roster[memberId] = member;
+  state.party.splice(idx, 1);
+  return { ok: true, member };
+}
+
+export function hasZuoyouHubo(char: { aptitude?: number; skills?: { id: string }[] } | null | undefined): boolean {
+  if (!char) return false;
+  if ((char.aptitude ?? 60) >= ZUOYOU_HUBO_MAX_APTITUDE) return false;
+  return (char.skills || []).some((s) => s.id === 'zuoyou_hubo');
+}
