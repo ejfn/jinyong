@@ -9,9 +9,10 @@ import type {
 } from '../types.ts';
 import { ITEMS } from '../data/items.ts';
 import { SKILLS, getSkillPowerAtLevel, getSkillHealAtLevel } from '../data/skills.ts';
-import { LOCATIONS } from '../data/overworld.ts';
-import { SKILL_CATEGORIES, ALIGNMENTS, ZUOYOU_HUBO_MAX_APTITUDE } from '../core/constants.ts';
+import { LOCATIONS, OVERWORLD_GRID } from '../data/overworld.ts';
+import { OVERWORLD_SIZE, TILES, SKILL_CATEGORIES, ALIGNMENTS, ZUOYOU_HUBO_MAX_APTITUDE } from '../core/constants.ts';
 import { generatePortraitSvg } from '../render/sprites.ts';
+import { MINIMAP_COLORS } from '../render/renderer.ts';
 import {
   getEffectiveStats,
   equipManual,
@@ -93,6 +94,8 @@ export class MenuUI {
   tabsEl: HTMLElement;
   activeTab: MenuTab;
   selectedMemberId: string;
+  selectedMapLocId: string | null;
+  mapRegionFilter: string;
 
   constructor(callbacks: MenuCallbacks) {
     this.cb = callbacks;
@@ -101,6 +104,8 @@ export class MenuUI {
     this.tabsEl = byId('menu-tabs');
     this.activeTab = 'party';
     this.selectedMemberId = 'xiao_xiami';
+    this.selectedMapLocId = null;
+    this.mapRegionFilter = '全部';
 
     this.tabsEl.querySelectorAll<HTMLButtonElement>('.menu-tab').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -445,11 +450,40 @@ export class MenuUI {
 
   renderMapTab(state: GameState): void {
     const collected = new Set(state.collectedBooks || []);
-    const cards = LOCATIONS.map((loc) => {
-      const discovered = state.discoveredLocations.includes(loc.id);
-      const bookMark = loc.bookId ? (collected.has(loc.bookId) ? ' · 天书✓' : ' · 有天书') : '';
-      const lockedBoat = Boolean(loc.requiresBoat && !state.hasBoat);
-      return `<div class="map-loc-card ${discovered ? 'discovered' : ''}">
+    const regions = ['全部', ...Array.from(new Set(LOCATIONS.map((l) => l.region)))];
+    const selectedLoc =
+      LOCATIONS.find((l) => l.id === this.selectedMapLocId) ||
+      LOCATIONS.find((l) => l.bookId && !collected.has(l.bookId)) ||
+      LOCATIONS[0];
+    this.selectedMapLocId = selectedLoc.id;
+
+    const filtered =
+      this.mapRegionFilter === '全部'
+        ? LOCATIONS
+        : LOCATIONS.filter((loc) => loc.region === this.mapRegionFilter);
+
+    const selDiscovered = state.discoveredLocations.includes(selectedLoc.id);
+    const selLockedBoat = Boolean(selectedLoc.requiresBoat && !state.hasBoat);
+    const selBookMark = selectedLoc.bookId
+      ? collected.has(selectedLoc.bookId)
+        ? ' · 天书已得 ✓'
+        : ' · 藏有天书 ✦'
+      : '';
+
+    const regionTabsHtml = regions
+      .map(
+        (r) =>
+          `<button type="button" class="map-filter-pill ${this.mapRegionFilter === r ? 'active' : ''}" data-region="${r}">${r}</button>`
+      )
+      .join('');
+
+    const cards = filtered
+      .map((loc) => {
+        const discovered = state.discoveredLocations.includes(loc.id);
+        const bookMark = loc.bookId ? (collected.has(loc.bookId) ? ' · 天书✓' : ' · ✦有天书') : '';
+        const lockedBoat = Boolean(loc.requiresBoat && !state.hasBoat);
+        const isSel = loc.id === selectedLoc.id;
+        return `<div class="map-loc-card ${discovered ? 'discovered' : ''} ${isSel ? 'selected' : ''}" data-select-loc="${loc.id}">
         <div class="item-card-top">
           <strong style="color:var(--gold-bright);font-size:14px">${loc.name}</strong>
           <span class="item-tag">${loc.region}</span>
@@ -459,12 +493,81 @@ export class MenuUI {
           ${lockedBoat ? '需船契渡海' : discovered ? '驿马速达' : '标记出发'}
         </button>
       </div>`;
-    }).join('');
+      })
+      .join('');
 
     this.body.innerHTML = `
-      <div class="hint-text" style="text-align:left;margin-bottom:10px">点击任意地点可驿马速达（海岛需先赴「南贤居」领取船契）。</div>
+      <div class="world-map-hero">
+        <div class="world-map-canvas-wrap">
+          <canvas id="world-map-canvas" width="440" height="440"></canvas>
+          <div class="world-map-legend">
+            <span><i class="legend-dot player"></i>当前位置</span>
+            <span><i class="legend-dot book"></i>未得天书</span>
+            <span><i class="legend-dot discovered"></i>已探访</span>
+            <span><i class="legend-dot unknown"></i>未探访</span>
+          </div>
+        </div>
+        <div class="world-map-sidebar">
+          <div class="panel-card" style="margin-bottom:10px">
+            <div class="panel-title">江湖舆图 · 选中地标</div>
+            <div style="font-size:18px;font-weight:700;color:var(--gold-bright);margin-bottom:4px">${selectedLoc.name}</div>
+            <div class="item-desc" style="margin-bottom:8px">
+              区域：${selectedLoc.region} ｜ 坐标 (${selectedLoc.x}, ${selectedLoc.y})${selBookMark}
+            </div>
+            <div class="item-desc" style="margin-bottom:12px">
+              ${selLockedBoat ? '此地位于东海海外，需先前往「南贤居」领取船契方可渡海。' : selDiscovered ? '已记录驿站路线，可点击下方按钮立刻驿马速达。' : '尚未亲临此地，点击按钮即可直接启程前往。'}
+            </div>
+            <button type="button" class="wuxia-btn sm primary" data-travel="${selectedLoc.id}" ${selLockedBoat ? 'disabled' : ''}>
+              ${selLockedBoat ? '需船契渡海' : selDiscovered ? '驿马速达' : '启程前往'}
+            </button>
+          </div>
+          <div class="hint-text" style="text-align:left">点击左侧舆图上的任意地标点，或从下方列表筛选快速前往。</div>
+        </div>
+      </div>
+      <div class="map-filter-bar">${regionTabsHtml}</div>
       <div class="world-map-grid">${cards}</div>
     `;
+
+    const mapCanvas = this.body.querySelector<HTMLCanvasElement>('#world-map-canvas');
+    if (mapCanvas) {
+      this.drawWorldMapCanvas(mapCanvas, state, selectedLoc.id);
+      mapCanvas.addEventListener('click', (e) => {
+        const rect = mapCanvas.getBoundingClientRect();
+        const gx = ((e.clientX - rect.left) / rect.width) * OVERWORLD_SIZE;
+        const gy = ((e.clientY - rect.top) / rect.height) * OVERWORLD_SIZE;
+        let bestId: string | null = null;
+        let bestDist = 4.5;
+        for (const loc of LOCATIONS) {
+          const d = Math.hypot(loc.x - gx, loc.y - gy);
+          if (d < bestDist) {
+            bestDist = d;
+            bestId = loc.id;
+          }
+        }
+        if (bestId) {
+          this.selectedMapLocId = bestId;
+          this.renderMapTab(state);
+        }
+      });
+    }
+
+    this.body.querySelectorAll<HTMLButtonElement>('[data-region]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        this.mapRegionFilter = btn.dataset.region || '全部';
+        this.renderMapTab(state);
+      });
+    });
+
+    this.body.querySelectorAll<HTMLElement>('[data-select-loc]').forEach((card) => {
+      card.addEventListener('click', (e) => {
+        if ((e.target as HTMLElement).closest('button')) return;
+        const id = card.dataset.selectLoc;
+        if (id && id !== this.selectedMapLocId) {
+          this.selectedMapLocId = id;
+          this.renderMapTab(state);
+        }
+      });
+    });
 
     this.body.querySelectorAll<HTMLButtonElement>('[data-travel]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -474,6 +577,130 @@ export class MenuUI {
         this.cb.fastTravel(locId);
       });
     });
+  }
+
+  private drawWorldMapCanvas(canvas: HTMLCanvasElement, state: GameState, selectedLocId: string): void {
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const cw = canvas.width;
+    const scale = cw / OVERWORLD_SIZE;
+    ctx.clearRect(0, 0, cw, cw);
+
+    const isWater = (t: number | undefined): boolean => t === TILES.WATER || t === TILES.DEEP_WATER;
+
+    // Terrain + coastline
+    for (let y = 0; y < OVERWORLD_SIZE; y++) {
+      for (let x = 0; x < OVERWORLD_SIZE; x++) {
+        const t = OVERWORLD_GRID[y][x];
+        ctx.fillStyle = MINIMAP_COLORS[t] || '#557840';
+        ctx.fillRect(x * scale, y * scale, Math.ceil(scale), Math.ceil(scale));
+        if (!isWater(t)) {
+          if (
+            isWater(OVERWORLD_GRID[y - 1]?.[x]) ||
+            isWater(OVERWORLD_GRID[y + 1]?.[x]) ||
+            isWater(OVERWORLD_GRID[y]?.[x - 1]) ||
+            isWater(OVERWORLD_GRID[y]?.[x + 1])
+          ) {
+            ctx.fillStyle = 'rgba(20, 14, 10, 0.42)';
+            ctx.fillRect(x * scale, y * scale, Math.ceil(scale), Math.ceil(scale));
+          }
+        }
+      }
+    }
+
+    // Antique scroll vignette & subtle grid
+    ctx.strokeStyle = 'rgba(244, 210, 122, 0.08)';
+    ctx.lineWidth = 1;
+    for (let i = 1; i < 4; i++) {
+      const pos = (cw / 4) * i;
+      ctx.beginPath();
+      ctx.moveTo(pos, 0);
+      ctx.lineTo(pos, cw);
+      ctx.moveTo(0, pos);
+      ctx.lineTo(cw, pos);
+      ctx.stroke();
+    }
+
+    const vig = ctx.createRadialGradient(cw / 2, cw / 2, cw * 0.28, cw / 2, cw / 2, cw * 0.72);
+    vig.addColorStop(0, 'rgba(0,0,0,0)');
+    vig.addColorStop(1, 'rgba(16, 10, 6, 0.42)');
+    ctx.fillStyle = vig;
+    ctx.fillRect(0, 0, cw, cw);
+
+    // Region calligraphy watermarks
+    ctx.font = 'bold 14px "Noto Serif SC", serif';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = 'rgba(255, 244, 214, 0.34)';
+    const regionLabels: [string, number, number][] = [
+      ['北国雪原', 40, 11],
+      ['西域大漠', 12, 34],
+      ['中原腹地', 41, 41],
+      ['西南群山', 18, 63],
+      ['东海诸岛', 70, 50],
+    ];
+    for (const [label, rx, ry] of regionLabels) {
+      ctx.fillText(label, rx * scale, ry * scale);
+    }
+
+    // Location pins
+    const collected = new Set(state.collectedBooks || []);
+    const discovered = new Set(state.discoveredLocations || []);
+
+    for (const loc of LOCATIONS) {
+      const lx = loc.x * scale;
+      const ly = loc.y * scale;
+      const hasBook = Boolean(loc.bookId && !collected.has(loc.bookId));
+      const isDisc = discovered.has(loc.id);
+      const isSel = loc.id === selectedLocId;
+
+      if (isSel) {
+        ctx.strokeStyle = '#fff5d6';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(lx, ly, 8.5, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      if (hasBook) {
+        ctx.fillStyle = 'rgba(255, 224, 102, 0.32)';
+        ctx.beginPath();
+        ctx.arc(lx, ly, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.fillStyle = hasBook ? '#ffe066' : isDisc ? '#6ee0a8' : '#d7cbb4';
+      ctx.beginPath();
+      ctx.arc(lx, ly, isSel ? 4.4 : 3.4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#1b120c';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      if (isSel || hasBook) {
+        ctx.font = `${isSel ? 'bold 11px' : '10px'} "Noto Serif SC", serif`;
+        ctx.textAlign = 'center';
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = 'rgba(14, 9, 6, 0.9)';
+        ctx.strokeText(loc.name, lx, ly - 8);
+        ctx.fillStyle = isSel ? '#fff3cc' : '#ffe599';
+        ctx.fillText(loc.name, lx, ly - 8);
+      }
+    }
+
+    // Player current position beacon
+    const px = state.overworldPos.x * scale;
+    const py = state.overworldPos.y * scale;
+    ctx.strokeStyle = 'rgba(255, 92, 74, 0.85)';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.arc(px, py, 7.5, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = '#ff3b30';
+    ctx.beginPath();
+    ctx.arc(px, py, 4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 1.3;
+    ctx.stroke();
   }
 
   renderSaveTab(state: GameState): void {
