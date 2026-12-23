@@ -1583,12 +1583,85 @@ html, body {
     padding: 5px 7px;
   }
 
+  .main-menu-modal {
+    height: 100%;
+    max-height: 100%;
+  }
+
+  .menu-header-bar {
+    align-items: stretch;
+    gap: 6px;
+    padding: 8px;
+  }
+
+  .menu-tabs {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+    overflow: visible;
+    padding-bottom: 0;
+  }
+
+  .menu-tab {
+    padding: 6px 4px;
+    font-size: 13px;
+    text-align: center;
+    background: rgba(255, 255, 255, 0.03);
+    border-color: var(--border-soft);
+  }
+
+  .menu-header-bar .close-btn {
+    height: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .menu-body {
+    padding: 12px;
+  }
+
   .menu-split {
     grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .list-col {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 6px;
+  }
+
+  .list-item-btn {
+    padding: 6px 8px;
+    gap: 7px;
+    font-size: 13px;
+  }
+
+  .list-item-btn > div {
+    min-width: 0;
+  }
+
+  .list-item-btn .portrait-frame.sm {
+    width: 36px;
+    height: 36px;
+  }
+
+  .panel-card {
+    padding: 11px;
   }
 
   .world-map-hero {
     grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .world-map-canvas-wrap {
+    max-width: 260px;
+    width: 100%;
+    margin: 0 auto;
   }
 
   .dialogue-panel {
