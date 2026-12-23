@@ -2,6 +2,8 @@
 
 致敬 1996 年河洛工作室经典武侠 RPG **《金庸群侠传》** 的浏览器等距视角重制版，基于 **TypeScript**、**Vite**、HTML5 Canvas 与 Web Audio API 构建，**零第三方运行时依赖**。
 
+在线游玩：<https://ejfn.github.io/jinyong/>
+
 ## 游戏特色
 
 - **经典 1996 DOS 怀旧美术**：
