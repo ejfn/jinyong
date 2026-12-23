@@ -298,8 +298,8 @@ export const EVENTS = {
   // === 同伴招募 ===
   recruit_hu_fei: [
     {
-      type: 'checkFlag',
-      flag: 'recruited_hu_fei',
+      type: 'checkParty',
+      companionId: 'hu_fei',
       onFalse: [
         { type: 'dialogue', speaker: '胡斐', companionId: 'hu_fei', text: '在下胡斐。听闻阁下欲寻十四天书、行侠仗义，胡某愿随你北上苗人凤居，查明先父往事！' },
         {
@@ -308,9 +308,20 @@ export const EVENTS = {
             {
               label: '太好了，胡大哥请入队！',
               actions: [
-                { type: 'recruit', companionId: 'hu_fei' },
-                { type: 'setFlag', flag: 'recruited_hu_fei', value: true },
-                { type: 'changeMorality', delta: 2 },
+                {
+                  type: 'recruit',
+                  companionId: 'hu_fei',
+                  onSuccess: [
+                    {
+                      type: 'checkFlag',
+                      flag: 'recruited_hu_fei',
+                      onFalse: [
+                        { type: 'setFlag', flag: 'recruited_hu_fei', value: true },
+                        { type: 'changeMorality', delta: 2 },
+                      ],
+                    },
+                  ],
+                },
               ],
             },
             { label: '日后再议', actions: [] },
@@ -325,8 +336,8 @@ export const EVENTS = {
 
   recruit_duan_yu: [
     {
-      type: 'checkFlag',
-      flag: 'recruited_duan_yu',
+      type: 'checkParty',
+      companionId: 'duan_yu',
       onFalse: [
         { type: 'dialogue', speaker: '段誉', companionId: 'duan_yu', text: '小生大理段誉，愿随少侠游历江湖，顺道去燕子坞拜会王姑娘！' },
         {
@@ -335,8 +346,11 @@ export const EVENTS = {
             {
               label: '邀段誉同行',
               actions: [
-                { type: 'recruit', companionId: 'duan_yu' },
-                { type: 'setFlag', flag: 'recruited_duan_yu', value: true },
+                {
+                  type: 'recruit',
+                  companionId: 'duan_yu',
+                  onSuccess: [{ type: 'setFlag', flag: 'recruited_duan_yu', value: true }],
+                },
               ],
             },
             { label: '暂不需要', actions: [] },
@@ -349,8 +363,8 @@ export const EVENTS = {
 
   recruit_tian_boguang: [
     {
-      type: 'checkFlag',
-      flag: 'recruited_tian_boguang',
+      type: 'checkParty',
+      companionId: 'tian_boguang',
       onFalse: [
         { type: 'dialogue', speaker: '田伯光', companionId: 'tian_boguang', text: '嘿嘿，少侠若是痛快人，不如一起喝酒闯江湖！不过正派君子大概嫌我名声不好吧？' },
         {
@@ -359,9 +373,20 @@ export const EVENTS = {
             {
               label: '豪杰不论出身，入队吧！',
               actions: [
-                { type: 'recruit', companionId: 'tian_boguang' },
-                { type: 'changeMorality', delta: -5 },
-                { type: 'setFlag', flag: 'recruited_tian_boguang', value: true },
+                {
+                  type: 'recruit',
+                  companionId: 'tian_boguang',
+                  onSuccess: [
+                    {
+                      type: 'checkFlag',
+                      flag: 'recruited_tian_boguang',
+                      onFalse: [
+                        { type: 'changeMorality', delta: -5 },
+                        { type: 'setFlag', flag: 'recruited_tian_boguang', value: true },
+                      ],
+                    },
+                  ],
+                },
               ],
             },
             { label: '道不同不相为谋', actions: [] },
@@ -374,8 +399,8 @@ export const EVENTS = {
 
   recruit_wang_yuyan: [
     {
-      type: 'checkFlag',
-      flag: 'recruited_wang_yuyan',
+      type: 'checkParty',
+      companionId: 'wang_yuyan',
       onFalse: [
         { type: 'dialogue', speaker: '王语嫣', companionId: 'wang_yuyan', text: '小女子虽不会武艺，却熟读天下武学典籍，愿在一旁指点诸位招式破绽（全队攻防 +15%）。' },
         {
@@ -384,8 +409,11 @@ export const EVENTS = {
             {
               label: '有劳王姑娘相助！',
               actions: [
-                { type: 'recruit', companionId: 'wang_yuyan' },
-                { type: 'setFlag', flag: 'recruited_wang_yuyan', value: true },
+                {
+                  type: 'recruit',
+                  companionId: 'wang_yuyan',
+                  onSuccess: [{ type: 'setFlag', flag: 'recruited_wang_yuyan', value: true }],
+                },
               ],
             },
             { label: '稍后再请', actions: [] },
@@ -398,8 +426,8 @@ export const EVENTS = {
 
   recruit_xuzhu: [
     {
-      type: 'checkFlag',
-      flag: 'recruited_xuzhu',
+      type: 'checkParty',
+      companionId: 'xu_zhu',
       onFalse: [
         { type: 'dialogue', speaker: '虚竹', companionId: 'xu_zhu', text: '阿弥陀佛，小僧虚竹。若施主心存善念，小僧愿随行护法。' },
         {
@@ -408,8 +436,11 @@ export const EVENTS = {
             {
               label: '请虚竹小师父同行',
               actions: [
-                { type: 'recruit', companionId: 'xu_zhu' },
-                { type: 'setFlag', flag: 'recruited_xuzhu', value: true },
+                {
+                  type: 'recruit',
+                  companionId: 'xu_zhu',
+                  onSuccess: [{ type: 'setFlag', flag: 'recruited_xuzhu', value: true }],
+                },
               ],
             },
             { label: '不打扰师父清修', actions: [] },
@@ -422,8 +453,8 @@ export const EVENTS = {
 
   recruit_linghu: [
     {
-      type: 'checkFlag',
-      flag: 'recruited_linghu',
+      type: 'checkParty',
+      companionId: 'linghu_chong',
       onFalse: [
         { type: 'dialogue', speaker: '令狐冲', companionId: 'linghu_chong', text: '哈哈！在思过崖闷久了，正想找个酒友一同去黑木崖会会东方不败！' },
         {
@@ -432,8 +463,11 @@ export const EVENTS = {
             {
               label: '令狐兄快请入队！',
               actions: [
-                { type: 'recruit', companionId: 'linghu_chong' },
-                { type: 'setFlag', flag: 'recruited_linghu', value: true },
+                {
+                  type: 'recruit',
+                  companionId: 'linghu_chong',
+                  onSuccess: [{ type: 'setFlag', flag: 'recruited_linghu', value: true }],
+                },
               ],
             },
             { label: '少候片刻', actions: [] },
@@ -446,8 +480,8 @@ export const EVENTS = {
 
   recruit_cheng_lingsu: [
     {
-      type: 'checkFlag',
-      flag: 'recruited_cheng_lingsu',
+      type: 'checkParty',
+      companionId: 'cheng_lingsu',
       onFalse: [
         { type: 'dialogue', speaker: '程灵素', companionId: 'cheng_lingsu', text: '我是药王庄程灵素。江湖险恶，我随你们同行，也好照应伤病与奇毒。' },
         {
@@ -456,8 +490,11 @@ export const EVENTS = {
             {
               label: '多谢程姑娘！',
               actions: [
-                { type: 'recruit', companionId: 'cheng_lingsu' },
-                { type: 'setFlag', flag: 'recruited_cheng_lingsu', value: true },
+                {
+                  type: 'recruit',
+                  companionId: 'cheng_lingsu',
+                  onSuccess: [{ type: 'setFlag', flag: 'recruited_cheng_lingsu', value: true }],
+                },
               ],
             },
             { label: '改日再来拜访', actions: [] },
@@ -470,8 +507,8 @@ export const EVENTS = {
 
   recruit_zhang_wuji: [
     {
-      type: 'checkFlag',
-      flag: 'recruited_zhang_wuji',
+      type: 'checkParty',
+      companionId: 'zhang_wuji',
       onFalse: [
         { type: 'dialogue', speaker: '张无忌', companionId: 'zhang_wuji', text: '少侠若能助我揭破成昆阴谋，无忌愿以九阳神功与乾坤大挪移相随！' },
         {
@@ -480,8 +517,11 @@ export const EVENTS = {
             {
               label: '邀张教主同行！',
               actions: [
-                { type: 'recruit', companionId: 'zhang_wuji' },
-                { type: 'setFlag', flag: 'recruited_zhang_wuji', value: true },
+                {
+                  type: 'recruit',
+                  companionId: 'zhang_wuji',
+                  onSuccess: [{ type: 'setFlag', flag: 'recruited_zhang_wuji', value: true }],
+                },
               ],
             },
             { label: '稍后再议', actions: [] },
@@ -494,18 +534,30 @@ export const EVENTS = {
 
   recruit_huang_rong: [
     {
-      type: 'checkFlag',
-      flag: 'recruited_huang_rong',
+      type: 'checkParty',
+      companionId: 'huang_rong',
       onFalse: [
-        { type: 'dialogue', speaker: '黄蓉', companionId: 'huang_rong', text: '咯咯，你这小虾米倒是机灵！不如带上我，有打狗棒法与软猬甲保驾呢！' },
+        {
+          type: 'checkParty',
+          companionId: 'guo_jing',
+          onTrue: [
+            { type: 'dialogue', speaker: '黄蓉', companionId: 'huang_rong', text: '靖哥哥也在队里呀！咯咯，那我更要一起闯荡江湖啦，有打狗棒法与软猬甲保驾呢！' },
+          ],
+          onFalse: [
+            { type: 'dialogue', speaker: '黄蓉', companionId: 'huang_rong', text: '咯咯，你这小虾米倒是机灵！不如带上我，有打狗棒法与软猬甲保驾呢！' },
+          ],
+        },
         {
           type: 'choice',
           options: [
             {
               label: '欢迎黄帮主！',
               actions: [
-                { type: 'recruit', companionId: 'huang_rong' },
-                { type: 'setFlag', flag: 'recruited_huang_rong', value: true },
+                {
+                  type: 'recruit',
+                  companionId: 'huang_rong',
+                  onSuccess: [{ type: 'setFlag', flag: 'recruited_huang_rong', value: true }],
+                },
               ],
             },
             { label: '暂时不用', actions: [] },
@@ -518,8 +570,8 @@ export const EVENTS = {
 
   recruit_xiaolongnv: [
     {
-      type: 'checkFlag',
-      flag: 'recruited_xiaolongnv',
+      type: 'checkParty',
+      companionId: 'xiao_longnv',
       onFalse: [
         { type: 'dialogue', speaker: '小龙女', companionId: 'xiao_longnv', text: '若你肯助过儿寻回安宁，我愿随你离开绝情谷。' },
         {
@@ -528,8 +580,11 @@ export const EVENTS = {
             {
               label: '请龙姑娘入队',
               actions: [
-                { type: 'recruit', companionId: 'xiao_longnv' },
-                { type: 'setFlag', flag: 'recruited_xiaolongnv', value: true },
+                {
+                  type: 'recruit',
+                  companionId: 'xiao_longnv',
+                  onSuccess: [{ type: 'setFlag', flag: 'recruited_xiaolongnv', value: true }],
+                },
               ],
             },
             { label: '稍后再请', actions: [] },
@@ -582,7 +637,7 @@ export const EVENTS = {
   ],
 
   huashan_sect_event: [
-    { type: 'dialogue', speaker: '华山弟子', profile: 'dao_guide', text: '令狐师兄在西边「思过崖」面壁，风老前辈也在那里指点剑法。集齐十四天书后，请直登北方「华山圣堂」！' },
+    { type: 'dialogue', speaker: '华山弟子', profile: 'huashan_disciple', text: '令狐师兄在西边「思过崖」面壁，风老前辈也在那里指点剑法。集齐十四天书后，请直登北方「华山圣堂」！' },
   ],
 
   feng_qingyang_event: [
@@ -739,7 +794,23 @@ export const EVENTS = {
           ],
         },
       ],
-      onTrue: [{ type: 'dialogue', speaker: '郭靖', companionId: 'guo_jing', text: '侠之大者，为国为民。' }],
+      onTrue: [
+        {
+          type: 'checkParty',
+          companionId: 'guo_jing',
+          onFalse: [
+            { type: 'dialogue', speaker: '郭靖', companionId: 'guo_jing', text: '侠之大者，为国为民。少侠若需相助，郭某随时愿再同行！' },
+            {
+              type: 'choice',
+              options: [
+                { label: '请郭大侠入队！', actions: [{ type: 'recruit', companionId: 'guo_jing' }] },
+                { label: '改日再来', actions: [] },
+              ],
+            },
+          ],
+          onTrue: [{ type: 'dialogue', speaker: '郭靖', companionId: 'guo_jing', text: '侠之大者，为国为民。' }],
+        },
+      ],
     },
   ],
 
@@ -829,7 +900,23 @@ export const EVENTS = {
           ],
         },
       ],
-      onTrue: [{ type: 'dialogue', speaker: '杨过', companionId: 'yang_guo', text: '十六年之约已圆，多谢兄弟！' }],
+      onTrue: [
+        {
+          type: 'checkParty',
+          companionId: 'yang_guo',
+          onFalse: [
+            { type: 'dialogue', speaker: '杨过', companionId: 'yang_guo', text: '十六年之约已圆，多谢兄弟！若还要闯荡江湖，随时叫我同去！' },
+            {
+              type: 'choice',
+              options: [
+                { label: '杨兄请再入队！', actions: [{ type: 'recruit', companionId: 'yang_guo' }] },
+                { label: '改日再聚', actions: [] },
+              ],
+            },
+          ],
+          onTrue: [{ type: 'dialogue', speaker: '杨过', companionId: 'yang_guo', text: '十六年之约已圆，多谢兄弟！' }],
+        },
+      ],
     },
   ],
 

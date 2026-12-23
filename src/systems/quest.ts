@@ -87,6 +87,13 @@ export class EventRunner {
     this.next(state);
   }
 
+  cancel(): void {
+    this.stack = [];
+    this.running = false;
+    this.lastSpeakerInfo = null;
+    this.handlers.hideDialogue?.();
+  }
+
   insertFront(steps: EventStep[]): void {
     if (!steps || steps.length === 0) return;
     this.stack = [...steps, ...this.stack];
@@ -153,6 +160,11 @@ export class EventRunner {
           this.insertFront((ok ? step.onTrue : step.onFalse) || []);
           break;
         }
+        case 'checkParty': {
+          const ok = state.party.some((m) => m.id === step.companionId);
+          this.insertFront((ok ? step.onTrue : step.onFalse) || []);
+          break;
+        }
         case 'spendSilver': {
           if (state.silver >= step.amount) {
             state.silver -= step.amount;
@@ -199,8 +211,10 @@ export class EventRunner {
           if (res.ok) {
             this.handlers.playSfx?.('levelup');
             this.handlers.showToast(`${res.member.name}加入队伍！`);
+            this.insertFront(step.onSuccess || []);
           } else {
             this.handlers.showToast(res.reason);
+            this.insertFront(step.onFail || []);
           }
           this.handlers.onStateChange();
           break;

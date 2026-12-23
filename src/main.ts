@@ -60,7 +60,11 @@ let battle: BattleState | null = null;
 let starterStats: StarterStats = rollStarterStats();
 let hoverTile: Coord | null = null;
 let walkPath: Coord[] = [];
-let walkTimer = 0;
+let stepFromPos: Coord | null = null;
+let stepAnimMs = 0;
+const OVERWORLD_STEP_MS = 115;
+const SCENE_STEP_MS = 105;
+let heldDirs: Facing[] = [];
 let pendingInteract: InteractTarget | null = null;
 let lastFrameTime = performance.now();
 let aiTimer: ReturnType<typeof setTimeout> | null = null;
@@ -91,6 +95,7 @@ const eventRunner = new EventRunner({
 const menuUI = new MenuUI({
   getState: () => gameState,
   setState: (loaded) => {
+    eventRunner.cancel();
     gameState = loaded;
     battle = null;
     walkPath = [];
@@ -178,6 +183,8 @@ function snapCameraToPlayer(): void {
     renderer.snapCamera(7.5, 7.5);
   } else if (gameState) {
     const p = gameState.mode === 'overworld' ? gameState.overworldPos : gameState.scenePos;
+    stepFromPos = null;
+    stepAnimMs = 0;
     renderer.snapCamera(p.x, p.y);
   }
 }
@@ -246,6 +253,7 @@ function enterScene(locId: string): void {
   const loc = LOCATION_MAP[locId];
   const sc = loc ? SCENES[loc.sceneId] : SCENES[locId];
   if (!sc) return;
+  eventRunner.cancel();
   gameState.mode = 'scene';
   gameState.sceneId = sc.id;
   gameState.scenePos = { x: sc.spawn.x, y: sc.spawn.y };
@@ -265,6 +273,7 @@ function enterScene(locId: string): void {
 
 function exitToOverworld(): void {
   if (!gameState) return;
+  eventRunner.cancel();
   gameState.mode = 'overworld';
   const ox = gameState.overworldPos.x;
   const oy = gameState.overworldPos.y;
@@ -340,8 +349,12 @@ function tryStep(dx: number, dy: number, facingName: Facing): boolean {
   const ny = pos.y + dy;
   if (!isTileWalkableForPlayer(nx, ny)) return false;
 
+  const prevX = pos.x;
+  const prevY = pos.y;
   pos.x = nx;
   pos.y = ny;
+  stepFromPos = { x: prevX, y: prevY };
+  stepAnimMs = 0;
   audio.sfx('step');
 
   if (gameState.mode === 'scene') {
@@ -523,7 +536,12 @@ canvas.addEventListener('mousemove', (e) => {
 
 canvas.addEventListener('click', (e) => {
   audio.unlock();
-  if (!gameState || dialogueUI.active || menuUI.isOpen()) return;
+  if (!gameState) return;
+  if (dialogueUI.active) {
+    eventRunner.cancel();
+    return;
+  }
+  if (menuUI.isOpen()) return;
   const tile = renderer.screenPointToTile(e.clientX, e.clientY);
   if (battle) {
     handleBattleClick(tile);
@@ -585,7 +603,10 @@ window.addEventListener('keydown', (e) => {
   audio.unlock();
 
   if (dialogueUI.active) {
-    if (e.key === ' ' || e.key === 'Enter') {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      eventRunner.cancel();
+    } else if (e.key === ' ' || e.key === 'Enter') {
       e.preventDefault();
       dialogueUI.advance();
     }
@@ -640,19 +661,50 @@ window.addEventListener('keydown', (e) => {
     return;
   }
 
-  if (k === 'w' || k === 'arrowup') {
+  const dirMap: Record<string, { dx: number; dy: number; facing: Facing }> = {
+    w: { dx: 0, dy: -1, facing: 'n' },
+    arrowup: { dx: 0, dy: -1, facing: 'n' },
+    s: { dx: 0, dy: 1, facing: 's' },
+    arrowdown: { dx: 0, dy: 1, facing: 's' },
+    a: { dx: -1, dy: 0, facing: 'w' },
+    arrowleft: { dx: -1, dy: 0, facing: 'w' },
+    d: { dx: 1, dy: 0, facing: 'e' },
+    arrowright: { dx: 1, dy: 0, facing: 'e' },
+  };
+  const moveDir = dirMap[k];
+  if (moveDir) {
+    e.preventDefault();
     walkPath = [];
-    tryStep(0, -1, 'n');
-  } else if (k === 's' || k === 'arrowdown') {
-    walkPath = [];
-    tryStep(0, 1, 's');
-  } else if (k === 'a' || k === 'arrowleft') {
-    walkPath = [];
-    tryStep(-1, 0, 'w');
-  } else if (k === 'd' || k === 'arrowright') {
-    walkPath = [];
-    tryStep(1, 0, 'e');
+    if (!heldDirs.includes(moveDir.facing)) {
+      heldDirs.push(moveDir.facing);
+    }
+    // Immediate responsive step on initial key press if not already mid-step
+    if (!e.repeat && !stepFromPos) {
+      tryStep(moveDir.dx, moveDir.dy, moveDir.facing);
+    }
   }
+});
+
+window.addEventListener('keyup', (e) => {
+  const k = e.key.toLowerCase();
+  const facingMap: Record<string, Facing> = {
+    w: 'n',
+    arrowup: 'n',
+    s: 's',
+    arrowdown: 's',
+    a: 'w',
+    arrowleft: 'w',
+    d: 'e',
+    arrowright: 'e',
+  };
+  const f = facingMap[k];
+  if (f) {
+    heldDirs = heldDirs.filter((d) => d !== f);
+  }
+});
+
+window.addEventListener('blur', () => {
+  heldDirs = [];
 });
 
 // === Buttons Wiring ===
@@ -742,30 +794,58 @@ byId('btn-ending-new').addEventListener('click', () => {
 window.addEventListener('resize', () => renderer.resize());
 
 // === Main Loop ===
+function stepFromHeldOrPath(overshootMs: number, stepDuration: number): void {
+  if (!gameState) return;
+  if (heldDirs.length > 0) {
+    walkPath = [];
+    const f = heldDirs[heldDirs.length - 1];
+    const delta = f === 'n' ? [0, -1] : f === 's' ? [0, 1] : f === 'w' ? [-1, 0] : [1, 0];
+    if (tryStep(delta[0], delta[1], f)) {
+      stepAnimMs = Math.min(overshootMs, stepDuration * 0.9);
+    }
+    return;
+  }
+  if (walkPath.length > 0) {
+    const next = walkPath.shift()!;
+    const pos = gameState.mode === 'overworld' ? gameState.overworldPos : gameState.scenePos;
+    const dx = next.x - pos.x;
+    const dy = next.y - pos.y;
+    const facing: Facing = Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? 'e' : 'w') : dy > 0 ? 's' : 'n';
+    if (tryStep(dx, dy, facing)) {
+      stepAnimMs = Math.min(overshootMs, stepDuration * 0.9);
+    }
+    if (walkPath.length === 0 && pendingInteract) {
+      const tgt = pendingInteract;
+      pendingInteract = null;
+      if (tgt.kind !== 'landmark' || manhattan(gameState.overworldPos, tgt.loc) === 0) {
+        interact(tgt);
+      }
+    }
+  }
+}
+
 function tick(now: number): void {
   const dt = Math.min(50, now - lastFrameTime);
   lastFrameTime = now;
 
-  if (gameState && !battle && !dialogueUI.active && !menuUI.isOpen() && walkPath.length > 0) {
-    walkTimer += dt;
-    if (walkTimer >= 120) {
-      walkTimer = 0;
-      const next = walkPath.shift()!;
-      const pos = gameState.mode === 'overworld' ? gameState.overworldPos : gameState.scenePos;
-      const dx = next.x - pos.x;
-      const dy = next.y - pos.y;
-      const facing: Facing = Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? 'e' : 'w') : dy > 0 ? 's' : 'n';
-      tryStep(dx, dy, facing);
-      if (walkPath.length === 0 && pendingInteract) {
-        const tgt = pendingInteract;
-        pendingInteract = null;
-        if (tgt.kind !== 'landmark' || manhattan(gameState.overworldPos, tgt.loc) === 0) {
-          interact(tgt);
-        }
+  const stepDuration = gameState?.mode === 'overworld' ? OVERWORLD_STEP_MS : SCENE_STEP_MS;
+  const canWalk = Boolean(gameState && !battle && !dialogueUI.active && !menuUI.isOpen());
+
+  if (stepFromPos) {
+    stepAnimMs += dt;
+    if (stepAnimMs >= stepDuration) {
+      const overshoot = stepAnimMs - stepDuration;
+      stepFromPos = null;
+      stepAnimMs = 0;
+      if (canWalk) {
+        stepFromHeldOrPath(overshoot, stepDuration);
       }
     }
+  } else if (canWalk) {
+    stepFromHeldOrPath(0, stepDuration);
   }
 
+  let visualPlayerPos: Coord | null = null;
   if (battle) {
     for (const u of battle.units) {
       if (u.lunge > 0) u.lunge = Math.max(0, u.lunge - dt * 0.006);
@@ -774,13 +854,24 @@ function tick(now: number): void {
     if (active) renderer.updateCamera(active.x, active.y, dt * 0.7);
   } else if (gameState) {
     const p = gameState.mode === 'overworld' ? gameState.overworldPos : gameState.scenePos;
-    renderer.updateCamera(p.x, p.y, dt);
+    if (stepFromPos && stepAnimMs < stepDuration) {
+      const frac = stepAnimMs / stepDuration;
+      visualPlayerPos = {
+        x: stepFromPos.x + (p.x - stepFromPos.x) * frac,
+        y: stepFromPos.y + (p.y - stepFromPos.y) * frac,
+      };
+    } else {
+      visualPlayerPos = p;
+    }
+    // Lock camera directly to continuous visualPlayerPos for zero-judder constant-velocity scrolling
+    renderer.snapCamera(visualPlayerPos.x, visualPlayerPos.y);
   } else {
     renderer.updateCamera(40 + Math.sin(now * 0.0002) * 3, 40 + Math.cos(now * 0.00018) * 3, dt);
   }
 
+  const isMovingNow = walkPath.length > 0 || stepFromPos !== null;
   effects.update(dt);
-  renderer.render(gameState, currentScene(), battle, hoverTile, now, walkPath.length > 0);
+  renderer.render(gameState, currentScene(), battle, hoverTile, now, isMovingNow, visualPlayerPos);
   requestAnimationFrame(tick);
 }
 

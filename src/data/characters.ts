@@ -504,7 +504,7 @@ export const NPC_PROFILES = {
     portrait: { robe: '#d4c3a3', accent: '#7a5230', hair: '#e8e8e8', style: 'elder', gender: 'm' },
   },
   innkeeper: {
-    name: '店小二', title: '客栈掌柜',
+    name: '店小二', title: '客栈伙计',
     sprite: { robe: '#7a5c44', trim: '#d9b56c', hair: '#211c1a', skin: '#e6c2a0', weapon: 'none' },
     portrait: { robe: '#7a5c44', accent: '#d9b56c', hair: '#211c1a', style: 'scholar', gender: 'm' },
   },
@@ -552,6 +552,11 @@ export const NPC_PROFILES = {
     name: '武当道长', title: '武当派',
     sprite: { robe: '#465d75', trim: '#d6d2c4', hair: '#211c1a', skin: '#e6c2a0', weapon: 'sword' },
     portrait: { robe: '#465d75', accent: '#d6d2c4', hair: '#211c1a', style: 'elder', gender: 'm' },
+  },
+  huashan_disciple: {
+    name: '华山弟子', title: '华山派',
+    sprite: { robe: '#465d75', trim: '#d6d2c4', hair: '#211c1a', skin: '#e6c2a0', weapon: 'sword' },
+    portrait: { robe: '#465d75', accent: '#d6d2c4', hair: '#211c1a', style: 'youth', gender: 'm' },
   },
   pili_master: {
     name: '孔八拉', title: '霹雳堂主',

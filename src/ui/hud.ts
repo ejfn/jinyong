@@ -62,7 +62,7 @@ export function updateHud(
     const hpPct = Math.round((m.hp / Math.max(1, m.maxHp)) * 100);
     const mpPct = Math.round((m.mp / Math.max(1, m.maxMp)) * 100);
     card.innerHTML = `
-      <div class="portrait-frame xs">${generatePortraitSvg(m.portrait)}</div>
+      <div class="portrait-frame xs">${generatePortraitSvg(m.portrait, m.name)}</div>
       <div class="party-mini-info">
         <div class="name-row">
           <span>${m.name}</span>
