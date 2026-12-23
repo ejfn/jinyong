@@ -47,6 +47,7 @@
 html, body {
   width: 100%;
   height: 100%;
+  height: 100dvh;
   overflow: hidden;
   background: var(--bg-ink);
   color: var(--ink-text);
@@ -133,6 +134,8 @@ html, body {
   text-align: center;
   padding: 40px 48px 34px;
   max-width: 560px;
+  max-height: 100%;
+  overflow-y: auto;
   width: 100%;
   background: linear-gradient(180deg, rgba(35, 22, 15, 0.92), rgba(20, 13, 9, 0.96));
   border: 2px solid var(--gold-dim);
@@ -272,7 +275,8 @@ html, body {
 .scroll-modal {
   position: relative;
   width: min(860px, 100%);
-  max-height: 92vh;
+  max-height: 100%;
+  max-height: min(100%, 92dvh);
   display: flex;
   flex-direction: column;
   background: linear-gradient(180deg, rgba(34, 23, 16, 0.97), rgba(22, 15, 10, 0.98));
@@ -294,6 +298,7 @@ html, body {
 }
 
 .modal-header {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -315,6 +320,7 @@ html, body {
 }
 
 .modal-actions {
+  flex-shrink: 0;
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
@@ -384,11 +390,15 @@ html, body {
 
 /* Character Create */
 .char-create-body {
+  flex: 1 1 auto;
+  min-height: 0;
   display: grid;
   grid-template-columns: 220px 1fr;
   gap: 22px;
   padding: 20px 22px;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
 }
 
 .char-preview-col {
@@ -468,6 +478,14 @@ html, body {
   font-size: 13px;
   line-height: 1.55;
   color: var(--paper-soft);
+}
+
+.char-create-footer {
+  margin-top: 0;
+  padding: 12px 22px 16px;
+  justify-content: flex-end;
+  background: rgba(18, 12, 8, 0.56);
+  border-top: 1px solid var(--border-soft);
 }
 
 /* HUD */
@@ -735,10 +753,12 @@ html, body {
 
 /* Main Tabbed Menu */
 .main-menu-modal {
-  height: min(640px, 90vh);
+  height: min(640px, 100%);
+  height: min(640px, 100%, 90dvh);
 }
 
 .menu-header-bar {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -834,7 +854,9 @@ html, body {
 
 .menu-body {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 16px 18px;
 }
 
@@ -1321,6 +1343,10 @@ html, body {
 
 /* Guide & Ending */
 .guide-body, .result-body, .ending-summary {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   font-size: 14px;
   line-height: 1.75;
   color: var(--paper-soft);
@@ -1397,18 +1423,118 @@ html, body {
 
 /* Responsive (Side Pane / Mobile <= 760px) */
 @media (max-width: 760px) {
+  .overlay-screen {
+    padding: max(10px, env(safe-area-inset-top))
+      max(10px, env(safe-area-inset-right))
+      max(10px, env(safe-area-inset-bottom))
+      max(10px, env(safe-area-inset-left));
+  }
+
+  .modal-header {
+    padding: 10px 14px;
+  }
+
+  .modal-header h2 {
+    font-size: 18px;
+  }
+
+  .compact-modal,
+  .ending-modal {
+    padding: 16px;
+  }
+
+  .compact-modal .modal-header {
+    margin: -16px -16px 12px;
+  }
+
   .title-panel {
     padding: 28px 20px 24px;
   }
 
   .char-create-body {
     grid-template-columns: 1fr;
-    gap: 14px;
-    padding: 14px;
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .char-preview-col {
+    display: grid;
+    grid-template-columns: 76px minmax(0, 1fr);
+    gap: 6px 12px;
+    align-items: center;
+    justify-items: stretch;
+  }
+
+  .char-preview-col .portrait-frame.lg {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    width: 76px;
+    height: 84px;
+  }
+
+  .char-preview-col .field-label {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: end;
+  }
+
+  .char-preview-col .wuxia-input {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: start;
+    padding: 6px 10px;
+    font-size: 16px;
+    text-align: left;
+  }
+
+  .char-preview-col .hint-text {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    text-align: left;
+    font-size: 11px;
+    line-height: 1.45;
   }
 
   .stat-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .char-create-modal .stat-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .char-create-modal .stat-chip {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px;
+    padding: 6px 8px;
+  }
+
+  .char-create-modal .stat-chip .v {
+    font-size: 16px;
+  }
+
+  .char-create-modal .aptitude-note {
+    margin-top: 8px;
+    padding: 8px 10px;
+    font-size: 12px;
+    line-height: 1.45;
+  }
+
+  .char-create-footer {
+    padding: 10px 12px;
+    gap: 8px;
+    justify-content: center;
+  }
+
+  .char-create-footer .wuxia-btn {
+    flex: 1 1 auto;
+    padding: 8px 10px;
+    font-size: 14px;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
   }
 
   .hud-top-bar {

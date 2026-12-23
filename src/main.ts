@@ -833,6 +833,7 @@ byId('btn-new-game').addEventListener('click', () => {
   renderCharacterCreateStats(starterStats);
   titleScreen.classList.add('hidden');
   charCreateScreen.classList.remove('hidden');
+  charCreateScreen.querySelector('.char-create-body')?.scrollTo(0, 0);
 });
 
 byId('btn-reroll').addEventListener('click', () => {
