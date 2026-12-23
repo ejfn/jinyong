@@ -6,6 +6,7 @@ import heroWalkF2Url from '../assets/characters/hero_walk_f2.png';
 import heroBackUrl from '../assets/characters/hero_back.png';
 import heroWalkB1Url from '../assets/characters/hero_walk_b1.png';
 import heroWalkB2Url from '../assets/characters/hero_walk_b2.png';
+import heroBattleUrl from '../assets/characters/hero_battle.png';
 
 // Named hero, companion, sage & villain sprites (100% unique per named character)
 import swordsmanUrl from '../assets/characters/swordsman.png'; // 令狐冲
@@ -73,6 +74,7 @@ export type CharacterSpriteKey =
   | 'hero_back'
   | 'hero_walk_b1'
   | 'hero_walk_b2'
+  | 'hero_battle'
   | 'swordsman'
   | 'hero_blade'
   | 'scholar'
@@ -135,6 +137,7 @@ export const CHARACTER_SPRITE_URLS: Record<CharacterSpriteKey, string> = {
   hero_back: heroBackUrl,
   hero_walk_b1: heroWalkB1Url,
   hero_walk_b2: heroWalkB2Url,
+  hero_battle: heroBattleUrl,
   swordsman: swordsmanUrl,
   hero_blade: heroBladeUrl,
   scholar: scholarUrl,

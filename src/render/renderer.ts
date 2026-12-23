@@ -283,7 +283,7 @@ export class GameRenderer {
     }
 
     // Traditional lacquer landmark plaques
-    ctx.font = 'bold 12px "Noto Serif SC", serif';
+    ctx.font = '14px "WuxiaBrush", "WuxiaKaiti", serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     for (const lb of labels) {
@@ -412,6 +412,7 @@ export class GameRenderer {
             time,
             isActive: Boolean(active && active.uid === unit.uid),
             isPlayer: unit.id === 'hero',
+            inBattle: true,
             lunge: unit.lunge || 0,
             hpRatio: unit.hp / Math.max(1, unit.maxHp),
             mpRatio: unit.mp / Math.max(1, unit.maxMp),
@@ -646,7 +647,7 @@ export class GameRenderer {
     mctx.stroke();
 
     // Tiny compass N indicator
-    mctx.font = 'bold 9px "Noto Serif SC", serif';
+    mctx.font = 'bold 9px "WuxiaKaiti", serif';
     mctx.fillStyle = 'rgba(244, 210, 122, 0.85)';
     mctx.textAlign = 'right';
     mctx.fillText('北', cw - 4, 11);

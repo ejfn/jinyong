@@ -17,7 +17,7 @@ export function showToast(text: string, variant = ''): void {
 
 export function updateHud(
   state: GameState | null,
-  interactLabel = '',
+  _interactLabel = '',
   onOpenParty: ((memberId: string) => void) | null = null
 ): void {
   if (!state) return;
@@ -28,7 +28,6 @@ export function updateHud(
   const moralityPill = byId('hud-morality-pill');
   const boatPill = byId('hud-boat-pill');
   const minimapCap = byId('minimap-caption');
-  const interactHint = byId('hud-interact-hint');
   const strip = byId('hud-party-strip');
 
   if (state.mode === 'overworld') {
@@ -47,13 +46,6 @@ export function updateHud(
   silverPill.textContent = `银 ${state.silver ?? 0}`;
   moralityPill.textContent = `道德 ${state.morality ?? 50}`;
   boatPill.classList.toggle('hidden', !state.hasBoat);
-
-  if (interactLabel) {
-    interactHint.textContent = interactLabel;
-    interactHint.classList.remove('hidden');
-  } else {
-    interactHint.classList.add('hidden');
-  }
 
   strip.innerHTML = '';
   for (const m of state.party) {
