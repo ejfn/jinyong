@@ -1,52 +1,43 @@
 # 金庸群侠传 · 网页重制版
 
-A browser-based isometric wuxia RPG clone of the 1996 classic **《金庸群侠传》 (Heroes of Jin Yong)**, built with **TypeScript**, **Vite**, HTML5 Canvas, and Web Audio API. Zero runtime dependencies.
+致敬 1996 年河洛工作室经典武侠 RPG **《金庸群侠传》** 的浏览器等距视角重制版，基于 **TypeScript**、**Vite**、HTML5 Canvas 与 Web Audio API 构建，**零第三方运行时依赖**。
 
-It builds both as a standard web app (`dist/`) and as a self-contained single-file HTML bundle (`dist/jinyong-canvas.html`) ready for offline play or **Google Gemini Canvas**.
+## 游戏特色
 
-## Features
+- **经典 1996 DOS 怀旧美术**：
+  - 44 位具名侠客、掌门与反派均拥有独立像素立绘与手绘风对话头像，小虾米支持四方向行走动画，东海帆船支持四方向航行朝向。
+  - 27 处差异化江湖地标建筑（含雪山、大漠、东海诸岛等风貌变体）与无缝地貌贴图。
+- **80×80 开放江湖大地图**：横跨中原、北国雪原、西域大漠、西南群山与东海诸岛（前往「南贤居」获得「船契」后即可扬帆出海）。
+- **28 个可探索场景**：客栈、名门正派、山洞、海岛与民居，内含宝箱、NPC 对话、实时小地图与快速传送。
+- **十四部天书主线**：集齐「飞雪连天射白鹿，笑书神侠倚碧鸳」十四部天书，登顶「华山圣堂」迎战「华山论剑」终局。
+- **角色养成与队友招募**：
+  - 开局可随机摇点「小虾米」初始属性（`资质 < 45` 可在百花谷向周伯通习得「左右互搏」双倍连击；高资质则修炼秘籍更快）。
+  - **12 位可招募队友**：胡斐、段誉、令狐冲、张无忌、郭靖、黄蓉、杨过、小龙女、虚竹、程灵素、田伯光，以及自带全队 `+15% 攻击 / +15% 防御` 光环的王语嫣。
+  - **36+ 门武学秘籍**：支持 1–10 级修炼，包含十级威力暴涨的「野球拳」（Lv.9 = `160` → Lv.10 = `950`）。
+- **回合制战棋战斗**：16×16 等距战场、按「轻功」排序行动条、A* 寻路、多种招式范围预览（单体、直线、十字、菱形、自身范围）、中毒与解毒、暗器投掷、敌人 AI 与自动战斗开关。
+- **程序化国风音效与存档**：五声音阶 Web Audio 背景音乐与音效，支持 3 个手动存档槽、自动存档及 JSON 导出/导入（沙盒环境下自动回退至内存存储）。
 
-- **Isometric Jianghu World**: 80×80 overworld spanning Central Plains, Northern Snowfields, Western Desert, Southwest Mountains, and East Sea islands (accessible by boat after obtaining the `船契` at `南贤居`).
-- **28 Interactive Locations**: Towns, sects, inns, caves, and islands with chests, portals, NPCs, live minimap, and fast travel.
-- **14 Heavenly Books Questline**: Collect all 14 books (`飞雪连天射白鹿，笑书神侠倚碧鸳`) and reach `华山圣堂` for the `华山论剑` finale.
-- **Character Progression & Companions**:
-  - Randomizable starter stats for `小虾米` (`资质 < 45` unlocks `左右互搏` double-strikes via `周伯通`; higher `资质` speeds up manual training).
-  - **12 recruitable companions** (including `胡斐`, `段誉`, `令狐冲`, `张无忌`, `郭靖`, `黄蓉`, `杨过`, `小龙女`, `虚竹`, `程灵素`, `田伯光`, and `王语嫣` with her `+15% ATK/+15% DEF` party aura).
-  - **36+ martial arts** with Lv.1–Lv.10 cultivation (including **`野球拳`**, jumping from Lv.9 = `160` to Lv.10 = `950`).
-- **Tactical Turn-Based Combat**: 16×16 isometric arenas, `轻功`-ordered turn queue, A* pathfinding, AoE previews (`single`, `line`, `cross`, `diamond`, `self_aoe`), poison/antidotes, throwing weapons, AI opponents, and optional auto-battle.
-- **Procedural Audio & Persistence**: Pentatonic Web Audio BGM/SFX plus 3 manual save slots, autosave, and JSON export/import (with safe in-memory fallback when `localStorage` is restricted in sandboxed iframes).
+## 操作说明
 
-## Getting Started
+- **移动**：点击地面自动寻路（A*），或使用 `WASD` / 方向键移动
+- **交互 / 对话**：点击 NPC 或宝箱，或按 `Space` / `Enter`；点击房间任意空白处或按 `Esc` 可直接关闭当前对话
+- **快捷键**：`C` / `Esc` 菜单 · `I` 行囊 · `J` 天书图鉴 · `M` 江湖大地图 · `B` 音乐开关
 
-Requires Node.js 24+ (used for native TypeScript test execution via `node --test`).
+## 本地开发
+
+需要 Node.js 24+（测试使用 Node 原生 TypeScript 支持运行）。
 
 ```bash
 npm install
-npm run dev       # Vite dev server at http://127.0.0.1:4173
+npm run dev       # 启动开发服务器 http://127.0.0.1:4173
 ```
 
-### Scripts
+### 常用命令
 
-| Command | Description |
+| 命令 | 说明 |
 | --- | --- |
-| `npm run dev` | Start Vite dev server at `http://127.0.0.1:4173` |
-| `npm run typecheck` | Run strict TypeScript check (`tsc --noEmit`) |
-| `npm test` | Run unit and world-integrity tests (`node --test tests/*.test.ts`) |
-| `npm run build` | Typecheck, build `dist/`, and build single-file `dist/jinyong-canvas.html` |
-| `npm run preview` | Preview the production build at `http://127.0.0.1:4173` |
-
-## Gemini Canvas Single-File Bundle
-
-Running `npm run build` outputs a standalone, inline HTML file at:
-
-```text
-dist/jinyong-canvas.html
-```
-
-It has no external scripts, stylesheets, or CDN dependencies and can be opened directly in a browser or pasted/uploaded into Google Gemini Canvas.
-
-## Controls
-
-- **Move**: Click ground tiles (A* pathfinding) or use `WASD` / Arrow keys
-- **Interact**: Click an NPC/chest or press `Space` / `Enter`
-- **Shortcuts**: `C` / `Esc` Menu · `I` Inventory · `J` 14 Heavenly Books · `M` World Map · `B` Mute/Unmute audio
+| `npm run dev` | 启动 Vite 开发服务器（`http://127.0.0.1:4173`） |
+| `npm run typecheck` | 执行严格 TypeScript 类型检查（`tsc --noEmit`） |
+| `npm test` | 运行单元测试与世界完整性校验（`node --test tests/*.test.ts`） |
+| `npm run build` | 类型检查并构建生产产物（`dist/`） |
+| `npm run preview` | 本地预览生产构建（`http://127.0.0.1:4173`） |

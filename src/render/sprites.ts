@@ -66,11 +66,12 @@ export function drawCharacterSprite(
     ctx.ellipse(x, y + 6, 22, 9.5, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    const boatImg = getCharacterSpriteImage('boat');
+    const isBackBoat = facing === 'n' || facing === 'w';
+    const boatImg = getCharacterSpriteImage(isBackBoat ? 'boat_back' : 'boat');
     if (boatImg) {
       const drawH = 62;
       const drawW = (boatImg.naturalWidth / boatImg.naturalHeight) * drawH;
-      const flipBoat = facing === 'e' || facing === 'n';
+      const flipBoat = facing === 'e' || facing === 'w';
       const prevSmooth = ctx.imageSmoothingEnabled;
       const prevQuality = ctx.imageSmoothingQuality;
       ctx.imageSmoothingEnabled = true;

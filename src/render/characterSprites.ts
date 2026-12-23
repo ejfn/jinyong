@@ -61,6 +61,7 @@ import sectDiscipleUrl from '../assets/characters/sect_disciple.png';
 import banditUrl from '../assets/characters/bandit.png';
 import steleUrl from '../assets/characters/stele.png';
 import boatUrl from '../assets/characters/boat.png';
+import boatBackUrl from '../assets/characters/boat_back.png';
 import chestUrl from '../assets/characters/chest.png';
 import chestOpenUrl from '../assets/characters/chest_open.png';
 
@@ -121,6 +122,7 @@ export type CharacterSpriteKey =
   | 'bandit'
   | 'stele'
   | 'boat'
+  | 'boat_back'
   | 'chest'
   | 'chest_open';
 
@@ -181,6 +183,7 @@ export const CHARACTER_SPRITE_URLS: Record<CharacterSpriteKey, string> = {
   bandit: banditUrl,
   stele: steleUrl,
   boat: boatUrl,
+  boat_back: boatBackUrl,
   chest: chestUrl,
   chest_open: chestOpenUrl,
 };
