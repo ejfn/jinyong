@@ -44,7 +44,16 @@ export function drawCharacterSprite(
 
   const s: SpriteSpec = sprite || { robe: '#2f5d87', trim: '#e6b85c', hair: '#1c1816', skin: '#edd0b0', weapon: 'none' };
   const stride = isMoving ? Math.sin(time * 0.015) : 0;
-  const bob = isMoving ? Math.abs(stride) * 1.8 : Math.sin(time * 0.0038 + sx * 0.05) * 1.1;
+  const baseKey = isPlayer ? 'hero' : resolveCharacterSpriteKey(name, s);
+  const walkPhase = baseKey === 'hero' && isMoving ? Math.floor(time / 135) % 4 : -1;
+  const bob =
+    walkPhase >= 0
+      ? walkPhase === 1 || walkPhase === 3
+        ? 1.1
+        : 0
+      : isMoving
+        ? Math.abs(stride) * 1.4
+        : Math.sin(time * 0.0038 + sx * 0.05) * 0.9;
   const ox = lunge * (facing === 'e' ? 9 : facing === 'w' ? -9 : 0);
   const oy = lunge * (facing === 's' ? 4.5 : facing === 'n' ? -4.5 : 0);
   const x = sx + ox;
@@ -128,7 +137,6 @@ export function drawCharacterSprite(
   ctx.fill();
 
   const bodyY = y - bob;
-  const baseKey = isPlayer ? 'hero' : resolveCharacterSpriteKey(name, s);
   const isBackFacing = facing === 'n' || facing === 'w';
   let charKey = baseKey;
   let hasWalkFrames = false;
@@ -136,11 +144,10 @@ export function drawCharacterSprite(
   if (baseKey === 'hero') {
     hasWalkFrames = true;
     if (isMoving) {
-      const phase = Math.floor(time / 115) % 4;
       if (isBackFacing) {
-        charKey = phase === 0 ? 'hero_walk_b1' : phase === 2 ? 'hero_walk_b2' : 'hero_back';
+        charKey = walkPhase === 0 ? 'hero_walk_b1' : walkPhase === 2 ? 'hero_walk_b2' : 'hero_back';
       } else {
-        charKey = phase === 0 ? 'hero_walk_f1' : phase === 2 ? 'hero_walk_f2' : 'hero';
+        charKey = walkPhase === 0 ? 'hero_walk_f1' : walkPhase === 2 ? 'hero_walk_f2' : 'hero';
       }
     } else {
       charKey = isBackFacing ? 'hero_back' : 'hero';
@@ -150,7 +157,7 @@ export function drawCharacterSprite(
   const charImg = getCharacterSpriteImage(charKey);
 
   if (charImg) {
-    const drawH = 50;
+    const drawH = baseKey === 'hero' ? 53 : 50;
     const drawW = (charImg.naturalWidth / charImg.naturalHeight) * drawH;
     // All base sprites face screen-right ('e' = down-right for front, 'n' = up-right for back).
     // Flip horizontally when facing screen-left ('s' = down-left for front, 'w' = up-left for back).

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { OVERWORLD_SIZE, TILES, WALKABLE_LAND } from '../src/core/constants.ts';
-import { LOCATIONS, OVERWORLD_GRID } from '../src/data/overworld.ts';
+import { LOCATIONS, OVERWORLD_GRID, getLocationInFootprint } from '../src/data/overworld.ts';
 import { SCENES } from '../src/data/scenes.ts';
 import { BATTLES, EVENTS } from '../src/data/events.ts';
 import { ITEMS, BOOKS } from '../src/data/items.ts';
@@ -21,6 +21,15 @@ test('all 28 overworld landmarks are within bounds and linked to valid scenes', 
     assert.ok(loc.y >= 0 && loc.y < OVERWORLD_SIZE, `${loc.id} y out of bounds`);
     assert.equal(OVERWORLD_GRID[loc.y][loc.x], TILES.LANDMARK, `${loc.id} missing LANDMARK tile`);
     assert.ok(SCENES[loc.sceneId], `${loc.id} references missing scene ${loc.sceneId}`);
+    for (const dx of [0, -1]) {
+      for (const dy of [0, -1]) {
+        assert.equal(
+          getLocationInFootprint(loc.x + dx, loc.y + dy)?.id,
+          loc.id,
+          `${loc.id} 2x2 footprint tile (${loc.x + dx},${loc.y + dy}) mismatch`
+        );
+      }
+    }
   }
 });
 

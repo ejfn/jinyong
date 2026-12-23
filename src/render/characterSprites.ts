@@ -58,6 +58,7 @@ import heroFistUrl from '../assets/characters/hero_fist.png';
 import heroineRedUrl from '../assets/characters/heroine_red.png';
 import waiterUrl from '../assets/characters/waiter.png';
 import sectDiscipleUrl from '../assets/characters/sect_disciple.png';
+import shaolinMonkUrl from '../assets/characters/shaolin_monk.png';
 import banditUrl from '../assets/characters/bandit.png';
 import steleUrl from '../assets/characters/stele.png';
 import boatUrl from '../assets/characters/boat.png';
@@ -117,6 +118,7 @@ export type CharacterSpriteKey =
   | 'zhaohui'
   | 'waiter'
   | 'sect_disciple'
+  | 'shaolin_monk'
   | 'villain_boss'
   | 'elder_villain'
   | 'bandit'
@@ -178,6 +180,7 @@ export const CHARACTER_SPRITE_URLS: Record<CharacterSpriteKey, string> = {
   zhaohui: zhaohuiUrl,
   waiter: waiterUrl,
   sect_disciple: sectDiscipleUrl,
+  shaolin_monk: shaolinMonkUrl,
   villain_boss: villainBossUrl,
   elder_villain: elderVillainUrl,
   bandit: banditUrl,
@@ -254,7 +257,7 @@ export function resolveCharacterSpriteKey(
 
   // Generic inn staff, sect guides, disciples, bandits
   if (n.includes('店小二') || n.includes('掌柜') || n.includes('小二')) return 'waiter';
-  if (n.includes('知客僧') || n.includes('少林') || n.includes('僧')) return 'monk';
+  if (n.includes('知客僧') || n.includes('少林') || n.includes('僧')) return 'shaolin_monk';
   if (n.includes('武当') || n.includes('道长')) return 'taoist';
   if (n.includes('山贼') || n.includes('贼') || n.includes('匪')) return 'bandit';
   if (n.includes('豪客')) return 'hero_fist';
@@ -262,7 +265,7 @@ export function resolveCharacterSpriteKey(
 
   // Fallback by portrait metadata
   if (portrait) {
-    if (portrait.style === 'monk') return 'monk';
+    if (portrait.style === 'monk') return 'shaolin_monk';
     if (portrait.gender === 'f') return portrait.style === 'lady' ? 'heroine_green' : 'heroine_red';
     if (portrait.style === 'elder') return 'sage';
     if (portrait.style === 'scholar') return 'scholar';

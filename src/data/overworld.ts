@@ -222,6 +222,14 @@ export function getLocationAt(x: number, y: number): LocationDef | null {
   return LOCATIONS.find((l) => l.x === x && l.y === y) || null;
 }
 
+export function getLocationInFootprint(x: number, y: number): LocationDef | null {
+  return (
+    LOCATIONS.find(
+      (l) => (x === l.x || x === l.x - 1) && (y === l.y || y === l.y - 1)
+    ) || null
+  );
+}
+
 export function getRegionAt(x: number, y: number): string {
   if (x >= 58) return '东海群岛';
   if (y < 23) return '北地雪域';
