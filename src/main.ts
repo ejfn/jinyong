@@ -406,7 +406,30 @@ function tryStep(dx: number, dy: number, facingName: Facing): boolean {
   const pos = gameState.mode === 'overworld' ? gameState.overworldPos : gameState.scenePos;
   const nx = pos.x + dx;
   const ny = pos.y + dy;
-  if (!isTileWalkableForPlayer(nx, ny)) return false;
+  if (!isTileWalkableForPlayer(nx, ny)) {
+    if (gameState.mode === 'scene') {
+      const sc = currentScene();
+      const npc = (sc?.npcs || []).find(
+        (n) => n.x === nx && n.y === ny && !(n.companionId && gameState!.party.some((m) => m.id === n.companionId))
+      );
+      if (npc) {
+        heldDirs = [];
+        walkPath = [];
+        interact({ kind: 'npc', npc });
+        return false;
+      }
+      const ch = (sc?.chests || []).find(
+        (c) => c.x === nx && c.y === ny && !gameState!.openedChests.includes(c.id)
+      );
+      if (ch) {
+        heldDirs = [];
+        walkPath = [];
+        openChest(ch);
+        return false;
+      }
+    }
+    return false;
+  }
 
   const prevX = pos.x;
   const prevY = pos.y;
@@ -627,17 +650,33 @@ canvas.addEventListener('click', (e) => {
   }
 
   const sc = currentScene();
-  if (!sc || tile.x < 0 || tile.y < 0 || tile.x >= sc.width || tile.y >= sc.height) return;
+  if (!sc) return;
 
-  const npc = (sc.npcs || []).find(
-    (n) => n.x === tile.x && n.y === tile.y && !(n.companionId && gameState!.party.some((m) => m.id === n.companionId))
+  const rect = canvas.getBoundingClientRect();
+  const clickX = e.clientX - rect.left;
+  const clickY = e.clientY - rect.top;
+
+  const visibleNpcs = (sc.npcs || []).filter(
+    (n) => !(n.companionId && gameState!.party.some((m) => m.id === n.companionId))
   );
+  // Check exact tile first, then sprite bounding box (so clicking NPC's head/torso talks immediately)
+  const npc =
+    visibleNpcs.find((n) => n.x === tile.x && n.y === tile.y) ||
+    visibleNpcs
+      .slice()
+      .sort((a, b) => b.x + b.y - (a.x + a.y))
+      .find((n) => {
+        const pt = renderer.tileToCanvasPoint(n.x, n.y);
+        return Math.abs(clickX - pt.x) <= 22 && clickY >= pt.y - 54 && clickY <= pt.y + 8;
+      });
   if (npc) {
     if (manhattan(gameState.scenePos, npc) <= 1) {
       interact({ kind: 'npc', npc });
       return;
     }
-    const adj = DIRS.map((d) => ({ x: npc.x + d.dx, y: npc.y + d.dy })).find((p) => isTileWalkableForPlayer(p.x, p.y));
+    const adj = DIRS.map((d) => ({ x: npc.x + d.dx, y: npc.y + d.dy }))
+      .filter((p) => isTileWalkableForPlayer(p.x, p.y))
+      .sort((a, b) => manhattan(gameState!.scenePos, a) - manhattan(gameState!.scenePos, b))[0];
     if (adj) {
       walkPath = findPath(sc.width, sc.height, gameState.scenePos, adj, isTileWalkableForPlayer, 40);
       pendingInteract = { kind: 'npc', npc };
@@ -645,13 +684,21 @@ canvas.addEventListener('click', (e) => {
     return;
   }
 
-  const ch = (sc.chests || []).find((c) => c.x === tile.x && c.y === tile.y && !gameState!.openedChests.includes(c.id));
+  const unopenedChests = (sc.chests || []).filter((c) => !gameState!.openedChests.includes(c.id));
+  const ch =
+    unopenedChests.find((c) => c.x === tile.x && c.y === tile.y) ||
+    unopenedChests.find((c) => {
+      const pt = renderer.tileToCanvasPoint(c.x, c.y);
+      return Math.abs(clickX - pt.x) <= 22 && clickY >= pt.y - 30 && clickY <= pt.y + 12;
+    });
   if (ch) {
     if (manhattan(gameState.scenePos, ch) <= 1) {
       openChest(ch);
       return;
     }
-    const adj = DIRS.map((d) => ({ x: ch.x + d.dx, y: ch.y + d.dy })).find((p) => isTileWalkableForPlayer(p.x, p.y));
+    const adj = DIRS.map((d) => ({ x: ch.x + d.dx, y: ch.y + d.dy }))
+      .filter((p) => isTileWalkableForPlayer(p.x, p.y))
+      .sort((a, b) => manhattan(gameState!.scenePos, a) - manhattan(gameState!.scenePos, b))[0];
     if (adj) {
       walkPath = findPath(sc.width, sc.height, gameState.scenePos, adj, isTileWalkableForPlayer, 40);
       pendingInteract = { kind: 'chest', chest: ch };
@@ -659,6 +706,7 @@ canvas.addEventListener('click', (e) => {
     return;
   }
 
+  if (tile.x < 0 || tile.y < 0 || tile.x >= sc.width || tile.y >= sc.height) return;
   walkPath = findPath(sc.width, sc.height, gameState.scenePos, tile, isTileWalkableForPlayer, 40);
 });
 

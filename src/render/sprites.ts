@@ -12,6 +12,7 @@ export type SpriteDrawOptions = {
   isBoat?: boolean;
   isActive?: boolean;
   isPlayer?: boolean;
+  inBattle?: boolean;
   lunge?: number;
   hpRatio?: number | null;
   mpRatio?: number | null;
@@ -34,6 +35,7 @@ export function drawCharacterSprite(
     isBoat = false,
     isActive = false,
     isPlayer = false,
+    inBattle = false,
     lunge = 0,
     hpRatio = null,
     mpRatio = null,
@@ -142,22 +144,26 @@ export function drawCharacterSprite(
   let hasWalkFrames = false;
 
   if (baseKey === 'hero') {
-    hasWalkFrames = true;
-    if (isMoving) {
-      if (isBackFacing) {
-        charKey = walkPhase === 0 ? 'hero_walk_b1' : walkPhase === 2 ? 'hero_walk_b2' : 'hero_back';
-      } else {
-        charKey = walkPhase === 0 ? 'hero_walk_f1' : walkPhase === 2 ? 'hero_walk_f2' : 'hero';
-      }
+    if (inBattle) {
+      charKey = 'hero_battle';
     } else {
-      charKey = isBackFacing ? 'hero_back' : 'hero';
+      hasWalkFrames = true;
+      if (isMoving) {
+        if (isBackFacing) {
+          charKey = walkPhase === 0 ? 'hero_walk_b1' : walkPhase === 2 ? 'hero_walk_b2' : 'hero_back';
+        } else {
+          charKey = walkPhase === 0 ? 'hero_walk_f1' : walkPhase === 2 ? 'hero_walk_f2' : 'hero';
+        }
+      } else {
+        charKey = isBackFacing ? 'hero_back' : 'hero';
+      }
     }
   }
 
   const charImg = getCharacterSpriteImage(charKey);
 
   if (charImg) {
-    const drawH = baseKey === 'hero' ? 53 : 50;
+    const drawH = baseKey === 'hero' ? (inBattle ? 55 : 53) : 50;
     const drawW = (charImg.naturalWidth / charImg.naturalHeight) * drawH;
     // All base sprites face screen-right ('e' = down-right for front, 'n' = up-right for back).
     // Flip horizontally when facing screen-left ('s' = down-left for front, 'w' = up-left for back).
