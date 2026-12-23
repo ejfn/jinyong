@@ -132,7 +132,7 @@ export class BattleUI {
           : '<span class="team-badge ally">我方</span>';
       this.unitCardEl.innerHTML = `
         <div class="battle-unit-head">
-          <div class="portrait-frame sm">${generatePortraitSvg(showUnit.portrait)}</div>
+          <div class="portrait-frame sm">${generatePortraitSvg(showUnit.portrait, showUnit.name)}</div>
           <div style="flex:1;min-width:0">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:4px">
               <span style="font-size:14px;font-weight:700;color:var(--gold-bright)">${showUnit.name}</span>

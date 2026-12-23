@@ -406,6 +406,12 @@ export type EventStep =
       onFalse?: EventStep[];
     }
   | {
+      type: 'checkParty';
+      companionId: string;
+      onTrue?: EventStep[];
+      onFalse?: EventStep[];
+    }
+  | {
       type: 'spendSilver';
       amount: number;
       onSuccess?: EventStep[];
@@ -437,6 +443,8 @@ export type EventStep =
   | {
       type: 'recruit';
       companionId: string;
+      onSuccess?: EventStep[];
+      onFail?: EventStep[];
     }
   | {
       type: 'healParty';

@@ -1,6 +1,19 @@
 import type { LocationDef, TileId } from '../types.ts';
 import { TILE_W, TILE_H, TILES } from '../core/constants.ts';
 import { hash2D } from '../core/rng.ts';
+import {
+  LANDMARK_SPRITE_SPECS,
+  getLandmarkSpriteImage,
+  resolveLandmarkSpriteKey,
+} from './landmarkSprites.ts';
+import {
+  TERRAIN_SPRITE_SPECS,
+  getTerrainSpriteImage,
+  getTileTexturePattern,
+  type TerrainSpriteKey,
+  type TileTextureKey,
+} from './terrainSprites.ts';
+import { getCharacterSpriteImage } from './characterSprites.ts';
 
 function drawDiamond(ctx: CanvasRenderingContext2D, sx: number, sy: number, w = TILE_W, h = TILE_H): void {
   ctx.beginPath();
@@ -67,6 +80,37 @@ function isLandTile(tile: TileId | undefined): boolean {
   return tile !== undefined && tile !== TILES.WATER && tile !== TILES.DEEP_WATER;
 }
 
+function fillGroundDiamond(
+  ctx: CanvasRenderingContext2D,
+  sx: number,
+  sy: number,
+  textureKey: TileTextureKey,
+  fallbackColor: string,
+  scrollX = 0,
+  scrollY = 0
+): void {
+  const pat = getTileTexturePattern(ctx, textureKey);
+  if (pat) {
+    if (scrollX !== 0 || scrollY !== 0) {
+      ctx.save();
+      drawDiamond(ctx, sx, sy, TILE_W + 0.8, TILE_H + 0.5);
+      ctx.clip();
+      ctx.translate(scrollX, scrollY);
+      ctx.fillStyle = pat;
+      ctx.fillRect(sx - TILE_W / 2 - scrollX - 1, sy - TILE_H / 2 - scrollY - 1, TILE_W + 2, TILE_H + 2);
+      ctx.restore();
+    } else {
+      ctx.fillStyle = pat;
+      drawDiamond(ctx, sx, sy, TILE_W + 0.8, TILE_H + 0.5);
+      ctx.fill();
+    }
+    return;
+  }
+  ctx.fillStyle = fallbackColor;
+  drawDiamond(ctx, sx, sy);
+  ctx.fill();
+}
+
 export function drawIsoTile(
   ctx: CanvasRenderingContext2D,
   tile: TileId,
@@ -86,112 +130,95 @@ export function drawIsoTile(
     case TILES.WATER:
     case TILES.DEEP_WATER: {
       const deep = tile === TILES.DEEP_WATER;
-      const wave = Math.sin(time * 0.0026 + tx * 0.72 + ty * 0.54) * 0.5 + 0.5;
-      const wave2 = Math.cos(time * 0.0019 + tx * 0.45 - ty * 0.65) * 0.5 + 0.5;
+      const wave = Math.sin(time * 0.0024 + tx * 0.72 + ty * 0.54) * 0.5 + 0.5;
+      const wave2 = Math.cos(time * 0.0018 + tx * 0.45 - ty * 0.65) * 0.5 + 0.5;
+      const driftX = ((time * (deep ? 0.005 : 0.009)) % 160);
+      const driftY = Math.sin(time * 0.0009) * 3;
 
-      const grad = ctx.createLinearGradient(sx, sy - hh, sx, sy + hh);
-      if (deep) {
-        grad.addColorStop(0, '#183f5d');
-        grad.addColorStop(1, '#215273');
-      } else {
-        grad.addColorStop(0, '#2a6c92');
-        grad.addColorStop(1, '#3983aa');
-      }
-      ctx.fillStyle = grad;
-      drawDiamond(ctx, sx, sy);
-      ctx.fill();
+      fillGroundDiamond(
+        ctx,
+        sx,
+        sy,
+        deep ? 'deep_water' : 'water',
+        deep ? '#1b4867' : '#30779e',
+        driftX,
+        driftY
+      );
 
-      // Shoreline foam where water meets land
+      // Soft sandy/wet bank + animated surf foam where water meets land
       const nb = options.neighbors;
       if (nb) {
-        ctx.strokeStyle = `rgba(225, 245, 255, ${0.28 + wave * 0.22})`;
-        ctx.lineWidth = 2;
-        if (isLandTile(nb.n)) {
+        const edges: [boolean, number, number, number, number][] = [
+          [isLandTile(nb.n), sx, sy - hh + 1, sx + hw - 1, sy - 0.5],
+          [isLandTile(nb.w), sx, sy - hh + 1, sx - hw + 1, sy - 0.5],
+          [isLandTile(nb.e), sx + hw - 1, sy + 0.5, sx, sy + hh - 1],
+          [isLandTile(nb.s), sx - hw + 1, sy + 0.5, sx, sy + hh - 1],
+        ];
+        for (const [hasLand, x1, y1, x2, y2] of edges) {
+          if (!hasLand) continue;
+          // Warm shallow shoal band
+          ctx.strokeStyle = 'rgba(186, 174, 134, 0.34)';
+          ctx.lineWidth = 4.2;
           ctx.beginPath();
-          ctx.moveTo(sx, sy - hh + 1);
-          ctx.lineTo(sx + hw - 2, sy - 1);
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
           ctx.stroke();
-        }
-        if (isLandTile(nb.w)) {
+          // Animated white surf line
+          ctx.strokeStyle = `rgba(232, 248, 255, ${0.32 + wave * 0.28})`;
+          ctx.lineWidth = 1.6;
           ctx.beginPath();
-          ctx.moveTo(sx, sy - hh + 1);
-          ctx.lineTo(sx - hw + 2, sy - 1);
-          ctx.stroke();
-        }
-        if (isLandTile(nb.e)) {
-          ctx.beginPath();
-          ctx.moveTo(sx + hw - 2, sy + 1);
-          ctx.lineTo(sx, sy + hh - 1);
-          ctx.stroke();
-        }
-        if (isLandTile(nb.s)) {
-          ctx.beginPath();
-          ctx.moveTo(sx - hw + 2, sy + 1);
-          ctx.lineTo(sx, sy + hh - 1);
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
           ctx.stroke();
         }
       }
 
       // Layered animated ripples
       ctx.strokeStyle = deep
-        ? `rgba(145, 205, 240, ${0.14 + wave * 0.14})`
-        : `rgba(210, 242, 255, ${0.22 + wave * 0.22})`;
-      ctx.lineWidth = 1.15;
+        ? `rgba(150, 210, 244, ${0.12 + wave * 0.14})`
+        : `rgba(220, 246, 255, ${0.2 + wave * 0.22})`;
+      ctx.lineWidth = 1.1;
       ctx.beginPath();
-      ctx.moveTo(sx - 13 + wave * 6, sy - 3);
-      ctx.quadraticCurveTo(sx - 4 + wave * 6, sy - 5, sx + 5 + wave * 6, sy - 3);
-      ctx.moveTo(sx - 5 - wave2 * 5, sy + 5);
-      ctx.quadraticCurveTo(sx + 3 - wave2 * 5, sy + 3, sx + 11 - wave2 * 5, sy + 5);
+      ctx.moveTo(sx - 12 + wave * 5, sy - 3);
+      ctx.quadraticCurveTo(sx - 3 + wave * 5, sy - 5, sx + 5 + wave * 5, sy - 3);
+      ctx.moveTo(sx - 5 - wave2 * 4, sy + 5);
+      ctx.quadraticCurveTo(sx + 3 - wave2 * 4, sy + 3, sx + 10 - wave2 * 4, sy + 5);
       ctx.stroke();
 
       // Subtle sunlight glint
-      if (!deep && n > 0.72 && wave > 0.72) {
-        ctx.fillStyle = `rgba(255, 252, 232, ${(wave - 0.72) * 2.2})`;
+      if (!deep && n > 0.72 && wave > 0.74) {
+        ctx.fillStyle = `rgba(255, 252, 232, ${(wave - 0.74) * 2.4})`;
         ctx.beginPath();
-        ctx.arc(sx + (n2 - 0.5) * 16, sy + (n - 0.8) * 10, 1.5, 0, Math.PI * 2);
+        ctx.arc(sx + (n2 - 0.5) * 16, sy + (n - 0.8) * 10, 1.4, 0, Math.PI * 2);
         ctx.fill();
       }
       break;
     }
 
     case TILES.GRASS: {
-      const gTone = n > 0.66 ? '#5e8446' : n > 0.33 ? '#557b40' : '#4e733a';
-      ctx.fillStyle = gTone;
-      drawDiamond(ctx, sx, sy);
-      ctx.fill();
+      fillGroundDiamond(ctx, sx, sy, 'grass', n > 0.5 ? '#587e42' : '#50753c');
 
-      // Soft top-edge sunlit bevel
-      ctx.strokeStyle = 'rgba(210, 235, 165, 0.09)';
-      ctx.lineWidth = 0.8;
-      ctx.beginPath();
-      ctx.moveTo(sx - hw, sy);
-      ctx.lineTo(sx, sy - hh);
-      ctx.lineTo(sx + hw, sy);
-      ctx.stroke();
-
-      // Painterly grass tufts
-      if (n > 0.58) {
+      // Subtle painterly grass tufts on scattered tiles
+      if (n > 0.68) {
         const gx = sx + (n2 - 0.5) * 22;
-        const gy = sy + (n - 0.75) * 10;
-        const sway = Math.sin(time * 0.0022 + tx + ty) * 1.1;
-        ctx.strokeStyle = '#739d54';
-        ctx.lineWidth = 1.2;
+        const gy = sy + (n - 0.82) * 10;
+        const sway = Math.sin(time * 0.0022 + tx + ty) * 1.0;
+        ctx.strokeStyle = 'rgba(130, 174, 92, 0.72)';
+        ctx.lineWidth = 1.15;
         ctx.beginPath();
         ctx.moveTo(gx - 2, gy + 2);
         ctx.lineTo(gx - 3 + sway, gy - 3);
         ctx.moveTo(gx, gy + 2);
         ctx.lineTo(gx + sway, gy - 4);
         ctx.moveTo(gx + 2, gy + 2);
-        ctx.lineTo(gx + 3.5 + sway, gy - 2.5);
+        ctx.lineTo(gx + 3.2 + sway, gy - 2.5);
         ctx.stroke();
       }
       break;
     }
 
     case TILES.FLOWER: {
-      ctx.fillStyle = n > 0.5 ? '#618748' : '#597f43';
-      drawDiamond(ctx, sx, sy);
-      ctx.fill();
+      fillGroundDiamond(ctx, sx, sy, 'grass', n > 0.5 ? '#618748' : '#597f43');
       const sway = Math.sin(time * 0.0028 + tx * 0.9 + ty) * 1.1;
       const petals = n > 0.6 ? ['#f09ab0', '#ffd0dc'] : n > 0.3 ? ['#f6c85f', '#ffe8a3'] : ['#f5a9c4', '#ffffff'];
       const spots: [number, number][] = [
@@ -213,141 +240,78 @@ export function drawIsoTile(
     }
 
     case TILES.ROAD: {
-      ctx.fillStyle = n > 0.5 ? '#b49468' : '#a9895e';
-      drawDiamond(ctx, sx, sy);
-      ctx.fill();
-      // Subtle packed-earth inner highlight
-      ctx.fillStyle = 'rgba(236, 212, 168, 0.14)';
+      fillGroundDiamond(ctx, sx, sy, 'road', n > 0.5 ? '#b49468' : '#a9895e');
+      // Soft packed-earth highlight & worn road edge
+      ctx.fillStyle = 'rgba(240, 218, 176, 0.12)';
       drawDiamond(ctx, sx, sy, TILE_W - 14, TILE_H - 7);
       ctx.fill();
-      // Cobblestones / pebbles
-      ctx.fillStyle = 'rgba(84, 58, 34, 0.25)';
-      ctx.beginPath();
-      ctx.ellipse(sx - 7 + n * 6, sy - 2, 3.2, 1.6, 0.1, 0, Math.PI * 2);
-      ctx.ellipse(sx + 6 - n2 * 5, sy + 3, 2.6, 1.3, -0.15, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(65, 45, 25, 0.2)';
-      ctx.lineWidth = 0.8;
+      ctx.strokeStyle = 'rgba(72, 50, 28, 0.16)';
+      ctx.lineWidth = 0.9;
       drawDiamond(ctx, sx, sy);
       ctx.stroke();
       break;
     }
 
     case TILES.FOREST: {
-      ctx.fillStyle = '#476835';
-      drawDiamond(ctx, sx, sy);
-      ctx.fill();
+      const isNorthern = ty < 23;
+      fillGroundDiamond(ctx, sx, sy, isNorthern ? 'snow' : 'grass', isNorthern ? '#cedbe5' : '#4a6d37');
 
-      const sway = Math.sin(time * 0.0018 + tx * 0.7 + ty * 0.4) * 1.2;
-      // Ground cast shadow
-      ctx.fillStyle = 'rgba(18, 28, 14, 0.34)';
-      ctx.beginPath();
-      ctx.ellipse(sx + 3, sy + 2, 15, 7, 0, 0, Math.PI * 2);
-      ctx.fill();
+      // Airy, varied woodland mix so forests read cleanly instead of repeating noise
+      let key: TerrainSpriteKey;
+      if (isNorthern) {
+        key = n < 0.72 ? 'tree_snow' : 'tree_pine';
+      } else if (n < 0.4) {
+        key = 'tree_pine';
+      } else if (n < 0.64) {
+        key = 'forest_a';
+      } else if (n < 0.84) {
+        key = 'forest_b';
+      } else {
+        key = 'tree_autumn';
+      }
 
-      // Trunk with highlight
-      ctx.fillStyle = '#4a3120';
-      ctx.fillRect(sx - 2.5, sy - 11, 5, 13);
-      ctx.fillStyle = '#684730';
-      ctx.fillRect(sx - 1.5, sy - 10, 1.6, 11);
-
-      // 3-tier Chinese pine canopy
-      const tiers: [number, number, string, string][] = [
-        [-8, 17, '#224222', '#2d562c'],
-        [-19, 14, '#2a5229', '#386b35'],
-        [-29, 10, '#366832', '#4c8444'],
-      ];
-      for (let i = 0; i < tiers.length; i++) {
-        const [baseY, halfW, dark, light] = tiers[i];
-        const tipX = sx + sway * (0.4 + i * 0.35);
-        const tipY = sy + baseY - 14;
-        // Shadow half
-        ctx.fillStyle = dark;
+      const jitterX = (n2 - 0.5) * 8;
+      const jitterY = (n - 0.5) * 4;
+      const scale = 0.88 + n2 * 0.14;
+      const flip = n2 > 0.5;
+      if (!drawTerrainProp(ctx, key, sx + jitterX, sy + jitterY, scale, flip, 16, 7)) {
+        ctx.fillStyle = '#2d562c';
         ctx.beginPath();
-        ctx.moveTo(tipX, tipY);
-        ctx.lineTo(sx - halfW, sy + baseY);
-        ctx.lineTo(sx, sy + baseY + 3);
-        ctx.closePath();
-        ctx.fill();
-        // Sunlit half
-        ctx.fillStyle = light;
-        ctx.beginPath();
-        ctx.moveTo(tipX, tipY);
-        ctx.lineTo(sx, sy + baseY + 3);
-        ctx.lineTo(sx + halfW, sy + baseY);
-        ctx.closePath();
+        ctx.arc(sx, sy - 14, 14, 0, Math.PI * 2);
         ctx.fill();
       }
       break;
     }
 
     case TILES.BAMBOO: {
-      ctx.fillStyle = '#476d3f';
-      drawDiamond(ctx, sx, sy);
-      ctx.fill();
+      fillGroundDiamond(ctx, sx, sy, 'grass', n > 0.5 ? '#4a7041' : '#44683c');
 
-      // Dappled shadow
-      ctx.fillStyle = 'rgba(18, 32, 16, 0.28)';
-      ctx.beginPath();
-      ctx.ellipse(sx + 2, sy + 2, 14, 6.5, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      const sway = Math.sin(time * 0.0022 + tx * 0.8 + ty * 0.6) * 1.6;
-      const stalks: [number, number, number][] = [
-        [-8, 25, -1],
-        [-1, 30, 0.8],
-        [7, 23, -0.5],
-      ];
-      for (const [ox, height, lean] of stalks) {
-        const topX = sx + ox + lean + sway;
-        const topY = sy - height;
-        ctx.strokeStyle = '#5c944b';
-        ctx.lineWidth = 2.6;
+      // Leave ~28% of tiles as sunlit mossy glades so bamboo groves breathe naturally
+      if (n < 0.28) {
+        ctx.fillStyle = 'rgba(28, 52, 24, 0.16)';
         ctx.beginPath();
-        ctx.moveTo(sx + ox, sy + 2);
-        ctx.lineTo(topX, topY);
-        ctx.stroke();
-
-        // Bamboo node rings
-        ctx.strokeStyle = '#92cc7a';
-        ctx.lineWidth = 1;
-        for (const frac of [0.33, 0.66]) {
-          const nx = sx + ox + (topX - (sx + ox)) * frac;
-          const ny = sy + 2 + (topY - (sy + 2)) * frac;
-          ctx.beginPath();
-          ctx.moveTo(nx - 2, ny);
-          ctx.lineTo(nx + 2, ny);
-          ctx.stroke();
-        }
-
-        // Leaf cluster
-        ctx.fillStyle = '#7ec468';
-        ctx.beginPath();
-        ctx.ellipse(topX + 4, topY + 2, 5.5, 1.9, -0.38, 0, Math.PI * 2);
-        ctx.ellipse(topX - 4, topY + 5, 4.8, 1.7, 0.42, 0, Math.PI * 2);
+        ctx.ellipse(sx + (n2 - 0.5) * 10, sy + (n - 0.14) * 8, 12, 5.5, 0, 0, Math.PI * 2);
         ctx.fill();
+        break;
+      }
+
+      const bKey: TerrainSpriteKey = n < 0.76 ? 'bamboo_sparse' : 'bamboo';
+      const jitterX = (n2 - 0.5) * 10;
+      const jitterY = (n - 0.5) * 5;
+      const scale = 0.86 + n2 * 0.16;
+      const flip = n2 > 0.5;
+      if (!drawTerrainProp(ctx, bKey, sx + jitterX, sy + jitterY, scale, flip, 12, 5.5)) {
+        ctx.fillStyle = '#5c944b';
+        ctx.fillRect(sx - 4, sy - 22, 8, 24);
       }
       break;
     }
 
     case TILES.SNOW: {
-      const grad = ctx.createLinearGradient(sx, sy - hh, sx, sy + hh);
-      grad.addColorStop(0, n > 0.5 ? '#e4eef5' : '#dae6ef');
-      grad.addColorStop(1, '#c6d7e4');
-      ctx.fillStyle = grad;
-      drawDiamond(ctx, sx, sy);
-      ctx.fill();
-
-      // Soft snowdrift ridge
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
-      ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      ctx.moveTo(sx - 12, sy + 1);
-      ctx.quadraticCurveTo(sx, sy - 4, sx + 12, sy + 1);
-      ctx.stroke();
+      fillGroundDiamond(ctx, sx, sy, 'snow', n > 0.5 ? '#e2ecf4' : '#d6e3ed');
 
       // Crisp frost sparkle
-      if (n > 0.7 && Math.sin(time * 0.004 + tx * 3 + ty) > 0.65) {
+      if (n > 0.72 && Math.sin(time * 0.004 + tx * 3 + ty) > 0.68) {
         ctx.fillStyle = '#ffffff';
         ctx.fillRect(sx + (n2 - 0.5) * 18, sy + (n - 0.8) * 10, 2, 2);
       }
@@ -355,80 +319,64 @@ export function drawIsoTile(
     }
 
     case TILES.DESERT: {
-      const grad = ctx.createLinearGradient(sx - hw, sy, sx + hw, sy);
-      grad.addColorStop(0, n > 0.5 ? '#cfa564' : '#c69b5b');
-      grad.addColorStop(1, '#dfb979');
-      ctx.fillStyle = grad;
-      drawDiamond(ctx, sx, sy);
-      ctx.fill();
+      fillGroundDiamond(ctx, sx, sy, 'desert', n > 0.5 ? '#cfa564' : '#c69b5b');
 
-      // Wind-rippled sand ridges
-      ctx.strokeStyle = 'rgba(255, 236, 192, 0.34)';
-      ctx.lineWidth = 1.1;
-      ctx.beginPath();
-      ctx.moveTo(sx - 15, sy + 1);
-      ctx.quadraticCurveTo(sx - 2, sy - 4, sx + 13, sy + 1);
-      ctx.stroke();
-      ctx.strokeStyle = 'rgba(135, 92, 42, 0.18)';
-      ctx.beginPath();
-      ctx.moveTo(sx - 12, sy + 3);
-      ctx.quadraticCurveTo(sx, sy - 1, sx + 12, sy + 3);
-      ctx.stroke();
+      // Subtle sunlit sand-ripple glint
+      if (n > 0.65) {
+        ctx.strokeStyle = 'rgba(255, 238, 196, 0.22)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(sx - 13, sy + 1);
+        ctx.quadraticCurveTo(sx - 1, sy - 3, sx + 11, sy + 1);
+        ctx.stroke();
+      }
       break;
     }
 
     case TILES.MOUNTAIN: {
-      ctx.fillStyle = '#625c53';
-      drawDiamond(ctx, sx, sy);
-      ctx.fill();
+      const isSnow = ty < 25;
+      const isDesert = !isSnow && tx < 24 && ty <= 50;
+      fillGroundDiamond(
+        ctx,
+        sx,
+        sy,
+        isSnow ? 'snow' : isDesert ? 'desert' : 'grass',
+        isSnow ? '#cddae4' : isDesert ? '#c99f5e' : '#557542'
+      );
 
-      const peakH = 38 + Math.floor(n * 10);
-      // Secondary rear peak for depth
-      ctx.fillStyle = '#4e4840';
-      ctx.beginPath();
-      ctx.moveTo(sx - 11, sy - peakH + 12);
-      ctx.lineTo(sx - hw + 1, sy);
-      ctx.lineTo(sx + 2, sy + 4);
-      ctx.closePath();
-      ctx.fill();
+      // Mix foothills/hills on range edges and varied interior peaks
+      const nb = options.neighbors;
+      const onEdge =
+        nb !== undefined &&
+        (nb.n !== TILES.MOUNTAIN ||
+          nb.s !== TILES.MOUNTAIN ||
+          nb.e !== TILES.MOUNTAIN ||
+          nb.w !== TILES.MOUNTAIN);
 
-      // Main peak shadow slope (left)
-      ctx.fillStyle = '#575047';
-      ctx.beginPath();
-      ctx.moveTo(sx, sy - peakH);
-      ctx.lineTo(sx - hw + 2, sy + 2);
-      ctx.lineTo(sx, sy + hh - 1);
-      ctx.closePath();
-      ctx.fill();
+      let key: TerrainSpriteKey;
+      if (isSnow) {
+        key = 'mountain_snow';
+      } else if (isDesert) {
+        key = 'mountain_desert';
+      } else if (onEdge && n < 0.52) {
+        key = n < 0.32 ? 'hill_green' : 'hill_rock';
+      } else if (n < 0.22) {
+        key = 'hill_green';
+      } else if (n < 0.38) {
+        key = 'hill_rock';
+      } else {
+        key = 'mountain_green';
+      }
 
-      // Main peak sunlit slope (right)
-      ctx.fillStyle = '#8b8173';
-      ctx.beginPath();
-      ctx.moveTo(sx, sy - peakH);
-      ctx.lineTo(sx + hw - 2, sy + 2);
-      ctx.lineTo(sx, sy + hh - 1);
-      ctx.closePath();
-      ctx.fill();
-
-      // Ink ridge line
-      ctx.strokeStyle = 'rgba(30, 24, 19, 0.45)';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(sx, sy - peakH);
-      ctx.lineTo(sx - 3, sy - peakH * 0.45);
-      ctx.lineTo(sx + 1, sy + hh - 3);
-      ctx.stroke();
-
-      // Snow cap for northern or tall peaks
-      if (ty < 26 || n > 0.62) {
-        ctx.fillStyle = '#eef5f9';
+      const scale = 0.92 + n * 0.14;
+      const flip = n2 > 0.5;
+      const isHill = key === 'hill_green' || key === 'hill_rock';
+      if (!drawTerrainProp(ctx, key, sx, sy, scale, flip, isHill ? 24 : 28, isHill ? 10 : 12)) {
+        ctx.fillStyle = '#625c53';
         ctx.beginPath();
-        ctx.moveTo(sx, sy - peakH);
-        ctx.lineTo(sx - 10, sy - peakH + 15);
-        ctx.lineTo(sx - 3, sy - peakH + 12);
-        ctx.lineTo(sx, sy - peakH + 17);
-        ctx.lineTo(sx + 4, sy - peakH + 12);
-        ctx.lineTo(sx + 10, sy - peakH + 15);
+        ctx.moveTo(sx, sy - 36);
+        ctx.lineTo(sx - hw + 2, sy + 2);
+        ctx.lineTo(sx + hw - 2, sy + 2);
         ctx.closePath();
         ctx.fill();
       }
@@ -436,9 +384,7 @@ export function drawIsoTile(
     }
 
     case TILES.BRIDGE: {
-      ctx.fillStyle = '#2a6b90';
-      drawDiamond(ctx, sx, sy);
-      ctx.fill();
+      fillGroundDiamond(ctx, sx, sy, 'water', '#2a6b90', ((time * 0.009) % 160), 0);
       // Support pilings
       ctx.fillStyle = '#4e351d';
       ctx.fillRect(sx - 14, sy + 1, 3, 7);
@@ -461,23 +407,10 @@ export function drawIsoTile(
     }
 
     case TILES.DOCK: {
-      ctx.fillStyle = '#29688d';
-      drawDiamond(ctx, sx, sy);
-      ctx.fill();
-      drawPrism(ctx, sx, sy, 6, '#a3774a', '#654526', '#7f5833', TILE_W - 2, TILE_H - 2);
-      ctx.strokeStyle = 'rgba(54, 34, 16, 0.38)';
-      ctx.lineWidth = 0.9;
-      ctx.beginPath();
-      ctx.moveTo(sx - 14, sy - 6);
-      ctx.lineTo(sx + 14, sy - 6);
-      ctx.moveTo(sx - 10, sy - 10);
-      ctx.lineTo(sx + 10, sy - 2);
-      ctx.stroke();
-      // Mooring bollard
-      ctx.fillStyle = '#5c3c20';
-      ctx.fillRect(sx - 16, sy - 13, 3.2, 7);
-      ctx.fillStyle = '#d9b56c';
-      ctx.fillRect(sx - 16.5, sy - 14, 4.2, 2);
+      fillGroundDiamond(ctx, sx, sy, 'water', '#29688d', ((time * 0.009) % 160), 0);
+      if (!drawTerrainProp(ctx, 'dock', sx, sy, 1, false, 22, 10)) {
+        drawPrism(ctx, sx, sy, 6, '#a3774a', '#654526', '#7f5833', TILE_W - 2, TILE_H - 2);
+      }
       break;
     }
 
@@ -633,75 +566,7 @@ export function drawIsoTile(
     }
 
     case TILES.LANDMARK: {
-      ctx.fillStyle = '#b49468';
-      drawDiamond(ctx, sx, sy);
-      ctx.fill();
-      const loc = options.location;
-      const roof = loc?.roofColor || '#9e3226';
-
-      // Soft building shadow
-      ctx.fillStyle = 'rgba(18, 12, 8, 0.34)';
-      ctx.beginPath();
-      ctx.ellipse(sx + 4, sy + 4, 26, 12, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Stone terrace plinth
-      drawPrism(ctx, sx, sy, 4, '#c4b69b', '#7a7060', '#968a77', 50, 25);
-      // Hall walls
-      drawPrism(ctx, sx, sy - 4, 14, '#e5d4b2', '#74563d', '#94704f', 42, 21);
-
-      // Warm lit doorway & windows
-      ctx.fillStyle = '#f5c76b';
-      ctx.fillRect(sx + 6, sy - 13, 5, 7);
-      ctx.fillStyle = '#6b251c';
-      ctx.fillRect(sx - 12, sy - 12, 5, 6);
-
-      // Curved upturned Chinese eaves roof (飞檐)
-      ctx.fillStyle = roof;
-      ctx.beginPath();
-      ctx.moveTo(sx, sy - 40);
-      ctx.quadraticCurveTo(sx + 14, sy - 24, sx + 31, sy - 17);
-      ctx.lineTo(sx, sy - 4);
-      ctx.lineTo(sx - 31, sy - 17);
-      ctx.quadraticCurveTo(sx - 14, sy - 24, sx, sy - 40);
-      ctx.closePath();
-      ctx.fill();
-
-      // Roof ridge highlight & gold trim
-      ctx.strokeStyle = '#f4d27a';
-      ctx.lineWidth = 1.25;
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(sx, sy - 40);
-      ctx.lineTo(sx, sy - 4);
-      ctx.strokeStyle = 'rgba(255, 232, 165, 0.35)';
-      ctx.lineWidth = 1;
-      ctx.stroke();
-
-      // Finial ornament
-      ctx.fillStyle = '#f4d27a';
-      ctx.beginPath();
-      ctx.arc(sx, sy - 41, 2.2, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Glowing golden Heavenly Book beacon when uncollected
-      if (options.hasUncollectedBook) {
-        const bob = Math.sin(time * 0.0045) * 3;
-        const by = sy - 50 + bob;
-        const glow = ctx.createRadialGradient(sx, by, 2, sx, by, 13);
-        glow.addColorStop(0, 'rgba(255, 232, 130, 0.92)');
-        glow.addColorStop(1, 'rgba(255, 210, 90, 0)');
-        ctx.fillStyle = glow;
-        ctx.beginPath();
-        ctx.arc(sx, by, 13, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = '#ffe58f';
-        ctx.fillRect(sx - 4, by - 5, 8, 10);
-        ctx.strokeStyle = '#9e3226';
-        ctx.lineWidth = 1.1;
-        ctx.strokeRect(sx - 4, by - 5, 8, 10);
-      }
+      drawSpecializedLandmark(ctx, sx, sy, time, options.location || null, Boolean(options.hasUncollectedBook));
       break;
     }
 
@@ -714,33 +579,166 @@ export function drawIsoTile(
   }
 }
 
-export function drawChest(ctx: CanvasRenderingContext2D, sx: number, sy: number, opened = false, time = 0): void {
-  // Ground shadow
-  ctx.fillStyle = 'rgba(0, 0, 0, 0.32)';
+function drawTerrainProp(
+  ctx: CanvasRenderingContext2D,
+  key: TerrainSpriteKey,
+  sx: number,
+  sy: number,
+  scale = 1,
+  flip = false,
+  shadowRx = 20,
+  shadowRy = 9
+): boolean {
+  const img = getTerrainSpriteImage(key);
+  if (!img) return false;
+  const spec = TERRAIN_SPRITE_SPECS[key];
+  const drawW = spec.drawWidth * scale;
+  const drawH = (img.naturalHeight / img.naturalWidth) * drawW;
+
+  ctx.fillStyle = 'rgba(14, 18, 10, 0.25)';
   ctx.beginPath();
-  ctx.ellipse(sx + 1, sy + 2, 14, 6.5, 0, 0, Math.PI * 2);
+  ctx.ellipse(sx, sy + 4, shadowRx * scale, shadowRy * scale, 0, 0, Math.PI * 2);
   ctx.fill();
+
+  const prevSmooth = ctx.imageSmoothingEnabled;
+  const prevQuality = ctx.imageSmoothingQuality;
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+
+  if (flip) {
+    ctx.save();
+    ctx.translate(sx, 0);
+    ctx.scale(-1, 1);
+    ctx.drawImage(img, -drawW / 2, sy + spec.baseOffsetY - drawH, drawW, drawH);
+    ctx.restore();
+  } else {
+    ctx.drawImage(img, sx - drawW / 2, sy + spec.baseOffsetY - drawH, drawW, drawH);
+  }
+
+  ctx.imageSmoothingEnabled = prevSmooth;
+  ctx.imageSmoothingQuality = prevQuality;
+  return true;
+}
+
+export function getLandmarkLabelOffset(loc: LocationDef | null): number {
+  const key = resolveLandmarkSpriteKey(loc);
+  return LANDMARK_SPRITE_SPECS[key].labelOffsetY;
+}
+
+function drawSpecializedLandmark(
+  ctx: CanvasRenderingContext2D,
+  sx: number,
+  sy: number,
+  _time: number,
+  loc: LocationDef | null,
+  _hasUncollectedBook: boolean
+): void {
+  const id = loc?.id || '';
+  const roof = loc?.roofColor || '#9e3226';
+  const region = loc?.region || '';
+
+  // Contextual biome ground tile beneath the landmark
+  let groundKey: TileTextureKey = 'grass';
+  let ground = '#557b40';
+  if (
+    region === '雪山' ||
+    id === 'miaorenfeng_home' ||
+    id === 'binghuo_island' ||
+    id === 'chuangwang_cave' ||
+    id === 'tangshi_cave'
+  ) {
+    groundKey = 'snow';
+    ground = '#cfdce6';
+  } else if (region === '西域' || id === 'gaochang_maze') {
+    groundKey = 'desert';
+    ground = '#cca262';
+  } else if (id === 'yanziwu') {
+    groundKey = 'water';
+    ground = '#2f7294';
+  } else if (id === 'xiaoxiami_home' || id === 'nanxian_house' || id === 'heluo_inn' || id === 'yuelai_inn') {
+    groundKey = 'road';
+    ground = '#a9895e';
+  }
+  fillGroundDiamond(ctx, sx, sy, groundKey, ground);
+
+  // Soft contact shadow so the pixel-art landmark grounds naturally onto the map
+  ctx.fillStyle = 'rgba(14, 10, 6, 0.28)';
+  ctx.beginPath();
+  ctx.ellipse(sx, sy + 6, 36, 15, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  const key = resolveLandmarkSpriteKey(loc);
+  const spec = LANDMARK_SPRITE_SPECS[key];
+  const img = getLandmarkSpriteImage(key);
+
+  if (img) {
+    const drawW = spec.drawWidth;
+    const drawH = (img.naturalHeight / img.naturalWidth) * drawW;
+    const dx = sx - drawW / 2;
+    const dy = sy + spec.baseOffsetY - drawH;
+
+    const prevSmooth = ctx.imageSmoothingEnabled;
+    const prevQuality = ctx.imageSmoothingQuality;
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(img, dx, dy, drawW, drawH);
+    ctx.imageSmoothingEnabled = prevSmooth;
+    ctx.imageSmoothingQuality = prevQuality;
+    return;
+  }
+
+  // Brief fallback while sprite image decodes on first paint
+  drawPrism(ctx, sx, sy, 14, '#e6d5b5', '#6e523a', '#8c694b', 38, 19);
+  ctx.fillStyle = roof;
+  drawDiamond(ctx, sx, sy - 16, 44, 22);
+  ctx.fill();
+}
+
+export function drawChest(
+  ctx: CanvasRenderingContext2D,
+  sx: number,
+  sy: number,
+  opened = false,
+  time = 0,
+  flipX = false
+): void {
+  // Ground shadow
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.34)';
+  ctx.beginPath();
+  ctx.ellipse(sx + 1, sy + 3, 15, 7, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  const chestImg = getCharacterSpriteImage(opened ? 'chest_open' : 'chest');
+  if (chestImg) {
+    const drawW = 34;
+    const drawH = (chestImg.naturalHeight / chestImg.naturalWidth) * drawW;
+    ctx.save();
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    if (flipX) {
+      ctx.translate(sx, 0);
+      ctx.scale(-1, 1);
+      ctx.drawImage(chestImg, -drawW / 2, sy + 8 - drawH, drawW, drawH);
+    } else {
+      ctx.drawImage(chestImg, sx - drawW / 2, sy + 8 - drawH, drawW, drawH);
+    }
+    ctx.restore();
+
+    if (!opened) {
+      const glow = 0.45 + Math.sin(time * 0.006) * 0.3;
+      ctx.fillStyle = `rgba(255, 236, 150, ${glow})`;
+      ctx.beginPath();
+      ctx.arc(sx, sy - 14, 3.6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    return;
+  }
 
   if (opened) {
     drawPrism(ctx, sx, sy, 7, '#4a3525', '#322318', '#3f2c1e', 26, 13);
     return;
   }
   drawPrism(ctx, sx, sy, 11, '#d9a441', '#6e4520', '#8f5b2a', 26, 13);
-  // Brass bands & lockplate
-  ctx.strokeStyle = '#f4d27a';
-  ctx.lineWidth = 1.2;
-  ctx.beginPath();
-  ctx.moveTo(sx - 6, sy - 11);
-  ctx.lineTo(sx - 6, sy);
-  ctx.moveTo(sx + 6, sy - 11);
-  ctx.lineTo(sx + 6, sy);
-  ctx.stroke();
-
-  const glow = 0.45 + Math.sin(time * 0.006) * 0.3;
-  ctx.fillStyle = `rgba(255, 236, 150, ${glow})`;
-  ctx.beginPath();
-  ctx.arc(sx, sy - 12, 4, 0, Math.PI * 2);
-  ctx.fill();
 }
 
 export function drawTileOverlay(

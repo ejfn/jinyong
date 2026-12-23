@@ -187,7 +187,7 @@ export function buildScenes(): Record<string, SceneDef> {
         { id: 'chest_huashan', x: 2, y: 2, silver: 160, items: [{ id: 'yuzhen_san', qty: 3 }], moralityDelta: -2, label: '练剑箱' },
       ],
       npcs: [
-        { id: 'npc_huashan_guide', name: '华山弟子', profile: 'dao_guide', x: 8, y: 5, eventId: 'huashan_sect_event' },
+        { id: 'npc_huashan_guide', name: '华山弟子', profile: 'huashan_disciple', x: 8, y: 5, eventId: 'huashan_sect_event' },
       ],
     };
   }

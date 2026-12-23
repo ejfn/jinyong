@@ -11,7 +11,12 @@ import {
   equipGear,
   applyExpAndCultivation,
   addItemToInventory,
+  recruitCompanion,
+  dismissCompanion,
 } from '../src/systems/progression.ts';
+import { EventRunner } from '../src/systems/quest.ts';
+import { EVENTS } from '../src/data/events.ts';
+import type { DialogueShowOptions } from '../src/types.ts';
 
 test('rollStarterStats stays within balanced bounds', () => {
   for (let i = 0; i < 30; i++) {
@@ -58,4 +63,60 @@ test('equipment bonuses and save/load serialization roundtrip', () => {
   const restored = deserializeState(json);
   assert.equal(restored.playerName, '侠客');
   assert.equal(restored.party[0].equippedWeapon, 'tulong_dao');
+});
+
+test('Huang Rong can be recruited even after full-party attempt, dismissal, or stale flag', () => {
+  const gs = createNewGameState('小虾米');
+  // Fill party to MAX_PARTY_SIZE (6) including Guo Jing
+  for (const id of ['hu_fei', 'duan_yu', 'wang_yuyan', 'linghu_chong', 'guo_jing']) {
+    assert.equal(recruitCompanion(gs, id).ok, true);
+  }
+  assert.equal(gs.party.length, 6);
+
+  const runRecruitHuangRong = (): string[] => {
+    const seenTexts: string[] = [];
+    let currentDlg: DialogueShowOptions | null = null;
+    const runner = new EventRunner({
+      showDialogue: (opts) => {
+        currentDlg = opts;
+        seenTexts.push(opts.text);
+      },
+      showToast: () => {},
+      startBattle: () => {},
+      openEnding: () => {},
+      onStateChange: () => {},
+    });
+    runner.run(EVENTS.recruit_huang_rong, gs);
+    let guard = 0;
+    while (currentDlg && guard++ < 10) {
+      const dlg: DialogueShowOptions = currentDlg;
+      currentDlg = null;
+      if (dlg.choices && dlg.choices.length > 0) {
+        dlg.choices[0].onSelect();
+      } else if (dlg.onAdvance) {
+        dlg.onAdvance();
+      }
+    }
+    return seenTexts;
+  };
+
+  // Attempt while party is full: should fail cleanly and NOT set recruited_huang_rong
+  const textsWhileFull = runRecruitHuangRong();
+  assert.ok(textsWhileFull.some((t) => t.includes('靖哥哥也在队里')));
+  assert.equal(gs.party.some((m) => m.id === 'huang_rong'), false);
+  assert.equal(gs.flags.recruited_huang_rong, undefined);
+
+  // Free a slot and even simulate a stale flag from an older save
+  assert.equal(dismissCompanion(gs, 'duan_yu').ok, true);
+  gs.flags.recruited_huang_rong = true;
+
+  // Now Huang Rong MUST join!
+  runRecruitHuangRong();
+  assert.equal(gs.party.some((m) => m.id === 'huang_rong'), true);
+
+  // Dismiss and re-recruit Huang Rong again
+  assert.equal(dismissCompanion(gs, 'huang_rong').ok, true);
+  assert.equal(gs.party.some((m) => m.id === 'huang_rong'), false);
+  runRecruitHuangRong();
+  assert.equal(gs.party.some((m) => m.id === 'huang_rong'), true);
 });

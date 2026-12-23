@@ -12,7 +12,10 @@ import type {
 } from '../types.ts';
 import { OVERWORLD_SIZE, TILES } from '../core/constants.ts';
 import { tileToScreen, screenToTile, tileKey, getAffectedTiles, manhattan } from '../core/iso.ts';
-import { drawIsoTile, drawChest, drawTileOverlay } from './tiles.ts';
+import { drawIsoTile, drawChest, drawTileOverlay, getLandmarkLabelOffset } from './tiles.ts';
+import { preloadLandmarkSprites } from './landmarkSprites.ts';
+import { preloadTerrainSprites } from './terrainSprites.ts';
+import { preloadCharacterSprites } from './characterSprites.ts';
 import { drawCharacterSprite } from './sprites.ts';
 import { EffectsManager } from './effects.ts';
 import { OVERWORLD_GRID, LOCATIONS, getLocationAt } from '../data/overworld.ts';
@@ -94,15 +97,18 @@ export class GameRenderer {
     this.width = 800;
     this.height = 600;
     this.dpr = 1;
-    this.motes = Array.from({ length: 28 }, (_, i) => ({
+    this.motes = Array.from({ length: 14 }, (_, i) => ({
       x: ((i * 137.5) % 100) / 100,
       y: ((i * 73.1) % 100) / 100,
-      vx: 0.004 + (i % 5) * 0.0018,
-      vy: 0.008 + (i % 4) * 0.003,
-      size: 1.4 + (i % 3) * 0.85,
+      vx: 0.002 + (i % 5) * 0.0009,
+      vy: 0.004 + (i % 4) * 0.0014,
+      size: 1.3 + (i % 3) * 0.75,
       phase: i * 1.1,
     }));
     this.resize();
+    preloadLandmarkSprites();
+    preloadTerrainSprites();
+    preloadCharacterSprites();
   }
 
   resize(): void {
@@ -127,7 +133,8 @@ export class GameRenderer {
 
   updateCamera(tx: number, ty: number, dt: number): void {
     const p = tileToScreen(tx, ty);
-    const lerp = Math.min(1, dt * 0.0085);
+    // Smooth exponential damping that tracks continuous visualPlayerPos without start-stop lurching
+    const lerp = 1 - Math.exp(-dt * 0.011);
     this.camX += (p.sx - this.camX) * lerp;
     this.camY += (p.sy - this.camY) * lerp;
   }
@@ -153,18 +160,20 @@ export class GameRenderer {
     scene: SceneDef | null,
     hoverTile: Coord | null,
     time: number,
-    isMoving: boolean
+    isMoving: boolean,
+    visualPlayerPos: Coord | null = null
   ): void {
     const isOverworld = state.mode === 'overworld' || !scene;
     const grid = isOverworld ? OVERWORLD_GRID : scene.grid;
     const w = isOverworld ? OVERWORLD_SIZE : scene.width;
     const h = isOverworld ? OVERWORLD_SIZE : scene.height;
     const playerPos = isOverworld ? state.overworldPos : state.scenePos || scene.spawn;
+    const vp = visualPlayerPos || playerPos;
 
     const viewRadX = Math.ceil(this.width / 56) + 4;
     const viewRadY = Math.ceil(this.height / 26) + 6;
-    const minSum = playerPos.x + playerPos.y - viewRadY;
-    const maxSum = playerPos.x + playerPos.y + viewRadY;
+    const minSum = Math.floor(vp.x + vp.y) - viewRadY;
+    const maxSum = Math.ceil(vp.x + vp.y) + viewRadY;
 
     const entitiesByKey = new Map<string, ((sx: number, sy: number) => void)[]>();
     const pushEntity = (key: string, fn: (sx: number, sy: number) => void): void => {
@@ -175,12 +184,16 @@ export class GameRenderer {
 
     const playerTile = grid[playerPos.y]?.[playerPos.x];
     const onWater = isOverworld && (playerTile === TILES.WATER || playerTile === TILES.DEEP_WATER);
-    pushEntity(tileKey(playerPos.x, playerPos.y), (sx, sy) => {
-      drawCharacterSprite(ctx, sx, sy, state.party[0]?.sprite, {
+    const playerDrawScreen = tileToScreen(vp.x, vp.y);
+    const playerDepthX = Math.max(0, Math.min(w - 1, Math.round(vp.x)));
+    const playerDepthY = Math.max(0, Math.min(h - 1, Math.round(vp.y)));
+    pushEntity(tileKey(playerDepthX, playerDepthY), () => {
+      drawCharacterSprite(ctx, playerDrawScreen.sx, playerDrawScreen.sy, state.party[0]?.sprite, {
         facing: state.facing,
         time,
         isMoving,
         isBoat: onWater,
+        isPlayer: true,
         name: state.party[0]?.name || '',
       });
     });
@@ -189,7 +202,8 @@ export class GameRenderer {
       const openedChests = state.openedChests || [];
       for (const ch of scene.chests || []) {
         const opened = openedChests.includes(ch.id);
-        pushEntity(tileKey(ch.x, ch.y), (sx, sy) => drawChest(ctx, sx, sy, opened, time));
+        const flipChest = ch.x >= scene.width / 2;
+        pushEntity(tileKey(ch.x, ch.y), (sx, sy) => drawChest(ctx, sx, sy, opened, time, flipChest));
       }
       for (const npc of scene.npcs || []) {
         if (npc.companionId && state.party.some((m) => m.id === npc.companionId)) continue;
@@ -260,7 +274,7 @@ export class GameRenderer {
         if (loc) {
           labels.push({
             sx: p.sx,
-            sy: p.sy - 46,
+            sy: p.sy - getLandmarkLabelOffset(loc),
             name: loc.name,
             hasBook: Boolean(loc.bookId && !collectedBooks.has(loc.bookId)),
           });
@@ -397,6 +411,7 @@ export class GameRenderer {
             facing: unit.facing,
             time,
             isActive: Boolean(active && active.uid === unit.uid),
+            isPlayer: unit.id === 'hero',
             lunge: unit.lunge || 0,
             hpRatio: unit.hp / Math.max(1, unit.maxHp),
             mpRatio: unit.mp / Math.max(1, unit.maxMp),
@@ -475,7 +490,8 @@ export class GameRenderer {
     battle: BattleState | null,
     hoverTile: Coord | null,
     time: number,
-    isMoving: boolean
+    isMoving: boolean,
+    visualPlayerPos: Coord | null = null
   ): void {
     const ctx = this.ctx;
     ctx.save();
@@ -512,7 +528,7 @@ export class GameRenderer {
     if (battle) {
       this.renderBattle(ctx, battle, hoverTile, time);
     } else if (state) {
-      this.renderWorld(ctx, state, scene, hoverTile, time, isMoving);
+      this.renderWorld(ctx, state, scene, hoverTile, time, isMoving, visualPlayerPos);
     } else {
       this.renderWorld(
         ctx,
@@ -520,7 +536,8 @@ export class GameRenderer {
         null,
         null,
         time,
-        false
+        false,
+        null
       );
     }
 

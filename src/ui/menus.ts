@@ -39,13 +39,16 @@ export function renderCharacterCreateStats(stats: StarterStats): void {
   const note = byId('create-aptitude-note');
   const portraitEl = byId('create-portrait');
 
-  portraitEl.innerHTML = generatePortraitSvg({
-    robe: '#2f5d87',
-    accent: '#e6b85c',
-    hair: '#1d1714',
-    style: 'youth',
-    gender: 'm',
-  });
+  portraitEl.innerHTML = generatePortraitSvg(
+    {
+      robe: '#2f5d87',
+      accent: '#e6b85c',
+      hair: '#1d1714',
+      style: 'youth',
+      gender: 'm',
+    },
+    '小虾米'
+  );
 
   const entries: [string, number, boolean?][] = [
     ['生命', stats.maxHp],
@@ -180,7 +183,7 @@ export class MenuUI {
     const listHtml = state.party
       .map(
         (m) => `<button type="button" class="list-item-btn ${m.id === member.id ? 'selected' : ''}" data-member="${m.id}">
-          <div class="portrait-frame sm">${generatePortraitSvg(m.portrait)}</div>
+          <div class="portrait-frame sm">${generatePortraitSvg(m.portrait, m.name)}</div>
           <div>
             <div style="font-weight:700;color:var(--gold-bright)">${m.name}</div>
             <div style="font-size:12px;color:var(--muted-text)">Lv.${m.level} · HP ${m.hp}/${m.maxHp}</div>
@@ -206,7 +209,7 @@ export class MenuUI {
         <div>
           <div class="panel-card">
             <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:12px">
-              <div class="portrait-frame md">${generatePortraitSvg(member.portrait)}</div>
+              <div class="portrait-frame md">${generatePortraitSvg(member.portrait, member.name)}</div>
               <div style="flex:1;min-width:160px">
                 <div style="font-size:20px;font-weight:700;color:var(--gold-bright)">${member.name} <span class="item-tag">${member.title || '侠客'}</span></div>
                 <div style="font-size:13px;color:var(--muted-text);margin-top:4px">
@@ -345,7 +348,7 @@ export class MenuUI {
     const listHtml = state.party
       .map(
         (m) => `<button type="button" class="list-item-btn ${m.id === member.id ? 'selected' : ''}" data-member="${m.id}">
-          <div class="portrait-frame sm">${generatePortraitSvg(m.portrait)}</div>
+          <div class="portrait-frame sm">${generatePortraitSvg(m.portrait, m.name)}</div>
           <div>
             <div style="font-weight:700;color:var(--gold-bright)">${m.name}</div>
             <div style="font-size:12px;color:var(--muted-text)">资质 ${m.aptitude}</div>

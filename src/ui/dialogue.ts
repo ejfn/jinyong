@@ -48,7 +48,7 @@ export class DialogueUI {
 
     this.speakerEl.textContent = speaker || '';
     this.roleEl.textContent = role || '';
-    this.portraitEl.innerHTML = generatePortraitSvg(portrait);
+    this.portraitEl.innerHTML = generatePortraitSvg(portrait, speaker || '');
 
     this.choicesEl.innerHTML = '';
     this.choicesEl.classList.add('hidden');
