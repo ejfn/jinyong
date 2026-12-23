@@ -106,7 +106,7 @@ export function drawCharacterSprite(
     }
 
     if (name) {
-      ctx.font = 'bold 11px "Noto Serif SC", serif';
+      ctx.font = 'bold 12px "WuxiaKaiti", serif';
       ctx.textAlign = 'center';
       ctx.lineWidth = 3;
       ctx.strokeStyle = 'rgba(10, 6, 4, 0.9)';
@@ -231,7 +231,7 @@ export function drawCharacterSprite(
   }
 
   if (name) {
-    ctx.font = 'bold 11px "Noto Serif SC", serif';
+    ctx.font = 'bold 12px "WuxiaKaiti", serif';
     ctx.textAlign = 'center';
     ctx.lineWidth = 3.2;
     ctx.strokeStyle = 'rgba(10, 6, 4, 0.92)';

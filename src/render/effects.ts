@@ -203,7 +203,7 @@ export class EffectsManager {
       ctx.translate(t.sx, t.sy - p * 40);
       ctx.scale(scale, scale);
       ctx.globalAlpha = alpha;
-      ctx.font = 'bold 16px "Noto Serif SC", serif';
+      ctx.font = '18px "WuxiaBrush", "WuxiaKaiti", serif';
       ctx.textAlign = 'center';
       ctx.lineWidth = 3.6;
       ctx.strokeStyle = '#120b07';

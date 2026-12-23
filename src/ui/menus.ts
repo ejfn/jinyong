@@ -34,6 +34,8 @@ import { byId } from './dom.ts';
 const ITEMS_RECORD: Record<string, ItemDef> = ITEMS;
 const SKILLS_RECORD: Record<string, SkillDef> = SKILLS;
 
+type InventoryFilter = 'all' | 'consumable' | 'gear' | 'throwing' | 'key';
+
 export function renderCharacterCreateStats(stats: StarterStats): void {
   const grid = byId('create-stats-grid');
   const note = byId('create-aptitude-note');
@@ -99,6 +101,7 @@ export class MenuUI {
   selectedMemberId: string;
   selectedMapLocId: string | null;
   mapRegionFilter: string;
+  inventoryFilter: InventoryFilter;
 
   constructor(callbacks: MenuCallbacks) {
     this.cb = callbacks;
@@ -109,6 +112,7 @@ export class MenuUI {
     this.selectedMemberId = 'xiao_xiami';
     this.selectedMapLocId = null;
     this.mapRegionFilter = '全部';
+    this.inventoryFilter = 'all';
 
     this.tabsEl.querySelectorAll<HTMLButtonElement>('.menu-tab').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -276,7 +280,38 @@ export class MenuUI {
       .map((m) => `<option value="${m.id}" ${m.id === member.id ? 'selected' : ''}>${m.name} (HP ${m.hp}/${m.maxHp})</option>`)
       .join('');
 
-    const cards = state.inventory
+    // Exclude manuals (managed in 武功修炼) and Heavenly Books (managed in 天书图鉴)
+    const backpackEntries = state.inventory.filter((entry) => {
+      const def = ITEMS_RECORD[entry.id];
+      return def && def.type !== 'manual' && def.type !== 'book';
+    });
+
+    const filterTabs: { id: InventoryFilter; label: string; match: (t: ItemDef['type']) => boolean }[] = [
+      { id: 'all', label: '全部', match: () => true },
+      { id: 'consumable', label: '丹药', match: (t) => t === 'consumable' },
+      { id: 'gear', label: '装备', match: (t) => t === 'weapon' || t === 'armor' },
+      { id: 'throwing', label: '暗器', match: (t) => t === 'throwing' },
+      { id: 'key', label: '信物', match: (t) => t === 'key' },
+    ];
+
+    const activeFilter = filterTabs.find((f) => f.id === this.inventoryFilter) || filterTabs[0];
+
+    const filterBarHtml = filterTabs
+      .map((tab) => {
+        const count = backpackEntries.filter((entry) => {
+          const def = ITEMS_RECORD[entry.id];
+          return def && tab.match(def.type);
+        }).length;
+        return `<button type="button" class="inv-filter-btn ${tab.id === activeFilter.id ? 'active' : ''}" data-inv-filter="${tab.id}">${tab.label} <span>(${count})</span></button>`;
+      })
+      .join('');
+
+    const visibleEntries = backpackEntries.filter((entry) => {
+      const def = ITEMS_RECORD[entry.id];
+      return def && activeFilter.match(def.type);
+    });
+
+    const cards = visibleEntries
       .map((entry) => {
         const def = ITEMS_RECORD[entry.id];
         if (!def) return '';
@@ -285,8 +320,6 @@ export class MenuUI {
           actionBtn = `<button type="button" class="wuxia-btn sm primary" data-use="${def.id}">服用</button>`;
         } else if (def.type === 'weapon' || def.type === 'armor') {
           actionBtn = `<button type="button" class="wuxia-btn sm" data-equip="${def.id}">装备</button>`;
-        } else if (def.type === 'manual') {
-          actionBtn = `<button type="button" class="wuxia-btn sm" data-manual="${def.id}">修炼</button>`;
         }
         return `<div class="item-card">
           <div class="item-card-top">
@@ -299,20 +332,32 @@ export class MenuUI {
       })
       .join('');
 
+    const emptyText = backpackEntries.length === 0 ? '行囊空空如也。' : '此分类暂无物品。';
+
     this.body.innerHTML = `
-      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px">
         <div style="font-size:14px;color:var(--gold-bright)">当前对象：
           <select id="inv-member-select" class="wuxia-input" style="width:auto;display:inline-block;padding:4px 10px;font-size:14px">${memberSelect}</select>
         </div>
         <div style="font-size:13px;color:var(--muted-text)">银两：${state.silver} 两</div>
       </div>
-      <div class="item-grid">${cards || '<div class="hint-text">行囊空空如也。</div>'}</div>
+      <div class="inv-filter-bar">${filterBarHtml}</div>
+      <div class="item-grid">${cards || `<div class="hint-text">${emptyText}</div>`}</div>
     `;
 
     const selectEl = this.body.querySelector<HTMLSelectElement>('#inv-member-select');
     selectEl?.addEventListener('change', (e) => {
       this.selectedMemberId = (e.target as HTMLSelectElement).value;
       this.renderInventoryTab(state);
+    });
+
+    this.body.querySelectorAll<HTMLButtonElement>('[data-inv-filter]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const next = btn.dataset.invFilter as InventoryFilter | undefined;
+        if (!next) return;
+        this.inventoryFilter = next;
+        this.renderInventoryTab(state);
+      });
     });
 
     this.body.querySelectorAll<HTMLButtonElement>('[data-use]').forEach((btn) => {
@@ -330,15 +375,6 @@ export class MenuUI {
         this.cb.showToast(res.ok ? res.message || '' : res.reason);
         this.cb.onRefresh?.();
         this.renderInventoryTab(state);
-      });
-    });
-
-    this.body.querySelectorAll<HTMLButtonElement>('[data-manual]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const res = equipManual(this.getSelectedMember(state), btn.dataset.manual || null);
-        this.cb.showToast(res.ok ? res.message || '' : res.reason);
-        this.activeTab = 'martial';
-        this.render();
       });
     });
   }
@@ -631,7 +667,7 @@ export class MenuUI {
     ctx.fillRect(0, 0, cw, cw);
 
     // Region calligraphy watermarks
-    ctx.font = 'bold 14px "Noto Serif SC", serif';
+    ctx.font = '16px "WuxiaBrush", "WuxiaKaiti", serif';
     ctx.textAlign = 'center';
     ctx.fillStyle = 'rgba(255, 244, 214, 0.34)';
     const regionLabels: [string, number, number][] = [
@@ -679,7 +715,7 @@ export class MenuUI {
       ctx.stroke();
 
       if (isSel || hasBook) {
-        ctx.font = `${isSel ? 'bold 11px' : '10px'} "Noto Serif SC", serif`;
+        ctx.font = `${isSel ? 'bold 11px' : '10px'} "WuxiaKaiti", serif`;
         ctx.textAlign = 'center';
         ctx.lineWidth = 3;
         ctx.strokeStyle = 'rgba(14, 9, 6, 0.9)';

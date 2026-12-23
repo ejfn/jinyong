@@ -889,7 +889,6 @@ byId('hud-btn-books').addEventListener('click', () => menuUI.open('books'));
 byId('hud-btn-map').addEventListener('click', () => menuUI.open('map'));
 byId('hud-btn-audio').addEventListener('click', () => toggleAudio());
 byId('minimap-wrap').addEventListener('click', () => menuUI.open('map'));
-byId('hud-interact-hint').addEventListener('click', () => interact());
 
 byId('btn-ending-continue').addEventListener('click', () => {
   endingScreen.classList.add('hidden');
