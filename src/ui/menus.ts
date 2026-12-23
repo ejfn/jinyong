@@ -119,6 +119,7 @@ export class MenuUI {
         const tab = btn.dataset.tab as MenuTab | undefined;
         if (!tab) return;
         this.activeTab = tab;
+        this.body.scrollTop = 0;
         this.render();
       });
     });
@@ -139,6 +140,7 @@ export class MenuUI {
       this.selectedMemberId = state.party[0].id;
     }
     this.screen.classList.remove('hidden');
+    this.body.scrollTop = 0;
     this.render();
   }
 
