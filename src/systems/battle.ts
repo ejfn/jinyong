@@ -157,6 +157,8 @@ export function createBattleState(gameState: GameState, battleDef: BattleDef): B
     { x: 11, y: 5 }, { x: 11, y: 11 },
   ];
   const bossScale = battleDef.isSparring ? computeSparringBossScale(gameState) : null;
+  const isSummit = battleDef.arena === 'summit';
+  const summitMul = BALANCE.bosses.huashanSummitMultiplier;
   battleDef.enemies.forEach((eid, idx) => {
     const tpl = ENEMIES_RECORD[eid];
     if (!tpl) return;
@@ -164,9 +166,12 @@ export function createBattleState(gameState: GameState, battleDef: BattleDef): B
     const shouldScale = Boolean(bossScale && tpl.bossTier);
     const t0Base =
       shouldScale && tpl.bossTier === 'T0' ? BALANCE.bosses.sparringT0BaseMultiplier : { hp: 1, atk: 1, def: 1 };
-    const maxHp = shouldScale && bossScale ? Math.round(inst.maxHp * t0Base.hp * bossScale.hp) : inst.maxHp;
-    const atk = shouldScale && bossScale ? Math.round(inst.atk * t0Base.atk * bossScale.atk) : inst.atk;
-    const def = shouldScale && bossScale ? Math.round(inst.def * t0Base.def * bossScale.def) : inst.def;
+    const hpMul = shouldScale && bossScale ? t0Base.hp * bossScale.hp : isSummit ? summitMul.hp : 1;
+    const atkMul = shouldScale && bossScale ? t0Base.atk * bossScale.atk : isSummit ? summitMul.atk : 1;
+    const defMul = shouldScale && bossScale ? t0Base.def * bossScale.def : isSummit ? summitMul.def : 1;
+    const maxHp = Math.round(inst.maxHp * hpMul);
+    const atk = Math.round(inst.atk * atkMul);
+    const def = Math.round(inst.def * defMul);
     const sp = enemySpawns[idx % enemySpawns.length];
     enemies.push({
       uid: `enemy_${eid}_${idx}`,

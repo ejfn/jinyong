@@ -141,14 +141,20 @@ export const BALANCE = {
   bosses: {
     /** T0/T1 宗师单次受击最大掉血占 maxHp 比例（防一拳秒杀，同时保留满级神功压制力） */
     singleHitCapRatio: {
-      T0: 0.38,
-      T1: 0.45,
+      T0: 0.35,
+      T1: 0.42,
     },
-    /** 平时切磋的 T0 宗师留手基准系数（确保华山论剑终局版始终强于平时切磋版） */
+    /** 平时切磋的 T0 宗师留手基准系数（仍是绝顶高手，但不超过华山论剑终局版） */
     sparringT0BaseMultiplier: {
-      hp: 0.72,
-      atk: 0.80,
-      def: 0.82,
+      hp: 0.82,
+      atk: 0.88,
+      def: 0.88,
+    },
+    /** 华山论剑终局战（arena: 'summit'）地狱难度宗师倍率 */
+    huashanSummitMultiplier: {
+      hp: 1.35,
+      atk: 1.20,
+      def: 1.18,
     },
     /** 切磋 Boss 随已收集天书数轻微上浮系数 */
     sparringScalePerBook: {
