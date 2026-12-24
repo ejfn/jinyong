@@ -1052,6 +1052,75 @@ html, body {
   font-weight: 700;
 }
 
+.party-meta-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  margin-bottom: 12px;
+  padding: 8px 12px;
+  background: rgba(18, 12, 8, 0.78);
+  border: 1px solid var(--border-soft);
+  border-radius: 4px;
+  font-size: 13px;
+  color: var(--paper-soft);
+}
+
+.party-meta-bar strong {
+  color: var(--gold-bright);
+}
+
+.book-rumor-banner {
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  background: rgba(34, 24, 15, 0.84);
+  border: 1px solid var(--gold-dim);
+  border-left: 3px solid var(--gold-bright);
+  border-radius: 4px;
+}
+
+.book-rumor-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--gold-bright);
+}
+
+.book-tier-pill {
+  flex-shrink: 0;
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 3px;
+  border: 1px solid var(--border-soft);
+}
+
+.book-tier-pill.early {
+  color: #a8f0cd;
+  background: rgba(60, 141, 106, 0.25);
+  border-color: rgba(91, 191, 144, 0.45);
+}
+
+.book-tier-pill.mid {
+  color: #ffe08a;
+  background: rgba(180, 128, 36, 0.25);
+  border-color: rgba(224, 179, 84, 0.48);
+}
+
+.book-tier-pill.late {
+  color: #ffb8b0;
+  background: rgba(184, 50, 39, 0.28);
+  border-color: rgba(217, 74, 56, 0.5);
+}
+
+.book-source-tag {
+  margin-top: 5px;
+  font-size: 11px;
+  color: rgba(224, 198, 148, 0.72);
+}
+
 /* World Map View */
 .world-map-hero {
   display: grid;

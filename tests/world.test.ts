@@ -9,8 +9,8 @@ import { SKILLS } from '../src/data/skills.ts';
 import { COMPANIONS, ENEMIES } from '../src/data/characters.ts';
 import { createNewGameState } from '../src/core/state.ts';
 import { dismissCompanion, recruitCompanion } from '../src/systems/progression.ts';
-import { evaluateChestMorality } from '../src/systems/quest.ts';
-import type { BattleDef, CharacterTemplate, ChestOwner, EventStep, ItemDef, SkillDef } from '../src/types.ts';
+import { EventRunner, evaluateChestMorality, getMoralityRoute, getNextBookRumor } from '../src/systems/quest.ts';
+import type { BattleDef, BookTier, CharacterTemplate, ChestOwner, DialogueShowOptions, EventStep, ItemDef, SkillDef } from '../src/types.ts';
 
 const BATTLES_RECORD: Record<string, BattleDef> = BATTLES;
 const EVENTS_RECORD: Record<string, EventStep[]> = EVENTS;
@@ -215,4 +215,115 @@ test('all 14 Heavenly Books (book_01..book_14) are obtainable from battles', () 
   for (const book of BOOKS) {
     assert.ok(droppedBooks.has(book.id), `Heavenly Book ${book.id} (${book.name}) is not obtainable!`);
   }
+});
+
+test('all 14 books have valid tier, rumor, and rumorSource across early/mid/late tiers', () => {
+  const validTiers = new Set<BookTier>(['early', 'mid', 'late']);
+  const seenTiers = new Set<BookTier>();
+  for (const book of BOOKS) {
+    assert.ok(validTiers.has(book.tier), `Book ${book.id} invalid tier ${book.tier}`);
+    seenTiers.add(book.tier);
+    assert.ok(book.rumor.trim().length > 0, `Book ${book.id} missing rumor`);
+    assert.ok(book.rumorSource.trim().length > 0, `Book ${book.id} missing rumorSource`);
+  }
+  assert.deepEqual(Array.from(seenTiers).sort(), ['early', 'late', 'mid']);
+});
+
+test('morality routes branch Huashan Summit endgame and book rumors follow tier order', () => {
+  assert.equal(getMoralityRoute(75), 'righteous');
+  assert.equal(getMoralityRoute(50), 'neutral');
+  assert.equal(getMoralityRoute(25), 'evil');
+
+  const runSummit = (morality: number): string[] => {
+    const gs = createNewGameState('终局侠');
+    gs.morality = morality;
+    gs.collectedBooks = BOOKS.map((b) => b.id);
+    const battles: string[] = [];
+    let currentDlg: DialogueShowOptions | null = null;
+    const runner = new EventRunner({
+      showDialogue: (opts) => {
+        currentDlg = opts;
+      },
+      showToast: () => {},
+      startBattle: (id) => battles.push(id),
+      openEnding: () => {},
+      onStateChange: () => {},
+    });
+    runner.run(EVENTS.sacred_hall_event, gs);
+    let guard = 0;
+    while (currentDlg && guard++ < 8) {
+      const dlg: DialogueShowOptions = currentDlg;
+      currentDlg = null;
+      if (dlg.choices && dlg.choices.length > 0) dlg.choices[0].onSelect();
+      else if (dlg.onAdvance) dlg.onAdvance();
+    }
+    return battles;
+  };
+
+  assert.deepEqual(runSummit(75), ['huashan_summit_righteous']);
+  assert.deepEqual(runSummit(50), ['huashan_summit_battle']);
+  assert.deepEqual(runSummit(25), ['huashan_summit_evil']);
+
+  // Rumor ordering prioritizes early -> mid -> late, and showRumor runs cleanly
+  const gs = createNewGameState('打听侠');
+  const first = getNextBookRumor(gs);
+  assert.ok(first && first.book.tier === 'early');
+  gs.collectedBooks = BOOKS.filter((b) => b.tier === 'early').map((b) => b.id);
+  const second = getNextBookRumor(gs);
+  assert.ok(second && second.book.tier === 'mid');
+
+  let shownText = '';
+  const rumorRunner = new EventRunner({
+    showDialogue: (opts) => {
+      shownText = opts.text;
+    },
+    showToast: () => {},
+    startBattle: () => {},
+    openEnding: () => {},
+    onStateChange: () => {},
+  });
+  rumorRunner.run([{ type: 'showRumor', speaker: '店小二', profile: 'innkeeper' }], gs);
+  assert.ok(shownText.includes(second.book.name));
+
+  gs.collectedBooks = BOOKS.map((b) => b.id);
+  assert.equal(getNextBookRumor(gs), null);
+});
+
+test('repeatable Shaolin and Heluo inn donations increase morality', () => {
+  const gs = createNewGameState('行善侠');
+  gs.morality = 45;
+  gs.silver = 200;
+
+  const runChoiceByLabel = (steps: EventStep[], labelMatch: string) => {
+    let currentDlg: DialogueShowOptions | null = null;
+    const runner = new EventRunner({
+      showDialogue: (opts) => {
+        currentDlg = opts;
+      },
+      showToast: () => {},
+      startBattle: () => {},
+      openEnding: () => {},
+      onStateChange: () => {},
+    });
+    runner.run(steps, gs);
+    let guard = 0;
+    while (currentDlg && guard++ < 8) {
+      const dlg: DialogueShowOptions = currentDlg;
+      currentDlg = null;
+      if (dlg.choices && dlg.choices.length > 0) {
+        const picked = dlg.choices.find((c) => c.label.includes(labelMatch)) || dlg.choices[dlg.choices.length - 1];
+        picked.onSelect();
+      } else if (dlg.onAdvance) {
+        dlg.onAdvance();
+      }
+    }
+  };
+
+  runChoiceByLabel(EVENTS.inn_rest_heluo, '周济');
+  assert.equal(gs.morality, 47);
+  assert.equal(gs.silver, 160);
+
+  runChoiceByLabel(EVENTS.shaolin_event, '添香油');
+  assert.equal(gs.morality, 50);
+  assert.equal(gs.silver, 110);
 });

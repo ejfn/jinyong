@@ -10,7 +10,7 @@ import type {
 import { ITEMS } from '../data/items.ts';
 import { SKILLS, getSkillPowerAtLevel, getSkillHealAtLevel } from '../data/skills.ts';
 import { LOCATIONS, OVERWORLD_GRID } from '../data/overworld.ts';
-import { OVERWORLD_SIZE, TILES, SKILL_CATEGORIES, ALIGNMENTS, ZUOYOU_HUBO_MAX_APTITUDE } from '../core/constants.ts';
+import { OVERWORLD_SIZE, TILES, SKILL_CATEGORIES, ALIGNMENTS, MAX_LEVEL, ZUOYOU_HUBO_MAX_APTITUDE } from '../core/constants.ts';
 import { generatePortraitSvg } from '../render/sprites.ts';
 import { MINIMAP_COLORS } from '../render/renderer.ts';
 import {
@@ -21,7 +21,7 @@ import {
   dismissCompanion,
   expForNextLevel,
 } from '../systems/progression.ts';
-import { getBookJournalEntries } from '../systems/quest.ts';
+import { BOOK_TIER_LABELS, getBookJournalEntries, getMoralityRoute, getNextBookRumor } from '../systems/quest.ts';
 import { getFastTravelInfo, getPathfindInfo } from '../systems/travel.ts';
 import {
   getSaveSlotSummaries,
@@ -210,8 +210,17 @@ export class MenuUI {
     const weaponName = member.equippedWeapon ? ITEMS_RECORD[member.equippedWeapon]?.name : '无';
     const armorName = member.equippedArmor ? ITEMS_RECORD[member.equippedArmor]?.name : '无';
     const manualName = member.equippedManual ? ITEMS_RECORD[member.equippedManual]?.name : '未修炼';
+    const expLabel =
+      member.level >= MAX_LEVEL ? '已满级' : `经验 ${member.exp}/${expForNextLevel(member.level)}`;
+    const route = getMoralityRoute(state.morality);
+    const routeLabel = route === 'righteous' ? '正道' : route === 'evil' ? '邪道' : '中立';
 
     this.body.innerHTML = `
+      <div class="party-meta-bar">
+        <span>道德：<strong>${state.morality}</strong>（${routeLabel}）</span>
+        <span>银两：<strong>${state.silver}</strong> 两</span>
+        <span>天书：<strong>${(state.collectedBooks || []).length} / 14</strong></span>
+      </div>
       <div class="menu-split">
         <div class="list-col">${listHtml}</div>
         <div>
@@ -221,7 +230,7 @@ export class MenuUI {
               <div style="flex:1;min-width:160px">
                 <div style="font-size:20px;font-weight:700;color:var(--gold-bright)">${member.name} <span class="item-tag">${member.title || '侠客'}</span></div>
                 <div style="font-size:13px;color:var(--muted-text);margin-top:4px">
-                  等级 Lv.${member.level}（经验 ${member.exp}/${expForNextLevel(member.level)}） · 内力属性：${ALIGNMENTS[member.alignment]?.label || '调和'}
+                  等级 Lv.${member.level}（${expLabel}） · 内力属性：${ALIGNMENTS[member.alignment]?.label || '调和'}
                 </div>
                 <div style="font-size:12px;color:var(--paper-soft);margin-top:4px">
                   兵器：${weaponName} ｜ 护甲：${armorName} ｜ 修炼中：${manualName}
@@ -472,20 +481,40 @@ export class MenuUI {
   renderBooksTab(state: GameState): void {
     const entries = getBookJournalEntries(state);
     const count = entries.filter((e) => e.collected).length;
+    const route = getMoralityRoute(state.morality);
+    const routeLabel = route === 'righteous' ? '正道' : route === 'evil' ? '邪道' : '中立';
+    const nextRumor = getNextBookRumor(state);
+
+    const rumorBannerHtml = nextRumor
+      ? `<div class="book-rumor-banner">
+          <div class="book-rumor-head">
+            <span>江湖最新传闻</span>
+            <span class="book-tier-pill ${nextRumor.book.tier}">${nextRumor.tierLabel} · ${nextRumor.book.name}</span>
+          </div>
+          <div class="item-desc" style="color:var(--paper-soft)">${nextRumor.text}</div>
+          <div class="book-source-tag">消息来源：${nextRumor.book.rumorSource}</div>
+        </div>`
+      : '';
+
     const cards = entries
       .map(
         (b) => `<div class="book-card ${b.collected ? 'collected' : ''}">
-          <div style="margin-bottom:5px">
-            <span class="book-char">${b.char}</span>
-            <strong style="color:${b.collected ? 'var(--gold-bright)' : 'var(--muted-text)'}">${b.name}</strong>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:5px">
+            <div>
+              <span class="book-char">${b.char}</span>
+              <strong style="color:${b.collected ? 'var(--gold-bright)' : 'var(--muted-text)'}">${b.name}</strong>
+            </div>
+            <span class="book-tier-pill ${b.tier}">${BOOK_TIER_LABELS[b.tier]}</span>
           </div>
-          <div class="item-desc">${b.collected ? '✓ 已入手，铭刻于圣堂之卷' : b.hint}</div>
+          <div class="item-desc">${b.collected ? '✓ 已入手，铭刻于圣堂之卷' : b.rumor}</div>
+          ${b.collected ? '' : `<div class="book-source-tag">传闻：${b.rumorSource}</div>`}
         </div>`
       )
       .join('');
 
     this.body.innerHTML = `
-      <div class="book-poem-banner">飞雪连天射白鹿 · 笑书神侠倚碧鸳（${count} / 14）</div>
+      <div class="book-poem-banner">飞雪连天射白鹿 · 笑书神侠倚碧鸳（${count} / 14） · 当前路线：${routeLabel}（道德 ${state.morality}）</div>
+      ${rumorBannerHtml}
       <div class="book-grid">${cards}</div>
       ${count >= 14 ? '<div class="aptitude-note" style="margin-top:14px;text-align:center">十四部天书已全部集齐！请前往【华山圣堂】开启华山论剑归乡终章！</div>' : ''}
     `;

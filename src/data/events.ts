@@ -73,14 +73,15 @@ export const BATTLES = {
     expReward: 280,
     drops: [{ id: 'book_02', qty: 1 }],
     onVictoryFlags: ['book_02_done'],
+    moralityDelta: 4,
   },
   book_03_battle: {
     id: 'book_03_battle',
     name: '唐诗山洞 · 血刀老祖',
     arena: 'snow',
     enemies: ['xuedao_laozu', 'bandit'],
-    silverReward: 350,
-    expReward: 300,
+    silverReward: 400,
+    expReward: 340,
     drops: [{ id: 'book_03', qty: 1 }],
     onVictoryFlags: ['book_03_done'],
     moralityDelta: 6,
@@ -90,20 +91,22 @@ export const BATTLES = {
     name: '燕子坞 · 决战慕容复',
     arena: 'island',
     enemies: ['murong_fu', 'jiumozhi'],
-    silverReward: 450,
-    expReward: 360,
+    silverReward: 520,
+    expReward: 420,
     drops: [{ id: 'book_04', qty: 1 }],
     onVictoryFlags: ['book_04_done'],
+    moralityDelta: 4,
   },
   book_05_battle: {
     id: 'book_05_battle',
     name: '桃花岛 · 西毒搅局',
     arena: 'island',
     enemies: ['ouyang_feng', 'ouyang_ke'],
-    silverReward: 480,
-    expReward: 380,
+    silverReward: 560,
+    expReward: 440,
     drops: [{ id: 'book_05', qty: 1 }],
     onVictoryFlags: ['book_05_done'],
+    moralityDelta: 6,
   },
   book_06_battle: {
     id: 'book_06_battle',
@@ -120,20 +123,22 @@ export const BATTLES = {
     name: '神龙岛 · 力战洪安通',
     arena: 'island',
     enemies: ['hong_antong', 'ding_chunqiu'],
-    silverReward: 500,
-    expReward: 390,
+    silverReward: 560,
+    expReward: 440,
     drops: [{ id: 'book_07', qty: 1 }],
     onVictoryFlags: ['book_07_done'],
+    moralityDelta: 6,
   },
   book_08_battle: {
     id: 'book_08_battle',
     name: '黑木崖 · 决战东方不败',
     arena: 'cliff',
     enemies: ['dongfang_bubai', 'ren_woxing'],
-    silverReward: 620,
-    expReward: 480,
+    silverReward: 780,
+    expReward: 620,
     drops: [{ id: 'book_08', qty: 1 }],
     onVictoryFlags: ['book_08_done'],
+    moralityDelta: 6,
   },
   book_09_battle: {
     id: 'book_09_battle',
@@ -151,18 +156,19 @@ export const BATTLES = {
     name: '绝情谷 · 迎战金轮法王',
     arena: 'plains',
     enemies: ['jinlun_fawang', 'ouyang_ke'],
-    silverReward: 480,
-    expReward: 380,
+    silverReward: 660,
+    expReward: 540,
     drops: [{ id: 'book_10', qty: 1 }],
     onVictoryFlags: ['book_10_done'],
+    moralityDelta: 5,
   },
   book_11_battle: {
     id: 'book_11_battle',
     name: '侠客岛 · 龙木二岛主',
     arena: 'island',
     enemies: ['longmu_master', 'mu_master'],
-    silverReward: 650,
-    expReward: 500,
+    silverReward: 800,
+    expReward: 660,
     drops: [{ id: 'book_11', qty: 1 }],
     onVictoryFlags: ['book_11_done'],
   },
@@ -171,18 +177,19 @@ export const BATTLES = {
     name: '光明顶 · 破混元霹雳手',
     arena: 'desert',
     enemies: ['cheng_kun', 'miejue_shitai'],
-    silverReward: 520,
-    expReward: 420,
+    silverReward: 700,
+    expReward: 560,
     drops: [{ id: 'book_12', qty: 1 }, { id: 'yitian_jian', qty: 1 }],
     onVictoryFlags: ['book_12_done'],
+    moralityDelta: 6,
   },
   book_13_battle: {
     id: 'book_13_battle',
     name: '金蛇山洞 · 切磋袁承志',
     arena: 'cliff',
     enemies: ['yuan_chengzhi'],
-    silverReward: 360,
-    expReward: 310,
+    silverReward: 440,
+    expReward: 360,
     drops: [{ id: 'book_13', qty: 1 }],
     onVictoryFlags: ['book_13_done'],
   },
@@ -195,14 +202,37 @@ export const BATTLES = {
     expReward: 270,
     drops: [{ id: 'book_14', qty: 1 }],
     onVictoryFlags: ['book_14_done'],
+    moralityDelta: 3,
+  },
+  huashan_summit_righteous: {
+    id: 'huashan_summit_righteous',
+    name: '华山论剑 · 正道除魔',
+    arena: 'summit',
+    enemies: ['dongfang_bubai', 'ouyang_feng', 'jinlun_fawang'],
+    silverReward: 1200,
+    expReward: 950,
+    drops: [{ id: 'sacred_key', qty: 1 }],
+    onVictoryFlags: ['huashan_won'],
+    openEndingAfter: true,
+  },
+  huashan_summit_evil: {
+    id: 'huashan_summit_evil',
+    name: '华山论剑 · 群侠围剿',
+    arena: 'summit',
+    enemies: ['qiao_feng', 'zhang_sanfeng', 'saodi_monk'],
+    silverReward: 1200,
+    expReward: 950,
+    drops: [{ id: 'sacred_key', qty: 1 }],
+    onVictoryFlags: ['huashan_won'],
+    openEndingAfter: true,
   },
   huashan_summit_battle: {
     id: 'huashan_summit_battle',
     name: '华山论剑 · 群雄争霸',
     arena: 'summit',
-    enemies: ['qiao_feng', 'zhang_sanfeng', 'saodi_monk'],
-    silverReward: 1000,
-    expReward: 800,
+    enemies: ['qiao_feng', 'dongfang_bubai', 'zhang_sanfeng'],
+    silverReward: 1200,
+    expReward: 950,
     drops: [{ id: 'sacred_key', qty: 1 }],
     onVictoryFlags: ['huashan_won'],
     openEndingAfter: true,
@@ -251,9 +281,24 @@ export const EVENTS = {
         { type: 'setFlag', flag: 'nanxian_met', value: true },
       ],
       onTrue: [
-        { type: 'dialogue', speaker: '南贤', profile: 'nanxian', text: '十四天书散落大江南北，随时可打开「天书图鉴」查看线索。记住：你的「野球拳」若肯勤加修炼至第十级，威力天下无双！' },
-        { type: 'healParty' },
-        { type: 'toast', text: '南贤为你调理内息，全队恢复如初！' },
+        { type: 'dialogue', speaker: '南贤', profile: 'nanxian', text: '十四天书散落大江南北，随时可打开「天书图鉴」查看传闻线索。记住：你的「野球拳」若肯勤加修炼至第十级，威力天下无双！' },
+        {
+          type: 'choice',
+          options: [
+            {
+              label: '请前辈调理内息',
+              actions: [
+                { type: 'healParty' },
+                { type: 'toast', text: '南贤为你调理内息，全队恢复如初！' },
+              ],
+            },
+            {
+              label: '请教天书传闻',
+              actions: [{ type: 'showRumor', speaker: '南贤', profile: 'nanxian' }],
+            },
+            { label: '告辞', actions: [] },
+          ],
+        },
       ],
     },
   ],
@@ -270,6 +315,26 @@ export const EVENTS = {
             { type: 'spendSilver', amount: 20, onSuccess: [{ type: 'healParty' }, { type: 'toast', text: '一夜安眠，气血内力尽数恢复！' }], onFail: [{ type: 'dialogue', speaker: '店小二', profile: 'innkeeper', text: '客官，您的银两似乎不够啦。' }] },
           ],
         },
+        {
+          label: '周济江湖穷苦侠客（40 两，道德+2）',
+          actions: [
+            {
+              type: 'spendSilver',
+              amount: 40,
+              onSuccess: [
+                { type: 'changeMorality', delta: 2 },
+                { type: 'dialogue', speaker: '店小二', profile: 'innkeeper', text: '客官真是仁义心肠！这几位落魄侠士定会铭记大恩。' },
+              ],
+              onFail: [
+                { type: 'dialogue', speaker: '店小二', profile: 'innkeeper', text: '客官心意虽好，不过囊中银两似乎不够四十两呀。' },
+              ],
+            },
+          ],
+        },
+        {
+          label: '打听江湖传闻',
+          actions: [{ type: 'showRumor', speaker: '店小二', profile: 'innkeeper' }],
+        },
         { label: '我再转转', actions: [] },
       ],
     },
@@ -285,6 +350,10 @@ export const EVENTS = {
           actions: [
             { type: 'spendSilver', amount: 20, onSuccess: [{ type: 'healParty' }, { type: 'toast', text: '精神饱满！' }], onFail: [{ type: 'dialogue', speaker: '店小二', profile: 'innkeeper', text: '银两不足呀客官。' }] },
           ],
+        },
+        {
+          label: '打听江湖传闻',
+          actions: [{ type: 'showRumor', speaker: '店小二', profile: 'innkeeper' }],
         },
         { label: '离开', actions: [] },
       ],
@@ -652,26 +721,10 @@ export const EVENTS = {
               type: 'checkFlag',
               flag: 'book_05_done',
               onTrue: [
-                { type: 'dialogue', speaker: '黄蓉', companionId: 'huang_rong', text: '咯咯，你这小虾米倒是机灵！不如带上我，有打狗棒法与软猬甲保驾呢！' },
-                {
-                  type: 'choice',
-                  options: [
-                    {
-                      label: '欢迎黄帮主！',
-                      actions: [
-                        {
-                          type: 'recruit',
-                          companionId: 'huang_rong',
-                          onSuccess: [{ type: 'setFlag', flag: 'recruited_huang_rong', value: true }],
-                        },
-                      ],
-                    },
-                    { label: '暂时不用', actions: [] },
-                  ],
-                },
+                { type: 'dialogue', speaker: '黄蓉', companionId: 'huang_rong', text: '靖哥哥还没在队里呢！咯咯，先把靖哥哥请进队伍，我自然随他一起闯荡江湖！' },
               ],
               onFalse: [
-                { type: 'dialogue', speaker: '黄蓉', companionId: 'huang_rong', text: '咯咯，你这小虾米倒机灵，不过欧阳锋父子正在桃花岛捣乱呢！先去帮靖哥哥击退他们再说同行吧。' },
+                { type: 'dialogue', speaker: '黄蓉', companionId: 'huang_rong', text: '咯咯，你这小虾米倒机灵，不过欧阳锋父子正在桃花岛捣乱呢！先把他们击退、请靖哥哥入队同行，我才跟你一起走。' },
               ],
             },
           ],
@@ -737,6 +790,15 @@ export const EVENTS = {
           type: 'choice',
           options: [
             { label: '拔刀相助！（道德+4）', actions: [{ type: 'changeMorality', delta: 4 }, { type: 'setFlag', flag: 'fuwei_done', value: true }, { type: 'startBattle', battleId: 'fuwei_bandits' }] },
+            {
+              label: '趁火打劫，强索辟邪剑谱（道德-8）',
+              actions: [
+                { type: 'changeMorality', delta: -8 },
+                { type: 'giveItem', itemId: 'manual_bixie', qty: 1 },
+                { type: 'setFlag', flag: 'fuwei_done', value: true },
+                { type: 'dialogue', speaker: '林平之', profile: 'lin_pingzhi', text: '你……趁人之危！我林家记住今日之仇了！' },
+              ],
+            },
             { label: '冷眼旁观', actions: [] },
           ],
         },
@@ -746,11 +808,56 @@ export const EVENTS = {
   ],
 
   shaolin_event: [
-    { type: 'dialogue', speaker: '知客僧', profile: 'monk_guide', text: '阿弥陀佛！少林罗汉阵随时接受江湖少侠挑战，亦可借此磨砺武学。' },
+    {
+      type: 'checkMorality',
+      op: 'gte',
+      value: BALANCE.morality.righteousThreshold,
+      onTrue: [
+        {
+          type: 'checkFlag',
+          flag: 'shaolin_blessing_done',
+          onFalse: [
+            { type: 'dialogue', speaker: '知客僧', profile: 'monk_guide', text: '阿弥陀佛！施主仁义名扬江湖，方丈特赐「九花玉露丸」一粒结个善缘。' },
+            { type: 'giveItem', itemId: 'jiuhua_pill', qty: 1 },
+            { type: 'setFlag', flag: 'shaolin_blessing_done', value: true },
+          ],
+        },
+        { type: 'dialogue', speaker: '知客僧', profile: 'monk_guide', text: '阿弥陀佛！少林罗汉阵随时欢迎施主切磋武学，亦可添香油广结善缘。' },
+      ],
+      onFalse: [
+        {
+          type: 'checkMorality',
+          op: 'lt',
+          value: BALANCE.morality.evilThreshold,
+          onTrue: [
+            { type: 'dialogue', speaker: '知客僧', profile: 'monk_guide', text: '阿弥陀佛，施主杀气甚重，望早日回头向善！若执意试阵或捐香赎愆，老衲亦不阻拦。' },
+          ],
+          onFalse: [
+            { type: 'dialogue', speaker: '知客僧', profile: 'monk_guide', text: '阿弥陀佛！少林罗汉阵随时接受江湖少侠挑战，亦可借此磨砺武学。' },
+          ],
+        },
+      ],
+    },
     {
       type: 'choice',
       options: [
         { label: '闯关切磋', actions: [{ type: 'startBattle', battleId: 'shaolin_spar' }] },
+        {
+          label: '添香油布施行善（50 两，道德+3）',
+          actions: [
+            {
+              type: 'spendSilver',
+              amount: 50,
+              onSuccess: [
+                { type: 'changeMorality', delta: 3 },
+                { type: 'dialogue', speaker: '知客僧', profile: 'monk_guide', text: '阿弥陀佛，善哉善哉！施主功德无量，少林定当铭记。' },
+              ],
+              onFail: [
+                { type: 'dialogue', speaker: '知客僧', profile: 'monk_guide', text: '心诚则灵，待施主手头宽裕再来布施亦不迟。' },
+              ],
+            },
+          ],
+        },
         { label: '礼佛离开', actions: [] },
       ],
     },
@@ -787,10 +894,24 @@ export const EVENTS = {
       type: 'checkFlag',
       flag: 'leigu_done',
       onFalse: [
-        { type: 'dialogue', speaker: '苏星河', profile: 'su_xinghe', text: '你竟看破了珍珑棋局的一丝玄机！这本「六脉神剑谱」与珍贵灵药且收下，去助天下苍生吧。' },
-        { type: 'giveItem', itemId: 'manual_six_meridian', qty: 1 },
-        { type: 'giveItem', itemId: 'jiuhua_pill', qty: 2 },
-        { type: 'setFlag', flag: 'leigu_done', value: true },
+        {
+          type: 'checkMorality',
+          op: 'lt',
+          value: BALANCE.morality.evilThreshold,
+          onTrue: [
+            { type: 'dialogue', speaker: '苏星河', profile: 'su_xinghe', text: '你虽强破珍珑棋局，却行事狠辣！正宗绝学不便轻授，这册「毒经」与「黑玉断续膏」且拿去吧。' },
+            { type: 'giveItem', itemId: 'manual_poison', qty: 1 },
+            { type: 'giveItem', itemId: 'heiyu_ointment', qty: 1 },
+            { type: 'setFlag', flag: 'leigu_done', value: true },
+          ],
+          onFalse: [
+            { type: 'dialogue', speaker: '苏星河', profile: 'su_xinghe', text: '你竟看破了珍珑棋局的一丝玄机！这本「六脉神剑谱」与珍贵灵药且收下，去助天下苍生吧。' },
+            { type: 'giveItem', itemId: 'manual_six_meridian', qty: 1 },
+            { type: 'giveItem', itemId: 'jiuhua_pill', qty: 2 },
+            { type: 'changeMorality', delta: 3 },
+            { type: 'setFlag', flag: 'leigu_done', value: true },
+          ],
+        },
       ],
       onTrue: [{ type: 'dialogue', speaker: '苏星河', profile: 'su_xinghe', text: '逍遥派绝学博大精深，少侠善加运用。' }],
     },
@@ -1178,12 +1299,46 @@ export const EVENTS = {
         { type: 'dialogue', speaker: '圣堂石碑', profile: 'stone_statue', text: '十四部天书尚未集齐，圣堂之门紧闭。\n请继续游历江湖集齐「飞雪连天射白鹿，笑书神侠倚碧鸳」后再登华山绝顶！' },
       ],
       onTrue: [
-        { type: 'dialogue', speaker: '圣堂石碑', profile: 'stone_statue', text: '光芒万丈！十四部天书已齐聚华山圣堂！\n唯有通过「华山论剑」最终考验，方可开启时空之门返回故乡！' },
         {
-          type: 'choice',
-          options: [
-            { label: '开启华山论剑最终战！', actions: [{ type: 'startBattle', battleId: 'huashan_summit_battle' }] },
-            { label: '再整顿一下队伍', actions: [] },
+          type: 'checkMorality',
+          op: 'gte',
+          value: BALANCE.morality.righteousThreshold,
+          onTrue: [
+            { type: 'dialogue', speaker: '圣堂石碑', profile: 'stone_statue', text: '十四天书齐聚，正气贯苍穹！\n东方不败、欧阳锋与金轮法王联袂阻道——请开启「正道除魔」终局之战！' },
+            {
+              type: 'choice',
+              options: [
+                { label: '开启华山论剑 · 正道除魔！', actions: [{ type: 'startBattle', battleId: 'huashan_summit_righteous' }] },
+                { label: '再整顿一下队伍', actions: [] },
+              ],
+            },
+          ],
+          onFalse: [
+            {
+              type: 'checkMorality',
+              op: 'lt',
+              value: BALANCE.morality.evilThreshold,
+              onTrue: [
+                { type: 'dialogue', speaker: '圣堂石碑', profile: 'stone_statue', text: '十四天书齐聚，煞气冲霄汉！\n乔峰、张三丰与扫地僧齐集绝顶围剿——请开启「群侠围剿」终局之战！' },
+                {
+                  type: 'choice',
+                  options: [
+                    { label: '开启华山论剑 · 迎战群侠！', actions: [{ type: 'startBattle', battleId: 'huashan_summit_evil' }] },
+                    { label: '再整顿一下队伍', actions: [] },
+                  ],
+                },
+              ],
+              onFalse: [
+                { type: 'dialogue', speaker: '圣堂石碑', profile: 'stone_statue', text: '光芒万丈！十四部天书已齐聚华山圣堂！\n唯有通过「华山论剑 · 群雄争霸」最终考验，方可开启时空之门返回故乡！' },
+                {
+                  type: 'choice',
+                  options: [
+                    { label: '开启华山论剑最终战！', actions: [{ type: 'startBattle', battleId: 'huashan_summit_battle' }] },
+                    { label: '再整顿一下队伍', actions: [] },
+                  ],
+                },
+              ],
+            },
           ],
         },
       ],

@@ -239,11 +239,13 @@ test('early companions are recruitable immediately while top-tier companions enf
   runEvent(EVENTS.book_05_event, guoGs);
   assert.equal(guoGs.party.some((m) => m.id === 'guo_jing'), true);
 
-  // Huang Rong is blocked fresh without book_05_done or Guo Jing, joins after book_05_done
+  // Huang Rong strictly requires Guo Jing in party (even after book_05_done)
   const rongGs = createNewGameState('机灵鬼');
-  runEvent(EVENTS.recruit_huang_rong, rongGs);
-  assert.equal(rongGs.party.some((m) => m.id === 'huang_rong'), false);
   rongGs.flags.book_05_done = true;
+  const rongRefused = runEvent(EVENTS.recruit_huang_rong, rongGs);
+  assert.equal(rongGs.party.some((m) => m.id === 'huang_rong'), false);
+  assert.ok(rongRefused.seenTexts.some((t) => t.includes('靖哥哥')));
+  assert.equal(recruitCompanion(rongGs, 'guo_jing').ok, true);
   runEvent(EVENTS.recruit_huang_rong, rongGs);
   assert.equal(rongGs.party.some((m) => m.id === 'huang_rong'), true);
 
@@ -287,4 +289,17 @@ test('early companions are recruitable immediately while top-tier companions enf
   runEvent(EVENTS.recruit_xiaolongnv, shendiaoGs);
   assert.equal(shendiaoGs.party.some((m) => m.id === 'yang_guo'), true);
   assert.equal(shendiaoGs.party.some((m) => m.id === 'xiao_longnv'), true);
+});
+
+test('applyExpAndCultivation clamps exp at MAX_LEVEL while still cultivating manuals', () => {
+  const gs = createNewGameState('满级侠', { level: 30, exp: 2905, aptitude: 80 });
+  const hero = gs.party[0];
+  equipManual(hero, 'manual_baseball');
+  const bfBefore = hero.skills.find((s) => s.id === 'baseball_fist')!.exp;
+
+  applyExpAndCultivation(hero, 500);
+  assert.equal(hero.level, 30);
+  assert.equal(hero.exp, 0);
+  const bfAfter = hero.skills.find((s) => s.id === 'baseball_fist')!;
+  assert.ok(bfAfter.level > 1 || bfAfter.exp > bfBefore);
 });

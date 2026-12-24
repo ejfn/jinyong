@@ -177,26 +177,30 @@ export function applyExpAndCultivation(
     BALANCE.progression.minExpGain,
     Math.round(expGain * BALANCE.progression.expMultiplier * aptBonus)
   );
-  char.exp = (char.exp || 0) + realExp;
-
   let leveledUp = 0;
-  while (char.level < MAX_LEVEL && char.exp >= expForNextLevel(char.level)) {
-    char.exp -= expForNextLevel(char.level);
-    char.level += 1;
-    leveledUp += 1;
-    const hpInc =
-      BALANCE.progression.levelUpHpBase +
-      Math.round((char.aptitude || 50) / BALANCE.progression.levelUpHpAptDivisor);
-    const mpInc =
-      BALANCE.progression.levelUpMpBase +
-      Math.round((char.aptitude || 50) / BALANCE.progression.levelUpMpAptDivisor);
-    char.maxHp += hpInc;
-    char.maxMp += mpInc;
-    char.hp = char.maxHp;
-    char.mp = char.maxMp;
-    char.atk += BALANCE.progression.levelUpAtkGain;
-    char.def += BALANCE.progression.levelUpDefGain;
-    char.spd += BALANCE.progression.levelUpSpdGain;
+  if (char.level < MAX_LEVEL) {
+    char.exp = (char.exp || 0) + realExp;
+    while (char.level < MAX_LEVEL && char.exp >= expForNextLevel(char.level)) {
+      char.exp -= expForNextLevel(char.level);
+      char.level += 1;
+      leveledUp += 1;
+      const hpInc =
+        BALANCE.progression.levelUpHpBase +
+        Math.round((char.aptitude || 50) / BALANCE.progression.levelUpHpAptDivisor);
+      const mpInc =
+        BALANCE.progression.levelUpMpBase +
+        Math.round((char.aptitude || 50) / BALANCE.progression.levelUpMpAptDivisor);
+      char.maxHp += hpInc;
+      char.maxMp += mpInc;
+      char.hp = char.maxHp;
+      char.mp = char.maxMp;
+      char.atk += BALANCE.progression.levelUpAtkGain;
+      char.def += BALANCE.progression.levelUpDefGain;
+      char.spd += BALANCE.progression.levelUpSpdGain;
+    }
+  }
+  if (char.level >= MAX_LEVEL) {
+    char.exp = 0;
   }
   if (leveledUp > 0) {
     logs.push(`${char.name}等级提升至 Lv.${char.level}！气血内力大增。`);

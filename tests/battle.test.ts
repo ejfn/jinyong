@@ -7,12 +7,16 @@ import { SKILLS, getSkillPowerAtLevel } from '../src/data/skills.ts';
 import {
   createBattleState,
   getActiveUnit,
+  getUnitAt,
   getLivingUnits,
   executeSkill,
   executeBattleItem,
   runAiTurn,
   checkBattleOutcome,
+  applyBossSingleHitCap,
+  computeSparringBossScale,
 } from '../src/systems/battle.ts';
+import { BALANCE } from '../src/config/balance.ts';
 import { getEffectiveStats, addItemToInventory, getItemQty } from '../src/systems/progression.ts';
 
 test('baseball fist spikes dramatically from Lv.9 to Lv.10', () => {
@@ -166,4 +170,100 @@ test('non-sparring battles keep full rewards and do not record sparringWins', ()
   assert.equal(b.result.exp, BATTLES.book_01_battle.expReward);
   assert.equal(Object.keys(gs.sparringWins).length, 0);
   assert.equal(getItemQty(gs, 'book_01'), 1);
+});
+
+test('T0/T1 bosses enforce single-hit damage caps against skills and throwing items', () => {
+  const gs = createNewGameState('破天侠', {
+    level: 25,
+    maxHp: 500,
+    hp: 500,
+    maxMp: 300,
+    mp: 300,
+    atk: 260,
+    def: 120,
+    spd: 99,
+    aptitude: 35,
+    fist: 100,
+  });
+  gs.party[0].skills = [
+    { id: 'baseball_fist', level: 10, exp: 0 },
+    { id: 'zuoyou_hubo', level: 1, exp: 0 },
+  ];
+  addItemToInventory(gs, 'pili_bomb', 1);
+
+  const battle = createBattleState(gs, BATTLES.huashan_summit_evil);
+  const hero = battle.units.find((u) => u.id === 'xiao_xiami');
+  const saodi = battle.units.find((u) => u.id === 'saodi_monk');
+  assert.ok(hero && saodi);
+  assert.equal(saodi.bossTier, 'T0');
+  const expectedCap = Math.floor(saodi.maxHp * BALANCE.bosses.singleHitCapRatio.T0);
+
+  hero.x = saodi.x - 1;
+  hero.y = saodi.y;
+  const res = executeSkill(battle, hero, 'baseball_fist', saodi.x, saodi.y);
+  assert.equal(res.ok, true);
+  assert.equal(res.strikes, 2);
+  for (const h of res.hits) {
+    assert.ok((h.dmg || 0) <= expectedCap, `hit dmg ${h.dmg} exceeded cap ${expectedCap}`);
+  }
+  assert.ok(saodi.hp > 0, 'T0 boss must survive single turn burst');
+
+  // Verify throwing item cap helper & execution
+  const t1Cap = applyBossSingleHitCap({ maxHp: 400, bossTier: 'T1' }, 220);
+  assert.equal(t1Cap.capped, true);
+  assert.equal(t1Cap.dmg, Math.floor(400 * BALANCE.bosses.singleHitCapRatio.T1));
+
+  // Verify pili_bomb uses cap against T0 boss with lower maxHp
+  saodi.maxHp = 500;
+  saodi.hp = 500;
+  const bombRes = executeBattleItem(battle, hero, 'pili_bomb', saodi.x, saodi.y);
+  assert.equal(bombRes.ok, true);
+  assert.equal(500 - saodi.hp, Math.floor(500 * BALANCE.bosses.singleHitCapRatio.T0));
+});
+
+test('sparring boss scales upward with collected books and average party level', () => {
+  const lowGs = createNewGameState('初试侠', { level: 3, maxHp: 120, hp: 120 });
+  const highGs = createNewGameState('宗师侠', { level: 20, maxHp: 400, hp: 400 });
+  highGs.collectedBooks = ['book_01', 'book_02', 'book_03', 'book_04', 'book_05', 'book_06'];
+
+  const lowScale = computeSparringBossScale(lowGs);
+  const highScale = computeSparringBossScale(highGs);
+  assert.ok(highScale.hp > lowScale.hp);
+  assert.ok(highScale.atk > lowScale.atk);
+  assert.ok(highScale.def > lowScale.def);
+
+  const bLow = createBattleState(lowGs, BATTLES.wudang_spar);
+  const bHigh = createBattleState(highGs, BATTLES.wudang_spar);
+  const zLow = bLow.units.find((u) => u.id === 'zhang_sanfeng');
+  const zHigh = bHigh.units.find((u) => u.id === 'zhang_sanfeng');
+  assert.ok(zLow && zHigh);
+  assert.ok(zHigh.maxHp > zLow.maxHp);
+  assert.ok(zHigh.atk > zLow.atk);
+  assert.ok(zHigh.def > zLow.def);
+});
+
+test('upgraded AI chooses AoE target that hits multiple clustered allies', () => {
+  const gs = createNewGameState('甲', { maxHp: 200, hp: 200, spd: 20 });
+  gs.party.push(
+    createCharacterInstance(COMPANIONS.hu_fei, { maxHp: 200, hp: 200 }),
+    createCharacterInstance(COMPANIONS.duan_yu, { maxHp: 200, hp: 200 })
+  );
+  const battle = createBattleState(gs, BATTLES.huashan_summit_battle);
+  const boss = battle.units.find((u) => u.id === 'dongfang_bubai');
+  const others = battle.units.filter((u) => u.team === 'enemy' && u.uid !== boss?.uid);
+  for (const o of others) o.hp = 0;
+  assert.ok(boss);
+
+  // Cluster all 3 allies around (6,8), leave boss within range
+  const allies = getLivingUnits(battle, 'ally');
+  allies[0].x = 6; allies[0].y = 8;
+  allies[1].x = 7; allies[1].y = 8;
+  allies[2].x = 6; allies[2].y = 9;
+  boss.x = 9; boss.y = 8;
+  battle.activeUid = boss.uid;
+
+  runAiTurn(battle);
+  const damagedAllies = allies.filter((a) => a.hp < a.maxHp).length;
+  assert.ok(damagedAllies >= 2, `expected AoE AI to hit >=2 allies, hit ${damagedAllies}`);
+  assert.ok(getUnitAt(battle, boss.x, boss.y));
 });
