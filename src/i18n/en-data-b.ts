@@ -293,6 +293,7 @@ export const EN_DATA_B: Record<string, string> = {
   '武当道长': 'Wudang Daoist',
   '武当派': 'Wudang Sect',
   '霹雳堂主': 'Master of Thunderclap Hall',
+  '北地百晓生': 'Know-It-All of the Northlands',
 
   // Battle encounter titles
   '河洛客栈 · 切磋比试': 'Heluo Inn · Friendly Spar',

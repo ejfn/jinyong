@@ -86,7 +86,7 @@ const CHUNK_TILES = 10;
 const CHUNK_PAD_X = 96;
 const CHUNK_PAD_TOP = 148;
 const CHUNK_PAD_BOTTOM = 44;
-const MAX_CACHED_CHUNKS = 64;
+const MAX_CACHED_CHUNKS = 96;
 
 export function computeAdaptiveDpr(
   _cssWidth: number,
@@ -1059,7 +1059,7 @@ export class GameRenderer {
 
     // Subtle ambient drifting particles in overworld
     if (!this.lowPowerMode && !battle && (!state || state.mode === 'overworld' || !scene)) {
-      const pos = state?.overworldPos || { x: 40, y: 40 };
+      const pos = state?.overworldPos || { x: Math.floor(OVERWORLD_SIZE / 2), y: Math.floor(OVERWORLD_SIZE / 2) };
       const isSnow = pos.y < 24;
       const isDesert = pos.x < 22 && pos.y >= 24;
       const tSec = time * 0.001;
@@ -1174,7 +1174,7 @@ export class GameRenderer {
     } else {
       this.renderWorld(
         ctx,
-        { mode: 'overworld', overworldPos: { x: 40, y: 40 }, party: [], facing: 's', collectedBooks: [] },
+        { mode: 'overworld', overworldPos: { x: Math.floor(OVERWORLD_SIZE / 2), y: Math.floor(OVERWORLD_SIZE / 2) }, party: [], facing: 's', collectedBooks: [] },
         null,
         null,
         time,

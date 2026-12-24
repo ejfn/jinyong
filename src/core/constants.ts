@@ -3,7 +3,9 @@ import type { Alignment, DirDef, SkillCategory, TileId } from '../types.ts';
 export const TILE_W = 64;
 export const TILE_H = 32;
 
-export const OVERWORLD_SIZE = 80;
+export const OVERWORLD_SIZE = 120;
+export const LEGACY_OVERWORLD_SIZE = 80;
+export const CURRENT_SAVE_VERSION = 2;
 export const BATTLE_GRID_SIZE = 16;
 
 export const TILES = {

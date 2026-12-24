@@ -112,5 +112,5 @@ export function computeOverworldRoute(start: Coord, targetLoc: LocationDef, hasB
     if (stepLoc && stepLoc.id !== targetLoc.id) return false;
     return true;
   };
-  return findPath(OVERWORLD_SIZE, OVERWORLD_SIZE, start, { x: targetLoc.x, y: targetLoc.y }, isAllowed, 240);
+  return findPath(OVERWORLD_SIZE, OVERWORLD_SIZE, start, { x: targetLoc.x, y: targetLoc.y }, isAllowed, 400);
 }

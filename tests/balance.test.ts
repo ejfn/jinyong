@@ -82,5 +82,8 @@ test('calculateFastTravelFee is free at zero distance and clamped between base a
   assert.ok(nearFee >= BALANCE.travel.fastTravelBaseFee);
   assert.ok(nearFee <= BALANCE.travel.fastTravelMaxFee);
 
+  const midFee = calculateFastTravelFee(35);
+  assert.ok(midFee > nearFee && midFee < BALANCE.travel.fastTravelMaxFee, `expected mid-range fee (${midFee}) below cap`);
+
   assert.equal(calculateFastTravelFee(1000), BALANCE.travel.fastTravelMaxFee);
 });

@@ -2,8 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { tileToScreen, screenToTile, findPath, getReachableTiles, getAffectedTiles } from '../src/core/iso.ts';
 import { BALANCE } from '../src/config/balance.ts';
-import { createNewGameState } from '../src/core/state.ts';
-import { LOCATIONS, LOCATION_MAP } from '../src/data/overworld.ts';
+import { CURRENT_SAVE_VERSION, OVERWORLD_SIZE, WALKABLE_LAND, WALKABLE_WATER } from '../src/core/constants.ts';
+import { createNewGameState, deserializeState, serializeState } from '../src/core/state.ts';
+import { LOCATIONS, LOCATION_MAP, OVERWORLD_GRID } from '../src/data/overworld.ts';
 import { computeOverworldRoute, getFastTravelInfo, getPathfindInfo } from '../src/systems/travel.ts';
 import { t } from '../src/i18n/index.ts';
 
@@ -47,7 +48,8 @@ test('getAffectedTiles handles single, line, cross, diamond, self_aoe', () => {
 test('getFastTravelInfo enforces hub, discovered, boat, current-location, and silver rules', () => {
   const gs = createNewGameState('行者');
   gs.mode = 'overworld';
-  gs.overworldPos = { x: 40, y: 43 };
+  const home = LOCATION_MAP.xiaoxiami_home;
+  gs.overworldPos = { x: home.x, y: home.y + 1 };
 
   // Undiscovered mainland hub
   const shaolin = LOCATION_MAP.shaolin_temple;
@@ -62,7 +64,7 @@ test('getFastTravelInfo enforces hub, discovered, boat, current-location, and si
   assert.equal(getFastTravelInfo(gs, LOCATION_MAP.taohua_island).available, false);
 
   // At current location -> free (on landmark footprint or inside scene)
-  gs.overworldPos = { x: 40, y: 42 };
+  gs.overworldPos = { x: home.x, y: home.y };
   const homeInfo = getFastTravelInfo(gs, LOCATION_MAP.xiaoxiami_home);
   assert.equal(homeInfo.available, true);
   assert.equal(homeInfo.atCurrentLocation, true);
@@ -97,7 +99,8 @@ test('getPathfindInfo blocks islands without boat deed and allows undiscovered m
 });
 
 test('computeOverworldRoute reaches every mainland landmark without boat and every island with boat', () => {
-  const start = { x: 40, y: 43 };
+  const home = LOCATION_MAP.xiaoxiami_home;
+  const start = { x: home.x, y: home.y + 1 };
   for (const loc of LOCATIONS) {
     if (loc.requiresBoat) {
       assert.deepEqual(
@@ -114,4 +117,42 @@ test('computeOverworldRoute reaches every mainland landmark without boat and eve
       assert.deepEqual(landRoute[landRoute.length - 1], { x: loc.x, y: loc.y });
     }
   }
+
+  // Long-distance cross-map routes on 120x120
+  const hui = LOCATION_MAP.hui_tribe;
+  const longLand = computeOverworldRoute({ x: hui.x, y: hui.y + 1 }, LOCATION_MAP.beichou_house, false);
+  assert.ok(longLand.length > 40, `expected long cross-map land route, got ${longLand.length}`);
+  const longSea = computeOverworldRoute({ x: hui.x, y: hui.y + 1 }, LOCATION_MAP.xiake_island, true);
+  assert.ok(longSea.length > 80, `expected long cross-map sea route, got ${longSea.length}`);
+});
+
+test('deserializeState migrates v1 80x80 overworldPos to v2 120x120 with safe terrain fallback', () => {
+  const gs = createNewGameState('迁移侠');
+  const v1Land = JSON.parse(serializeState(gs)) as Record<string, unknown>;
+  v1Land.version = 1;
+  v1Land.hasBoat = false;
+  v1Land.overworldPos = { x: 40, y: 42 };
+  const migratedLand = deserializeState(JSON.stringify(v1Land));
+  assert.equal(migratedLand.version, CURRENT_SAVE_VERSION);
+  assert.deepEqual(migratedLand.overworldPos, { x: 60, y: 63 });
+
+  // Water position without boat must snap to nearest walkable land
+  const v1SeaNoBoat = JSON.parse(serializeState(gs)) as Record<string, unknown>;
+  v1SeaNoBoat.version = 1;
+  v1SeaNoBoat.hasBoat = false;
+  v1SeaNoBoat.overworldPos = { x: 75, y: 40 }; // scales to (113, 60), open sea
+  const snapped = deserializeState(JSON.stringify(v1SeaNoBoat));
+  assert.equal(snapped.version, CURRENT_SAVE_VERSION);
+  assert.ok(snapped.overworldPos.x >= 0 && snapped.overworldPos.x < OVERWORLD_SIZE);
+  assert.ok(snapped.overworldPos.y >= 0 && snapped.overworldPos.y < OVERWORLD_SIZE);
+  assert.ok(WALKABLE_LAND.has(OVERWORLD_GRID[snapped.overworldPos.y][snapped.overworldPos.x]));
+
+  // Water position with boat stays valid in sea/water
+  const v1SeaWithBoat = JSON.parse(serializeState(gs)) as Record<string, unknown>;
+  v1SeaWithBoat.version = 1;
+  v1SeaWithBoat.hasBoat = true;
+  v1SeaWithBoat.overworldPos = { x: 75, y: 40 };
+  const seaOk = deserializeState(JSON.stringify(v1SeaWithBoat));
+  assert.deepEqual(seaOk.overworldPos, { x: 113, y: 60 });
+  assert.ok(WALKABLE_WATER.has(OVERWORLD_GRID[seaOk.overworldPos.y][seaOk.overworldPos.x]));
 });

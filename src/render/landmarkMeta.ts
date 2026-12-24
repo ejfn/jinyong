@@ -99,6 +99,7 @@ export function resolveLandmarkSpriteKey(loc: LocationDef | null | undefined): L
     case 'chuangwang_cave':
       return 'cave_snow';
     case 'miaorenfeng_home':
+    case 'beichou_house':
       return 'home_snow';
     case 'gaochang_maze':
       return 'cave_desert';

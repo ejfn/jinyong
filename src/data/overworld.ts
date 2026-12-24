@@ -3,45 +3,57 @@ import { OVERWORLD_SIZE, TILES, WALKABLE_LAND } from '../core/constants.ts';
 import { smoothNoise } from '../core/rng.ts';
 
 export const LOCATIONS: LocationDef[] = [
-  // Central Plains & Starting Hub
-  { id: 'xiaoxiami_home', name: '小虾米居', region: '中原', x: 40, y: 42, sceneId: 'xiaoxiami_home', roofColor: '#8c3b2c', icon: 'home', fastTravelHub: true },
-  { id: 'nanxian_house', name: '南贤居', region: '中原', x: 37, y: 40, sceneId: 'nanxian_house', roofColor: '#5c4b3b', icon: 'sage', fastTravelHub: true },
-  { id: 'heluo_inn', name: '河洛客栈', region: '中原', x: 43, y: 40, sceneId: 'heluo_inn', roofColor: '#a6622b', icon: 'inn', fastTravelHub: true },
-  { id: 'fuwei_agency', name: '福威镖局', region: '江南', x: 47, y: 45, sceneId: 'fuwei_agency', roofColor: '#3f5a75', icon: 'hall', fastTravelHub: true },
-  { id: 'shaolin_temple', name: '少林寺', region: '中原', x: 36, y: 34, sceneId: 'shaolin_temple', roofColor: '#b8762c', icon: 'temple', fastTravelHub: true },
-  { id: 'wudang_mountain', name: '武当山', region: '中原', x: 34, y: 41, sceneId: 'wudang_mountain', roofColor: '#48607a', icon: 'temple', fastTravelHub: true },
-  { id: 'huashan_sect', name: '华山派', region: '关中', x: 28, y: 34, sceneId: 'huashan_sect', roofColor: '#4f6d7a', icon: 'mountain', fastTravelHub: true },
-  { id: 'siguo_cliff', name: '思过崖', region: '关中', x: 25, y: 31, sceneId: 'siguo_cliff', roofColor: '#69727a', icon: 'cave' },
-  { id: 'yuelai_inn', name: '悦来客栈', region: '中原', x: 45, y: 34, sceneId: 'yuelai_inn', roofColor: '#9e5d33', icon: 'inn', fastTravelHub: true },
-  { id: 'yanziwu', name: '燕子坞', region: '江南', x: 52, y: 48, sceneId: 'yanziwu', roofColor: '#4c6e8a', icon: 'palace', fastTravelHub: true, bookId: 'book_04' },
-  { id: 'leigu_mountain', name: '擂鼓山', region: '中原', x: 32, y: 36, sceneId: 'leigu_mountain', roofColor: '#5e6b54', icon: 'mountain', fastTravelHub: true },
-  { id: 'yaowang_valley', name: '药王庄', region: '江南', x: 44, y: 50, sceneId: 'yaowang_valley', roofColor: '#3d7a5e', icon: 'garden', fastTravelHub: true },
+  // Central Plains & Starting Hub (decongested for 120x120)
+  { id: 'xiaoxiami_home', name: '小虾米居', region: '中原', x: 60, y: 63, sceneId: 'xiaoxiami_home', roofColor: '#8c3b2c', icon: 'home', fastTravelHub: true },
+  { id: 'nanxian_house', name: '南贤居', region: '中原', x: 52, y: 59, sceneId: 'nanxian_house', roofColor: '#5c4b3b', icon: 'sage', fastTravelHub: true },
+  { id: 'heluo_inn', name: '河洛客栈', region: '中原', x: 67, y: 59, sceneId: 'heluo_inn', roofColor: '#a6622b', icon: 'inn', fastTravelHub: true },
+  { id: 'fuwei_agency', name: '福威镖局', region: '江南', x: 68, y: 71, sceneId: 'fuwei_agency', roofColor: '#3f5a75', icon: 'hall', fastTravelHub: true },
+  { id: 'shaolin_temple', name: '少林寺', region: '中原', x: 54, y: 49, sceneId: 'shaolin_temple', roofColor: '#b8762c', icon: 'temple', fastTravelHub: true },
+  { id: 'wudang_mountain', name: '武当山', region: '中原', x: 47, y: 65, sceneId: 'wudang_mountain', roofColor: '#48607a', icon: 'temple', fastTravelHub: true },
+  { id: 'huashan_sect', name: '华山派', region: '关中', x: 39, y: 50, sceneId: 'huashan_sect', roofColor: '#4f6d7a', icon: 'mountain', fastTravelHub: true },
+  { id: 'siguo_cliff', name: '思过崖', region: '关中', x: 34, y: 44, sceneId: 'siguo_cliff', roofColor: '#69727a', icon: 'cave' },
+  { id: 'motian_cliff', name: '摩天崖', region: '关中', x: 27, y: 50, sceneId: 'motian_cliff', roofColor: '#665a4e', icon: 'mountain' },
+  { id: 'yuelai_inn', name: '悦来客栈', region: '中原', x: 69, y: 50, sceneId: 'yuelai_inn', roofColor: '#9e5d33', icon: 'inn', fastTravelHub: true },
+  { id: 'yanziwu', name: '燕子坞', region: '江南', x: 75, y: 74, sceneId: 'yanziwu', roofColor: '#4c6e8a', icon: 'palace', fastTravelHub: true, bookId: 'book_04' },
+  { id: 'leigu_mountain', name: '擂鼓山', region: '中原', x: 45, y: 53, sceneId: 'leigu_mountain', roofColor: '#5e6b54', icon: 'mountain', fastTravelHub: true },
+  { id: 'yaowang_valley', name: '药王庄', region: '江南', x: 62, y: 79, sceneId: 'yaowang_valley', roofColor: '#3d7a5e', icon: 'garden', fastTravelHub: true },
 
-  // Northern Snowfields
-  { id: 'miaorenfeng_home', name: '苗人凤居', region: '北地', x: 41, y: 20, sceneId: 'miaorenfeng_home', roofColor: '#8c693e', icon: 'home', fastTravelHub: true, bookId: 'book_01' },
-  { id: 'chuangwang_cave', name: '闯王宝藏', region: '雪山', x: 36, y: 12, sceneId: 'chuangwang_cave', roofColor: '#5f738a', icon: 'cave', bookId: 'book_02' },
-  { id: 'tangshi_cave', name: '唐诗山洞', region: '雪山', x: 29, y: 16, sceneId: 'tangshi_cave', roofColor: '#753c34', icon: 'cave', bookId: 'book_03' },
-  { id: 'heimu_cliff', name: '黑木崖', region: '北地', x: 49, y: 24, sceneId: 'heimu_cliff', roofColor: '#7d1f22', icon: 'palace', fastTravelHub: true, bookId: 'book_08' },
+  // Northern Snowfields & Northlands
+  { id: 'miaorenfeng_home', name: '苗人凤居', region: '北地', x: 60, y: 29, sceneId: 'miaorenfeng_home', roofColor: '#8c693e', icon: 'home', fastTravelHub: true, bookId: 'book_01' },
+  { id: 'beichou_house', name: '北丑居', region: '北地', x: 69, y: 21, sceneId: 'beichou_house', roofColor: '#4e5d6c', icon: 'sage', fastTravelHub: true },
+  { id: 'chuangwang_cave', name: '闯王宝藏', region: '雪山', x: 52, y: 16, sceneId: 'chuangwang_cave', roofColor: '#5f738a', icon: 'cave', bookId: 'book_02' },
+  { id: 'tangshi_cave', name: '唐诗山洞', region: '雪山', x: 40, y: 23, sceneId: 'tangshi_cave', roofColor: '#753c34', icon: 'cave', bookId: 'book_03' },
+  { id: 'xueshan_sect', name: '大轮寺', region: '雪山', x: 28, y: 18, sceneId: 'xueshan_sect', roofColor: '#8c3b2c', icon: 'temple' },
+  { id: 'heimu_cliff', name: '黑木崖', region: '北地', x: 73, y: 36, sceneId: 'heimu_cliff', roofColor: '#7d1f22', icon: 'palace', fastTravelHub: true, bookId: 'book_08' },
 
   // Western Desert & Mountains
-  { id: 'gaochang_maze', name: '高昌迷宫', region: '西域', x: 14, y: 28, sceneId: 'gaochang_maze', roofColor: '#9e7a3d', icon: 'cave', bookId: 'book_06' },
-  { id: 'hui_tribe', name: '回族部落', region: '西域', x: 12, y: 38, sceneId: 'hui_tribe', roofColor: '#b58d4c', icon: 'tent', fastTravelHub: true, bookId: 'book_09' },
-  { id: 'bright_peak', name: '光明顶', region: '西域', x: 18, y: 45, sceneId: 'bright_peak', roofColor: '#a8442a', icon: 'temple', fastTravelHub: true, bookId: 'book_12' },
+  { id: 'gaochang_maze', name: '高昌迷宫', region: '西域', x: 18, y: 40, sceneId: 'gaochang_maze', roofColor: '#9e7a3d', icon: 'cave', bookId: 'book_06' },
+  { id: 'hui_tribe', name: '回族部落', region: '西域', x: 16, y: 56, sceneId: 'hui_tribe', roofColor: '#b58d4c', icon: 'tent', fastTravelHub: true, bookId: 'book_09' },
+  { id: 'bright_peak', name: '光明顶', region: '西域', x: 24, y: 67, sceneId: 'bright_peak', roofColor: '#a8442a', icon: 'temple', fastTravelHub: true, bookId: 'book_12' },
 
   // Southwest & Valley
-  { id: 'jueqing_valley', name: '绝情谷', region: '西南', x: 26, y: 54, sceneId: 'jueqing_valley', roofColor: '#4e7562', icon: 'garden', fastTravelHub: true, bookId: 'book_10' },
-  { id: 'jinshe_cave', name: '金蛇山洞', region: '西南', x: 33, y: 58, sceneId: 'jinshe_cave', roofColor: '#8c7238', icon: 'cave', bookId: 'book_13' },
-  { id: 'pili_hall', name: '霹雳堂', region: '江南', x: 49, y: 55, sceneId: 'pili_hall', roofColor: '#7a3b2a', icon: 'hall', fastTravelHub: true },
+  { id: 'jueqing_valley', name: '绝情谷', region: '西南', x: 37, y: 81, sceneId: 'jueqing_valley', roofColor: '#4e7562', icon: 'garden', fastTravelHub: true, bookId: 'book_10' },
+  { id: 'shendiao_cave', name: '神雕剑冢', region: '西南', x: 26, y: 89, sceneId: 'shendiao_cave', roofColor: '#545e66', icon: 'cave' },
+  { id: 'jinshe_cave', name: '金蛇山洞', region: '西南', x: 49, y: 87, sceneId: 'jinshe_cave', roofColor: '#8c7238', icon: 'cave', bookId: 'book_13' },
+  { id: 'wuliang_cave', name: '无量山洞', region: '西南', x: 43, y: 97, sceneId: 'wuliang_cave', roofColor: '#4a6b5d', icon: 'cave' },
+  { id: 'pili_hall', name: '霹雳堂', region: '江南', x: 72, y: 86, sceneId: 'pili_hall', roofColor: '#7a3b2a', icon: 'hall', fastTravelHub: true },
 
   // East Sea Islands (accessible by boat!)
-  { id: 'taohua_island', name: '桃花岛', region: '东海', x: 66, y: 44, sceneId: 'taohua_island', roofColor: '#c46a7d', icon: 'island', requiresBoat: true, bookId: 'book_05' },
-  { id: 'shenlong_island', name: '神龙岛', region: '东海', x: 68, y: 28, sceneId: 'shenlong_island', roofColor: '#356654', icon: 'island', requiresBoat: true, bookId: 'book_07' },
-  { id: 'xiake_island', name: '侠客岛', region: '东海', x: 70, y: 60, sceneId: 'xiake_island', roofColor: '#47688a', icon: 'island', requiresBoat: true, bookId: 'book_11' },
-  { id: 'binghuo_island', name: '冰火岛', region: '东海', x: 69, y: 14, sceneId: 'binghuo_island', roofColor: '#8c442d', icon: 'island', requiresBoat: true },
-  { id: 'yuanyang_island', name: '鸳鸯岛', region: '东海', x: 62, y: 56, sceneId: 'yuanyang_island', roofColor: '#a64d56', icon: 'island', requiresBoat: true, bookId: 'book_14' },
+  { id: 'taohua_island', name: '桃花岛', region: '东海', x: 100, y: 64, sceneId: 'taohua_island', roofColor: '#c46a7d', icon: 'island', requiresBoat: true, bookId: 'book_05' },
+  { id: 'shenlong_island', name: '神龙岛', region: '东海', x: 102, y: 40, sceneId: 'shenlong_island', roofColor: '#356654', icon: 'island', requiresBoat: true, bookId: 'book_07' },
+  { id: 'lingshe_island', name: '灵蛇岛', region: '东海', x: 106, y: 52, sceneId: 'lingshe_island', roofColor: '#4e6e58', icon: 'island', requiresBoat: true },
+  { id: 'xiake_island', name: '侠客岛', region: '东海', x: 106, y: 94, sceneId: 'xiake_island', roofColor: '#47688a', icon: 'island', requiresBoat: true, bookId: 'book_11' },
+  { id: 'binghuo_island', name: '冰火岛', region: '东海', x: 104, y: 20, sceneId: 'binghuo_island', roofColor: '#8c442d', icon: 'island', requiresBoat: true },
+  { id: 'yuanyang_island', name: '鸳鸯岛', region: '东海', x: 96, y: 82, sceneId: 'yuanyang_island', roofColor: '#a64d56', icon: 'island', requiresBoat: true, bookId: 'book_14' },
 
   // Endgame Summit
-  { id: 'huashan_summit', name: '华山圣堂', region: '绝顶', x: 26, y: 26, sceneId: 'huashan_summit', roofColor: '#d4a644', icon: 'summit' },
+  { id: 'huashan_summit', name: '华山圣堂', region: '绝顶', x: 37, y: 37, sceneId: 'huashan_summit', roofColor: '#d4a644', icon: 'summit' },
+];
+
+export const MAINLAND_HARBORS: [number, number][] = [
+  [Math.round(OVERWORLD_SIZE * 0.68), Math.round(OVERWORLD_SIZE * 0.33)],
+  [Math.round(OVERWORLD_SIZE * 0.68), Math.round(OVERWORLD_SIZE * 0.53)],
+  [Math.round(OVERWORLD_SIZE * 0.68), Math.round(OVERWORLD_SIZE * 0.70)],
 ];
 
 export const LOCATION_MAP: Record<string, LocationDef> = Object.fromEntries(LOCATIONS.map((l) => [l.id, l]));
@@ -86,7 +98,7 @@ function placeMainlandDock(
   y: number,
   connectToX: number,
   connectToY: number
-): void {
+): [number, number] {
   let dockX = startX;
   for (let x = startX; x < OVERWORLD_SIZE - 1; x++) {
     if (!isWater(grid[y][x]) && isWater(grid[y][x + 1])) {
@@ -103,6 +115,7 @@ function placeMainlandDock(
   }
   carveRoad(grid, dockX, y, connectToX, connectToY);
   grid[y][dockX] = TILES.DOCK;
+  return [dockX, y];
 }
 
 function getBiomeFallbackTile(loc: LocationDef): TileId {
@@ -134,45 +147,54 @@ function carveRoad(grid: Grid, x1: number, y1: number, x2: number, y2: number): 
 }
 
 export function buildOverworldGrid(): Grid {
-  const grid = Array.from({ length: OVERWORLD_SIZE }, () => new Uint8Array(OVERWORLD_SIZE));
+  const S = OVERWORLD_SIZE;
+  const grid = Array.from({ length: S }, () => new Uint8Array(S));
 
-  for (let y = 0; y < OVERWORLD_SIZE; y++) {
-    for (let x = 0; x < OVERWORLD_SIZE; x++) {
-      const n = smoothNoise(x, y, 9, 1996);
-      const detail = smoothNoise(x, y, 3.5, 4242);
+  const snowYMin = Math.round(S * 0.26);
+  const desertYMax = Math.round(S * 0.64);
+  const desertSoftY = Math.round(S * 0.60);
+  const forestSplitY = Math.round(S * 0.55);
+  const riverStartX = Math.round(S * 0.275);
+  const riverEndX = Math.round(S * 0.75);
+  const deepWaterOffset = Math.round(S * 0.05);
+
+  for (let y = 0; y < S; y++) {
+    for (let x = 0; x < S; x++) {
+      const n = smoothNoise(x, y, 12, 1996);
+      const detail = smoothNoise(x, y, 4.5, 4242);
 
       // East Sea coastline with organic bays and shallow shoals
-      const coastX = 56 + Math.sin(y / 9) * 3.2 + (n - 0.5) * 4;
+      const coastX = S * 0.70 + Math.sin(y / (S * 0.1125)) * (S * 0.04) + (n - 0.5) * (S * 0.05);
       if (x > coastX) {
-        grid[y][x] = x > coastX + 4 ? TILES.DEEP_WATER : TILES.WATER;
+        grid[y][x] = x > coastX + deepWaterOffset ? TILES.DEEP_WATER : TILES.WATER;
         continue;
       }
 
       // Outer border mountains
-      if (x <= 1 || y <= 1 || y >= OVERWORLD_SIZE - 2) {
+      if (x <= 1 || y <= 1 || y >= S - 2) {
         grid[y][x] = TILES.MOUNTAIN;
         continue;
       }
 
       // Northern Snowfields with softer feathered transition band
-      const snowLine = 22.5 + (n - 0.5) * 6 + (detail - 0.5) * 2.5;
+      const snowLine = S * 0.28 + (n - 0.5) * (S * 0.075) + (detail - 0.5) * (S * 0.031);
       if (y < snowLine) {
         const edgeBand = snowLine - y;
-        if (edgeBand < 2.2 && detail < 0.42) {
+        if (edgeBand < 2.8 && detail < 0.42) {
           grid[y][x] = n > 0.55 ? TILES.FOREST : TILES.GRASS;
         } else {
-          grid[y][x] = detail > 0.78 ? TILES.MOUNTAIN : edgeBand < 1.2 && detail > 0.62 ? TILES.FOREST : TILES.SNOW;
+          grid[y][x] = detail > 0.78 ? TILES.MOUNTAIN : edgeBand < 1.5 && detail > 0.62 ? TILES.FOREST : TILES.SNOW;
         }
         continue;
       }
 
       // Western Desert with softer feathered transition band
-      const desertEdge = 21.5 + (n - 0.5) * 6 + (detail - 0.5) * 2.4;
-      if (x < desertEdge && y >= 21 && y <= 51) {
+      const desertEdge = S * 0.27 + (n - 0.5) * (S * 0.075) + (detail - 0.5) * (S * 0.03);
+      if (x < desertEdge && y >= snowYMin && y <= desertYMax) {
         const edgeBand = desertEdge - x;
-        if (y > 48 && detail < 0.55) {
+        if (y > desertSoftY && detail < 0.55) {
           grid[y][x] = TILES.GRASS;
-        } else if (edgeBand < 2.0 && detail < 0.45) {
+        } else if (edgeBand < 2.5 && detail < 0.45) {
           grid[y][x] = TILES.GRASS;
         } else {
           grid[y][x] = detail > 0.84 ? TILES.MOUNTAIN : TILES.DESERT;
@@ -184,7 +206,7 @@ export function buildOverworldGrid(): Grid {
       if (detail > 0.82 && n > 0.58) {
         grid[y][x] = TILES.MOUNTAIN;
       } else if (detail > 0.58) {
-        grid[y][x] = y > 44 ? TILES.BAMBOO : TILES.FOREST;
+        grid[y][x] = y > forestSplitY ? TILES.BAMBOO : TILES.FOREST;
       } else {
         grid[y][x] = TILES.GRASS;
       }
@@ -194,15 +216,15 @@ export function buildOverworldGrid(): Grid {
   // Yellow River & Yangtze-inspired scenic rivers (4-way orthogonally connected so bends never break)
   let prevRy: number | null = null;
   let prevYz: number | null = null;
-  for (let x = 22; x < 60; x++) {
-    const ry = Math.round(30 + Math.sin(x / 6) * 2);
+  for (let x = riverStartX; x < riverEndX; x++) {
+    const ry = Math.round(S * 0.375 + Math.sin(x / (S * 0.075)) * (S * 0.025));
     if (prevRy !== null && prevRy !== ry && grid[prevRy][x] !== TILES.DEEP_WATER) {
       grid[prevRy][x] = TILES.WATER;
     }
     if (grid[ry][x] !== TILES.DEEP_WATER) grid[ry][x] = TILES.WATER;
     prevRy = ry;
 
-    const yz = Math.round(46 + Math.cos(x / 7) * 2);
+    const yz = Math.round(S * 0.575 + Math.cos(x / (S * 0.0875)) * (S * 0.025));
     if (prevYz !== null && prevYz !== yz && grid[prevYz][x] !== TILES.DEEP_WATER) {
       grid[prevYz][x] = TILES.WATER;
     }
@@ -211,24 +233,25 @@ export function buildOverworldGrid(): Grid {
   }
 
   // Taihu Lake (太湖) surrounding Gusu Yanziwu (燕子坞) as a scenic Jiangnan lake-island
-  for (let ly = 46; ly <= 49; ly++) {
-    for (let lx = 49; lx <= 53; lx++) {
-      if (lx === 49 && (ly === 46 || ly === 49)) continue;
+  for (let ly = 71; ly <= 76; ly++) {
+    for (let lx = 71; lx <= 77; lx++) {
+      if (lx === 71 && (ly === 71 || ly === 76)) continue;
       if (grid[ly][lx] !== TILES.DEEP_WATER) grid[ly][lx] = TILES.WATER;
     }
   }
-  // Lush garden isle at the heart of Taihu Lake for Yanziwu (2x2 footprint: 51..52, 47..48)
-  grid[47][51] = TILES.FLOWER;
-  grid[47][52] = TILES.GRASS;
-  grid[48][51] = TILES.FLOWER;
-  grid[48][52] = TILES.GRASS;
+  // Lush garden isle at the heart of Taihu Lake for Yanziwu (2x2 footprint: 74..75, 73..74)
+  grid[73][74] = TILES.FLOWER;
+  grid[73][75] = TILES.GRASS;
+  grid[74][74] = TILES.FLOWER;
+  grid[74][75] = TILES.GRASS;
 
   // East Sea Islands (each with shoals, open dock, and carved approach path)
-  createIsland(grid, 66, 44, 3, 3, 63, 44, TILES.FLOWER); // 桃花岛
-  createIsland(grid, 68, 28, 3, 3, 65, 28, TILES.BAMBOO); // 神龙岛
-  createIsland(grid, 70, 60, 3, 3, 67, 60, TILES.GRASS); // 侠客岛
-  createIsland(grid, 69, 14, 3, 3, 66, 14, TILES.SNOW); // 冰火岛
-  createIsland(grid, 62, 56, 3, 3, 59, 56, TILES.GRASS); // 鸳鸯岛
+  createIsland(grid, 100, 64, 4, 4, 95, 64, TILES.FLOWER); // 桃花岛
+  createIsland(grid, 102, 40, 4, 4, 97, 40, TILES.BAMBOO); // 神龙岛
+  createIsland(grid, 106, 52, 4, 4, 101, 52, TILES.GRASS); // 灵蛇岛
+  createIsland(grid, 106, 94, 4, 4, 101, 94, TILES.GRASS); // 侠客岛
+  createIsland(grid, 104, 20, 4, 4, 99, 20, TILES.SNOW); // 冰火岛
+  createIsland(grid, 96, 82, 4, 4, 91, 82, TILES.GRASS); // 鸳鸯岛
 
   // Major roads connecting landmarks & bridges over rivers
   const roadPairs = [
@@ -243,14 +266,21 @@ export function buildOverworldGrid(): Grid {
     ['fuwei_agency', 'yaowang_valley'],
     ['yaowang_valley', 'jinshe_cave'],
     ['jinshe_cave', 'jueqing_valley'],
+    ['jueqing_valley', 'shendiao_cave'],
+    ['jinshe_cave', 'wuliang_cave'],
     ['wudang_mountain', 'huashan_sect'],
     ['huashan_sect', 'siguo_cliff'],
+    ['huashan_sect', 'motian_cliff'],
+    ['motian_cliff', 'hui_tribe'],
     ['siguo_cliff', 'huashan_summit'],
     ['shaolin_temple', 'leigu_mountain'],
     ['yuelai_inn', 'miaorenfeng_home'],
+    ['miaorenfeng_home', 'beichou_house'],
+    ['beichou_house', 'heimu_cliff'],
     ['miaorenfeng_home', 'chuangwang_cave'],
     ['miaorenfeng_home', 'heimu_cliff'],
     ['miaorenfeng_home', 'tangshi_cave'],
+    ['tangshi_cave', 'xueshan_sect'],
     ['huashan_sect', 'gaochang_maze'],
     ['gaochang_maze', 'hui_tribe'],
     ['hui_tribe', 'bright_peak'],
@@ -264,9 +294,10 @@ export function buildOverworldGrid(): Grid {
   }
 
   // Three mainland harbors placed directly on the East Sea coastline & wired to road network
-  placeMainlandDock(grid, 53, 28, 49, 24);
-  placeMainlandDock(grid, 53, 44, 52, 48);
-  placeMainlandDock(grid, 52, 56, 52, 55);
+  const harborScanStart = Math.round(S * 0.65);
+  MAINLAND_HARBORS[0] = placeMainlandDock(grid, harborScanStart, 40, 73, 36);
+  MAINLAND_HARBORS[1] = placeMainlandDock(grid, harborScanStart, 64, 68, 71);
+  MAINLAND_HARBORS[2] = placeMainlandDock(grid, harborScanStart, 84, 72, 86);
 
   // Enforce clean 2x2 footprints, front sightlines, and valid exit tiles for all landmarks
   const landmarkOwners = new Map<string, string>();
@@ -342,9 +373,10 @@ export function getLocationInFootprint(x: number, y: number): LocationDef | null
 }
 
 export function getRegionAt(x: number, y: number): string {
-  if (x >= 58) return '东海群岛';
-  if (y < 23) return '北地雪域';
-  if (x < 22 && y >= 22 && y <= 50) return '西域大漠';
-  if (y > 46) return '江南西南';
+  const S = OVERWORLD_SIZE;
+  if (x >= S * 0.72) return '东海群岛';
+  if (y < S * 0.2875) return '北地雪域';
+  if (x < S * 0.275 && y >= S * 0.275 && y <= S * 0.625) return '西域大漠';
+  if (y > S * 0.575) return '江南西南';
   return '中原武林';
 }
