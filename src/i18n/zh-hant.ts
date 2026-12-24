@@ -56,6 +56,8 @@ export const ZH_HANT: Record<string, string> = {
   "<strong>野球拳传说：</strong>起始威力平平，但只要坚持修炼至 <code>10 级</code>，威力暴涨至绝世神功！": "<strong>野球拳傳說：</strong>起始威力平平，但只要堅持修煉至 <code>10 級</code>，威力暴漲至絕世神功！",
   "<strong>道德值：</strong>行侠仗义提升道德（可招募郭靖、胡斐、张无忌等侠士）；亦可走邪派路线体验不同奇遇。": "<strong>道德值：</strong>行俠仗義提升道德（可招募郭靖、胡斐、張無忌等俠士）；亦可走邪派路線體驗不同奇遇。",
   "<strong>王语嫣光环：</strong>熟读天下武学，上阵时为我方全体提供 <code>+15%</code> 攻击与防御加成。": "<strong>王語嫣光環：</strong>熟讀天下武學，上陣時為我方全體提供 <code>+15%</code> 攻擊與防禦加成。",
+  "<strong>宗师护体与华山论剑：</strong>武林宗师自带护体（单次受击存在掉血上限）；华山论剑终局为地狱难度（邪派线尤甚），建议修炼加气血的顶级内功（太玄经、九阳真经、乾坤大挪移）并组满队友协同应战！": "<strong>宗師護體與華山論劍：</strong>武林宗師自帶護體（單次受擊存在掉血上限）；華山論劍終局為地獄難度（邪派線尤甚），建議修煉加氣血的頂級內功（太玄經、九陽真經、乾坤大挪移）並組滿隊友協同應戰！",
+  "<strong>水墨大舆图：</strong>点击左下角小地图或按 <code>M</code> 打开古卷大舆图，支持自动寻路与驿马速达。": "<strong>水墨大輿圖：</strong>點選左下角小地圖或按 <code>M</code> 開啟古卷大輿圖，支援自動尋路與驛馬速達。",
   "<strong>桌面快捷键：</strong><code>C/Esc</code> 菜单、<code>I</code> 背包、<code>J</code> 天书、<code>M</code> 地图、<code>L</code> 存取、<code>B</code> 切换音效。": "<strong>桌面快捷鍵：</strong><code>C/Esc</code> 選單、<code>I</code> 背包、<code>J</code> 天書、<code>M</code> 地圖、<code>L</code> 存取、<code>B</code> 切換音效。",
   "明白了": "明白了",
   "圣堂圆满": "聖堂圓滿",
