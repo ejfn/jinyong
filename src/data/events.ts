@@ -292,7 +292,7 @@ export const EVENTS = {
   ],
 
   sparring_heluo: [
-    { type: 'dialogue', speaker: '江湖豪客', profile: 'inn_sparrer', text: '少侠好身手！可愿与在下切磋一番？首胜赏银丹药尽数奉上，后续重复切磋仍可得经验练拳，赏银与药材会逐次递减。' },
+    { type: 'dialogue', speaker: '江湖豪客', profile: 'inn_sparrer', text: '少侠好身手！可愿与在下切磋一番？既能练拳，又有赏银！' },
     {
       type: 'choice',
       options: [
@@ -757,7 +757,7 @@ export const EVENTS = {
   ],
 
   wudang_event: [
-    { type: 'dialogue', speaker: '张三丰', enemyProfile: 'zhang_sanfeng', text: '少侠远道而来，可愿与老道试一试太极拳意？首次胜出赠「太极拳经」一本，后续仍可切磋磨砺武艺。' },
+    { type: 'dialogue', speaker: '张三丰', enemyProfile: 'zhang_sanfeng', text: '少侠远道而来，可愿与老道试一试太极拳意？若能领悟一二，定有所得。' },
     {
       type: 'choice',
       options: [
@@ -772,7 +772,7 @@ export const EVENTS = {
   ],
 
   feng_qingyang_event: [
-    { type: 'dialogue', speaker: '风清扬', enemyProfile: 'feng_qingyang', text: '想学「独孤九剑」？先接老夫几招再说！（首次胜出获独孤九剑秘籍，后续可重复试招练功）' },
+    { type: 'dialogue', speaker: '风清扬', enemyProfile: 'feng_qingyang', text: '想学「独孤九剑」？先接老夫几招再说！' },
     {
       type: 'choice',
       options: [

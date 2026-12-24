@@ -705,7 +705,7 @@ function finalizeVictory(battle: BattleState): void {
         const qty = drop.qty || 1;
         addItemToInventory(gs, drop.id, qty);
         const itemName = ITEMS_RECORD[drop.id]?.name || drop.id;
-        rewardLogs.push(`首次胜出获得 ${itemName} ×${qty}`);
+        rewardLogs.push(`获得 ${itemName} ×${qty}`);
       }
     }
 
@@ -734,7 +734,7 @@ function finalizeVictory(battle: BattleState): void {
           const fallbackId = BALANCE.sparring.repeatFallbackConsumableId;
           addItemToInventory(gs, fallbackId, 1);
           const fallbackName = ITEMS_RECORD[fallbackId]?.name || fallbackId;
-          rewardLogs.push(`获得基础补给 ${fallbackName} ×1`);
+          rewardLogs.push(`获得 ${fallbackName} ×1`);
         }
       }
     }
