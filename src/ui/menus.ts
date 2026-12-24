@@ -775,7 +775,9 @@ export class MenuUI {
 
     // Region calligraphy watermarks
     const isEn = getLang() === 'en';
-    ctx.font = isEn ? 'bold 12px "Georgia", serif' : '16px "LXGW WenKai TC", "WuxiaBrush", "WuxiaKaiti", serif';
+    ctx.font = isEn
+      ? '600 12px "Cinzel", "EB Garamond", Georgia, serif'
+      : '16px "Ma Shan Zheng", "Yuji Boku", "WuxiaBrush", "LXGW WenKai TC", "WuxiaKaiti", serif';
     ctx.textAlign = 'center';
     ctx.fillStyle = 'rgba(255, 244, 214, 0.34)';
     const regionLabels: [string, number, number][] = [
@@ -824,7 +826,7 @@ export class MenuUI {
 
       if (isSel || hasBook) {
         ctx.font = isEn
-          ? `${isSel ? 'bold 10px' : '9px'} "Georgia", serif`
+          ? `${isSel ? '600 10px' : '9px'} "EB Garamond", Georgia, serif`
           : `${isSel ? 'bold 11px' : '10px'} "LXGW WenKai TC", "WuxiaKaiti", serif`;
         ctx.textAlign = 'center';
         ctx.lineWidth = 3;

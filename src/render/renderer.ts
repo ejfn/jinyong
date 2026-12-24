@@ -285,7 +285,9 @@ export class GameRenderer {
 
     // Traditional lacquer landmark plaques
     const isEn = getLang() === 'en';
-    ctx.font = isEn ? 'bold 11px "Georgia", serif' : '14px "LXGW WenKai TC", "WuxiaBrush", "WuxiaKaiti", serif';
+    ctx.font = isEn
+      ? '600 11px "Cinzel", "EB Garamond", Georgia, serif'
+      : '14px "Ma Shan Zheng", "Yuji Boku", "WuxiaBrush", "LXGW WenKai TC", "WuxiaKaiti", serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     for (const lb of labels) {
@@ -650,7 +652,7 @@ export class GameRenderer {
     mctx.stroke();
 
     // Tiny compass N indicator
-    mctx.font = 'bold 9px "LXGW WenKai TC", "WuxiaKaiti", "Georgia", serif';
+    mctx.font = 'bold 9px "Cinzel", "LXGW WenKai TC", "WuxiaKaiti", Georgia, serif';
     mctx.fillStyle = 'rgba(244, 210, 122, 0.85)';
     mctx.textAlign = 'right';
     mctx.fillText(t('北'), cw - 4, 11);

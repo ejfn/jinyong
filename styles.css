@@ -35,17 +35,17 @@
   --border-soft: rgba(224, 179, 84, 0.22);
   --shadow-deep: 0 12px 32px rgba(0, 0, 0, 0.65);
   --font-serif: "WuxiaKaiti", "LXGW WenKai TC", "Kaiti SC", "Kaiti TC", "STKaiti", "BiauKai", "KaiTi", "DFKai-SB", "Songti TC", "PMingLiU", "Noto Serif TC", "Noto Serif CJK TC", "Noto Serif SC", "PingFang TC", "Microsoft JhengHei", "Georgia", serif;
-  --font-display: "WuxiaBrush", "LXGW WenKai TC", "WuxiaKaiti", "Kaiti SC", "Kaiti TC", "STKaiti", "BiauKai", "KaiTi", "DFKai-SB", "Noto Serif TC", "Noto Serif CJK TC", "Georgia", serif;
+  --font-display: "WuxiaBrush", "Ma Shan Zheng", "Yuji Boku", "LXGW WenKai TC", "WuxiaKaiti", "Kaiti SC", "Kaiti TC", "STKaiti", "BiauKai", "KaiTi", "DFKai-SB", "Noto Serif TC", "Noto Serif CJK TC", "Georgia", serif;
 }
 
 :root[data-lang="zh-Hant"] {
-  --font-serif: "LXGW WenKai TC", "Kaiti TC", "BiauKai", "DFKai-SB", "Songti TC", "PMingLiU", "Noto Serif TC", "Noto Serif CJK TC", "PingFang TC", "Microsoft JhengHei", "Georgia", serif;
-  --font-display: "LXGW WenKai TC", "WuxiaBrush", "Kaiti TC", "BiauKai", "DFKai-SB", "Noto Serif TC", "Noto Serif CJK TC", "Georgia", serif;
+  --font-serif: "LXGW WenKai TC", "WuxiaKaiti", "Kaiti TC", "BiauKai", "DFKai-SB", "Songti TC", "PMingLiU", "Noto Serif TC", "Noto Serif CJK TC", "PingFang TC", "Microsoft JhengHei", "Georgia", serif;
+  --font-display: "Ma Shan Zheng", "Yuji Boku", "WuxiaBrush", "LXGW WenKai TC", "Kaiti TC", "BiauKai", "DFKai-SB", "Noto Serif TC", "Noto Serif CJK TC", "Georgia", serif;
 }
 
 :root[data-lang="en"] {
-  --font-serif: "Georgia", "Times New Roman", "LXGW WenKai TC", serif;
-  --font-display: "Georgia", "Times New Roman", "LXGW WenKai TC", serif;
+  --font-serif: "EB Garamond", "Georgia", "Times New Roman", "LXGW WenKai TC", serif;
+  --font-display: "Cinzel", "EB Garamond", "Georgia", serif;
 }
 
 * {
