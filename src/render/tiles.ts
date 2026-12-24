@@ -80,6 +80,397 @@ function isLandTile(tile: TileId | undefined): boolean {
   return tile !== undefined && tile !== TILES.WATER && tile !== TILES.DEEP_WATER;
 }
 
+type GroundBiome = 'grass' | 'snow' | 'desert' | 'none';
+
+function getTileGroundBiome(tile: TileId | undefined, tx: number, ty: number): GroundBiome {
+  if (tile === undefined) return 'none';
+  switch (tile) {
+    case TILES.GRASS:
+    case TILES.FLOWER:
+    case TILES.BAMBOO:
+      return 'grass';
+    case TILES.SNOW:
+      return 'snow';
+    case TILES.DESERT:
+      return 'desert';
+    case TILES.FOREST:
+      return ty < 22 ? 'snow' : 'grass';
+    case TILES.MOUNTAIN:
+      if (ty < 23) return 'snow';
+      if (tx < 23 && ty <= 50) return 'desert';
+      return 'grass';
+    default:
+      return 'none';
+  }
+}
+
+function isRoadConnectable(tile: TileId | undefined): boolean {
+  return (
+    tile === TILES.ROAD ||
+    tile === TILES.BRIDGE ||
+    tile === TILES.DOCK ||
+    tile === TILES.LANDMARK
+  );
+}
+
+const BIOME_BLEND_RGB: Record<'grass' | 'snow' | 'desert', string> = {
+  snow: '222, 234, 244',
+  desert: '206, 165, 102',
+  grass: '92, 128, 66',
+};
+
+function drawBiomeTransitions(
+  ctx: CanvasRenderingContext2D,
+  selfBiome: 'grass' | 'snow' | 'desert',
+  sx: number,
+  sy: number,
+  tx: number,
+  ty: number,
+  neighbors?: TileNeighbors
+): void {
+  if (!neighbors) return;
+  const hw = TILE_W / 2;
+  const hh = TILE_H / 2;
+  const edges: [TileId | undefined, number, number, number, number, number, number, number][] = [
+    [neighbors.n, tx, ty - 1, sx, sy - hh, sx + hw, sy, 11],
+    [neighbors.w, tx - 1, ty, sx, sy - hh, sx - hw, sy, 23],
+    [neighbors.e, tx + 1, ty, sx + hw, sy, sx, sy + hh, 37],
+    [neighbors.s, tx, ty + 1, sx - hw, sy, sx, sy + hh, 53],
+  ];
+
+  for (const [nbTile, ntx, nty, x1, y1, x2, y2, seed] of edges) {
+    const nbBiome = getTileGroundBiome(nbTile, ntx, nty);
+    if (nbBiome === 'none' || nbBiome === selfBiome) continue;
+
+    const mx = (x1 + x2) * 0.5;
+    const my = (y1 + y2) * 0.5;
+    const reach = nbBiome === 'snow' ? 0.72 : nbBiome === 'desert' ? 0.68 : 0.52;
+    const gx = mx + (sx - mx) * reach;
+    const gy = my + (sy - my) * reach;
+
+    const rgb = BIOME_BLEND_RGB[nbBiome];
+    const peakAlpha = nbBiome === 'snow' ? 0.74 : nbBiome === 'desert' ? 0.68 : 0.44;
+    const grad = ctx.createLinearGradient(mx, my, gx, gy);
+    grad.addColorStop(0, `rgba(${rgb}, ${peakAlpha})`);
+    grad.addColorStop(0.5, `rgba(${rgb}, ${peakAlpha * 0.42})`);
+    grad.addColorStop(1, `rgba(${rgb}, 0)`);
+
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.lineTo(sx, sy);
+    ctx.closePath();
+    ctx.fill();
+
+    // Organic edge flecks so transitions feel hand-painted rather than geometric
+    const h1 = hash2D(tx, ty, seed);
+    const h2 = hash2D(tx, ty, seed + 101);
+    const px = x1 + (x2 - x1) * (0.25 + h1 * 0.5) + (sx - mx) * (0.14 + h2 * 0.22);
+    const py = y1 + (y2 - y1) * (0.25 + h1 * 0.5) + (sy - my) * (0.14 + h2 * 0.22);
+    if (nbBiome === 'snow') {
+      ctx.fillStyle = 'rgba(242, 248, 255, 0.55)';
+      ctx.beginPath();
+      ctx.ellipse(px, py, 3.6 + h2 * 2, 1.6, 0, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (nbBiome === 'desert') {
+      ctx.fillStyle = 'rgba(222, 186, 124, 0.48)';
+      ctx.beginPath();
+      ctx.ellipse(px, py, 3.2 + h1 * 1.8, 1.3, 0, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      ctx.fillStyle = 'rgba(108, 148, 76, 0.46)';
+      ctx.beginPath();
+      ctx.arc(px, py, 1.6 + h1 * 0.9, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+}
+
+function drawConnectedRoad(
+  ctx: CanvasRenderingContext2D,
+  sx: number,
+  sy: number,
+  tx: number,
+  ty: number,
+  time: number,
+  n: number,
+  n2: number,
+  neighbors?: TileNeighbors
+): void {
+  // Choose underlying biome so roads rest organically on grass, snow, or desert
+  let baseBiome: 'grass' | 'snow' | 'desert' = 'grass';
+  if (
+    ty < 22 ||
+    neighbors?.n === TILES.SNOW ||
+    neighbors?.s === TILES.SNOW ||
+    neighbors?.e === TILES.SNOW ||
+    neighbors?.w === TILES.SNOW
+  ) {
+    baseBiome = 'snow';
+  } else if (
+    (tx < 23 && ty <= 50) ||
+    neighbors?.n === TILES.DESERT ||
+    neighbors?.s === TILES.DESERT ||
+    neighbors?.e === TILES.DESERT ||
+    neighbors?.w === TILES.DESERT
+  ) {
+    baseBiome = 'desert';
+  }
+
+  fillGroundDiamond(
+    ctx,
+    sx,
+    sy,
+    baseBiome,
+    baseBiome === 'snow' ? '#d6e3ed' : baseBiome === 'desert' ? '#c89e5d' : '#557b40'
+  );
+  drawBiomeTransitions(ctx, baseBiome, sx, sy, tx, ty, neighbors);
+
+  const hasN = isRoadConnectable(neighbors?.n);
+  const hasS = isRoadConnectable(neighbors?.s);
+  const hasE = isRoadConnectable(neighbors?.e);
+  const hasW = isRoadConnectable(neighbors?.w);
+  const dirs: [number, number][] = [];
+  if (hasN) dirs.push([16, -16]);
+  if (hasS) dirs.push([-16, 16]);
+  if (hasE) dirs.push([16, 16]);
+  if (hasW) dirs.push([-16, -16]);
+
+  const roadPat = getTileTexturePattern(ctx, 'road');
+  const strokeRoadPath = (): void => {
+    ctx.beginPath();
+    if (dirs.length === 0) {
+      ctx.arc(0, 0, 2, 0, Math.PI * 2);
+    } else if (dirs.length === 2) {
+      const [p1, p2] = dirs;
+      const isStraight = p1[0] === -p2[0] && p1[1] === -p2[1];
+      ctx.moveTo(p1[0], p1[1]);
+      if (isStraight) {
+        ctx.lineTo(p2[0], p2[1]);
+      } else {
+        ctx.quadraticCurveTo(0, 0, p2[0], p2[1]);
+      }
+    } else {
+      for (const [dx, dy] of dirs) {
+        ctx.moveTo(0, 0);
+        ctx.lineTo(dx, dy);
+      }
+    }
+    ctx.stroke();
+  };
+
+  ctx.save();
+  drawDiamond(ctx, sx, sy, TILE_W + 0.8, TILE_H + 0.5);
+  ctx.clip();
+  ctx.translate(sx, sy);
+  ctx.scale(1, 0.5);
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+
+  // Soft earthy shoulder / recessed bank
+  ctx.strokeStyle = baseBiome === 'snow' ? 'rgba(92, 82, 68, 0.34)' : 'rgba(62, 44, 24, 0.32)';
+  ctx.lineWidth = 23;
+  strokeRoadPath();
+
+  // Main packed-earth road body
+  ctx.strokeStyle = roadPat || (n > 0.5 ? '#b69568' : '#aa8a5e');
+  ctx.lineWidth = 18;
+  strokeRoadPath();
+
+  // Subtle sunlit worn center track
+  ctx.strokeStyle = 'rgba(244, 224, 184, 0.24)';
+  ctx.lineWidth = 8.5;
+  strokeRoadPath();
+
+  // Scattered flagstone pebbles along the road surface
+  if (n > 0.42) {
+    ctx.fillStyle = 'rgba(120, 96, 68, 0.34)';
+    ctx.beginPath();
+    ctx.arc((n2 - 0.5) * 10, (n - 0.5) * 10, 2.2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+
+  // Roadside stone lantern near landmarks (adds welcoming wuxia atmosphere)
+  const nearLandmark =
+    neighbors?.n === TILES.LANDMARK ||
+    neighbors?.s === TILES.LANDMARK ||
+    neighbors?.e === TILES.LANDMARK ||
+    neighbors?.w === TILES.LANDMARK;
+  if (nearLandmark && n > 0.46) {
+    const lx = sx + (n2 > 0.5 ? 14 : -14);
+    const ly = sy - 1;
+    const flicker = 0.72 + Math.sin(time * 0.006 + tx * 2 + ty) * 0.22;
+    // Soft lantern glow
+    const glow = ctx.createRadialGradient(lx, ly - 10, 1, lx, ly - 10, 13);
+    glow.addColorStop(0, `rgba(255, 214, 128, ${0.42 * flicker})`);
+    glow.addColorStop(1, 'rgba(255, 190, 90, 0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(lx, ly - 10, 13, 0, Math.PI * 2);
+    ctx.fill();
+    // Pedestal & shaft
+    ctx.fillStyle = '#6f6a60';
+    ctx.fillRect(lx - 2.2, ly - 2, 4.4, 2.5);
+    ctx.fillStyle = '#8b857a';
+    ctx.fillRect(lx - 1.3, ly - 9, 2.6, 7);
+    // Warm paper lantern chamber
+    ctx.fillStyle = '#ffe59e';
+    ctx.fillRect(lx - 1.8, ly - 12, 3.6, 3);
+    // Curved stone cap
+    ctx.fillStyle = '#5a554c';
+    ctx.beginPath();
+    ctx.moveTo(lx - 4, ly - 12);
+    ctx.lineTo(lx, ly - 15);
+    ctx.lineTo(lx + 4, ly - 12);
+    ctx.closePath();
+    ctx.fill();
+  }
+}
+
+function drawOrientedBridge(
+  ctx: CanvasRenderingContext2D,
+  sx: number,
+  sy: number,
+  tx: number,
+  ty: number,
+  time: number,
+  neighbors?: TileNeighbors
+): void {
+  const wave = Math.sin(time * 0.0024 + tx * 0.72 + ty * 0.54) * 0.5 + 0.5;
+  fillGroundDiamond(ctx, sx, sy, 'water', '#2a6b90', (time * 0.009) % 160, Math.sin(time * 0.0009) * 3);
+
+  // Determine bridge span axis: N-S (SW↔NE) vs E-W (NW↔SE)
+  const nsScore = (isLandTile(neighbors?.n) ? 1 : 0) + (isLandTile(neighbors?.s) ? 1 : 0);
+  const ewScore = (isLandTile(neighbors?.e) ? 1 : 0) + (isLandTile(neighbors?.w) ? 1 : 0);
+  const isNS = nsScore > ewScore;
+
+  // Span endpoints along the bridge axis, plus half-width vector perpendicular in iso space
+  const ax = sx - 18;
+  const ay = isNS ? sy + 9 : sy - 9;
+  const bx = sx + 18;
+  const by = isNS ? sy - 9 : sy + 9;
+  const ux = isNS ? 10 : -10;
+  const uy = 5;
+
+  const archH = (t: number): number => 3.5 + Math.sin(t * Math.PI) * 6.5;
+  const pt = (t: number, side: number, lift = 0): [number, number] => [
+    ax + (bx - ax) * t + ux * side,
+    ay + (by - ay) * t + uy * side - archH(t) - lift,
+  ];
+
+  // Subtle dark shadow on the water beneath the arch
+  ctx.fillStyle = 'rgba(10, 22, 34, 0.34)';
+  ctx.beginPath();
+  ctx.ellipse(sx, sy + 4, 21, 9, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Gentle water foam at both stone abutments
+  ctx.strokeStyle = `rgba(224, 246, 255, ${0.28 + wave * 0.2})`;
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.ellipse(ax + ux * 0.2, ay + uy * 0.2 + 2, 7, 3, 0, 0, Math.PI * 2);
+  ctx.moveTo(bx + ux * 0.2 + 7, by + uy * 0.2 + 2);
+  ctx.ellipse(bx + ux * 0.2, by + uy * 0.2 + 2, 7, 3, 0, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // Back railing (drawn behind deck for proper depth)
+  const drawRailing = (side: number, railColor: string, postColor: string): void => {
+    const postTs = [0.08, 0.36, 0.64, 0.92];
+    ctx.strokeStyle = railColor;
+    ctx.lineWidth = 1.6;
+    for (const railLift of [3.4, 6.8]) {
+      ctx.beginPath();
+      for (let i = 0; i <= 8; i++) {
+        const t = i / 8;
+        const [rx, ry] = pt(t, side, railLift);
+        if (i === 0) ctx.moveTo(rx, ry);
+        else ctx.lineTo(rx, ry);
+      }
+      ctx.stroke();
+    }
+    for (const t of postTs) {
+      const [px, py] = pt(t, side, 0);
+      ctx.strokeStyle = postColor;
+      ctx.lineWidth = 2.1;
+      ctx.beginPath();
+      ctx.moveTo(px, py);
+      ctx.lineTo(px, py - 8.2);
+      ctx.stroke();
+      // Carved finial cap
+      ctx.fillStyle = '#e8d4a8';
+      ctx.beginPath();
+      ctx.arc(px, py - 8.6, 1.35, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  };
+
+  drawRailing(-0.92, '#7d2f24', '#5c2018');
+
+  // Front stone arch side wall with carved arch opening underneath
+  ctx.fillStyle = '#7c7468';
+  ctx.beginPath();
+  const [f0x, f0y] = pt(0, 1);
+  ctx.moveTo(f0x, f0y);
+  for (let i = 1; i <= 8; i++) {
+    const [fx, fy] = pt(i / 8, 1);
+    ctx.lineTo(fx, fy);
+  }
+  const [f1x, f1y] = pt(1, 1);
+  ctx.lineTo(f1x, f1y + 6);
+  // Arch cutout underside
+  const [archMidX, archMidY] = pt(0.5, 1);
+  ctx.quadraticCurveTo(archMidX, archMidY + 3.5, f0x, f0y + 6);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(42, 36, 28, 0.45)';
+  ctx.lineWidth = 0.9;
+  ctx.stroke();
+
+  // Arched cedar/stone deck surface
+  ctx.fillStyle = '#b98d5c';
+  ctx.beginPath();
+  for (let i = 0; i <= 8; i++) {
+    const [dx, dy] = pt(i / 8, -1);
+    if (i === 0) ctx.moveTo(dx, dy);
+    else ctx.lineTo(dx, dy);
+  }
+  for (let i = 8; i >= 0; i--) {
+    const [dx, dy] = pt(i / 8, 1);
+    ctx.lineTo(dx, dy);
+  }
+  ctx.closePath();
+  ctx.fill();
+
+  // Sunlit crown highlight on deck
+  ctx.strokeStyle = 'rgba(255, 236, 198, 0.35)';
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  for (let i = 0; i <= 8; i++) {
+    const [cx, cy] = pt(i / 8, 0);
+    if (i === 0) ctx.moveTo(cx, cy);
+    else ctx.lineTo(cx, cy);
+  }
+  ctx.stroke();
+
+  // Cross-plank seams following the bridge curve
+  ctx.strokeStyle = 'rgba(64, 42, 22, 0.36)';
+  ctx.lineWidth = 0.85;
+  for (let i = 1; i <= 7; i++) {
+    const t = i / 8;
+    const [p1x, p1y] = pt(t, -0.95);
+    const [p2x, p2y] = pt(t, 0.95);
+    ctx.beginPath();
+    ctx.moveTo(p1x, p1y);
+    ctx.lineTo(p2x, p2y);
+    ctx.stroke();
+  }
+
+  // Front vermilion lacquer railing
+  drawRailing(0.92, '#a83a2c', '#7a251c');
+}
+
 function fillGroundDiamond(
   ctx: CanvasRenderingContext2D,
   sx: number,
@@ -145,31 +536,45 @@ export function drawIsoTile(
         driftY
       );
 
-      // Soft sandy/wet bank + animated surf foam where water meets land
+      // Soft sandy/wet bank + animated surf foam where water meets land, plus shallow↔deep water feathering
       const nb = options.neighbors;
       if (nb) {
-        const edges: [boolean, number, number, number, number][] = [
-          [isLandTile(nb.n), sx, sy - hh + 1, sx + hw - 1, sy - 0.5],
-          [isLandTile(nb.w), sx, sy - hh + 1, sx - hw + 1, sy - 0.5],
-          [isLandTile(nb.e), sx + hw - 1, sy + 0.5, sx, sy + hh - 1],
-          [isLandTile(nb.s), sx - hw + 1, sy + 0.5, sx, sy + hh - 1],
+        const edges: [TileId | undefined, number, number, number, number][] = [
+          [nb.n, sx, sy - hh + 1, sx + hw - 1, sy - 0.5],
+          [nb.w, sx, sy - hh + 1, sx - hw + 1, sy - 0.5],
+          [nb.e, sx + hw - 1, sy + 0.5, sx, sy + hh - 1],
+          [nb.s, sx - hw + 1, sy + 0.5, sx, sy + hh - 1],
         ];
-        for (const [hasLand, x1, y1, x2, y2] of edges) {
-          if (!hasLand) continue;
-          // Warm shallow shoal band
-          ctx.strokeStyle = 'rgba(186, 174, 134, 0.34)';
-          ctx.lineWidth = 4.2;
-          ctx.beginPath();
-          ctx.moveTo(x1, y1);
-          ctx.lineTo(x2, y2);
-          ctx.stroke();
-          // Animated white surf line
-          ctx.strokeStyle = `rgba(232, 248, 255, ${0.32 + wave * 0.28})`;
-          ctx.lineWidth = 1.6;
-          ctx.beginPath();
-          ctx.moveTo(x1, y1);
-          ctx.lineTo(x2, y2);
-          ctx.stroke();
+        for (const [nbTile, x1, y1, x2, y2] of edges) {
+          if (isLandTile(nbTile)) {
+            // Warm shallow shoal band
+            ctx.strokeStyle = 'rgba(186, 174, 134, 0.34)';
+            ctx.lineWidth = 4.2;
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+            // Animated white surf line
+            ctx.strokeStyle = `rgba(232, 248, 255, ${0.32 + wave * 0.28})`;
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+          } else if (!deep && nbTile === TILES.DEEP_WATER) {
+            const mx = (x1 + x2) * 0.5;
+            const my = (y1 + y2) * 0.5;
+            const grad = ctx.createLinearGradient(mx, my, mx + (sx - mx) * 0.7, my + (sy - my) * 0.7);
+            grad.addColorStop(0, 'rgba(24, 66, 98, 0.52)');
+            grad.addColorStop(1, 'rgba(24, 66, 98, 0)');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.lineTo(sx, sy);
+            ctx.closePath();
+            ctx.fill();
+          }
         }
       }
 
@@ -197,6 +602,7 @@ export function drawIsoTile(
 
     case TILES.GRASS: {
       fillGroundDiamond(ctx, sx, sy, 'grass', n > 0.5 ? '#587e42' : '#50753c');
+      drawBiomeTransitions(ctx, 'grass', sx, sy, tx, ty, options.neighbors);
 
       // Subtle painterly grass tufts on scattered tiles
       if (n > 0.68) {
@@ -219,6 +625,7 @@ export function drawIsoTile(
 
     case TILES.FLOWER: {
       fillGroundDiamond(ctx, sx, sy, 'grass', n > 0.5 ? '#618748' : '#597f43');
+      drawBiomeTransitions(ctx, 'grass', sx, sy, tx, ty, options.neighbors);
       const sway = Math.sin(time * 0.0028 + tx * 0.9 + ty) * 1.1;
       const petals = n > 0.6 ? ['#f09ab0', '#ffd0dc'] : n > 0.3 ? ['#f6c85f', '#ffe8a3'] : ['#f5a9c4', '#ffffff'];
       const spots: [number, number][] = [
@@ -240,15 +647,7 @@ export function drawIsoTile(
     }
 
     case TILES.ROAD: {
-      fillGroundDiamond(ctx, sx, sy, 'road', n > 0.5 ? '#b49468' : '#a9895e');
-      // Soft packed-earth highlight & worn road edge
-      ctx.fillStyle = 'rgba(240, 218, 176, 0.12)';
-      drawDiamond(ctx, sx, sy, TILE_W - 14, TILE_H - 7);
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(72, 50, 28, 0.16)';
-      ctx.lineWidth = 0.9;
-      drawDiamond(ctx, sx, sy);
-      ctx.stroke();
+      drawConnectedRoad(ctx, sx, sy, tx, ty, time, n, n2, options.neighbors);
       break;
     }
 
@@ -259,6 +658,7 @@ export function drawIsoTile(
         (nb.n === TILES.SNOW || nb.s === TILES.SNOW || nb.e === TILES.SNOW || nb.w === TILES.SNOW);
       const isNorthern = ty < 22 || adjSnow;
       fillGroundDiamond(ctx, sx, sy, isNorthern ? 'snow' : 'grass', isNorthern ? '#cedbe5' : '#4a6d37');
+      drawBiomeTransitions(ctx, isNorthern ? 'snow' : 'grass', sx, sy, tx, ty, nb);
 
       // Airy, varied woodland mix so forests read cleanly instead of repeating noise
       let key: TerrainSpriteKey;
@@ -289,6 +689,7 @@ export function drawIsoTile(
 
     case TILES.BAMBOO: {
       fillGroundDiamond(ctx, sx, sy, 'grass', n > 0.5 ? '#4a7041' : '#44683c');
+      drawBiomeTransitions(ctx, 'grass', sx, sy, tx, ty, options.neighbors);
 
       // Leave ~28% of tiles as sunlit mossy glades so bamboo groves breathe naturally
       if (n < 0.28) {
@@ -313,6 +714,7 @@ export function drawIsoTile(
 
     case TILES.SNOW: {
       fillGroundDiamond(ctx, sx, sy, 'snow', n > 0.5 ? '#e2ecf4' : '#d6e3ed');
+      drawBiomeTransitions(ctx, 'snow', sx, sy, tx, ty, options.neighbors);
 
       // Crisp frost sparkle
       if (n > 0.72 && Math.sin(time * 0.004 + tx * 3 + ty) > 0.68) {
@@ -324,6 +726,7 @@ export function drawIsoTile(
 
     case TILES.DESERT: {
       fillGroundDiamond(ctx, sx, sy, 'desert', n > 0.5 ? '#cfa564' : '#c69b5b');
+      drawBiomeTransitions(ctx, 'desert', sx, sy, tx, ty, options.neighbors);
 
       // Subtle sunlit sand-ripple glint
       if (n > 0.65) {
@@ -354,6 +757,7 @@ export function drawIsoTile(
         isSnow ? 'snow' : isDesert ? 'desert' : 'grass',
         isSnow ? '#cddae4' : isDesert ? '#c99f5e' : '#557542'
       );
+      drawBiomeTransitions(ctx, isSnow ? 'snow' : isDesert ? 'desert' : 'grass', sx, sy, tx, ty, nb);
 
       // Mix foothills/hills on range edges and varied interior peaks
       const onEdge =
@@ -394,25 +798,7 @@ export function drawIsoTile(
     }
 
     case TILES.BRIDGE: {
-      fillGroundDiamond(ctx, sx, sy, 'water', '#2a6b90', ((time * 0.009) % 160), 0);
-      // Support pilings
-      ctx.fillStyle = '#4e351d';
-      ctx.fillRect(sx - 14, sy + 1, 3, 7);
-      ctx.fillRect(sx + 11, sy + 1, 3, 7);
-      drawPrism(ctx, sx, sy, 5, '#b08252', '#704d2a', '#8c6238', TILE_W - 4, TILE_H - 4);
-      // Plank seams
-      ctx.strokeStyle = 'rgba(56, 36, 18, 0.4)';
-      ctx.lineWidth = 0.9;
-      for (const off of [-8, 0, 8]) {
-        ctx.beginPath();
-        ctx.moveTo(sx + off - 9, sy - 5 + off * 0.2);
-        ctx.lineTo(sx + off + 9, sy - 5 - off * 0.2);
-        ctx.stroke();
-      }
-      // Wooden railing posts
-      ctx.fillStyle = '#d4a66a';
-      ctx.fillRect(sx - 14, sy - 11, 2.2, 6);
-      ctx.fillRect(sx + 12, sy - 11, 2.2, 6);
+      drawOrientedBridge(ctx, sx, sy, tx, ty, time, options.neighbors);
       break;
     }
 
@@ -639,9 +1025,9 @@ function drawSpecializedLandmark(
   ctx: CanvasRenderingContext2D,
   sx: number,
   sy: number,
-  _time: number,
+  time: number,
   loc: LocationDef | null,
-  _hasUncollectedBook: boolean
+  hasUncollectedBook: boolean
 ): void {
   const id = loc?.id || '';
   const roof = loc?.roofColor || '#9e3226';
@@ -674,6 +1060,25 @@ function drawSpecializedLandmark(
   const key = resolveLandmarkSpriteKey(loc);
   const spec = LANDMARK_SPRITE_SPECS[key];
 
+  // Subtle breathing golden-ink aura for landmarks guarding an uncollected Heavenly Book
+  if (hasUncollectedBook) {
+    const pulse = 0.55 + Math.sin(time * 0.0032 + sx * 0.02) * 0.35;
+    const rx = Math.round(spec.drawWidth * 0.42);
+    const ry = Math.round(spec.drawWidth * 0.18);
+    ctx.save();
+    ctx.translate(sx, sy + 2);
+    ctx.scale(1, ry / Math.max(1, rx));
+    const aura = ctx.createRadialGradient(0, 0, rx * 0.18, 0, 0, rx);
+    aura.addColorStop(0, `rgba(255, 224, 128, ${0.32 * pulse})`);
+    aura.addColorStop(0.6, `rgba(240, 184, 72, ${0.16 * pulse})`);
+    aura.addColorStop(1, 'rgba(240, 184, 72, 0)');
+    ctx.fillStyle = aura;
+    ctx.beginPath();
+    ctx.arc(0, 0, rx, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
   // Upper-left-lit cast shadow (shifted down-right) + tight base contact shadow
   ctx.fillStyle = 'rgba(14, 10, 6, 0.2)';
   ctx.beginPath();
@@ -699,14 +1104,27 @@ function drawSpecializedLandmark(
     ctx.drawImage(img, dx, dy, drawW, drawH);
     ctx.imageSmoothingEnabled = prevSmooth;
     ctx.imageSmoothingQuality = prevQuality;
-    return;
+  } else {
+    // Brief fallback while sprite image decodes on first paint
+    drawPrism(ctx, sx, sy, 14, '#e6d5b5', '#6e523a', '#8c694b', 38, 19);
+    ctx.fillStyle = roof;
+    drawDiamond(ctx, sx, sy - 16, 44, 22);
+    ctx.fill();
   }
 
-  // Brief fallback while sprite image decodes on first paint
-  drawPrism(ctx, sx, sy, 14, '#e6d5b5', '#6e523a', '#8c694b', 38, 19);
-  ctx.fillStyle = roof;
-  drawDiamond(ctx, sx, sy - 16, 44, 22);
-  ctx.fill();
+  // Gentle rising golden ink-sparks for uncollected Heavenly Books
+  if (hasUncollectedBook) {
+    for (let i = 0; i < 3; i++) {
+      const cycle = ((time * 0.00045 + i * 0.33 + sx * 0.007) % 1 + 1) % 1;
+      const sparkX = sx + Math.sin(cycle * Math.PI * 2 + i * 2.1) * 14;
+      const sparkY = sy - 6 - cycle * 36;
+      const alpha = Math.sin(cycle * Math.PI) * 0.72;
+      ctx.fillStyle = `rgba(255, 232, 150, ${alpha})`;
+      ctx.beginPath();
+      ctx.arc(sparkX, sparkY, 1.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
 }
 
 export function drawChest(
