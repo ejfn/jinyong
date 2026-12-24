@@ -286,7 +286,7 @@ export const EN_DATA_B: Record<string, string> = {
   '少林寺 · 罗汉阵试炼': 'Shaolin Temple · Arhat Formation Trial',
   '武当山 · 请教张三丰': 'Mount Wudang · Seek Guidance from Zhang Sanfeng',
   '思过崖 · 剑宗试招': 'Sin-Contemplation Cliff · Sword Faction Test',
-  '百花谷 · 老顽童试招': 'Hundred Flowers Valley · Spar with the Old Urchin',
+  '桃花岛 · 老顽童试招': 'Peach Blossom Island · Spar with the Old Urchin',
   '少林寺 · 请教扫地僧': 'Shaolin Temple · Seek Guidance from the Sweeping Monk',
   '苗人凤居 · 恶医阎基': 'Miao Renfeng\'s Residence · Quack Doctor Yan Ji',
   '闯王宝藏 · 天龙门伏击': 'Dashing Prince\'s Treasure · Heavenly Dragon Ambush',
