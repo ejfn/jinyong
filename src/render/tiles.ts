@@ -68,6 +68,10 @@ export type TileNeighbors = {
   s?: TileId;
   e?: TileId;
   w?: TileId;
+  ne?: TileId;
+  nw?: TileId;
+  se?: TileId;
+  sw?: TileId;
 };
 
 export type TileDrawOptions = {
@@ -78,6 +82,144 @@ export type TileDrawOptions = {
 
 function isLandTile(tile: TileId | undefined): boolean {
   return tile !== undefined && tile !== TILES.WATER && tile !== TILES.DEEP_WATER;
+}
+
+function isWaterConnected(tile: TileId | undefined): boolean {
+  return (
+    tile === TILES.WATER ||
+    tile === TILES.DEEP_WATER ||
+    tile === TILES.BRIDGE ||
+    tile === TILES.DOCK
+  );
+}
+
+function isNarrowRiverChannel(neighbors?: TileNeighbors): boolean {
+  if (!neighbors) return false;
+  const hasN = isWaterConnected(neighbors.n);
+  const hasS = isWaterConnected(neighbors.s);
+  const hasE = isWaterConnected(neighbors.e);
+  const hasW = isWaterConnected(neighbors.w);
+  const count = (hasN ? 1 : 0) + (hasS ? 1 : 0) + (hasE ? 1 : 0) + (hasW ? 1 : 0);
+  if (count <= 1) return true;
+  if (count === 2) {
+    if ((hasN && hasS) || (hasE && hasW)) return true;
+    if (hasN && hasE) return !isWaterConnected(neighbors.ne);
+    if (hasN && hasW) return !isWaterConnected(neighbors.nw);
+    if (hasS && hasE) return !isWaterConnected(neighbors.se);
+    if (hasS && hasW) return !isWaterConnected(neighbors.sw);
+  }
+  return false;
+}
+
+function drawOrganicRiverWater(
+  ctx: CanvasRenderingContext2D,
+  sx: number,
+  sy: number,
+  tx: number,
+  ty: number,
+  time: number,
+  neighbors?: TileNeighbors
+): void {
+  const wave = Math.sin(time * 0.0024 + tx * 0.72 + ty * 0.54) * 0.5 + 0.5;
+
+  // Infer surrounding land biome so riverbanks blend seamlessly into grass, snow, or desert
+  let baseBiome: 'grass' | 'snow' | 'desert' = 'grass';
+  if (
+    ty < 22 ||
+    neighbors?.n === TILES.SNOW ||
+    neighbors?.s === TILES.SNOW ||
+    neighbors?.e === TILES.SNOW ||
+    neighbors?.w === TILES.SNOW
+  ) {
+    baseBiome = 'snow';
+  } else if (
+    (tx < 23 && ty <= 50) ||
+    neighbors?.n === TILES.DESERT ||
+    neighbors?.s === TILES.DESERT ||
+    neighbors?.e === TILES.DESERT ||
+    neighbors?.w === TILES.DESERT
+  ) {
+    baseBiome = 'desert';
+  }
+
+  fillGroundDiamond(
+    ctx,
+    sx,
+    sy,
+    baseBiome,
+    baseBiome === 'snow' ? '#d6e3ed' : baseBiome === 'desert' ? '#c89e5d' : '#557b40'
+  );
+  drawBiomeTransitions(ctx, baseBiome, sx, sy, tx, ty, neighbors);
+
+  const dirs: [number, number][] = [];
+  if (isWaterConnected(neighbors?.n)) dirs.push([16, -16]);
+  if (isWaterConnected(neighbors?.s)) dirs.push([-16, 16]);
+  if (isWaterConnected(neighbors?.e)) dirs.push([16, 16]);
+  if (isWaterConnected(neighbors?.w)) dirs.push([-16, -16]);
+
+  const strokeChannel = (ox = 0, oy = 0): void => {
+    ctx.beginPath();
+    if (dirs.length === 0) {
+      ctx.arc(ox, oy, 4, 0, Math.PI * 2);
+    } else if (dirs.length === 2) {
+      const [p1, p2] = dirs;
+      const isStraight = p1[0] === -p2[0] && p1[1] === -p2[1];
+      ctx.moveTo(p1[0] + ox, p1[1] + oy);
+      if (isStraight) {
+        ctx.lineTo(p2[0] + ox, p2[1] + oy);
+      } else {
+        ctx.quadraticCurveTo(ox, oy, p2[0] + ox, p2[1] + oy);
+      }
+    } else {
+      for (const [dx, dy] of dirs) {
+        ctx.moveTo(ox, oy);
+        ctx.lineTo(dx + ox, dy + oy);
+      }
+    }
+    ctx.stroke();
+  };
+
+  ctx.save();
+  drawDiamond(ctx, sx, sy, TILE_W + 0.8, TILE_H + 0.5);
+  ctx.clip();
+  ctx.translate(sx, sy);
+  ctx.scale(1, 0.5);
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+
+  // Warm sandy/earthy riverbank verge
+  ctx.strokeStyle = baseBiome === 'snow' ? 'rgba(176, 198, 212, 0.62)' : 'rgba(166, 156, 118, 0.62)';
+  ctx.lineWidth = 35;
+  strokeChannel();
+
+  // Animated gentle shoreline foam
+  ctx.strokeStyle = `rgba(226, 246, 255, ${0.34 + wave * 0.22})`;
+  ctx.lineWidth = 30;
+  strokeChannel();
+
+  // Main flowing water body with scrolling water texture
+  const waterPat = getTileTexturePattern(ctx, 'water');
+  if (waterPat) {
+    const driftX = (time * 0.009) % 160;
+    const driftY = Math.sin(time * 0.0009) * 3;
+    ctx.save();
+    ctx.translate(driftX, driftY * 2);
+    ctx.strokeStyle = waterPat;
+    ctx.lineWidth = 26.5;
+    strokeChannel(-driftX, -driftY * 2);
+    ctx.restore();
+  } else {
+    ctx.strokeStyle = '#30779e';
+    ctx.lineWidth = 26.5;
+    strokeChannel();
+  }
+
+  // Soft sunlit mid-stream current sheen
+  ctx.strokeStyle = `rgba(206, 242, 255, ${0.14 + wave * 0.1})`;
+  ctx.lineWidth = 9;
+  strokeChannel();
+
+  ctx.restore();
 }
 
 type GroundBiome = 'grass' | 'snow' | 'desert' | 'none';
@@ -339,7 +481,11 @@ function drawOrientedBridge(
   neighbors?: TileNeighbors
 ): void {
   const wave = Math.sin(time * 0.0024 + tx * 0.72 + ty * 0.54) * 0.5 + 0.5;
-  fillGroundDiamond(ctx, sx, sy, 'water', '#2a6b90', (time * 0.009) % 160, Math.sin(time * 0.0009) * 3);
+  if (isNarrowRiverChannel(neighbors)) {
+    drawOrganicRiverWater(ctx, sx, sy, tx, ty, time, neighbors);
+  } else {
+    fillGroundDiamond(ctx, sx, sy, 'water', '#2a6b90', (time * 0.009) % 160, Math.sin(time * 0.0009) * 3);
+  }
 
   // Determine bridge span axis: N-S (SW↔NE) vs E-W (NW↔SE)
   const nsScore = (isLandTile(neighbors?.n) ? 1 : 0) + (isLandTile(neighbors?.s) ? 1 : 0);
@@ -523,57 +669,62 @@ export function drawIsoTile(
       const deep = tile === TILES.DEEP_WATER;
       const wave = Math.sin(time * 0.0024 + tx * 0.72 + ty * 0.54) * 0.5 + 0.5;
       const wave2 = Math.cos(time * 0.0018 + tx * 0.45 - ty * 0.65) * 0.5 + 0.5;
-      const driftX = ((time * (deep ? 0.005 : 0.009)) % 160);
-      const driftY = Math.sin(time * 0.0009) * 3;
 
-      fillGroundDiamond(
-        ctx,
-        sx,
-        sy,
-        deep ? 'deep_water' : 'water',
-        deep ? '#1b4867' : '#30779e',
-        driftX,
-        driftY
-      );
+      if (!deep && isNarrowRiverChannel(options.neighbors)) {
+        drawOrganicRiverWater(ctx, sx, sy, tx, ty, time, options.neighbors);
+      } else {
+        const driftX = (time * (deep ? 0.005 : 0.009)) % 160;
+        const driftY = Math.sin(time * 0.0009) * 3;
 
-      // Soft sandy/wet bank + animated surf foam where water meets land, plus shallow↔deep water feathering
-      const nb = options.neighbors;
-      if (nb) {
-        const edges: [TileId | undefined, number, number, number, number][] = [
-          [nb.n, sx, sy - hh + 1, sx + hw - 1, sy - 0.5],
-          [nb.w, sx, sy - hh + 1, sx - hw + 1, sy - 0.5],
-          [nb.e, sx + hw - 1, sy + 0.5, sx, sy + hh - 1],
-          [nb.s, sx - hw + 1, sy + 0.5, sx, sy + hh - 1],
-        ];
-        for (const [nbTile, x1, y1, x2, y2] of edges) {
-          if (isLandTile(nbTile)) {
-            // Warm shallow shoal band
-            ctx.strokeStyle = 'rgba(186, 174, 134, 0.34)';
-            ctx.lineWidth = 4.2;
-            ctx.beginPath();
-            ctx.moveTo(x1, y1);
-            ctx.lineTo(x2, y2);
-            ctx.stroke();
-            // Animated white surf line
-            ctx.strokeStyle = `rgba(232, 248, 255, ${0.32 + wave * 0.28})`;
-            ctx.lineWidth = 1.6;
-            ctx.beginPath();
-            ctx.moveTo(x1, y1);
-            ctx.lineTo(x2, y2);
-            ctx.stroke();
-          } else if (!deep && nbTile === TILES.DEEP_WATER) {
-            const mx = (x1 + x2) * 0.5;
-            const my = (y1 + y2) * 0.5;
-            const grad = ctx.createLinearGradient(mx, my, mx + (sx - mx) * 0.7, my + (sy - my) * 0.7);
-            grad.addColorStop(0, 'rgba(24, 66, 98, 0.52)');
-            grad.addColorStop(1, 'rgba(24, 66, 98, 0)');
-            ctx.fillStyle = grad;
-            ctx.beginPath();
-            ctx.moveTo(x1, y1);
-            ctx.lineTo(x2, y2);
-            ctx.lineTo(sx, sy);
-            ctx.closePath();
-            ctx.fill();
+        fillGroundDiamond(
+          ctx,
+          sx,
+          sy,
+          deep ? 'deep_water' : 'water',
+          deep ? '#1b4867' : '#30779e',
+          driftX,
+          driftY
+        );
+
+        // Soft sandy/wet bank + animated surf foam where water meets land, plus shallow↔deep water feathering
+        const nb = options.neighbors;
+        if (nb) {
+          const edges: [TileId | undefined, number, number, number, number][] = [
+            [nb.n, sx, sy - hh + 1, sx + hw - 1, sy - 0.5],
+            [nb.w, sx, sy - hh + 1, sx - hw + 1, sy - 0.5],
+            [nb.e, sx + hw - 1, sy + 0.5, sx, sy + hh - 1],
+            [nb.s, sx - hw + 1, sy + 0.5, sx, sy + hh - 1],
+          ];
+          for (const [nbTile, x1, y1, x2, y2] of edges) {
+            if (isLandTile(nbTile)) {
+              // Warm shallow shoal band
+              ctx.strokeStyle = 'rgba(186, 174, 134, 0.34)';
+              ctx.lineWidth = 4.2;
+              ctx.beginPath();
+              ctx.moveTo(x1, y1);
+              ctx.lineTo(x2, y2);
+              ctx.stroke();
+              // Animated white surf line
+              ctx.strokeStyle = `rgba(232, 248, 255, ${0.32 + wave * 0.28})`;
+              ctx.lineWidth = 1.6;
+              ctx.beginPath();
+              ctx.moveTo(x1, y1);
+              ctx.lineTo(x2, y2);
+              ctx.stroke();
+            } else if (!deep && nbTile === TILES.DEEP_WATER) {
+              const mx = (x1 + x2) * 0.5;
+              const my = (y1 + y2) * 0.5;
+              const grad = ctx.createLinearGradient(mx, my, mx + (sx - mx) * 0.7, my + (sy - my) * 0.7);
+              grad.addColorStop(0, 'rgba(24, 66, 98, 0.52)');
+              grad.addColorStop(1, 'rgba(24, 66, 98, 0)');
+              ctx.fillStyle = grad;
+              ctx.beginPath();
+              ctx.moveTo(x1, y1);
+              ctx.lineTo(x2, y2);
+              ctx.lineTo(sx, sy);
+              ctx.closePath();
+              ctx.fill();
+            }
           }
         }
       }

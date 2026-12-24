@@ -191,12 +191,23 @@ export function buildOverworldGrid(): Grid {
     }
   }
 
-  // Yellow River & Yangtze-inspired scenic rivers
+  // Yellow River & Yangtze-inspired scenic rivers (4-way orthogonally connected so bends never break)
+  let prevRy: number | null = null;
+  let prevYz: number | null = null;
   for (let x = 22; x < 60; x++) {
     const ry = Math.round(30 + Math.sin(x / 6) * 2);
+    if (prevRy !== null && prevRy !== ry && grid[prevRy][x] !== TILES.DEEP_WATER) {
+      grid[prevRy][x] = TILES.WATER;
+    }
     if (grid[ry][x] !== TILES.DEEP_WATER) grid[ry][x] = TILES.WATER;
+    prevRy = ry;
+
     const yz = Math.round(46 + Math.cos(x / 7) * 2);
+    if (prevYz !== null && prevYz !== yz && grid[prevYz][x] !== TILES.DEEP_WATER) {
+      grid[prevYz][x] = TILES.WATER;
+    }
     if (grid[yz][x] !== TILES.DEEP_WATER) grid[yz][x] = TILES.WATER;
+    prevYz = yz;
   }
 
   // East Sea Islands (each with shoals, open dock, and carved approach path)
