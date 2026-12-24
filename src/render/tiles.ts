@@ -1268,41 +1268,6 @@ export function drawIsoTile(
         ctx.lineTo(sx + hw - 2, sy + 2);
         ctx.closePath();
         ctx.fill();
-      } else if (nb) {
-        // Soften the mountain sprite's diamond V-base into surrounding snowdrifts / sand dunes / foothills
-        const exposedS = nb.s !== TILES.MOUNTAIN;
-        const exposedE = nb.e !== TILES.MOUNTAIN;
-        if (exposedS || exposedE) {
-          const rgb = isSnow ? '226, 234, 244' : isDesert ? '210, 174, 114' : '92, 124, 68';
-          const peakA = isSnow ? 0.92 : isDesert ? 0.84 : 0.62;
-          const drawDrift = (dx: number, dy: number, rx: number, ry: number): void => {
-            ctx.save();
-            ctx.translate(mx + dx, my + dy);
-            ctx.scale(1, ry / rx);
-            const g = ctx.createRadialGradient(0, 0, rx * 0.18, 0, 0, rx);
-            g.addColorStop(0, `rgba(${rgb}, ${peakA})`);
-            g.addColorStop(0.55, `rgba(${rgb}, ${peakA * 0.52})`);
-            g.addColorStop(1, `rgba(${rgb}, 0)`);
-            ctx.fillStyle = g;
-            ctx.beginPath();
-            ctx.arc(0, 0, rx, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.restore();
-          };
-          if (exposedS) {
-            drawDrift(-28 * scale, 2 * scale, 16 * scale, 7.5 * scale);
-            drawDrift(-19 * scale, 6 * scale, 18 * scale, 8 * scale);
-            drawDrift(-8 * scale, 11 * scale, 17 * scale, 8 * scale);
-          }
-          if (exposedE) {
-            drawDrift(28 * scale, 2 * scale, 16 * scale, 7.5 * scale);
-            drawDrift(19 * scale, 6 * scale, 18 * scale, 8 * scale);
-            drawDrift(8 * scale, 11 * scale, 17 * scale, 8 * scale);
-          }
-          if (exposedS && exposedE) {
-            drawDrift(0, 13 * scale, 22 * scale, 10 * scale);
-          }
-        }
       }
       break;
     }
