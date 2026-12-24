@@ -82,10 +82,206 @@ export type TileDrawOptions = {
   location?: LocationDef | null;
   hasUncollectedBook?: boolean;
   neighbors?: TileNeighbors;
+  isIndoor?: boolean;
 };
 
 function isLandTile(tile: TileId | undefined): boolean {
   return tile !== undefined && tile !== TILES.WATER && tile !== TILES.DEEP_WATER;
+}
+
+function isIndoorFloorTile(tile: TileId | undefined): boolean {
+  return (
+    tile === TILES.WOOD_FLOOR ||
+    tile === TILES.STONE_FLOOR ||
+    tile === TILES.ROAD ||
+    tile === TILES.PILLAR ||
+    tile === TILES.BED ||
+    tile === TILES.ALTAR
+  );
+}
+
+function inferIndoorFloor(neighbors?: TileNeighbors): 'wood_floor' | 'stone_floor' {
+  if (!neighbors) return 'stone_floor';
+  const list = [
+    neighbors.n,
+    neighbors.s,
+    neighbors.e,
+    neighbors.w,
+    neighbors.ne,
+    neighbors.nw,
+    neighbors.se,
+    neighbors.sw,
+  ];
+  let wood = 0;
+  let stone = 0;
+  for (const t of list) {
+    if (t === TILES.WOOD_FLOOR || t === TILES.BED) wood++;
+    else if (t === TILES.STONE_FLOOR) stone++;
+  }
+  return wood > stone ? 'wood_floor' : 'stone_floor';
+}
+
+function drawIndoorWallAO(
+  ctx: CanvasRenderingContext2D,
+  sx: number,
+  sy: number,
+  neighbors?: TileNeighbors
+): void {
+  if (!neighbors) return;
+  const hw = TILE_W / 2;
+  const hh = TILE_H / 2;
+  const shadowEdges: [boolean, number, number, number, number][] = [
+    [neighbors.n === TILES.WALL, sx, sy - hh, sx + hw, sy],
+    [neighbors.w === TILES.WALL, sx, sy - hh, sx - hw, sy],
+    [neighbors.e === TILES.WALL, sx + hw, sy, sx, sy + hh],
+    [neighbors.s === TILES.WALL, sx - hw, sy, sx, sy + hh],
+  ];
+  for (let i = 0; i < shadowEdges.length; i++) {
+    const [hasWall, x1, y1, x2, y2] = shadowEdges[i];
+    if (!hasWall) continue;
+    const mx = (x1 + x2) * 0.5;
+    const my = (y1 + y2) * 0.5;
+    // Back walls (N & W) cast a deeper architectural shadow onto the floor
+    const depth = i < 2 ? 0.85 : 0.45;
+    const peak = i < 2 ? 0.36 : 0.18;
+    const grad = ctx.createLinearGradient(mx, my, mx + (sx - mx) * depth, my + (sy - my) * depth);
+    grad.addColorStop(0, `rgba(14, 9, 5, ${peak})`);
+    grad.addColorStop(1, 'rgba(14, 9, 5, 0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.lineTo(sx, sy);
+    ctx.closePath();
+    ctx.fill();
+  }
+}
+
+function drawIndoorWelcomeRug(
+  ctx: CanvasRenderingContext2D,
+  sx: number,
+  sy: number,
+  neighbors?: TileNeighbors
+): void {
+  const floorKey = inferIndoorFloor(neighbors);
+  fillGroundDiamond(ctx, sx, sy, floorKey, floorKey === 'wood_floor' ? '#875e39' : '#807a70');
+  drawIndoorWallAO(ctx, sx, sy, neighbors);
+
+  // Woven crimson & gold Chinese brocade welcome runner
+  ctx.fillStyle = '#8e2820';
+  drawDiamond(ctx, sx, sy, TILE_W - 14, TILE_H - 7);
+  ctx.fill();
+  ctx.strokeStyle = '#d9ae58';
+  ctx.lineWidth = 1.4;
+  drawDiamond(ctx, sx, sy, TILE_W - 18, TILE_H - 9);
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(244, 210, 122, 0.45)';
+  ctx.lineWidth = 0.8;
+  drawDiamond(ctx, sx, sy, TILE_W - 28, TILE_H - 14);
+  ctx.stroke();
+}
+
+function drawWallLatticeAndLantern(
+  ctx: CanvasRenderingContext2D,
+  sx: number,
+  sy: number,
+  tx: number,
+  ty: number,
+  time: number,
+  neighbors?: TileNeighbors
+): void {
+  if (!neighbors) return;
+  const hw = TILE_W / 2;
+  const hh = TILE_H / 2;
+  const facingSW = isIndoorFloorTile(neighbors.s);
+  const facingSE = isIndoorFloorTile(neighbors.e);
+
+  // Carved wooden lattice window with warm glowing oiled-paper panes
+  if ((tx + ty) % 3 === 1) {
+    if (facingSW && !facingSE) {
+      // Left-facing interior wall face: (-hw, sy) to (0, sy + hh)
+      ctx.fillStyle = 'rgba(255, 224, 152, 0.34)';
+      ctx.beginPath();
+      ctx.moveTo(sx - hw * 0.72, sy - 23 + hh * 0.28);
+      ctx.lineTo(sx - hw * 0.22, sy - 23 + hh * 0.78);
+      ctx.lineTo(sx - hw * 0.22, sy - 11 + hh * 0.78);
+      ctx.lineTo(sx - hw * 0.72, sy - 11 + hh * 0.28);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = '#4a1b14';
+      ctx.lineWidth = 1.1;
+      ctx.stroke();
+      // Lattice crossbar
+      ctx.beginPath();
+      ctx.moveTo(sx - hw * 0.47, sy - 23 + hh * 0.53);
+      ctx.lineTo(sx - hw * 0.47, sy - 11 + hh * 0.53);
+      ctx.moveTo(sx - hw * 0.72, sy - 17 + hh * 0.28);
+      ctx.lineTo(sx - hw * 0.22, sy - 17 + hh * 0.78);
+      ctx.stroke();
+    } else if (facingSE && !facingSW) {
+      // Right-facing interior wall face: (0, sy + hh) to (+hw, sy)
+      ctx.fillStyle = 'rgba(255, 224, 152, 0.42)';
+      ctx.beginPath();
+      ctx.moveTo(sx + hw * 0.22, sy - 23 + hh * 0.78);
+      ctx.lineTo(sx + hw * 0.72, sy - 23 + hh * 0.28);
+      ctx.lineTo(sx + hw * 0.72, sy - 11 + hh * 0.28);
+      ctx.lineTo(sx + hw * 0.22, sy - 11 + hh * 0.78);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = '#521e16';
+      ctx.lineWidth = 1.1;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(sx + hw * 0.47, sy - 23 + hh * 0.53);
+      ctx.lineTo(sx + hw * 0.47, sy - 11 + hh * 0.53);
+      ctx.moveTo(sx + hw * 0.22, sy - 17 + hh * 0.78);
+      ctx.lineTo(sx + hw * 0.72, sy - 17 + hh * 0.28);
+      ctx.stroke();
+    }
+  }
+
+  // Hanging red palace lantern with warm flickering halo along interior walls
+  if ((tx + ty) % 5 === 2 && (facingSW || facingSE)) {
+    const lx = facingSE && !facingSW ? sx + hw * 0.46 : sx - hw * 0.46;
+    const ly = sy - 16 + hh * 0.54;
+    const flicker = 0.78 + Math.sin(time * 0.0065 + tx * 2.1 + ty * 1.7) * 0.2;
+
+    // Warm radial lantern light pool
+    const glow = ctx.createRadialGradient(lx, ly, 2, lx, ly + 4, 28);
+    glow.addColorStop(0, `rgba(255, 206, 112, ${0.46 * flicker})`);
+    glow.addColorStop(0.5, `rgba(242, 134, 48, ${0.18 * flicker})`);
+    glow.addColorStop(1, 'rgba(242, 134, 48, 0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(lx, ly + 4, 28, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Hanging bracket & red silk globe
+    ctx.strokeStyle = '#3a2416';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(lx, ly - 8);
+    ctx.lineTo(lx, ly - 4);
+    ctx.stroke();
+    ctx.fillStyle = '#c82e24';
+    ctx.beginPath();
+    ctx.ellipse(lx, ly, 4.2, 5.2, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = `rgba(255, 232, 156, ${0.75 * flicker})`;
+    ctx.beginPath();
+    ctx.ellipse(lx, ly, 2, 3.2, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // Gold caps & hanging tassel
+    ctx.fillStyle = '#e3b55a';
+    ctx.fillRect(lx - 2.4, ly - 5.5, 4.8, 1.3);
+    ctx.fillRect(lx - 2.4, ly + 4.2, 4.8, 1.3);
+    ctx.strokeStyle = '#d49a3a';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(lx, ly + 5.5);
+    ctx.lineTo(lx, ly + 9.2);
+    ctx.stroke();
+  }
 }
 
 function isPureWater(tile: TileId | undefined): boolean {
@@ -1121,7 +1317,11 @@ export function drawIsoTile(
     }
 
     case TILES.ROAD: {
-      drawConnectedRoad(ctx, sx, sy, tx, ty, time, n, n2, options.neighbors);
+      if (options.isIndoor) {
+        drawIndoorWelcomeRug(ctx, sx, sy, options.neighbors);
+      } else {
+        drawConnectedRoad(ctx, sx, sy, tx, ty, time, n, n2, options.neighbors);
+      }
       break;
     }
 
@@ -1286,152 +1486,205 @@ export function drawIsoTile(
     }
 
     case TILES.WOOD_FLOOR: {
-      ctx.fillStyle = n > 0.5 ? '#916640' : '#875e39';
-      drawDiamond(ctx, sx, sy);
-      ctx.fill();
-      // Subtle wood plank grain lines
-      ctx.strokeStyle = 'rgba(48, 28, 12, 0.28)';
-      ctx.lineWidth = 0.8;
-      ctx.beginPath();
-      ctx.moveTo(sx - hw * 0.5, sy - hh * 0.5);
-      ctx.lineTo(sx + hw * 0.5, sy + hh * 0.5);
-      ctx.moveTo(sx - hw * 0.25, sy - hh * 0.75);
-      ctx.lineTo(sx + hw * 0.75, sy + hh * 0.25);
-      ctx.stroke();
-      ctx.strokeStyle = 'rgba(244, 210, 148, 0.08)';
-      drawDiamond(ctx, sx, sy);
-      ctx.stroke();
+      fillGroundDiamond(ctx, sx, sy, 'wood_floor', n > 0.5 ? '#916640' : '#875e39');
+      // Subtle warm polish variation & wall contact shadow
+      if (n > 0.62) {
+        ctx.fillStyle = 'rgba(255, 226, 172, 0.05)';
+        drawDiamond(ctx, sx, sy);
+        ctx.fill();
+      }
+      drawIndoorWallAO(ctx, sx, sy, options.neighbors);
       break;
     }
 
     case TILES.STONE_FLOOR: {
-      ctx.fillStyle = n > 0.5 ? '#8c867c' : '#807a70';
-      drawDiamond(ctx, sx, sy);
-      ctx.fill();
-      // Inner flagstone bevel
-      ctx.strokeStyle = 'rgba(255, 248, 232, 0.1)';
-      ctx.lineWidth = 0.8;
-      ctx.beginPath();
-      ctx.moveTo(sx - hw + 3, sy);
-      ctx.lineTo(sx, sy - hh + 2);
-      ctx.lineTo(sx + hw - 3, sy);
-      ctx.stroke();
-      ctx.strokeStyle = 'rgba(28, 24, 20, 0.35)';
-      drawDiamond(ctx, sx, sy);
-      ctx.stroke();
+      fillGroundDiamond(ctx, sx, sy, 'stone_floor', n > 0.5 ? '#8c867c' : '#807a70');
+      // Subtle weathered highlight & wall contact shadow
+      if (n < 0.35) {
+        ctx.fillStyle = 'rgba(20, 18, 16, 0.05)';
+        drawDiamond(ctx, sx, sy);
+        ctx.fill();
+      }
+      drawIndoorWallAO(ctx, sx, sy, options.neighbors);
       break;
     }
 
     case TILES.WALL: {
-      // Base stone plinth
-      drawPrism(ctx, sx, sy, 6, '#7a7268', '#4f4a43', '#615a52');
-      // Main vermilion/lacquer wall body
-      drawPrism(ctx, sx, sy - 6, 22, '#7d2f24', '#562018', '#732c22');
-      // Traditional grey-tile roof coping on top
-      drawPrism(ctx, sx, sy - 28, 4, '#565c64', '#383d44', '#484e57', TILE_W + 2, TILE_H + 1);
-      ctx.strokeStyle = 'rgba(244, 210, 122, 0.24)';
-      ctx.lineWidth = 0.8;
-      drawDiamond(ctx, sx, sy - 32, TILE_W + 2, TILE_H + 1);
+      // Carved stone plinth base
+      drawPrism(ctx, sx, sy, 6, '#847c72', '#4c4740', '#635d54');
+      // Main vermilion/lacquer wall body with timber baseboard trim
+      drawPrism(ctx, sx, sy - 6, 22, '#7d2f24', '#552018', '#752c22');
+      // Subtle warm gold-ochre waist molding along wall faces
+      ctx.strokeStyle = 'rgba(224, 182, 102, 0.32)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(sx - hw, sy - 7);
+      ctx.lineTo(sx, sy + hh - 7);
+      ctx.lineTo(sx + hw, sy - 7);
       ctx.stroke();
+      // Traditional ribbed grey-tile roof coping on top
+      drawPrism(ctx, sx, sy - 28, 4.5, '#5b626b', '#363b42', '#474e57', TILE_W + 3, TILE_H + 1.5);
+      // Clay roof-tile rib lines on top face
+      ctx.strokeStyle = 'rgba(28, 32, 38, 0.32)';
+      ctx.lineWidth = 0.8;
+      ctx.beginPath();
+      ctx.moveTo(sx - hw * 0.5, sy - 32.5 - hh * 0.5);
+      ctx.lineTo(sx + hw * 0.5, sy - 32.5 + hh * 0.5);
+      ctx.moveTo(sx - hw * 0.5, sy - 32.5 + hh * 0.5);
+      ctx.lineTo(sx + hw * 0.5, sy - 32.5 - hh * 0.5);
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(244, 210, 122, 0.28)';
+      ctx.lineWidth = 0.85;
+      drawDiamond(ctx, sx, sy - 32.5, TILE_W + 3, TILE_H + 1.5);
+      ctx.stroke();
+      // Interior lattice windows & hanging red lanterns
+      drawWallLatticeAndLantern(ctx, sx, sy, tx, ty, time, options.neighbors);
       break;
     }
 
     case TILES.PILLAR: {
-      ctx.fillStyle = '#807a70';
-      drawDiamond(ctx, sx, sy);
-      ctx.fill();
-      // Soft floor shadow
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
+      const floorKey = inferIndoorFloor(options.neighbors);
+      fillGroundDiamond(ctx, sx, sy, floorKey, floorKey === 'wood_floor' ? '#875e39' : '#807a70');
+      drawIndoorWallAO(ctx, sx, sy, options.neighbors);
+      // Soft directional floor shadow
+      ctx.fillStyle = 'rgba(10, 6, 4, 0.32)';
       ctx.beginPath();
-      ctx.ellipse(sx + 3, sy + 2, 13, 6.5, 0, 0, Math.PI * 2);
+      ctx.ellipse(sx + 4, sy + 2.5, 15, 7.5, 0, 0, Math.PI * 2);
       ctx.fill();
-      // Stone plinth
-      drawPrism(ctx, sx, sy, 4, '#9c958a', '#635e56', '#7a746b', 28, 14);
-      // Vermilion lacquered column
-      drawPrism(ctx, sx, sy - 4, 28, '#e3b55a', '#7c1f17', '#a62c22', 22, 11);
-      // Gold collar band
+      // Carved white-marble lotus plinth
+      drawPrism(ctx, sx, sy, 4.5, '#aba498', '#686259', '#827b71', 28, 14);
+      // Cylindrical vermilion lacquered column with round shading gradient
+      const colGrad = ctx.createLinearGradient(sx - 9, sy, sx + 9, sy);
+      colGrad.addColorStop(0, '#5e1711');
+      colGrad.addColorStop(0.32, '#b83226');
+      colGrad.addColorStop(0.55, '#d64c3a');
+      colGrad.addColorStop(0.85, '#8c2219');
+      colGrad.addColorStop(1, '#581510');
+      ctx.fillStyle = colGrad;
+      ctx.beginPath();
+      ctx.ellipse(sx, sy - 4, 9, 4.5, 0, 0, Math.PI);
+      ctx.lineTo(sx - 9, sy - 32);
+      ctx.ellipse(sx, sy - 32, 9, 4.5, 0, Math.PI, Math.PI * 2);
+      ctx.closePath();
+      ctx.fill();
+      // Carved wooden capital & gilded collar bands
+      drawPrism(ctx, sx, sy - 31, 3.5, '#e3b55a', '#7c3f1c', '#a85a2a', 24, 12);
       ctx.strokeStyle = '#f4d27a';
       ctx.lineWidth = 1.6;
       ctx.beginPath();
-      ctx.moveTo(sx - 11, sy - 25);
-      ctx.lineTo(sx, sy - 20);
-      ctx.lineTo(sx + 11, sy - 25);
+      ctx.ellipse(sx, sy - 25, 9.2, 4.4, 0, 0.15, Math.PI - 0.15);
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(244, 210, 122, 0.65)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.ellipse(sx, sy - 7, 9.2, 4.4, 0, 0.15, Math.PI - 0.15);
       ctx.stroke();
       break;
     }
 
     case TILES.BED: {
-      ctx.fillStyle = '#875e39';
-      drawDiamond(ctx, sx, sy);
+      fillGroundDiamond(ctx, sx, sy, 'wood_floor', '#875e39');
+      drawIndoorWallAO(ctx, sx, sy, options.neighbors);
+      // Soft under-bed shadow
+      ctx.fillStyle = 'rgba(10, 6, 4, 0.34)';
+      drawDiamond(ctx, sx + 2, sy + 2.5, 50, 25);
       ctx.fill();
-      // Carved wood bed frame
-      drawPrism(ctx, sx, sy, 6, '#6e4526', '#4a2d17', '#5c391e', 48, 24);
-      // Crimson silk quilt
-      drawPrism(ctx, sx, sy - 5, 5, '#c4463b', '#7a251f', '#9c322a', 42, 21);
-      // Gold quilt trim
-      ctx.strokeStyle = 'rgba(244, 210, 122, 0.55)';
-      ctx.lineWidth = 1;
-      drawDiamond(ctx, sx, sy - 10, 38, 19);
+      // Carved rosewood bed frame
+      drawPrism(ctx, sx, sy, 6.5, '#6e4526', '#462a14', '#5c381c', 48, 24);
+      // Carved wooden headboard backrest on NW side
+      drawPrism(ctx, sx - 10, sy - 6, 11, '#7a4d2b', '#4a2c16', '#5e391e', 24, 12);
+      // Plush crimson brocade silk quilt
+      drawPrism(ctx, sx + 1, sy - 5.5, 5, '#be3f35', '#76211b', '#9a2f27', 42, 21);
+      // Folded cream-silk quilt lapel & gold cloud trim
+      ctx.strokeStyle = 'rgba(248, 224, 160, 0.65)';
+      ctx.lineWidth = 1.1;
+      drawDiamond(ctx, sx + 1, sy - 10.5, 36, 18);
       ctx.stroke();
-      // Embroidered pillow
-      drawPrism(ctx, sx - 6, sy - 10, 4, '#f5e7cb', '#cbb997', '#e2d2b1', 18, 9);
+      // Embroidered silk bolster pillow
+      drawPrism(ctx, sx - 7, sy - 10.5, 4, '#f6ead0', '#cbb997', '#e4d4b4', 17, 8.5);
       break;
     }
 
     case TILES.ALTAR: {
-      ctx.fillStyle = '#807a70';
-      drawDiamond(ctx, sx, sy);
+      const floorKey = inferIndoorFloor(options.neighbors);
+      fillGroundDiamond(ctx, sx, sy, floorKey, floorKey === 'wood_floor' ? '#875e39' : '#807a70');
+      drawIndoorWallAO(ctx, sx, sy, options.neighbors);
+      // Soft floor shadow
+      ctx.fillStyle = 'rgba(10, 6, 4, 0.34)';
+      drawDiamond(ctx, sx + 2, sy + 2.5, 44, 22);
       ctx.fill();
+      // Carved vermilion offering table
       drawPrism(ctx, sx, sy, 14, '#e3b659', '#75231b', '#9e3127', 42, 21);
-      // Incense censer
-      drawPrism(ctx, sx, sy - 14, 5, '#c99334', '#7a5418', '#9c6d22', 14, 7);
-      // Warm flickering flame + aura
+      // Gold-embroidered front altar cloth runner
+      ctx.strokeStyle = 'rgba(246, 212, 124, 0.65)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(sx - 14, sy - 2);
+      ctx.lineTo(sx, sy + 5);
+      ctx.lineTo(sx + 14, sy - 2);
+      ctx.stroke();
+      // Twin brass candlesticks flanking the censer
       const flicker = Math.sin(time * 0.008 + tx) * 1.1;
-      const glow = ctx.createRadialGradient(sx, sy - 23, 2, sx, sy - 23, 24);
+      for (const cxOff of [-12, 12]) {
+        ctx.fillStyle = '#c99334';
+        ctx.fillRect(sx + cxOff - 1.4, sy - 19, 2.8, 5);
+        ctx.fillStyle = '#d63e30';
+        ctx.fillRect(sx + cxOff - 1, sy - 23, 2, 4);
+        ctx.fillStyle = '#fff0b0';
+        ctx.beginPath();
+        ctx.arc(sx + cxOff, sy - 24.5 + flicker * 0.3, 1.9, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // Bronze tripod incense censer
+      drawPrism(ctx, sx, sy - 14, 5, '#c99334', '#7a5418', '#9c6d22', 14, 7);
+      // Warm flickering flame + generous lantern aura
+      const glow = ctx.createRadialGradient(sx, sy - 23, 2, sx, sy - 23, 30);
       glow.addColorStop(0, 'rgba(255, 232, 145, 0.85)');
       glow.addColorStop(0.5, 'rgba(240, 150, 55, 0.28)');
       glow.addColorStop(1, 'rgba(240, 150, 55, 0)');
       ctx.fillStyle = glow;
       ctx.beginPath();
-      ctx.arc(sx, sy - 23, 24, 0, Math.PI * 2);
+      ctx.arc(sx, sy - 23, 30, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.fillStyle = '#fff1b8';
       ctx.beginPath();
-      ctx.arc(sx, sy - 22 + flicker * 0.4, 3.6 + flicker * 0.3, 0, Math.PI * 2);
+      ctx.arc(sx, sy - 22 + flicker * 0.4, 3.4 + flicker * 0.25, 0, Math.PI * 2);
       ctx.fill();
 
       // Subtle rising incense wisp
-      const smokeY = (time * 0.014) % 14;
-      ctx.strokeStyle = `rgba(240, 234, 220, ${0.42 * (1 - smokeY / 14)})`;
+      const smokeY = (time * 0.014) % 16;
+      ctx.strokeStyle = `rgba(240, 234, 220, ${0.46 * (1 - smokeY / 16)})`;
       ctx.lineWidth = 1.2;
       ctx.beginPath();
       ctx.moveTo(sx, sy - 25);
-      ctx.quadraticCurveTo(sx + Math.sin(time * 0.004) * 4, sy - 30 - smokeY * 0.5, sx, sy - 36 - smokeY);
+      ctx.quadraticCurveTo(sx + Math.sin(time * 0.004) * 4, sy - 31 - smokeY * 0.5, sx, sy - 38 - smokeY);
       ctx.stroke();
       break;
     }
 
     case TILES.PORTAL: {
-      ctx.fillStyle = '#4f606d';
-      drawDiamond(ctx, sx, sy);
-      ctx.fill();
-      const pulse = 0.55 + Math.sin(time * 0.0045) * 0.3;
-      const glow = ctx.createRadialGradient(sx, sy, 3, sx, sy, 26);
-      glow.addColorStop(0, `rgba(244, 210, 122, ${pulse * 0.42})`);
+      fillGroundDiamond(ctx, sx, sy, 'stone_floor', '#5f686e');
+      // Carved dark-timber doorway threshold sill
+      drawPrism(ctx, sx, sy, 2.5, '#7a5230', '#4a2f18', '#5e3d20', TILE_W - 8, TILE_H - 4);
+      const pulse = 0.6 + Math.sin(time * 0.0045) * 0.28;
+      // Warm welcoming daylight/courtyard light spilling inward
+      const glow = ctx.createRadialGradient(sx, sy, 3, sx, sy, 30);
+      glow.addColorStop(0, `rgba(255, 234, 162, ${pulse * 0.52})`);
+      glow.addColorStop(0.55, `rgba(244, 206, 118, ${pulse * 0.22})`);
       glow.addColorStop(1, 'rgba(244, 210, 122, 0)');
       ctx.fillStyle = glow;
       ctx.beginPath();
-      ctx.ellipse(sx, sy, 26, 13, 0, 0, Math.PI * 2);
+      ctx.ellipse(sx, sy, 30, 15, 0, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.strokeStyle = `rgba(244, 210, 122, ${pulse})`;
-      ctx.lineWidth = 2.2;
-      drawDiamond(ctx, sx, sy, TILE_W - 14, TILE_H - 7);
+      ctx.lineWidth = 2;
+      drawDiamond(ctx, sx, sy - 2, TILE_W - 16, TILE_H - 8);
       ctx.stroke();
       ctx.strokeStyle = `rgba(255, 240, 185, ${pulse * 0.8})`;
-      ctx.lineWidth = 1.1;
-      drawDiamond(ctx, sx, sy, TILE_W - 28, TILE_H - 14);
+      ctx.lineWidth = 1;
+      drawDiamond(ctx, sx, sy - 2, TILE_W - 28, TILE_H - 14);
       ctx.stroke();
       break;
     }
