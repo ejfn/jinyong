@@ -23,6 +23,7 @@ import { COMPANIONS, ENEMIES, NPC_PROFILES } from '../data/characters.ts';
 import { SKILLS } from '../data/skills.ts';
 import { ITEMS } from '../data/items.ts';
 import { getActiveUnit, getReachableForActive } from '../systems/battle.ts';
+import { getLang, t } from '../i18n/index.ts';
 
 const SKILLS_RECORD: Record<string, SkillDef> = SKILLS;
 const ITEMS_RECORD: Record<string, ItemDef> = ITEMS;
@@ -283,11 +284,13 @@ export class GameRenderer {
     }
 
     // Traditional lacquer landmark plaques
-    ctx.font = '14px "WuxiaBrush", "WuxiaKaiti", serif';
+    const isEn = getLang() === 'en';
+    ctx.font = isEn ? 'bold 11px "Georgia", serif' : '14px "LXGW WenKai TC", "WuxiaBrush", "WuxiaKaiti", serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     for (const lb of labels) {
-      const display = lb.hasBook ? `✦ ${lb.name}` : lb.name;
+      const displayName = t(lb.name);
+      const display = lb.hasBook ? `✦ ${displayName}` : displayName;
       const tw = ctx.measureText(display).width;
       const pw = tw + 14;
       const ph = 20;
@@ -647,9 +650,9 @@ export class GameRenderer {
     mctx.stroke();
 
     // Tiny compass N indicator
-    mctx.font = 'bold 9px "WuxiaKaiti", serif';
+    mctx.font = 'bold 9px "LXGW WenKai TC", "WuxiaKaiti", "Georgia", serif';
     mctx.fillStyle = 'rgba(244, 210, 122, 0.85)';
     mctx.textAlign = 'right';
-    mctx.fillText('北', cw - 4, 11);
+    mctx.fillText(t('北'), cw - 4, 11);
   }
 }

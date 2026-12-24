@@ -3,6 +3,7 @@ import { getRegionAt } from '../data/overworld.ts';
 import { SCENES } from '../data/scenes.ts';
 import { generatePortraitSvg } from '../render/sprites.ts';
 import { byId } from './dom.ts';
+import { t } from '../i18n/index.ts';
 
 export function showToast(text: string, variant = ''): void {
   const container = byId('toast-container');
@@ -32,19 +33,25 @@ export function updateHud(
 
   if (state.mode === 'overworld') {
     const region = getRegionAt(state.overworldPos.x, state.overworldPos.y);
-    locNameEl.textContent = region;
+    locNameEl.textContent = t(region);
     coordsEl.textContent = `(${state.overworldPos.x}, ${state.overworldPos.y})`;
-    minimapCap.textContent = '江湖舆图';
+    minimapCap.textContent = t('江湖舆图');
   } else {
     const sc = SCENES[state.sceneId];
-    locNameEl.textContent = sc?.name || state.sceneId;
-    coordsEl.textContent = `(${state.scenePos.x}, ${state.scenePos.y}) · 舆图(${state.overworldPos.x},${state.overworldPos.y})`;
-    minimapCap.textContent = '江湖舆图';
+    locNameEl.textContent = sc ? t(sc.name) : state.sceneId;
+    coordsEl.textContent = t('({sx}, {sy}) · 舆图({ox},{oy})', {
+      sx: state.scenePos.x,
+      sy: state.scenePos.y,
+      ox: state.overworldPos.x,
+      oy: state.overworldPos.y,
+    });
+    minimapCap.textContent = t('江湖舆图');
   }
 
-  booksPill.textContent = `天书 ${(state.collectedBooks || []).length}/14`;
-  silverPill.textContent = `银 ${state.silver ?? 0}`;
-  moralityPill.textContent = `道德 ${state.morality ?? 50}`;
+  booksPill.textContent = t('天书 {n}/14', { n: (state.collectedBooks || []).length });
+  silverPill.textContent = t('银 {n}', { n: state.silver ?? 0 });
+  moralityPill.textContent = t('道德 {n}', { n: state.morality ?? 50 });
+  boatPill.textContent = t('舟楫已备');
   boatPill.classList.toggle('hidden', !state.hasBoat);
 
   strip.innerHTML = '';
@@ -57,7 +64,7 @@ export function updateHud(
       <div class="portrait-frame xs">${generatePortraitSvg(m.portrait, m.name)}</div>
       <div class="party-mini-info">
         <div class="name-row">
-          <span>${m.name}</span>
+          <span>${t(m.name)}</span>
           <span>Lv.${m.level}</span>
         </div>
         <div class="bar-track"><div class="bar-fill hp" style="width:${hpPct}%"></div></div>

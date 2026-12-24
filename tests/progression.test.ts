@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { t } from '../src/i18n/index.ts';
 import {
   rollStarterStats,
   createNewGameState,
@@ -138,7 +139,7 @@ test('Huang Rong can be recruited even after full-party attempt, dismissal, or s
 
   // Attempt while party is full: should fail cleanly and NOT set recruited_huang_rong
   const textsWhileFull = runRecruitHuangRong();
-  assert.ok(textsWhileFull.some((t) => t.includes('靖哥哥也在队里')));
+  assert.ok(textsWhileFull.some((line) => line.includes(t('靖哥哥'))));
   assert.equal(gs.party.some((m) => m.id === 'huang_rong'), false);
   assert.equal(gs.flags.recruited_huang_rong, undefined);
 

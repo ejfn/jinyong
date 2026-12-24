@@ -3,6 +3,7 @@ import { OVERWORLD_SIZE, WALKABLE_LAND, WALKABLE_WATER } from '../core/constants
 import { findPath, manhattan } from '../core/iso.ts';
 import { calculateFastTravelFee } from '../config/balance.ts';
 import { OVERWORLD_GRID, getLocationInFootprint } from '../data/overworld.ts';
+import { t } from '../i18n/index.ts';
 
 export type FastTravelInfo = {
   available: boolean;
@@ -32,7 +33,7 @@ export function getFastTravelInfo(state: GameState, loc: LocationDef): FastTrave
       atCurrentLocation: false,
       fee: 0,
       shortfall: 0,
-      reason: '海外孤岛不通驿马',
+      reason: t('海外孤岛不通驿马'),
     };
   }
   if (!loc.fastTravelHub) {
@@ -41,7 +42,7 @@ export function getFastTravelInfo(state: GameState, loc: LocationDef): FastTrave
       atCurrentLocation: false,
       fee: 0,
       shortfall: 0,
-      reason: '秘境山洞不通驿马',
+      reason: t('秘境山洞不通驿马'),
     };
   }
   if (!state.discoveredLocations.includes(loc.id)) {
@@ -50,7 +51,7 @@ export function getFastTravelInfo(state: GameState, loc: LocationDef): FastTrave
       atCurrentLocation: false,
       fee: 0,
       shortfall: 0,
-      reason: '尚未探访，暂未通驿',
+      reason: t('尚未探访，暂未通驿'),
     };
   }
 
@@ -73,7 +74,7 @@ export function getFastTravelInfo(state: GameState, loc: LocationDef): FastTrave
       atCurrentLocation: false,
       fee,
       shortfall,
-      reason: `银两不足（差 ${shortfall} 两）`,
+      reason: t('银两不足（差 {n} 两）', { n: shortfall }),
     };
   }
 
@@ -91,7 +92,7 @@ export function getPathfindInfo(state: GameState, loc: LocationDef): PathfindInf
     return {
       available: false,
       atCurrentLocation: false,
-      reason: '需先领「船契」方可渡海',
+      reason: t('需先领「船契」方可渡海'),
     };
   }
   return {

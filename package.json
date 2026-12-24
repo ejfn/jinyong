@@ -7,13 +7,14 @@
     "dev": "vite --host 127.0.0.1 --port 4173",
     "typecheck": "tsc --noEmit",
     "test": "node --test tests/*.test.ts",
-    "build": "tsc --noEmit && vite build && vite build --mode canvas && node scripts/finalize-canvas.mjs",
+    "build": "tsc --noEmit && vite build",
+    "i18n:hant": "node scripts/gen-zh-hant.mjs",
     "preview": "vite preview --host 127.0.0.1 --port 4173"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
+    "opencc-js": "^1.4.2",
     "typescript": "^7.1.2",
-    "vite": "^8.4.5",
-    "vite-plugin-singlefile": "^2.3.4"
+    "vite": "^8.4.5"
   }
 }

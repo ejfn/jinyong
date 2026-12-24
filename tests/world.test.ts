@@ -13,6 +13,7 @@ import { createNewGameState } from '../src/core/state.ts';
 import { dismissCompanion, recruitCompanion } from '../src/systems/progression.ts';
 import { EventRunner, evaluateChestMorality, getMoralityRoute, getNextBookRumor } from '../src/systems/quest.ts';
 import { LANDMARK_SPRITE_METRICS, resolveLandmarkSpriteKey } from '../src/render/landmarkMeta.ts';
+import { t } from '../src/i18n/index.ts';
 import type { BattleDef, BookTier, CharacterTemplate, ChestOwner, DialogueShowOptions, EventStep, ItemDef, SkillDef } from '../src/types.ts';
 
 const BATTLES_RECORD: Record<string, BattleDef> = BATTLES;
@@ -286,7 +287,7 @@ test('morality routes branch Huashan Summit endgame and book rumors follow tier 
     onStateChange: () => {},
   });
   rumorRunner.run([{ type: 'showRumor', speaker: '店小二', profile: 'innkeeper' }], gs);
-  assert.ok(shownText.includes(second.book.name));
+  assert.ok(shownText.includes(t(second.book.name)));
 
   gs.collectedBooks = BOOKS.map((b) => b.id);
   assert.equal(getNextBookRumor(gs), null);

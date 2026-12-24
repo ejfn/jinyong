@@ -31,6 +31,7 @@ import {
   deserializeState,
 } from '../core/state.ts';
 import { byId } from './dom.ts';
+import { LANGS, getLang, setLang, t, type Lang } from '../i18n/index.ts';
 
 const ITEMS_RECORD: Record<string, ItemDef> = ITEMS;
 const SKILLS_RECORD: Record<string, SkillDef> = SKILLS;
@@ -54,18 +55,18 @@ export function renderCharacterCreateStats(stats: StarterStats): void {
   );
 
   const entries: [string, number, boolean?][] = [
-    ['生命', stats.maxHp],
-    ['内力', stats.maxMp],
-    ['攻击', stats.atk],
-    ['防御', stats.def],
-    ['轻功', stats.spd],
-    ['资质', stats.aptitude, true],
-    ['拳掌', stats.fist],
-    ['御剑', stats.sword],
-    ['耍刀', stats.blade],
-    ['奇门', stats.special],
-    ['医术', stats.medical],
-    ['道德', 50],
+    [t('生命'), stats.maxHp],
+    [t('内力'), stats.maxMp],
+    [t('攻击'), stats.atk],
+    [t('防御'), stats.def],
+    [t('轻功'), stats.spd],
+    [t('资质'), stats.aptitude, true],
+    [t('拳掌'), stats.fist],
+    [t('御剑'), stats.sword],
+    [t('耍刀'), stats.blade],
+    [t('奇门'), stats.special],
+    [t('医术'), stats.medical],
+    [t('道德'), 50],
   ];
 
   grid.innerHTML = entries
@@ -76,11 +77,20 @@ export function renderCharacterCreateStats(stats: StarterStats): void {
     .join('');
 
   if (stats.aptitude < ZUOYOU_HUBO_MAX_APTITUDE) {
-    note.textContent = `当前资质 ${stats.aptitude}（＜45）：天赋憨厚纯真！前往桃花岛找周伯通可习得绝世奇功「左右互搏」，战斗时每次出招自动连击两次！`;
+    note.textContent = t(
+      '当前资质 {n}（＜45）：天赋憨厚纯真！前往桃花岛找周伯通可习得绝世奇功「左右互搏」，战斗时每次出招自动连击两次！',
+      { n: stats.aptitude }
+    );
   } else if (stats.aptitude >= 75) {
-    note.textContent = `当前资质 ${stats.aptitude}（极高）：悟性超群！修炼《独孤九剑》《太玄经》等高深秘籍升级飞快。`;
+    note.textContent = t(
+      '当前资质 {n}（极高）：悟性超群！修炼《独孤九剑》《太玄经》等高深秘籍升级飞快。',
+      { n: stats.aptitude }
+    );
   } else {
-    note.textContent = `当前资质 ${stats.aptitude}（中等）：根骨均衡，适合修习各类名门正宗绝学与野球拳。`;
+    note.textContent = t(
+      '当前资质 {n}（中等）：根骨均衡，适合修习各类名门正宗绝学与野球拳。',
+      { n: stats.aptitude }
+    );
   }
 }
 
@@ -193,7 +203,7 @@ export class MenuUI {
         (m) => `<button type="button" class="list-item-btn ${m.id === member.id ? 'selected' : ''}" data-member="${m.id}">
           <div class="portrait-frame sm">${generatePortraitSvg(m.portrait, m.name)}</div>
           <div>
-            <div style="font-weight:700;color:var(--gold-bright)">${m.name}</div>
+            <div style="font-weight:700;color:var(--gold-bright)">${t(m.name)}</div>
             <div style="font-size:12px;color:var(--muted-text)">Lv.${m.level} · HP ${m.hp}/${m.maxHp}</div>
           </div>
         </button>`
@@ -202,24 +212,26 @@ export class MenuUI {
 
     const auraLine =
       member.passiveAura === 'wuxue_encyclopedia'
-        ? `<div class="aptitude-note">被动光环【武学活字典】：上阵时我方全体攻击 +15%、防御 +15%！</div>`
+        ? `<div class="aptitude-note">${t('被动光环【武学活字典】：上阵时我方全体攻击 +15%、防御 +15%！')}</div>`
         : eff.wuxueAura
-          ? `<div class="aptitude-note">已受王语嫣【武学活字典】光环加持（攻防 +15%）。</div>`
+          ? `<div class="aptitude-note">${t('已受王语嫣【武学活字典】光环加持（攻防 +15%）。')}</div>`
           : '';
 
-    const weaponName = member.equippedWeapon ? ITEMS_RECORD[member.equippedWeapon]?.name : '无';
-    const armorName = member.equippedArmor ? ITEMS_RECORD[member.equippedArmor]?.name : '无';
-    const manualName = member.equippedManual ? ITEMS_RECORD[member.equippedManual]?.name : '未修炼';
+    const weaponName = member.equippedWeapon && ITEMS_RECORD[member.equippedWeapon] ? t(ITEMS_RECORD[member.equippedWeapon].name) : t('无');
+    const armorName = member.equippedArmor && ITEMS_RECORD[member.equippedArmor] ? t(ITEMS_RECORD[member.equippedArmor].name) : t('无');
+    const manualName = member.equippedManual && ITEMS_RECORD[member.equippedManual] ? t(ITEMS_RECORD[member.equippedManual].name) : t('未修炼');
     const expLabel =
-      member.level >= MAX_LEVEL ? '已满级' : `经验 ${member.exp}/${expForNextLevel(member.level)}`;
+      member.level >= MAX_LEVEL
+        ? t('已满级')
+        : t('经验 {exp}/{next}', { exp: member.exp, next: expForNextLevel(member.level) });
     const route = getMoralityRoute(state.morality);
-    const routeLabel = route === 'righteous' ? '正道' : route === 'evil' ? '邪道' : '中立';
+    const routeLabel = route === 'righteous' ? t('正道') : route === 'evil' ? t('邪道') : t('中立');
 
     this.body.innerHTML = `
       <div class="party-meta-bar">
-        <span>道德：<strong>${state.morality}</strong>（${routeLabel}）</span>
-        <span>银两：<strong>${state.silver}</strong> 两</span>
-        <span>天书：<strong>${(state.collectedBooks || []).length} / 14</strong></span>
+        <span>${t('道德：<strong>{n}</strong>（{route}）', { n: state.morality, route: routeLabel })}</span>
+        <span>${t('银两：<strong>{n}</strong> 两', { n: state.silver })}</span>
+        <span>${t('天书：<strong>{n} / 14</strong>', { n: (state.collectedBooks || []).length })}</span>
       </div>
       <div class="menu-split">
         <div class="list-col">${listHtml}</div>
@@ -228,29 +240,29 @@ export class MenuUI {
             <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:12px">
               <div class="portrait-frame md">${generatePortraitSvg(member.portrait, member.name)}</div>
               <div style="flex:1;min-width:160px">
-                <div style="font-size:20px;font-weight:700;color:var(--gold-bright)">${member.name} <span class="item-tag">${member.title || '侠客'}</span></div>
+                <div style="font-size:20px;font-weight:700;color:var(--gold-bright)">${t(member.name)} <span class="item-tag">${t(member.title || '侠客')}</span></div>
                 <div style="font-size:13px;color:var(--muted-text);margin-top:4px">
-                  等级 Lv.${member.level}（${expLabel}） · 内力属性：${ALIGNMENTS[member.alignment]?.label || '调和'}
+                  ${t('等级 Lv.{lv}（{exp}） · 内力属性：{align}', { lv: member.level, exp: expLabel, align: t(ALIGNMENTS[member.alignment]?.label || '调和') })}
                 </div>
                 <div style="font-size:12px;color:var(--paper-soft);margin-top:4px">
-                  兵器：${weaponName} ｜ 护甲：${armorName} ｜ 修炼中：${manualName}
+                  ${t('兵器：{w} ｜ 护甲：{a} ｜ 修炼中：{m}', { w: weaponName, a: armorName, m: manualName })}
                 </div>
               </div>
-              ${!member.isHero ? `<button type="button" class="wuxia-btn sm danger" id="btn-dismiss-member">请离队伍</button>` : ''}
+              ${!member.isHero ? `<button type="button" class="wuxia-btn sm danger" id="btn-dismiss-member">${t('请离队伍')}</button>` : ''}
             </div>
             <div class="stat-grid">
-              <div class="stat-chip"><span class="k">气血</span><span class="v">${member.hp}/${member.maxHp}</span></div>
-              <div class="stat-chip"><span class="k">内力</span><span class="v">${member.mp}/${member.maxMp}</span></div>
-              <div class="stat-chip"><span class="k">体力</span><span class="v">${member.stamina}/${member.maxStamina}</span></div>
-              <div class="stat-chip highlight"><span class="k">攻击</span><span class="v">${eff.atk}</span></div>
-              <div class="stat-chip highlight"><span class="k">防御</span><span class="v">${eff.def}</span></div>
-              <div class="stat-chip highlight"><span class="k">轻功</span><span class="v">${eff.spd}</span></div>
-              <div class="stat-chip"><span class="k">资质</span><span class="v">${member.aptitude}</span></div>
-              <div class="stat-chip"><span class="k">拳掌</span><span class="v">${member.fist}</span></div>
-              <div class="stat-chip"><span class="k">御剑</span><span class="v">${member.sword}</span></div>
-              <div class="stat-chip"><span class="k">耍刀</span><span class="v">${member.blade}</span></div>
-              <div class="stat-chip"><span class="k">奇门</span><span class="v">${member.special}</span></div>
-              <div class="stat-chip"><span class="k">医术 / 用毒</span><span class="v">${member.medical}/${member.poison}</span></div>
+              <div class="stat-chip"><span class="k">${t('气血')}</span><span class="v">${member.hp}/${member.maxHp}</span></div>
+              <div class="stat-chip"><span class="k">${t('内力')}</span><span class="v">${member.mp}/${member.maxMp}</span></div>
+              <div class="stat-chip"><span class="k">${t('体力')}</span><span class="v">${member.stamina}/${member.maxStamina}</span></div>
+              <div class="stat-chip highlight"><span class="k">${t('攻击')}</span><span class="v">${eff.atk}</span></div>
+              <div class="stat-chip highlight"><span class="k">${t('防御')}</span><span class="v">${eff.def}</span></div>
+              <div class="stat-chip highlight"><span class="k">${t('轻功')}</span><span class="v">${eff.spd}</span></div>
+              <div class="stat-chip"><span class="k">${t('资质')}</span><span class="v">${member.aptitude}</span></div>
+              <div class="stat-chip"><span class="k">${t('拳掌')}</span><span class="v">${member.fist}</span></div>
+              <div class="stat-chip"><span class="k">${t('御剑')}</span><span class="v">${member.sword}</span></div>
+              <div class="stat-chip"><span class="k">${t('耍刀')}</span><span class="v">${member.blade}</span></div>
+              <div class="stat-chip"><span class="k">${t('奇门')}</span><span class="v">${member.special}</span></div>
+              <div class="stat-chip"><span class="k">${t('医术 / 用毒')}</span><span class="v">${member.medical}/${member.poison}</span></div>
             </div>
             ${auraLine}
           </div>
@@ -270,7 +282,7 @@ export class MenuUI {
       dismissBtn.addEventListener('click', () => {
         const res = dismissCompanion(state, member.id);
         if (res.ok) {
-          this.cb.showToast(`${member.name}已暂离队伍。`);
+          this.cb.showToast(t('{name}已暂离队伍。', { name: t(member.name) }));
           this.selectedMemberId = state.party[0].id;
           this.renderPartyTab(state);
         }
@@ -281,16 +293,16 @@ export class MenuUI {
   renderInventoryTab(state: GameState): void {
     const member = this.getSelectedMember(state);
     const typeLabels: Record<ItemDef['type'], string> = {
-      consumable: '丹药',
-      throwing: '暗器',
-      weapon: '兵器',
-      armor: '防具',
-      manual: '秘籍',
-      key: '信物',
-      book: '天书',
+      consumable: t('丹药'),
+      throwing: t('暗器'),
+      weapon: t('兵器'),
+      armor: t('防具'),
+      manual: t('秘籍'),
+      key: t('信物'),
+      book: t('天书'),
     };
     const memberSelect = state.party
-      .map((m) => `<option value="${m.id}" ${m.id === member.id ? 'selected' : ''}>${m.name} (HP ${m.hp}/${m.maxHp})</option>`)
+      .map((m) => `<option value="${m.id}" ${m.id === member.id ? 'selected' : ''}>${t(m.name)} (HP ${m.hp}/${m.maxHp})</option>`)
       .join('');
 
     // Exclude manuals (managed in 武功修炼) and Heavenly Books (managed in 天书图鉴)
@@ -299,12 +311,12 @@ export class MenuUI {
       return def && def.type !== 'manual' && def.type !== 'book';
     });
 
-    const filterTabs: { id: InventoryFilter; label: string; match: (t: ItemDef['type']) => boolean }[] = [
-      { id: 'all', label: '全部', match: () => true },
-      { id: 'consumable', label: '丹药', match: (t) => t === 'consumable' },
-      { id: 'gear', label: '装备', match: (t) => t === 'weapon' || t === 'armor' },
-      { id: 'throwing', label: '暗器', match: (t) => t === 'throwing' },
-      { id: 'key', label: '信物', match: (t) => t === 'key' },
+    const filterTabs: { id: InventoryFilter; label: string; match: (tp: ItemDef['type']) => boolean }[] = [
+      { id: 'all', label: t('全部'), match: () => true },
+      { id: 'consumable', label: t('丹药'), match: (tp) => tp === 'consumable' },
+      { id: 'gear', label: t('装备'), match: (tp) => tp === 'weapon' || tp === 'armor' },
+      { id: 'throwing', label: t('暗器'), match: (tp) => tp === 'throwing' },
+      { id: 'key', label: t('信物'), match: (tp) => tp === 'key' },
     ];
 
     const activeFilter = filterTabs.find((f) => f.id === this.inventoryFilter) || filterTabs[0];
@@ -330,29 +342,29 @@ export class MenuUI {
         if (!def) return '';
         let actionBtn = '';
         if (def.type === 'consumable') {
-          actionBtn = `<button type="button" class="wuxia-btn sm primary" data-use="${def.id}">服用</button>`;
+          actionBtn = `<button type="button" class="wuxia-btn sm primary" data-use="${def.id}">${t('服用')}</button>`;
         } else if (def.type === 'weapon' || def.type === 'armor') {
-          actionBtn = `<button type="button" class="wuxia-btn sm" data-equip="${def.id}">装备</button>`;
+          actionBtn = `<button type="button" class="wuxia-btn sm" data-equip="${def.id}">${t('装备')}</button>`;
         }
         return `<div class="item-card">
           <div class="item-card-top">
-            <span class="item-name">${def.name}</span>
-            <span class="item-tag">${typeLabels[def.type] || '杂物'} ×${entry.qty}</span>
+            <span class="item-name">${t(def.name)}</span>
+            <span class="item-tag">${typeLabels[def.type] || t('杂物')} ×${entry.qty}</span>
           </div>
-          <div class="item-desc">${def.description}</div>
+          <div class="item-desc">${t(def.description)}</div>
           ${actionBtn ? `<div style="margin-top:4px">${actionBtn}</div>` : ''}
         </div>`;
       })
       .join('');
 
-    const emptyText = backpackEntries.length === 0 ? '行囊空空如也。' : '此分类暂无物品。';
+    const emptyText = backpackEntries.length === 0 ? t('行囊空空如也。') : t('此分类暂无物品。');
 
     this.body.innerHTML = `
       <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px">
-        <div style="font-size:14px;color:var(--gold-bright)">当前对象：
+        <div style="font-size:14px;color:var(--gold-bright)">${t('当前对象：')}
           <select id="inv-member-select" class="wuxia-input" style="width:auto;display:inline-block;padding:4px 10px;font-size:14px">${memberSelect}</select>
         </div>
-        <div style="font-size:13px;color:var(--muted-text)">银两：${state.silver} 两</div>
+        <div style="font-size:13px;color:var(--muted-text)">${t('银两：{n} 两', { n: state.silver })}</div>
       </div>
       <div class="inv-filter-bar">${filterBarHtml}</div>
       <div class="item-grid">${cards || `<div class="hint-text">${emptyText}</div>`}</div>
@@ -399,8 +411,8 @@ export class MenuUI {
         (m) => `<button type="button" class="list-item-btn ${m.id === member.id ? 'selected' : ''}" data-member="${m.id}">
           <div class="portrait-frame sm">${generatePortraitSvg(m.portrait, m.name)}</div>
           <div>
-            <div style="font-weight:700;color:var(--gold-bright)">${m.name}</div>
-            <div style="font-size:12px;color:var(--muted-text)">资质 ${m.aptitude}</div>
+            <div style="font-weight:700;color:var(--gold-bright)">${t(m.name)}</div>
+            <div style="font-size:12px;color:var(--muted-text)">${t('资质 {n}', { n: m.aptitude })}</div>
           </div>
         </button>`
       )
@@ -412,17 +424,17 @@ export class MenuUI {
         if (!sk) return '';
         const pwr =
           sk.category === 'medical'
-            ? `治疗 ${getSkillHealAtLevel(sk, entry.level)}`
+            ? t('治疗 {n}', { n: getSkillHealAtLevel(sk, entry.level) })
             : sk.passive
-              ? '被动双连击'
-              : `威力 ${getSkillPowerAtLevel(sk, entry.level)}`;
+              ? t('被动双连击')
+              : t('威力 {n}', { n: getSkillPowerAtLevel(sk, entry.level) });
         return `<div class="item-card">
           <div class="item-card-top">
-            <span class="item-name">${sk.name}</span>
-            <span class="item-tag">Lv.${entry.level}/10 · ${SKILL_CATEGORIES[sk.category]?.label || ''}</span>
+            <span class="item-name">${t(sk.name)}</span>
+            <span class="item-tag">Lv.${entry.level}/10 · ${t(SKILL_CATEGORIES[sk.category]?.label || '')}</span>
           </div>
-          <div class="item-desc">${pwr} ｜ 内力 ${sk.mpCost} ｜ ${ALIGNMENTS[sk.alignment]?.label || '调和'}</div>
-          <div class="item-desc">${sk.description}</div>
+          <div class="item-desc">${t('{pwr} ｜ 内力 {mp} ｜ {align}', { pwr, mp: sk.mpCost, align: t(ALIGNMENTS[sk.alignment]?.label || '调和') })}</div>
+          <div class="item-desc">${t(sk.description)}</div>
         </div>`;
       })
       .join('');
@@ -435,12 +447,12 @@ export class MenuUI {
         const isCurrent = member.equippedManual === m.id;
         return `<div class="item-card">
           <div class="item-card-top">
-            <span class="item-name">${m.name}</span>
-            <span class="item-tag">${isCurrent ? '修炼中' : '可装备'}</span>
+            <span class="item-name">${t(m.name)}</span>
+            <span class="item-tag">${isCurrent ? t('修炼中') : t('可装备')}</span>
           </div>
-          <div class="item-desc">${m.description}</div>
+          <div class="item-desc">${t(m.description)}</div>
           <button type="button" class="wuxia-btn sm ${isCurrent ? 'ghost' : 'primary'}" data-train="${m.id}">
-            ${isCurrent ? '正在修炼' : '设为修炼秘籍'}
+            ${isCurrent ? t('正在修炼') : t('设为修炼秘籍')}
           </button>
         </div>`;
       })
@@ -451,12 +463,12 @@ export class MenuUI {
         <div class="list-col">${listHtml}</div>
         <div>
           <div class="panel-card">
-            <div class="panel-title">${member.name} · 已掌握武学</div>
+            <div class="panel-title">${t('{name} · 已掌握武学', { name: t(member.name) })}</div>
             <div class="item-grid">${learnedHtml}</div>
           </div>
           <div class="panel-card">
-            <div class="panel-title">行囊武学秘籍（战斗胜利自动涨经验升级）</div>
-            <div class="item-grid">${manualsHtml || '<div class="hint-text">暂无秘籍，可在宝箱、门派或任务中获取。</div>'}</div>
+            <div class="panel-title">${t('行囊武学秘籍（战斗胜利自动涨经验升级）')}</div>
+            <div class="item-grid">${manualsHtml || `<div class="hint-text">${t('暂无秘籍，可在宝箱、门派或任务中获取。')}</div>`}</div>
           </div>
         </div>
       </div>
@@ -482,17 +494,17 @@ export class MenuUI {
     const entries = getBookJournalEntries(state);
     const count = entries.filter((e) => e.collected).length;
     const route = getMoralityRoute(state.morality);
-    const routeLabel = route === 'righteous' ? '正道' : route === 'evil' ? '邪道' : '中立';
+    const routeLabel = route === 'righteous' ? t('正道') : route === 'evil' ? t('邪道') : t('中立');
     const nextRumor = getNextBookRumor(state);
 
     const rumorBannerHtml = nextRumor
       ? `<div class="book-rumor-banner">
           <div class="book-rumor-head">
-            <span>江湖最新传闻</span>
-            <span class="book-tier-pill ${nextRumor.book.tier}">${nextRumor.tierLabel} · ${nextRumor.book.name}</span>
+            <span>${t('江湖最新传闻')}</span>
+            <span class="book-tier-pill ${nextRumor.book.tier}">${t(nextRumor.tierLabel)} · ${t(nextRumor.book.name)}</span>
           </div>
-          <div class="item-desc" style="color:var(--paper-soft)">${nextRumor.text}</div>
-          <div class="book-source-tag">消息来源：${nextRumor.book.rumorSource}</div>
+          <div class="item-desc" style="color:var(--paper-soft)">${t(nextRumor.text)}</div>
+          <div class="book-source-tag">${t('消息来源：{source}', { source: t(nextRumor.book.rumorSource) })}</div>
         </div>`
       : '';
 
@@ -501,22 +513,22 @@ export class MenuUI {
         (b) => `<div class="book-card ${b.collected ? 'collected' : ''}">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:5px">
             <div>
-              <span class="book-char">${b.char}</span>
-              <strong style="color:${b.collected ? 'var(--gold-bright)' : 'var(--muted-text)'}">${b.name}</strong>
+              <span class="book-char">${t(b.char)}</span>
+              <strong style="color:${b.collected ? 'var(--gold-bright)' : 'var(--muted-text)'}">${t(b.name)}</strong>
             </div>
-            <span class="book-tier-pill ${b.tier}">${BOOK_TIER_LABELS[b.tier]}</span>
+            <span class="book-tier-pill ${b.tier}">${t(BOOK_TIER_LABELS[b.tier])}</span>
           </div>
-          <div class="item-desc">${b.collected ? '✓ 已入手，铭刻于圣堂之卷' : b.rumor}</div>
-          ${b.collected ? '' : `<div class="book-source-tag">传闻：${b.rumorSource}</div>`}
+          <div class="item-desc">${b.collected ? t('✓ 已入手，铭刻于圣堂之卷') : t(b.rumor)}</div>
+          ${b.collected ? '' : `<div class="book-source-tag">${t('传闻：{source}', { source: t(b.rumorSource) })}</div>`}
         </div>`
       )
       .join('');
 
     this.body.innerHTML = `
-      <div class="book-poem-banner">飞雪连天射白鹿 · 笑书神侠倚碧鸳（${count} / 14） · 当前路线：${routeLabel}（道德 ${state.morality}）</div>
+      <div class="book-poem-banner">${t('飞雪连天射白鹿 · 笑书神侠倚碧鸳（{count} / 14） · 当前路线：{route}（道德 {moral}）', { count, route: routeLabel, moral: state.morality })}</div>
       ${rumorBannerHtml}
       <div class="book-grid">${cards}</div>
-      ${count >= 14 ? '<div class="aptitude-note" style="margin-top:14px;text-align:center">十四部天书已全部集齐！请前往【华山圣堂】开启华山论剑归乡终章！</div>' : ''}
+      ${count >= 14 ? `<div class="aptitude-note" style="margin-top:14px;text-align:center">${t('十四部天书已全部集齐！请前往【华山圣堂】开启华山论剑归乡终章！')}</div>` : ''}
     `;
   }
 
@@ -539,65 +551,67 @@ export class MenuUI {
     const selFt = getFastTravelInfo(state, selectedLoc);
     const selInsideHere = state.mode === 'scene' && state.sceneId === selectedLoc.sceneId;
     const selPfLabel = !selPf.available
-      ? '需船契渡海'
+      ? t('需船契渡海')
       : selInsideHere
-        ? '已在本地'
+        ? t('已在本地')
         : selPf.atCurrentLocation
-          ? '进入此地'
-          : '寻路前往';
+          ? t('进入此地')
+          : t('寻路前往');
     const selFtLabel = selFt.atCurrentLocation
-      ? '驿马速达（免费）'
+      ? t('驿马速达（免费）')
       : selFt.available
-        ? `驿马速达（${selFt.fee}两）`
+        ? t('驿马速达（{fee}两）', { fee: selFt.fee })
         : selFt.shortfall > 0
-          ? `驿马（缺${selFt.shortfall}两）`
+          ? t('驿马（缺{n}两）', { n: selFt.shortfall })
           : selectedLoc.requiresBoat || !selectedLoc.fastTravelHub
-            ? '未通驿马'
-            : '尚未探访';
+            ? t('未通驿马')
+            : t('尚未探访');
     const selDesc = !selPf.available
-      ? '此地位于东海海外，需先前往「南贤居」领取船契方可渡海。'
+      ? t('此地位于东海海外，需先前往「南贤居」领取船契方可渡海。')
       : selInsideHere
-        ? '当前正位于此地。'
+        ? t('当前正位于此地。')
         : selFt.available
-          ? `可免费寻路前往，或花费 ${selFt.fee} 两驿马速达。`
-          : `${selFt.reason ? `${selFt.reason}，` : ''}可免费寻路前往。`;
+          ? t('可免费寻路前往，或花费 {fee} 两驿马速达。', { fee: selFt.fee })
+          : selFt.reason
+            ? t('{reason}，可免费寻路前往。', { reason: selFt.reason })
+            : t('可免费寻路前往。');
     const selBookMark = selectedLoc.bookId
       ? collected.has(selectedLoc.bookId)
-        ? ' · 天书已得 ✓'
-        : ' · 藏有天书 ✦'
+        ? t(' · 天书已得 ✓')
+        : t(' · 藏有天书 ✦')
       : '';
 
     const regionTabsHtml = regions
       .map(
         (r) =>
-          `<button type="button" class="map-filter-pill ${this.mapRegionFilter === r ? 'active' : ''}" data-region="${r}">${r}</button>`
+          `<button type="button" class="map-filter-pill ${this.mapRegionFilter === r ? 'active' : ''}" data-region="${r}">${t(r)}</button>`
       )
       .join('');
 
     const cards = filtered
       .map((loc) => {
         const discovered = state.discoveredLocations.includes(loc.id);
-        const bookMark = loc.bookId ? (collected.has(loc.bookId) ? ' · 天书✓' : ' · ✦有天书') : '';
+        const bookMark = loc.bookId ? (collected.has(loc.bookId) ? t(' · 天书✓') : t(' · ✦有天书')) : '';
         const pf = getPathfindInfo(state, loc);
         const ft = getFastTravelInfo(state, loc);
         const insideHere = state.mode === 'scene' && state.sceneId === loc.sceneId;
-        const pfText = !pf.available ? '需船契' : insideHere ? '已在本地' : pf.atCurrentLocation ? '进入' : '寻路前往';
+        const pfText = !pf.available ? t('需船契') : insideHere ? t('已在本地') : pf.atCurrentLocation ? t('进入') : t('寻路前往');
         const ftText = ft.atCurrentLocation
-          ? '驿马(免)'
+          ? t('驿马(免)')
           : ft.available
-            ? `驿马 ${ft.fee}两`
+            ? t('驿马 {fee}两', { fee: ft.fee })
             : ft.shortfall > 0
-              ? `差${ft.shortfall}两`
+              ? t('差{n}两', { n: ft.shortfall })
               : loc.requiresBoat || !loc.fastTravelHub
-                ? '无驿站'
-                : '未探访';
+                ? t('无驿站')
+                : t('未探访');
         const isSel = loc.id === selectedLoc.id;
         return `<div class="map-loc-card ${discovered ? 'discovered' : ''} ${isSel ? 'selected' : ''}" data-select-loc="${loc.id}">
         <div class="item-card-top">
-          <strong style="color:var(--gold-bright);font-size:14px">${loc.name}</strong>
-          <span class="item-tag">${loc.region}</span>
+          <strong style="color:var(--gold-bright);font-size:14px">${t(loc.name)}</strong>
+          <span class="item-tag">${t(loc.region)}</span>
         </div>
-        <div class="item-desc">坐标 (${loc.x}, ${loc.y})${bookMark}</div>
+        <div class="item-desc">${t('坐标 ({x}, {y})', { x: loc.x, y: loc.y })}${bookMark}</div>
         <div class="map-loc-actions">
           <button type="button" class="wuxia-btn sm ${pf.available && !insideHere ? '' : 'ghost'}" data-pathfind="${loc.id}" ${!pf.available || insideHere ? 'disabled' : ''}>
             ${pfText}
@@ -615,21 +629,25 @@ export class MenuUI {
         <div class="world-map-canvas-wrap">
           <canvas id="world-map-canvas" width="440" height="440"></canvas>
           <div class="world-map-legend">
-            <span><i class="legend-dot player"></i>当前位置</span>
-            <span><i class="legend-dot book"></i>未得天书</span>
-            <span><i class="legend-dot discovered"></i>已探访</span>
-            <span><i class="legend-dot unknown"></i>未探访</span>
+            <span><i class="legend-dot player"></i>${t('当前位置')}</span>
+            <span><i class="legend-dot book"></i>${t('未得天书')}</span>
+            <span><i class="legend-dot discovered"></i>${t('已探访')}</span>
+            <span><i class="legend-dot unknown"></i>${t('未探访')}</span>
           </div>
         </div>
         <div class="world-map-sidebar">
           <div class="panel-card" style="margin-bottom:10px">
-            <div class="panel-title">江湖舆图 · 选中地标</div>
-            <div style="font-size:18px;font-weight:700;color:var(--gold-bright);margin-bottom:4px">${selectedLoc.name}</div>
+            <div class="panel-title">${t('江湖舆图 · 选中地标')}</div>
+            <div style="font-size:18px;font-weight:700;color:var(--gold-bright);margin-bottom:4px">${t(selectedLoc.name)}</div>
             <div class="item-desc" style="margin-bottom:6px">
-              区域：${selectedLoc.region} ｜ 坐标 (${selectedLoc.x}, ${selectedLoc.y})${selBookMark}
+              ${t('区域：{region} ｜ 坐标 ({x}, {y})', { region: t(selectedLoc.region), x: selectedLoc.x, y: selectedLoc.y })}${selBookMark}
             </div>
             <div class="item-desc" style="margin-bottom:6px">
-              状态：${selDiscovered ? '已探访' : '未探访'} ｜ ${selectedLoc.requiresBoat ? '东海海岛' : selectedLoc.fastTravelHub ? '驿马据点' : '秘境险地'} ｜ 持有银两：${state.silver} 两
+              ${t('状态：{status} ｜ {kind} ｜ 持有银两：{silver} 两', {
+                status: selDiscovered ? t('已探访') : t('未探访'),
+                kind: selectedLoc.requiresBoat ? t('东海海岛') : selectedLoc.fastTravelHub ? t('驿马据点') : t('秘境险地'),
+                silver: state.silver,
+              })}
             </div>
             <div class="item-desc" style="margin-bottom:12px">${selDesc}</div>
             <div class="map-action-row">
@@ -756,7 +774,8 @@ export class MenuUI {
     ctx.fillRect(0, 0, cw, cw);
 
     // Region calligraphy watermarks
-    ctx.font = '16px "WuxiaBrush", "WuxiaKaiti", serif';
+    const isEn = getLang() === 'en';
+    ctx.font = isEn ? 'bold 12px "Georgia", serif' : '16px "LXGW WenKai TC", "WuxiaBrush", "WuxiaKaiti", serif';
     ctx.textAlign = 'center';
     ctx.fillStyle = 'rgba(255, 244, 214, 0.34)';
     const regionLabels: [string, number, number][] = [
@@ -767,7 +786,7 @@ export class MenuUI {
       ['东海诸岛', 70, 50],
     ];
     for (const [label, rx, ry] of regionLabels) {
-      ctx.fillText(label, rx * scale, ry * scale);
+      ctx.fillText(t(label), rx * scale, ry * scale);
     }
 
     // Location pins
@@ -804,13 +823,16 @@ export class MenuUI {
       ctx.stroke();
 
       if (isSel || hasBook) {
-        ctx.font = `${isSel ? 'bold 11px' : '10px'} "WuxiaKaiti", serif`;
+        ctx.font = isEn
+          ? `${isSel ? 'bold 10px' : '9px'} "Georgia", serif`
+          : `${isSel ? 'bold 11px' : '10px'} "LXGW WenKai TC", "WuxiaKaiti", serif`;
         ctx.textAlign = 'center';
         ctx.lineWidth = 3;
         ctx.strokeStyle = 'rgba(14, 9, 6, 0.9)';
-        ctx.strokeText(loc.name, lx, ly - 8);
+        const locLabel = t(loc.name);
+        ctx.strokeText(locLabel, lx, ly - 8);
         ctx.fillStyle = isSel ? '#fff3cc' : '#ffe599';
-        ctx.fillText(loc.name, lx, ly - 8);
+        ctx.fillText(locLabel, lx, ly - 8);
       }
     }
 
@@ -833,41 +855,67 @@ export class MenuUI {
 
   renderSaveTab(state: GameState): void {
     const slots = getSaveSlotSummaries();
+    const curLang = getLang();
+    const langButtons = LANGS.map(
+      (l) =>
+        `<button type="button" class="lang-btn ${l.id === curLang ? 'active' : ''}" data-set-lang="${l.id}">${l.label}</button>`
+    ).join('');
+
     const html = slots
       .map((s) => {
+        const slotLabel = s.slot === 0 ? t('自动存档') : t('存档位 {n}', { n: s.slot });
         const info = s.empty
-          ? '<span class="item-desc">空存档位</span>'
-          : `<span class="item-desc">${s.playerName} · Lv.${s.level} · 天书 ${s.books}/14 · 银两 ${s.silver} · ${new Date(s.updatedAt).toLocaleString()}</span>`;
+          ? `<span class="item-desc">${t('空存档位')}</span>`
+          : `<span class="item-desc">${t('{name} · Lv.{lv} · 天书 {books}/14 · 银两 {silver} · {time}', {
+              name: t(s.playerName),
+              lv: s.level,
+              books: s.books,
+              silver: s.silver,
+              time: new Date(s.updatedAt).toLocaleString(),
+            })}</span>`;
         return `<div class="save-slot-card">
           <div>
-            <div style="font-weight:700;color:var(--gold-bright)">${s.label}</div>
+            <div style="font-weight:700;color:var(--gold-bright)">${slotLabel}</div>
             ${info}
           </div>
           <div style="display:flex;gap:6px">
-            <button type="button" class="wuxia-btn sm primary" data-save="${s.slot}">保存</button>
-            <button type="button" class="wuxia-btn sm" data-load="${s.slot}" ${s.empty ? 'disabled' : ''}>读取</button>
+            <button type="button" class="wuxia-btn sm primary" data-save="${s.slot}">${t('保存')}</button>
+            <button type="button" class="wuxia-btn sm" data-load="${s.slot}" ${s.empty ? 'disabled' : ''}>${t('读取')}</button>
           </div>
         </div>`;
       })
       .join('');
 
     this.body.innerHTML = `
+      <div class="panel-card" style="margin-bottom:10px">
+        <div class="lang-settings-row">
+          <div class="panel-title" style="margin-bottom:0">${t('语言设置')}</div>
+          <div class="lang-switcher inline" role="group" aria-label="Language">${langButtons}</div>
+        </div>
+      </div>
       ${html}
       <div class="panel-card">
-        <div class="panel-title">导出 / 导入 JSON 存档</div>
+        <div class="panel-title">${t('导出 / 导入 JSON 存档')}</div>
         <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px">
-          <button type="button" class="wuxia-btn sm" id="btn-export-json">复制存档代码</button>
-          <button type="button" class="wuxia-btn sm" id="btn-import-json">从下方代码导入</button>
+          <button type="button" class="wuxia-btn sm" id="btn-export-json">${t('复制存档代码')}</button>
+          <button type="button" class="wuxia-btn sm" id="btn-import-json">${t('从下方代码导入')}</button>
         </div>
-        <textarea id="save-json-area" class="wuxia-input" style="height:80px;text-align:left;font-size:12px;font-family:monospace" placeholder="粘贴或复制存档 JSON"></textarea>
+        <textarea id="save-json-area" class="wuxia-input" style="height:80px;text-align:left;font-size:12px;font-family:monospace" placeholder="${t('粘贴或复制存档 JSON')}"></textarea>
       </div>
     `;
+
+    this.body.querySelectorAll<HTMLButtonElement>('[data-set-lang]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const next = btn.dataset.setLang as Lang | undefined;
+        if (next) setLang(next);
+      });
+    });
 
     this.body.querySelectorAll<HTMLButtonElement>('[data-save]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const slot = Number(btn.dataset.save);
         saveGameToSlot(slot, state);
-        this.cb.showToast(`已保存至存档位 ${slot === 0 ? '自动存档' : slot}。`);
+        this.cb.showToast(t('已保存至存档位 {slot}。', { slot: slot === 0 ? t('自动存档') : slot }));
         this.renderSaveTab(state);
       });
     });
@@ -879,7 +927,7 @@ export class MenuUI {
         if (loaded) {
           this.cb.setState(loaded);
           this.close();
-          this.cb.showToast(`已读取存档：${loaded.playerName}`);
+          this.cb.showToast(t('已读取存档：{name}', { name: t(loaded.playerName) }));
         }
       });
     });
@@ -892,9 +940,9 @@ export class MenuUI {
       area.select();
       try {
         navigator.clipboard?.writeText(json);
-        this.cb.showToast('存档代码已复制到剪贴板！');
+        this.cb.showToast(t('存档代码已复制到剪贴板！'));
       } catch {
-        this.cb.showToast('存档代码已生成，请手动复制。');
+        this.cb.showToast(t('存档代码已生成，请手动复制。'));
       }
     });
 
@@ -906,10 +954,10 @@ export class MenuUI {
         const loaded = deserializeState(raw);
         this.cb.setState(loaded);
         this.close();
-        this.cb.showToast(`已导入存档：${loaded.playerName}`);
+        this.cb.showToast(t('已导入存档：{name}', { name: t(loaded.playerName) }));
       } catch (err) {
-        const msg = err instanceof Error ? err.message : String(err);
-        this.cb.showToast(`导入失败：${msg}`);
+        const msg = err instanceof Error ? t(err.message) : String(err);
+        this.cb.showToast(t('导入失败：{msg}', { msg }));
       }
     });
   }
