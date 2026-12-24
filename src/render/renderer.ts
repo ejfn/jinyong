@@ -34,19 +34,19 @@ const ENEMIES_RECORD: Record<string, { sprite?: SpriteSpec }> = ENEMIES;
 const NPC_PROFILES_RECORD: Record<string, { sprite: SpriteSpec }> = NPC_PROFILES;
 
 export const MINIMAP_COLORS: Record<number, string> = {
-  [TILES.GRASS]: '#5c8244',
-  [TILES.FLOWER]: '#7ca25c',
-  [TILES.ROAD]: '#b89a6e',
-  [TILES.FOREST]: '#34582a',
-  [TILES.BAMBOO]: '#3e6e3e',
-  [TILES.MOUNTAIN]: '#6e665a',
-  [TILES.SNOW]: '#d6e3ec',
-  [TILES.DESERT]: '#cba464',
-  [TILES.WATER]: '#2c7199',
-  [TILES.DEEP_WATER]: '#1c4666',
-  [TILES.BRIDGE]: '#8c6236',
-  [TILES.DOCK]: '#a67b4d',
-  [TILES.LANDMARK]: '#f4d27a',
+  [TILES.GRASS]: '#b6b888',
+  [TILES.FLOWER]: '#c2bd8e',
+  [TILES.ROAD]: '#b9935e',
+  [TILES.FOREST]: '#8c9c70',
+  [TILES.BAMBOO]: '#92a47a',
+  [TILES.MOUNTAIN]: '#978c7a',
+  [TILES.SNOW]: '#e4ded0',
+  [TILES.DESERT]: '#d9be8b',
+  [TILES.WATER]: '#7f9fa8',
+  [TILES.DEEP_WATER]: '#60818e',
+  [TILES.BRIDGE]: '#9c7246',
+  [TILES.DOCK]: '#9c7448',
+  [TILES.LANDMARK]: '#d8b468',
 };
 
 type RenderWorldState = {
@@ -792,13 +792,30 @@ export class GameRenderer {
 
     const size = OVERWORLD_SIZE;
     const scale = cw / size;
+    // Aged silk-scroll base wash
+    octx.fillStyle = '#ddd2b6';
+    octx.fillRect(0, 0, cw, cw);
+
     for (let y = 0; y < size; y++) {
       for (let x = 0; x < size; x++) {
         const t = OVERWORLD_GRID[y][x];
-        octx.fillStyle = MINIMAP_COLORS[t] || '#557840';
-        octx.fillRect(x * scale, y * scale, Math.ceil(scale), Math.ceil(scale));
+        const px = x * scale;
+        const py = y * scale;
+        const cell = Math.ceil(scale);
+        octx.fillStyle = MINIMAP_COLORS[t] || '#b6b888';
+        octx.fillRect(px, py, cell, cell);
 
-        // Subtle coastline contour
+        // Subtle Xuan-paper texture grain
+        const grain = hash2D(x, y, 711);
+        if (grain > 0.72) {
+          octx.fillStyle = 'rgba(255, 248, 228, 0.14)';
+          octx.fillRect(px, py, cell, cell);
+        } else if (grain < 0.22) {
+          octx.fillStyle = 'rgba(72, 52, 28, 0.08)';
+          octx.fillRect(px, py, cell, cell);
+        }
+
+        // Ink coastline contour
         if (!isWaterTile(t)) {
           if (
             isWaterTile(OVERWORLD_GRID[y - 1]?.[x]) ||
@@ -806,19 +823,24 @@ export class GameRenderer {
             isWaterTile(OVERWORLD_GRID[y]?.[x - 1]) ||
             isWaterTile(OVERWORLD_GRID[y]?.[x + 1])
           ) {
-            octx.fillStyle = 'rgba(24, 18, 12, 0.35)';
-            octx.fillRect(x * scale, y * scale, Math.ceil(scale), Math.ceil(scale));
+            octx.fillStyle = 'rgba(54, 40, 26, 0.44)';
+            octx.fillRect(px, py, cell, cell);
           }
         }
       }
     }
 
-    // Subtle antique parchment vignette on minimap
-    const vig = octx.createRadialGradient(cw / 2, cw / 2, cw * 0.28, cw / 2, cw / 2, cw * 0.68);
-    vig.addColorStop(0, 'rgba(0,0,0,0)');
-    vig.addColorStop(1, 'rgba(18, 12, 8, 0.35)');
+    // Warm antique tea-stain vignette & double scroll inner border
+    const vig = octx.createRadialGradient(cw / 2, cw / 2, cw * 0.26, cw / 2, cw / 2, cw * 0.7);
+    vig.addColorStop(0, 'rgba(244, 232, 198, 0.04)');
+    vig.addColorStop(0.75, 'rgba(84, 58, 28, 0.12)');
+    vig.addColorStop(1, 'rgba(46, 30, 14, 0.42)');
     octx.fillStyle = vig;
     octx.fillRect(0, 0, cw, cw);
+
+    octx.strokeStyle = 'rgba(92, 64, 34, 0.55)';
+    octx.lineWidth = 1;
+    octx.strokeRect(2.5, 2.5, cw - 5, cw - 5);
 
     this.minimapCache = off;
     return off;

@@ -118,7 +118,7 @@ function carveRoad(grid: Grid, x1: number, y1: number, x2: number, y2: number): 
   while (x !== x2) {
     if (grid[y][x] === TILES.WATER || grid[y][x] === TILES.DEEP_WATER) {
       grid[y][x] = TILES.BRIDGE;
-    } else if (grid[y][x] !== TILES.LANDMARK && grid[y][x] !== TILES.DOCK) {
+    } else if (grid[y][x] !== TILES.LANDMARK && grid[y][x] !== TILES.DOCK && grid[y][x] !== TILES.BRIDGE) {
       grid[y][x] = TILES.ROAD;
     }
     x += Math.sign(x2 - x);
@@ -126,7 +126,7 @@ function carveRoad(grid: Grid, x1: number, y1: number, x2: number, y2: number): 
   while (y !== y2) {
     if (grid[y][x] === TILES.WATER || grid[y][x] === TILES.DEEP_WATER) {
       grid[y][x] = TILES.BRIDGE;
-    } else if (grid[y][x] !== TILES.LANDMARK && grid[y][x] !== TILES.DOCK) {
+    } else if (grid[y][x] !== TILES.LANDMARK && grid[y][x] !== TILES.DOCK && grid[y][x] !== TILES.BRIDGE) {
       grid[y][x] = TILES.ROAD;
     }
     y += Math.sign(y2 - y);
@@ -209,6 +209,19 @@ export function buildOverworldGrid(): Grid {
     if (grid[yz][x] !== TILES.DEEP_WATER) grid[yz][x] = TILES.WATER;
     prevYz = yz;
   }
+
+  // Taihu Lake (太湖) surrounding Gusu Yanziwu (燕子坞) as a scenic Jiangnan lake-island
+  for (let ly = 46; ly <= 49; ly++) {
+    for (let lx = 49; lx <= 53; lx++) {
+      if (lx === 49 && (ly === 46 || ly === 49)) continue;
+      if (grid[ly][lx] !== TILES.DEEP_WATER) grid[ly][lx] = TILES.WATER;
+    }
+  }
+  // Lush garden isle at the heart of Taihu Lake for Yanziwu (2x2 footprint: 51..52, 47..48)
+  grid[47][51] = TILES.FLOWER;
+  grid[47][52] = TILES.GRASS;
+  grid[48][51] = TILES.FLOWER;
+  grid[48][52] = TILES.GRASS;
 
   // East Sea Islands (each with shoals, open dock, and carved approach path)
   createIsland(grid, 66, 44, 3, 3, 63, 44, TILES.FLOWER); // 桃花岛
