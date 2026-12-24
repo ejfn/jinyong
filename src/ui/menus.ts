@@ -11,6 +11,7 @@ import { ITEMS } from '../data/items.ts';
 import { SKILLS, getSkillPowerAtLevel, getSkillHealAtLevel } from '../data/skills.ts';
 import { LOCATIONS, LOCATION_MAP, OVERWORLD_GRID } from '../data/overworld.ts';
 import { OVERWORLD_SIZE, TILES, SKILL_CATEGORIES, ALIGNMENTS, MAX_LEVEL, ZUOYOU_HUBO_MAX_APTITUDE } from '../core/constants.ts';
+import { BALANCE } from '../config/balance.ts';
 import { hash2D } from '../core/rng.ts';
 import { generatePortraitSvg } from '../render/sprites.ts';
 import {
@@ -264,6 +265,15 @@ export class MenuUI {
         : eff.wuxueAura
           ? `<div class="aptitude-note">${t('已受王语嫣【武学活字典】光环加持（攻防 +15%）。')}</div>`
           : '';
+    const hasYangLongBond =
+      (member.id === 'yang_guo' || member.id === 'xiao_longnv') &&
+      state.party.some((m) => m.id === 'yang_guo') &&
+      state.party.some((m) => m.id === 'xiao_longnv');
+    const coupleLine = hasYangLongBond
+      ? `<div class="aptitude-note">${t('同队羁绊【双剑合璧】：杨过与小龙女并肩作战时，专属绝学伤害 +{pct}%！', {
+          pct: Math.round((BALANCE.combat.yangLongSynergyMultiplier - 1) * 100),
+        })}</div>`
+      : '';
 
     const weaponName = member.equippedWeapon && ITEMS_RECORD[member.equippedWeapon] ? t(ITEMS_RECORD[member.equippedWeapon].name) : t('无');
     const armorName = member.equippedArmor && ITEMS_RECORD[member.equippedArmor] ? t(ITEMS_RECORD[member.equippedArmor].name) : t('无');
@@ -312,7 +322,7 @@ export class MenuUI {
               <div class="stat-chip"><span class="k">${t('奇门')}</span><span class="v">${member.special}</span></div>
               <div class="stat-chip"><span class="k">${t('医术 / 用毒')}</span><span class="v">${member.medical}/${member.poison}</span></div>
             </div>
-            ${auraLine}
+            ${auraLine}${coupleLine}
           </div>
         </div>
       </div>
@@ -389,10 +399,20 @@ export class MenuUI {
         const def = ITEMS_RECORD[entry.id];
         if (!def) return '';
         let actionBtn = '';
+        let traitLine = '';
         if (def.type === 'consumable') {
           actionBtn = `<button type="button" class="wuxia-btn sm primary" data-use="${def.id}">${t('服用')}</button>`;
         } else if (def.type === 'weapon' || def.type === 'armor') {
           actionBtn = `<button type="button" class="wuxia-btn sm" data-equip="${def.id}">${t('装备')}</button>`;
+          if (def.type === 'weapon' && def.synergySkillIds && def.synergySkillIds.length > 0) {
+            const pct = Math.round(((def.synergyMultiplier ?? BALANCE.combat.weaponSynergyDefaultMultiplier) - 1) * 100);
+            const skills = def.synergySkillIds
+              .map((skId) => (SKILLS_RECORD[skId] ? t(SKILLS_RECORD[skId].name) : skId))
+              .join(' / ');
+            traitLine = `<div class="item-trait" style="font-size:12px;color:var(--gold-bright);margin-top:4px">${t('✦ 专属契合（+{pct}%）：{skills}', { pct, skills })}</div>`;
+          } else if (def.type === 'armor' && def.reflectRatio && def.reflectRatio > 0) {
+            traitLine = `<div class="item-trait" style="font-size:12px;color:var(--gold-bright);margin-top:4px">${t('✦ 护甲特效：受击反弹 {pct}% 伤害', { pct: Math.round(def.reflectRatio * 100) })}</div>`;
+          }
         }
         return `<div class="item-card">
           <div class="item-card-top">
@@ -400,6 +420,7 @@ export class MenuUI {
             <span class="item-tag">${typeLabels[def.type] || t('杂物')} ×${entry.qty}</span>
           </div>
           <div class="item-desc">${t(def.description)}</div>
+          ${traitLine}
           ${actionBtn ? `<div style="margin-top:4px">${actionBtn}</div>` : ''}
         </div>`;
       })

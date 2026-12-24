@@ -243,7 +243,7 @@ export function buildScenes(): Record<string, SceneDef> {
       exit: { x: 9, y: 15 },
       grid: g,
       chests: [
-        { id: 'chest_yanziwu', x: 14, y: 11, silver: 240, items: [{ id: 'manual_beiming', qty: 1 }], moralityDelta: 0, label: '琅嬛玉匣', owner: 'villain', stealing: false },
+        { id: 'chest_yanziwu', x: 14, y: 11, silver: 240, items: [{ id: 'manual_beiming', qty: 1 }, { id: 'ezui_jian', qty: 1 }], moralityDelta: 0, label: '琅嬛玉匣', owner: 'villain', stealing: false },
       ],
       npcs: [
         { id: 'npc_murong_fu', name: '慕容复', enemyProfile: 'murong_fu', x: 9, y: 3, eventId: 'book_04_event' },
@@ -383,7 +383,7 @@ export function buildScenes(): Record<string, SceneDef> {
       exit: { x: 8, y: 13 },
       grid: g,
       chests: [
-        { id: 'chest_gaochang', x: 2, y: 4, silver: 380, items: [{ id: 'goat_scroll', qty: 1 }, { id: 'jiuhua_pill', qty: 2 }], moralityDelta: 0, label: '西域古匣', owner: 'cave', stealing: false },
+        { id: 'chest_gaochang', x: 2, y: 4, silver: 380, items: [{ id: 'goat_scroll', qty: 1 }, { id: 'jiuhua_pill', qty: 2 }, { id: 'epi_armor', qty: 1 }], moralityDelta: 0, label: '西域古匣', owner: 'cave', stealing: false },
       ],
       npcs: [
         { id: 'npc_gaochang_guard', name: '高昌守卫', enemyProfile: 'gaochang_guardian', x: 8, y: 4, eventId: 'book_06_event' },
@@ -423,7 +423,7 @@ export function buildScenes(): Record<string, SceneDef> {
       exit: { x: 9, y: 15 },
       grid: g,
       chests: [
-        { id: 'chest_bright_peak', x: 2, y: 3, silver: 300, items: [{ id: 'manual_qiankun', qty: 1 }, { id: 'manual_jiuyang', qty: 1 }], moralityDelta: -3, label: '明教圣匣', owner: 'sect', stealing: true, unlockFlag: 'book_12_done', unlockCompanionId: 'zhang_wuji' },
+        { id: 'chest_bright_peak', x: 2, y: 3, silver: 300, items: [{ id: 'manual_qiankun', qty: 1 }, { id: 'manual_jiuyang', qty: 1 }, { id: 'shenghuo_ling', qty: 1 }], moralityDelta: -3, label: '明教圣匣', owner: 'sect', stealing: true, unlockFlag: 'book_12_done', unlockCompanionId: 'zhang_wuji' },
       ],
       npcs: [
         { id: 'npc_cheng_kun', name: '成昆', enemyProfile: 'cheng_kun', x: 9, y: 4, eventId: 'book_12_event' },
@@ -445,6 +445,7 @@ export function buildScenes(): Record<string, SceneDef> {
       grid: g,
       chests: [
         { id: 'chest_jueqing', x: 3, y: 3, silver: 0, items: [{ id: 'duanchang_herb', qty: 1 }, { id: 'jinsi_vest', qty: 1 }], moralityDelta: 0, label: '花丛药匣', owner: 'unowned', stealing: false },
+        { id: 'chest_jueqing_swords', x: 12, y: 3, silver: 0, items: [{ id: 'junzi_jian', qty: 1 }, { id: 'shunv_jian', qty: 1 }], moralityDelta: -3, label: '剑室玉匣', owner: 'sect', stealing: true, unlockFlag: 'book_10_done', unlockCompanionId: 'xiao_longnv' },
       ],
       npcs: [
         { id: 'npc_yang_guo', name: '杨过', companionId: 'yang_guo', x: 6, y: 5, eventId: 'book_10_event' },

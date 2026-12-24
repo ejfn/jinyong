@@ -62,6 +62,20 @@ export const BALANCE = {
     defeatReviveMpMin: 10,
     /** 倒地队友开战时最低气血比例 */
     battleStartReviveHpRatio: 0.2,
+    /** 神兵-武学专属契合常规加成倍率（+15%） */
+    weaponSynergyStandardMultiplier: 1.15,
+    /** 神兵-武学专属契合默认加成倍率（+20%） */
+    weaponSynergyDefaultMultiplier: 1.2,
+    /** 神兵-武学专属契合高阶加成倍率（+25%） */
+    weaponSynergyHighMultiplier: 1.25,
+    /** 软猬甲受击反伤比例（按实际受击伤害折算） */
+    ruanweiReflectRatio: 0.25,
+    /** 反伤最低保底伤害 */
+    reflectMinDamage: 4,
+    /** 杨过与小龙女同阵存活时的「双剑合璧」伤害加成倍率（+18%） */
+    yangLongSynergyMultiplier: 1.18,
+    /** 触发杨过/小龙女「双剑合璧」协同加成的武学 ID（仅引用当前已存在技能） */
+    yangLongSynergySkillIds: ['yunv_sword', 'yunv_heart', 'anran_palm'] as readonly string[],
   },
 
   progression: {
