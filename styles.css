@@ -217,6 +217,12 @@ html, body {
   box-shadow: 0 2px 10px rgba(184, 50, 39, 0.45);
 }
 
+.title-panel .seal-badge {
+  display: block;
+  width: fit-content;
+  margin: 0 auto 12px;
+}
+
 .seal-inline {
   display: inline-block;
   padding: 2px 8px;
@@ -261,11 +267,18 @@ html, body {
 .title-footer {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
   font-size: 12px;
   color: var(--muted-text);
   border-top: 1px solid var(--border-soft);
   padding-top: 14px;
+}
+
+.title-tribute {
+  font-size: 11px;
+  line-height: 1.5;
+  opacity: 0.82;
+  text-wrap: balance;
 }
 
 /* Buttons */
@@ -1561,18 +1574,6 @@ html, body {
   white-space: nowrap;
 }
 
-.guide-tribute {
-  flex-shrink: 0;
-  margin-top: 12px;
-  padding-top: 10px;
-  border-top: 1px solid var(--border-soft);
-  text-align: center;
-  font-size: 12px;
-  line-height: 1.5;
-  color: var(--muted-text);
-  text-wrap: balance;
-}
-
 .ending-summary {
   display: flex;
   flex-direction: column;
@@ -1850,12 +1851,6 @@ html, body {
     flex: 1 1 132px;
     padding: 9px 12px;
     font-size: 14px;
-  }
-
-  .guide-tribute {
-    margin-top: 10px;
-    padding-top: 8px;
-    font-size: 11px;
   }
 
   .compact-modal .modal-header {
