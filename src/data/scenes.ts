@@ -148,6 +148,7 @@ export function buildScenes(): Record<string, SceneDef> {
       npcs: [
         { id: 'npc_shaolin_monk', name: '知客僧', profile: 'monk_guide', x: 9, y: 5, eventId: 'shaolin_event' },
         { id: 'npc_xuzhu', name: '虚竹', companionId: 'xu_zhu', x: 5, y: 7, eventId: 'recruit_xuzhu' },
+        { id: 'npc_saodi_monk', name: '扫地僧', enemyProfile: 'saodi_monk', x: 13, y: 7, eventId: 'saodi_spar_event' },
       ],
     };
   }
