@@ -8,6 +8,7 @@ import type {
 } from '../types.ts';
 import { randInt } from './rng.ts';
 import { SAVE_KEY_PREFIX, SAVE_SLOTS } from './constants.ts';
+import { BALANCE } from '../config/balance.ts';
 
 const memoryStorage = new Map<string, string>();
 
@@ -150,7 +151,7 @@ export function createNewGameState(playerName?: string, starterStats?: Partial<S
     scenePos: { x: 7, y: 9 },
     overworldPos: { x: 40, y: 42 },
     facing: 's',
-    morality: 50,
+    morality: BALANCE.morality.initial,
     silver: 220,
     hasBoat: false,
     collectedBooks: [],
@@ -223,7 +224,7 @@ export function getSaveSlotSummaries(): SaveSlotSummary[] {
         label: i === 0 ? '自动存档' : `存档位 ${i}`,
         playerName: data.playerName,
         books: (data.collectedBooks || []).length,
-        morality: data.morality ?? 50,
+        morality: data.morality ?? BALANCE.morality.initial,
         silver: data.silver ?? 0,
         sceneId: data.sceneId,
         mode: data.mode,

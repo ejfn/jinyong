@@ -25,6 +25,7 @@ import {
   removeItemFromInventory,
   changeMorality,
 } from './progression.ts';
+import { BALANCE } from '../config/balance.ts';
 import { clamp } from '../core/rng.ts';
 
 const SKILLS_RECORD: Record<string, SkillDef> = SKILLS;
@@ -76,7 +77,7 @@ export function createBattleState(gameState: GameState, battleDef: BattleDef): B
   ];
 
   gameState.party.forEach((m, i) => {
-    if (m.hp <= 0) m.hp = Math.max(1, Math.round(m.maxHp * 0.2));
+    if (m.hp <= 0) m.hp = Math.max(1, Math.round(m.maxHp * BALANCE.combat.battleStartReviveHpRatio));
     const sp = allySpawns[i % allySpawns.length];
     allies.push({
       uid: `ally_${m.id}`,
@@ -224,7 +225,11 @@ export function isBattleTileWalkable(
 
 export function getUnitMoveRange(unit: BattleUnit): number {
   const spd = unit.spd || 25;
-  return clamp(Math.floor(3 + spd / 22), 3, 6);
+  return clamp(
+    Math.floor(BALANCE.combat.moveRangeBase + spd / BALANCE.combat.moveRangeSpdDivisor),
+    BALANCE.combat.moveRangeMin,
+    BALANCE.combat.moveRangeMax
+  );
 }
 
 export function getReachableForActive(battle: BattleState): Map<string, ReachableNode> {
@@ -297,9 +302,12 @@ export function advanceTurn(battle: BattleState, initial = false): 'victory' | '
 
   // Apply Poison DoT at start of turn
   if (active.poisonLevel > 0) {
-    const tick = Math.max(4, Math.round(active.poisonLevel * 0.7));
+    const tick = Math.max(
+      BALANCE.combat.poisonMinTick,
+      Math.round(active.poisonLevel * BALANCE.combat.poisonTickMultiplier)
+    );
     active.hp = Math.max(0, active.hp - tick);
-    active.poisonLevel = Math.max(0, active.poisonLevel - 6);
+    active.poisonLevel = Math.max(0, active.poisonLevel - BALANCE.combat.poisonDecayPerTurn);
     battle.logs.unshift(`${active.name}毒发，流失 ${tick} 点气血！`);
     battle.vfxQueue.push({ type: 'poison', x: active.x, y: active.y, text: `-${tick} 毒`, color: '#6ee07e' });
     if (active.hp <= 0) {
@@ -349,14 +357,29 @@ export function calculateSkillDamage(
   const dStats = getEffectiveStats(defender, defenderTeamUnits);
   const rawPower = getSkillPowerAtLevel(skill, skillLevel);
   const mastery = attacker[skill.category] ?? 20;
-  const alignMatch = skill.alignment !== 'neutral' && skill.alignment === attacker.alignment ? 1.15 : 1.0;
-  const staminaMod = clamp(0.65 + (attacker.stamina ?? 100) / 280, 0.65, 1.0);
-  const variance = 0.94 + Math.random() * 0.12;
-  const isCrit = Math.random() < 0.08 + (attacker.spd || 20) / 650;
-  const critMod = isCrit ? 1.35 : 1.0;
+  const alignMatch =
+    skill.alignment !== 'neutral' && skill.alignment === attacker.alignment
+      ? BALANCE.combat.alignmentMatchMultiplier
+      : 1.0;
+  const staminaMod = clamp(
+    BALANCE.combat.staminaModMin + (attacker.stamina ?? 100) / BALANCE.combat.staminaModDivisor,
+    BALANCE.combat.staminaModMin,
+    BALANCE.combat.staminaModMax
+  );
+  const variance = BALANCE.combat.damageVarianceMin + Math.random() * BALANCE.combat.damageVarianceSpan;
+  const isCrit =
+    Math.random() < BALANCE.combat.critBaseChance + (attacker.spd || 20) / BALANCE.combat.critSpdDivisor;
+  const critMod = isCrit ? BALANCE.combat.critMultiplier : 1.0;
 
-  const base = rawPower * 0.42 + aStats.atk * 1.18 + mastery * 0.45 - dStats.def * 0.62;
-  const dmg = Math.max(8, Math.round(base * alignMatch * staminaMod * variance * critMod));
+  const base =
+    rawPower * BALANCE.combat.skillPowerWeight +
+    aStats.atk * BALANCE.combat.atkWeight +
+    mastery * BALANCE.combat.masteryWeight -
+    dStats.def * BALANCE.combat.defWeight;
+  const dmg = Math.max(
+    BALANCE.combat.minDamage,
+    Math.round(base * alignMatch * staminaMod * variance * critMod)
+  );
   return { dmg, isCrit };
 }
 
@@ -407,7 +430,9 @@ export function executeSkill(
     }
 
     if (skill.category === 'medical') {
-      const healBase = getSkillHealAtLevel(skill, level) + Math.round((attacker.medical || 20) * 0.8);
+      const healBase =
+        getSkillHealAtLevel(skill, level) +
+        Math.round((attacker.medical || 20) * BALANCE.combat.medicalSkillStatScale);
       for (const tile of affected) {
         const ally = getUnitAt(battle, tile.x, tile.y);
         if (ally && ally.team === attacker.team && ally.hp > 0) {
@@ -428,7 +453,10 @@ export function executeSkill(
       const { dmg, isCrit } = calculateSkillDamage(attacker, target, skill, level, attackerTeam, enemyTeam);
       target.hp = Math.max(0, target.hp - dmg);
       if (skill.poisonPower) {
-        const pwr = Math.max(6, skill.poisonPower + Math.round((attacker.poison || 15) * 0.25));
+        const pwr = Math.max(
+          BALANCE.combat.poisonMinApply,
+          skill.poisonPower + Math.round((attacker.poison || 15) * BALANCE.combat.poisonSkillScale)
+        );
         target.poisonLevel = clamp((target.poisonLevel || 0) + pwr, 0, 100);
       }
       if (skill.mpDrain && target.mp > 0) {
@@ -524,13 +552,13 @@ export function executeBattleItem(
 }
 
 export function executeRest(battle: BattleState, unit: BattleUnit): { ok: true } {
-  const mpRec = Math.max(12, Math.round(unit.maxMp * 0.14));
-  const hpRec = Math.max(8, Math.round(unit.maxHp * 0.08));
+  const mpRec = Math.max(BALANCE.combat.restMpMin, Math.round(unit.maxMp * BALANCE.combat.restMpRatio));
+  const hpRec = Math.max(BALANCE.combat.restHpMin, Math.round(unit.maxHp * BALANCE.combat.restHpRatio));
   unit.mp = Math.min(unit.maxMp, unit.mp + mpRec);
   unit.hp = Math.min(unit.maxHp, unit.hp + hpRec);
-  unit.stamina = Math.min(unit.maxStamina, unit.stamina + 25);
+  unit.stamina = Math.min(unit.maxStamina, unit.stamina + BALANCE.combat.restStaminaGain);
   unit.acted = true;
-  battle.logs.unshift(`${unit.name}调息休整，恢复气血 ${hpRec}、内力 ${mpRec}、体力 25。`);
+  battle.logs.unshift(`${unit.name}调息休整，恢复气血 ${hpRec}、内力 ${mpRec}、体力 ${BALANCE.combat.restStaminaGain}。`);
   battle.vfxQueue.push({ type: 'heal', x: unit.x, y: unit.y, text: '调息', color: '#8fd3ff' });
   return { ok: true };
 }
@@ -609,8 +637,11 @@ function syncBackToParty(battle: BattleState, defeated = false): void {
     if (unit.team !== 'ally' || !unit.sourceRef) continue;
     const m = unit.sourceRef;
     if (defeated) {
-      m.hp = Math.max(1, Math.round(m.maxHp * 0.5));
-      m.mp = Math.max(10, Math.round(m.maxMp * 0.5));
+      m.hp = Math.max(1, Math.round(m.maxHp * BALANCE.combat.defeatReviveHpRatio));
+      m.mp = Math.max(
+        BALANCE.combat.defeatReviveMpMin,
+        Math.round(m.maxMp * BALANCE.combat.defeatReviveMpRatio)
+      );
       m.poisonLevel = 0;
     } else {
       m.hp = Math.max(1, Math.min(m.maxHp, unit.hp));
@@ -650,16 +681,17 @@ function finalizeVictory(battle: BattleState): void {
     }
   }
 
+  const victoryExp = def.expReward || BALANCE.progression.defaultVictoryExp;
   const growthLogs: string[] = [];
   for (const member of gs.party) {
-    applyExpAndCultivation(member, def.expReward || 100, growthLogs);
+    applyExpAndCultivation(member, victoryExp, growthLogs);
   }
 
-  battle.logs.unshift(`战斗胜利！获得经验 ${def.expReward || 100}`);
+  battle.logs.unshift(`战斗胜利！获得经验 ${victoryExp}`);
   battle.result = {
     outcome: 'victory',
     silver: def.silverReward || 0,
-    exp: def.expReward || 100,
+    exp: victoryExp,
     rewards: rewardLogs,
     growth: growthLogs,
     openEndingAfter: Boolean(def.openEndingAfter),
