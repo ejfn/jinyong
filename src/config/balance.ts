@@ -141,8 +141,8 @@ export const BALANCE = {
   bosses: {
     /** T0/T1 宗师单次受击最大掉血占 maxHp 比例（防一拳秒杀，同时保留满级神功压制力） */
     singleHitCapRatio: {
-      T0: 0.35,
-      T1: 0.42,
+      T0: 0.42,
+      T1: 0.50,
     },
     /** 华山论剑终局战（arena: 'summit'）地狱难度倍率（仅终局大战生效） */
     huashanSummitMultiplier: {
