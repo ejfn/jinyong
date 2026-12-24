@@ -297,27 +297,26 @@ export class GameRenderer {
 
         const tile = grid[ty][tx];
         const loc = isOverworld && tile === TILES.LANDMARK ? getLocationAt(tx, ty) : null;
-        const neighbors = isOverworld
-          ? {
-              n: grid[ty - 1]?.[tx],
-              s: grid[ty + 1]?.[tx],
-              e: grid[ty]?.[tx + 1],
-              w: grid[ty]?.[tx - 1],
-              ne: grid[ty - 1]?.[tx + 1],
-              nw: grid[ty - 1]?.[tx - 1],
-              se: grid[ty + 1]?.[tx + 1],
-              sw: grid[ty + 1]?.[tx - 1],
-              seaN: isOpenSeaTile(grid, tx, ty - 1),
-              seaS: isOpenSeaTile(grid, tx, ty + 1),
-              seaE: isOpenSeaTile(grid, tx + 1, ty),
-              seaW: isOpenSeaTile(grid, tx - 1, ty),
-            }
-          : undefined;
+        const neighbors = {
+          n: grid[ty - 1]?.[tx],
+          s: grid[ty + 1]?.[tx],
+          e: grid[ty]?.[tx + 1],
+          w: grid[ty]?.[tx - 1],
+          ne: grid[ty - 1]?.[tx + 1],
+          nw: grid[ty - 1]?.[tx - 1],
+          se: grid[ty + 1]?.[tx + 1],
+          sw: grid[ty + 1]?.[tx - 1],
+          seaN: isOverworld ? isOpenSeaTile(grid, tx, ty - 1) : false,
+          seaS: isOverworld ? isOpenSeaTile(grid, tx, ty + 1) : false,
+          seaE: isOverworld ? isOpenSeaTile(grid, tx + 1, ty) : false,
+          seaW: isOverworld ? isOpenSeaTile(grid, tx - 1, ty) : false,
+        };
 
         drawIsoTile(ctx, tile, p.sx, p.sy, tx, ty, time, {
           location: loc,
           hasUncollectedBook: Boolean(loc && loc.bookId && !collectedBooks.has(loc.bookId)),
           neighbors,
+          isIndoor: !isOverworld,
         });
 
         // Collect mountain-range mist anchors for soft drifting alpine haze
@@ -683,10 +682,21 @@ export class GameRenderer {
       }
     }
 
-    // Room warm lantern glow
+    // Room warm lantern glow + drifting golden dust motes
     if (!battle && state?.mode === 'scene' && scene) {
+      const tSec = time * 0.001;
+      for (let i = 0; i < 8; i++) {
+        const m = this.motes[i];
+        const px = ((m.x + tSec * m.vx * 0.45 + Math.sin(tSec * 0.5 + m.phase) * 0.02) % 1 + 1) % 1;
+        const py = ((m.y - tSec * m.vy * 0.35) % 1 + 1) % 1;
+        const alpha = 0.16 + Math.sin(tSec * 1.2 + m.phase) * 0.1;
+        ctx.fillStyle = `rgba(255, 224, 152, ${alpha})`;
+        ctx.beginPath();
+        ctx.arc(px * w, py * h, m.size * 0.85, 0, Math.PI * 2);
+        ctx.fill();
+      }
       const lantern = ctx.createRadialGradient(w * 0.5, h * 0.48, 40, w * 0.5, h * 0.5, Math.max(w, h) * 0.56);
-      lantern.addColorStop(0, 'rgba(255, 204, 128, 0.08)');
+      lantern.addColorStop(0, 'rgba(255, 204, 128, 0.1)');
       lantern.addColorStop(0.65, 'rgba(20, 12, 7, 0.08)');
       lantern.addColorStop(1, 'rgba(8, 5, 3, 0.54)');
       ctx.fillStyle = lantern;

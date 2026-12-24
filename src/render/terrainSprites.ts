@@ -18,6 +18,8 @@ import tileSnowUrl from '../assets/tiles/snow.jpg';
 import tileDesertUrl from '../assets/tiles/desert.jpg';
 import tileWaterUrl from '../assets/tiles/water.jpg';
 import tileDeepWaterUrl from '../assets/tiles/deep_water.jpg';
+import tileWoodFloorUrl from '../assets/tiles/wood_floor.jpg';
+import tileStoneFloorUrl from '../assets/tiles/stone_floor.jpg';
 
 export type TerrainSpriteKey =
   | 'mountain_green'
@@ -34,7 +36,15 @@ export type TerrainSpriteKey =
   | 'bamboo_sparse'
   | 'dock';
 
-export type TileTextureKey = 'grass' | 'road' | 'snow' | 'desert' | 'water' | 'deep_water';
+export type TileTextureKey =
+  | 'grass'
+  | 'road'
+  | 'snow'
+  | 'desert'
+  | 'water'
+  | 'deep_water'
+  | 'wood_floor'
+  | 'stone_floor';
 
 export interface TerrainSpriteSpec {
   url: string;
@@ -65,6 +75,8 @@ const TILE_TEXTURE_URLS: Record<TileTextureKey, string> = {
   desert: tileDesertUrl,
   water: tileWaterUrl,
   deep_water: tileDeepWaterUrl,
+  wood_floor: tileWoodFloorUrl,
+  stone_floor: tileStoneFloorUrl,
 };
 
 const imageCache = new Map<TerrainSpriteKey, HTMLImageElement>();
