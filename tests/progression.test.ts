@@ -10,6 +10,7 @@ import {
 import {
   equipManual,
   equipGear,
+  calculateManualExpGain,
   applyExpAndCultivation,
   addItemToInventory,
   recruitCompanion,
@@ -303,4 +304,53 @@ test('applyExpAndCultivation clamps exp at MAX_LEVEL while still cultivating man
   assert.equal(hero.exp, 0);
   const bfAfter = hero.skills.find((s) => s.id === 'baseball_fist')!;
   assert.ok(bfAfter.level > 1 || bfAfter.exp > bfBefore);
+});
+
+test('calculateManualExpGain respects manualExpMultiplier and new manuals cultivate cleanly', () => {
+  const base1 = calculateManualExpGain(20, 100, 70, 1.0);
+  const base15 = calculateManualExpGain(20, 100, 70, 1.5);
+  const base2 = calculateManualExpGain(20, 100, 70, 2.0);
+  assert.ok(Math.abs(base2 - base1 * 2) <= 1, `expected base2 (${base2}) ≈ 2 * base1 (${base1})`);
+  assert.ok(base15 > base1 && base15 < base2);
+  assert.equal(calculateManualExpGain(20, 100, 70, 0), 0);
+
+  const pairs: [string, string][] = [
+    ['manual_xuantie_sword', 'xuantie_sword'],
+    ['manual_jiuyin', 'jiuyin_zhenjing'],
+    ['manual_xixing', 'xixing_dafa'],
+    ['manual_tianshan_liuyang', 'tianshan_liuyang'],
+    ['manual_shenzhao', 'shenzhao_jing'],
+  ];
+
+  const gs = createNewGameState('博学侠', { aptitude: 85, maxHp: 120, hp: 120, maxMp: 100, mp: 100, atk: 40, def: 30 });
+  const hero = gs.party[0];
+  for (const [manualId, skillId] of pairs) {
+    addItemToInventory(gs, manualId, 1);
+    const res = equipManual(hero, manualId);
+    assert.equal(res.ok, true, `Failed to equip ${manualId}`);
+    assert.ok(hero.skills.some((s) => s.id === skillId), `${manualId} should teach ${skillId}`);
+    const atkBefore = hero.atk;
+    const defBefore = hero.def;
+    const hpBefore = hero.maxHp;
+    const mpBefore = hero.maxMp;
+    for (let i = 0; i < 6; i++) applyExpAndCultivation(hero, 120);
+    const sk = hero.skills.find((s) => s.id === skillId)!;
+    assert.ok(sk.level >= 2, `${skillId} should level up after cultivation`);
+    assert.ok(
+      hero.atk > atkBefore || hero.def > defBefore || hero.maxHp > hpBefore || hero.maxMp > mpBefore,
+      `${manualId} should grant stat growth on level-up`
+    );
+  }
+
+  // Roundtrip save/load preserves new skills & manuals
+  const restored = deserializeState(serializeState(gs));
+  assert.equal(restored.party[0].equippedManual, 'manual_shenzhao');
+  for (const [, skillId] of pairs) {
+    assert.ok(restored.party[0].skills.some((s) => s.id === skillId));
+  }
+
+  // Legacy save without new skills still loads cleanly
+  const legacy = JSON.parse(serializeState(createNewGameState('旧档侠'))) as Record<string, unknown>;
+  const legacyRestored = deserializeState(JSON.stringify(legacy));
+  assert.equal(legacyRestored.party[0].skills.some((s) => s.id === 'xuantie_sword'), false);
 });

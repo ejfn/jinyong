@@ -264,7 +264,7 @@ export function buildScenes(): Record<string, SceneDef> {
       exit: { x: 7, y: 13 },
       grid: g,
       chests: [
-        { id: 'chest_leigu', x: 3, y: 3, silver: 0, items: [{ id: 'manual_lingbo', qty: 1 }], moralityDelta: -2, label: '珍珑棋匣', owner: 'sect', stealing: true, unlockFlag: 'leigu_done' },
+        { id: 'chest_leigu', x: 3, y: 3, silver: 0, items: [{ id: 'manual_lingbo', qty: 1 }, { id: 'manual_tianshan_liuyang', qty: 1 }], moralityDelta: -2, label: '珍珑棋匣', owner: 'sect', stealing: true, unlockFlag: 'leigu_done' },
       ],
       npcs: [
         { id: 'npc_su_xinghe', name: '苏星河', profile: 'su_xinghe', x: 7, y: 5, eventId: 'leigu_event' },
@@ -303,7 +303,7 @@ export function buildScenes(): Record<string, SceneDef> {
       exit: { x: 8, y: 13 },
       grid: g,
       chests: [
-        { id: 'chest_miao', x: 13, y: 8, silver: 150, items: [{ id: 'manual_hujia', qty: 1 }], moralityDelta: -2, label: '雪狐箱', owner: 'civilian', stealing: true, unlockFlag: 'book_01_done' },
+        { id: 'chest_miao', x: 13, y: 8, silver: 150, items: [{ id: 'manual_hujia', qty: 1 }, { id: 'manual_miaojia_sword', qty: 1 }], moralityDelta: -2, label: '雪狐箱', owner: 'civilian', stealing: true, unlockFlag: 'book_01_done' },
       ],
       npcs: [
         { id: 'npc_miao_renfeng', name: '苗人凤', enemyProfile: 'miao_renfeng', x: 8, y: 5, eventId: 'book_01_event' },
@@ -342,7 +342,7 @@ export function buildScenes(): Record<string, SceneDef> {
       exit: { x: 8, y: 13 },
       grid: g,
       chests: [
-        { id: 'chest_tangshi', x: 13, y: 3, silver: 400, items: [{ id: 'xuedao', qty: 1 }, { id: 'heiyu_ointment', qty: 1 }], moralityDelta: 0, label: '佛像暗格', owner: 'cave', stealing: false },
+        { id: 'chest_tangshi', x: 13, y: 3, silver: 400, items: [{ id: 'xuedao', qty: 1 }, { id: 'heiyu_ointment', qty: 1 }, { id: 'manual_shenzhao', qty: 1 }], moralityDelta: 0, label: '佛像暗格', owner: 'cave', stealing: false },
       ],
       npcs: [
         { id: 'npc_xuedao', name: '血刀老祖', enemyProfile: 'xuedao_laozu', x: 8, y: 4, eventId: 'book_03_event' },
@@ -445,7 +445,7 @@ export function buildScenes(): Record<string, SceneDef> {
       grid: g,
       chests: [
         { id: 'chest_jueqing', x: 3, y: 3, silver: 0, items: [{ id: 'duanchang_herb', qty: 1 }, { id: 'jinsi_vest', qty: 1 }], moralityDelta: 0, label: '花丛药匣', owner: 'unowned', stealing: false },
-        { id: 'chest_jueqing_swords', x: 12, y: 3, silver: 0, items: [{ id: 'junzi_jian', qty: 1 }, { id: 'shunv_jian', qty: 1 }], moralityDelta: -3, label: '剑室玉匣', owner: 'sect', stealing: true, unlockFlag: 'book_10_done', unlockCompanionId: 'xiao_longnv' },
+        { id: 'chest_jueqing_swords', x: 12, y: 3, silver: 0, items: [{ id: 'junzi_jian', qty: 1 }, { id: 'shunv_jian', qty: 1 }, { id: 'manual_anran_palm', qty: 1 }, { id: 'manual_yunv_sword', qty: 1 }], moralityDelta: -3, label: '剑室玉匣', owner: 'sect', stealing: true, unlockFlag: 'book_10_done', unlockCompanionId: 'xiao_longnv' },
       ],
       npcs: [
         { id: 'npc_yang_guo', name: '杨过', companionId: 'yang_guo', x: 6, y: 5, eventId: 'book_10_event' },
@@ -505,7 +505,7 @@ export function buildScenes(): Record<string, SceneDef> {
       exit: { x: 8, y: 13 },
       grid: g,
       chests: [
-        { id: 'chest_taohua', x: 3, y: 3, silver: 0, items: [{ id: 'manual_dragon_palm', qty: 1 }, { id: 'jiuhua_pill', qty: 3 }], moralityDelta: -3, label: '桃花玉匣', owner: 'sect', stealing: true, unlockFlag: 'book_05_done', unlockCompanionId: 'huang_rong' },
+        { id: 'chest_taohua', x: 3, y: 3, silver: 0, items: [{ id: 'manual_dragon_palm', qty: 1 }, { id: 'manual_dog_beating', qty: 1 }, { id: 'jiuhua_pill', qty: 3 }], moralityDelta: -3, label: '桃花玉匣', owner: 'sect', stealing: true, unlockFlag: 'book_05_done', unlockCompanionId: 'huang_rong' },
       ],
       npcs: [
         { id: 'npc_guo_jing', name: '郭靖', companionId: 'guo_jing', x: 6, y: 5, eventId: 'book_05_event' },

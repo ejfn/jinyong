@@ -505,3 +505,56 @@ test('legacy save JSON without new weapon/armor fields deserializes cleanly and 
   assert.equal(battle.units[0].equippedWeapon, 'shenghuo_ling');
   assert.equal(battle.units[0].equippedArmor, 'epi_armor');
 });
+
+test('xuantie_sword synergizes with xuantie_jian, xixing_dafa drains MP, and shenzhao_jing self-heals', () => {
+  const gs = createNewGameState('宗师侠', {
+    level: 10,
+    maxHp: 400,
+    hp: 250,
+    maxMp: 260,
+    mp: 180,
+    atk: 90,
+    def: 60,
+    spd: 60,
+    sword: 80,
+    fist: 80,
+  });
+  gs.party[0].equippedWeapon = 'xuantie_jian';
+  gs.party[0].skills = [
+    { id: 'xuantie_sword', level: 5, exp: 0 },
+    { id: 'xixing_dafa', level: 5, exp: 0 },
+    { id: 'shenzhao_jing', level: 5, exp: 0 },
+  ];
+
+  const battle = createBattleState(gs, BATTLES.sparring_heluo);
+  const hero = battle.units.find((u) => u.id === 'xiao_xiami');
+  const enemy = getLivingUnits(battle, 'enemy')[0];
+  assert.ok(hero && enemy);
+  hero.x = 5;
+  hero.y = 5;
+  enemy.x = 6;
+  enemy.y = 5;
+  enemy.maxHp = 600;
+  enemy.hp = 600;
+  enemy.maxMp = 120;
+  enemy.mp = 120;
+
+  // xuantie_jian synergy with xuantie_sword
+  const syn = getWeaponSynergyMultiplier(hero, 'xuantie_sword');
+  assert.equal(syn.matched, true);
+  assert.equal(syn.multiplier, BALANCE.combat.weaponSynergyDefaultMultiplier);
+
+  // xixing_dafa drains enemy MP into caster MP
+  const heroMpBefore = hero.mp;
+  const drainRes = executeSkill(battle, hero, 'xixing_dafa', enemy.x, enemy.y);
+  assert.equal(drainRes.ok, true);
+  assert.equal(enemy.mp, 120 - (SKILLS.xixing_dafa.mpDrain ?? 0));
+  assert.equal(hero.mp, heroMpBefore - SKILLS.xixing_dafa.mpCost + (SKILLS.xixing_dafa.mpDrain ?? 0));
+
+  // shenzhao_jing heals caster on cast
+  hero.hp = 200;
+  hero.acted = false;
+  const healRes = executeSkill(battle, hero, 'shenzhao_jing', hero.x, hero.y);
+  assert.equal(healRes.ok, true);
+  assert.equal(hero.hp, 200 + (SKILLS.shenzhao_jing.healPower ?? 0));
+});

@@ -134,6 +134,15 @@ export const EN_DATA_B: Record<string, string> = {
   '铁掌': 'Iron Palm',
   '刚猛雄浑的掌法，适合近身强攻。':
     'A fierce, heavy-handed palm technique well suited for close-quarters assault.',
+  '天下武学总纲，阴阳相济，攻守兼备，威力玄妙莫测。':
+    'The supreme compendium of martial arts—yin and yang harmonized for balanced offense and defense of unfathomable might.',
+  '日月神教任我行绝学，阴柔诡谲，强行吸纳敌方内力化为己用。':
+    "Ren Woxing's feared Sun Moon Holy Cult art—yielding and sinister, forcibly siphoning an enemy's Internal Energy for one's own use.",
+  '天山六阳掌': 'Tianshan Six Yang Palms',
+  '逍遥派高阶阳刚掌法，掌力阳融百川、刚柔并济，威力凌厉。':
+    'A high-tier yang palm art of the Carefree Sect, uniting fierce warmth with supple force to devastating effect.',
+  '连城秘传无上内功，运劲震敌之际更能调理气血、自愈内伤。':
+    'A peerless internal art from A Deadly Secret that blasts surrounding foes while harmonizing qi and healing internal wounds.',
   '华山剑法': 'Mount Hua Swordplay',
   '轻灵奇险的华山派基础剑术，可直刺数格。':
     'Agile and daring foundational swordplay of the Mount Hua Sect, capable of thrusting several tiles ahead.',
@@ -158,6 +167,9 @@ export const EN_DATA_B: Record<string, string> = {
   '六脉神剑': 'Six Meridians Divine Sword',
   '大理段氏至高绝学，以无形剑气远距破敌。':
     'The supreme art of the Dali Duan clan, projecting invisible sword qi to strike foes from afar.',
+  '玄铁剑法': 'Dark Iron Swordplay',
+  '独孤求败遗留重剑绝学，重剑无锋、大巧不工，配玄铁重剑更显神威。':
+    "Dugu Qiubai's heavy-sword legacy—a blunt blade wielded without artifice, radiating supreme power with the Dark Iron Heavy Sword.",
   '两仪剑法': 'Liangyi Swordplay',
   '阴阳相生、攻守兼备的精妙剑法。':
     'Exquisite swordplay balancing yin and yang in seamless offence and defence.',
