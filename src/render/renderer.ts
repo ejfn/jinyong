@@ -4,6 +4,7 @@ import type {
   Coord,
   Facing,
   GameState,
+  Grid,
   ItemDef,
   SceneDef,
   SkillDef,
@@ -75,6 +76,30 @@ type BoatWakeNode = {
 
 function isWaterTile(t: TileId | undefined): boolean {
   return t === TILES.WATER || t === TILES.DEEP_WATER;
+}
+
+function isWaterBodyTile(t: TileId | undefined): boolean {
+  return t === TILES.WATER || t === TILES.DEEP_WATER || t === TILES.BRIDGE || t === TILES.DOCK;
+}
+
+function isOpenSeaTile(grid: Grid, x: number, y: number): boolean {
+  const t = grid[y]?.[x];
+  if (!isWaterTile(t)) return false;
+  if (t === TILES.DEEP_WATER) return true;
+  const hasN = isWaterBodyTile(grid[y - 1]?.[x]);
+  const hasS = isWaterBodyTile(grid[y + 1]?.[x]);
+  const hasE = isWaterBodyTile(grid[y]?.[x + 1]);
+  const hasW = isWaterBodyTile(grid[y]?.[x - 1]);
+  const count = (hasN ? 1 : 0) + (hasS ? 1 : 0) + (hasE ? 1 : 0) + (hasW ? 1 : 0);
+  if (count >= 3) return true;
+  if (count === 2) {
+    if ((hasN && hasS) || (hasE && hasW)) return false;
+    if (hasN && hasE) return isWaterBodyTile(grid[y - 1]?.[x + 1]);
+    if (hasN && hasW) return isWaterBodyTile(grid[y - 1]?.[x - 1]);
+    if (hasS && hasE) return isWaterBodyTile(grid[y + 1]?.[x + 1]);
+    if (hasS && hasW) return isWaterBodyTile(grid[y + 1]?.[x - 1]);
+  }
+  return false;
 }
 
 export class GameRenderer {
@@ -282,6 +307,10 @@ export class GameRenderer {
               nw: grid[ty - 1]?.[tx - 1],
               se: grid[ty + 1]?.[tx + 1],
               sw: grid[ty + 1]?.[tx - 1],
+              seaN: isOpenSeaTile(grid, tx, ty - 1),
+              seaS: isOpenSeaTile(grid, tx, ty + 1),
+              seaE: isOpenSeaTile(grid, tx + 1, ty),
+              seaW: isOpenSeaTile(grid, tx - 1, ty),
             }
           : undefined;
 
