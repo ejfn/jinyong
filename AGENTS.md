@@ -4,7 +4,7 @@ Guidance for coding agents working in `/home/eric/repos/jinyong`.
 
 ## Project Overview
 
-Zero-runtime-dependency TypeScript + Vite clone of **《金庸群侠传》 (Heroes of Jin Yong)**, deployed to GitHub Pages (`dist/`). Supports **繁體中文 (default)**, **简体中文**, and **English**.
+Zero-runtime-dependency TypeScript + Vite clone of **《金庸群侠传》 (Heroes of Jin Yong)**, deployed to GitHub Pages (`dist/`). Supports **繁體中文 (default)** and **English**.
 
 ## Commands
 

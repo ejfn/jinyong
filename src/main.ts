@@ -45,7 +45,7 @@ import {
   runAiTurn,
   advanceTurn,
 } from './systems/battle.ts';
-import { EventRunner, evaluateChestMorality, getMoralityRoute, type ChestMoralityEval } from './systems/quest.ts';
+import { EventRunner, evaluateChestMorality, type ChestMoralityEval } from './systems/quest.ts';
 import { computeOverworldRoute, getFastTravelInfo, getPathfindInfo, isPlayerAtLocation } from './systems/travel.ts';
 import { EffectsManager } from './render/effects.ts';
 import { GameRenderer } from './render/renderer.ts';
@@ -59,6 +59,7 @@ import { updateHud, showToast } from './ui/hud.ts';
 import { DialogueUI } from './ui/dialogue.ts';
 import { MenuUI, renderCharacterCreateStats } from './ui/menus.ts';
 import { BattleUI, showBattleResultModal } from './ui/battleUI.ts';
+import { renderEndingSummaryHtml } from './ui/ending.ts';
 import { byId } from './ui/dom.ts';
 import { initLang, getLang, setLang, onLangChange, translateDom, t, type Lang } from './i18n/index.ts';
 
@@ -758,23 +759,9 @@ function handleBattleClick(tile: Coord): void {
 function showEnding(): void {
   if (!gameState) return;
   gameState.endingReached = true;
-  const hero = gameState.party[0];
-  const route = getMoralityRoute(gameState.morality);
-  const moralLabel =
-    route === 'righteous' ? t('一代正道大侠') : route === 'evil' ? t('纵横邪道枭雄') : t('逍遥自在浪子');
-  const epilogue =
-    route === 'righteous'
-      ? t('你力挫魔道绝顶、守护武林苍生，正道群侠尊你为一代盟主。')
-      : route === 'evil'
-        ? t('你孤身破尽正道围剿、独步华山绝顶，天下武林无不闻风敬畏。')
-        : t('你不拘正邪门户，于群雄争锋间笑傲绝顶，留下逍遥不羁的传说。');
-  byId('ending-summary').innerHTML = `
-    <p>${t('少侠 <strong>{name}</strong> 历经千难万险，集齐十四部天书并在华山论剑力压群雄！', { name: t(gameState.playerName) })}</p>
-    <p style="margin-top:8px">${t('江湖称号：<strong>{title}</strong>（道德 {moral}）', { title: moralLabel, moral: gameState.morality })}</p>
-    <p>${t('最终等级：<strong>Lv.{lv}</strong> ｜ 同伴人数：<strong>{party}</strong> ｜ 结余银两：<strong>{silver} 两</strong>', { lv: hero.level, party: gameState.party.length, silver: gameState.silver })}</p>
-    <p style="margin-top:8px">${epilogue}</p>
-    <p style="margin-top:10px;color:var(--gold-bright)">${t('飞雪连天射白鹿，笑书神侠倚碧鸳。时空之门开启，而你的江湖传说将永载武林史册！')}</p>
-  `;
+  const summaryEl = byId('ending-summary');
+  summaryEl.innerHTML = renderEndingSummaryHtml(gameState);
+  summaryEl.scrollTop = 0;
   endingScreen.classList.remove('hidden');
   audio.playBgm('victory');
 }
@@ -1130,7 +1117,7 @@ byId('btn-start-journey').addEventListener('click', () => {
   audio.unlock();
   audio.sfx('book');
   const rawName = byId<HTMLInputElement>('player-name-input').value.trim();
-  const name = !rawName || rawName === t('小虾米') ? '小虾米' : rawName;
+  const name = !rawName || rawName === '小虾米' || rawName === t('小虾米') ? '小虾米' : rawName;
   gameState = createNewGameState(name, starterStats);
   saveGameToSlot(0, gameState);
   charCreateScreen.classList.add('hidden');
@@ -1162,7 +1149,10 @@ byId('btn-continue').addEventListener('click', () => {
   }
 });
 
-byId('btn-guide').addEventListener('click', () => guideScreen.classList.remove('hidden'));
+byId('btn-guide').addEventListener('click', () => {
+  guideScreen.classList.remove('hidden');
+  guideScreen.querySelector('.guide-body')?.scrollTo(0, 0);
+});
 byId('btn-close-guide').addEventListener('click', () => guideScreen.classList.add('hidden'));
 
 byId('hud-btn-menu').addEventListener('click', () => menuUI.open('party'));
