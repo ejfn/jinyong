@@ -927,10 +927,12 @@ function drawOrientedBridge(
     fillGroundDiamond(ctx, sx, sy, 'water', '#2a6b90', (time * 0.009) % 160, Math.sin(time * 0.0009) * 3);
   }
 
-  // Determine bridge span axis: N-S (SW↔NE) vs E-W (NW↔SE)
-  const nsScore = (isLandTile(neighbors?.n) ? 1 : 0) + (isLandTile(neighbors?.s) ? 1 : 0);
-  const ewScore = (isLandTile(neighbors?.e) ? 1 : 0) + (isLandTile(neighbors?.w) ? 1 : 0);
-  const isNS = nsScore > ewScore;
+  // Determine bridge span axis: N-S (SW↔NE) vs E-W (NW↔SE), prioritizing actual road approaches
+  const approachWeight = (nb: TileId | undefined): number =>
+    nb === TILES.ROAD || nb === TILES.LANDMARK || nb === TILES.DOCK ? 3 : nb !== TILES.BRIDGE && isLandTile(nb) ? 1 : 0;
+  const nsScore = approachWeight(neighbors?.n) + approachWeight(neighbors?.s);
+  const ewScore = approachWeight(neighbors?.e) + approachWeight(neighbors?.w);
+  const isNS = nsScore >= ewScore;
 
   // Span endpoints along the bridge axis, plus half-width vector perpendicular in iso space
   const ax = sx - 18;
