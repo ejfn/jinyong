@@ -2,12 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { BALANCE, getSparringDecayMultiplier, calculateFastTravelFee } from '../src/config/balance.ts';
 import { ITEMS } from '../src/data/items.ts';
-import type { ItemDef } from '../src/types.ts';
+import { SKILLS } from '../src/data/skills.ts';
+import type { ItemDef, SkillDef } from '../src/types.ts';
 
 const ITEMS_RECORD: Record<string, ItemDef> = ITEMS;
+const SKILLS_RECORD: Record<string, SkillDef> = SKILLS;
 
 test('BALANCE invariants hold across morality, sparring, travel, bosses, and progression', () => {
-  const { morality, sparring, travel, bosses, progression } = BALANCE;
+  const { morality, sparring, travel, bosses, progression, combat } = BALANCE;
 
   assert.ok(
     morality.min < morality.evilThreshold &&
@@ -43,6 +45,21 @@ test('BALANCE invariants hold across morality, sparring, travel, bosses, and pro
   assert.ok(bosses.singleHitCapRatio.T0 <= bosses.singleHitCapRatio.T1);
 
   assert.ok(progression.expMultiplier > 0);
+
+  assert.ok(
+    combat.weaponSynergyStandardMultiplier >= 1.15 &&
+      combat.weaponSynergyStandardMultiplier < combat.weaponSynergyDefaultMultiplier &&
+      combat.weaponSynergyDefaultMultiplier < combat.weaponSynergyHighMultiplier &&
+      combat.weaponSynergyHighMultiplier <= 1.25,
+    'weapon synergy multipliers must be strictly ordered within [1.15, 1.25]'
+  );
+  assert.ok(combat.ruanweiReflectRatio > 0 && combat.ruanweiReflectRatio <= 0.5);
+  assert.ok(combat.reflectMinDamage > 0);
+  assert.ok(combat.yangLongSynergyMultiplier > 1);
+  assert.ok(combat.yangLongSynergySkillIds.length > 0);
+  for (const skId of combat.yangLongSynergySkillIds) {
+    assert.ok(SKILLS_RECORD[skId], `yangLongSynergySkillIds references unknown skill ${skId}`);
+  }
 });
 
 test('getSparringDecayMultiplier returns expected tiers and clamps beyond last tier', () => {

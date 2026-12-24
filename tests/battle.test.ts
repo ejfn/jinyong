@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createNewGameState, createCharacterInstance } from '../src/core/state.ts';
+import { createNewGameState, createCharacterInstance, serializeState, deserializeState } from '../src/core/state.ts';
 import { COMPANIONS } from '../src/data/characters.ts';
 import { BATTLES } from '../src/data/events.ts';
 import { SKILLS, getSkillPowerAtLevel } from '../src/data/skills.ts';
@@ -11,6 +11,10 @@ import {
   getUnitAt,
   getLivingUnits,
   rememberUnitBattleSkill,
+  calculateSkillDamage,
+  getWeaponSynergyMultiplier,
+  getYangLongSynergyMultiplier,
+  getArmorReflectDamage,
   executeSkill,
   executeBattleItem,
   runAiTurn,
@@ -19,7 +23,7 @@ import {
   computeSparringBossScale,
 } from '../src/systems/battle.ts';
 import { BALANCE } from '../src/config/balance.ts';
-import { getEffectiveStats, addItemToInventory, getItemQty } from '../src/systems/progression.ts';
+import { getEffectiveStats, addItemToInventory, getItemQty, equipGear } from '../src/systems/progression.ts';
 
 test('baseball fist spikes dramatically from Lv.9 to Lv.10', () => {
   const lv1 = getSkillPowerAtLevel(SKILLS.baseball_fist, 1);
@@ -326,4 +330,178 @@ test('rememberUnitBattleSkill persists per-character selection across battles wh
   runAiTurn(b2);
   assert.equal(hero2.lastBattleSkillId, 'healing_art');
   assert.equal(gs.party[0].lastBattleSkillId, 'healing_art');
+});
+
+test('weapon-skill synergy boosts matching skill damage and respects T0 boss cap', () => {
+  const gs = createNewGameState('持棒侠', {
+    level: 10,
+    maxHp: 300,
+    hp: 300,
+    maxMp: 200,
+    mp: 200,
+    atk: 120,
+    def: 60,
+    spd: 50,
+    special: 80,
+    aptitude: 60,
+  });
+  gs.party[0].skills = [{ id: 'dog_beating_staff', level: 5, exp: 0 }];
+
+  const battle = createBattleState(gs, BATTLES.sparring_heluo);
+  const hero = battle.units.find((u) => u.id === 'xiao_xiami');
+  const enemy = getLivingUnits(battle, 'enemy')[0];
+  assert.ok(hero && enemy);
+
+  const origRandom = Math.random;
+  Math.random = () => 0.5;
+  try {
+    // Baseline: unmatched weapon (jiachuan_jian) vs matched weapon (dagou_stick with same ATK offset removed via stats)
+    hero.equippedWeapon = null;
+    assert.deepEqual(getWeaponSynergyMultiplier(hero, 'dog_beating_staff'), {
+      multiplier: 1.0,
+      matched: false,
+      weaponName: null,
+    });
+    const baseAtk = hero.atk;
+    hero.atk = baseAtk + 42;
+    const baseRes = calculateSkillDamage(hero, enemy, SKILLS.dog_beating_staff, 5, [hero], [enemy]);
+    assert.equal(baseRes.weaponSynergy, false);
+
+    hero.atk = baseAtk;
+    hero.equippedWeapon = 'dagou_stick';
+    const synInfo = getWeaponSynergyMultiplier(hero, 'dog_beating_staff');
+    assert.equal(synInfo.matched, true);
+    assert.equal(synInfo.multiplier, BALANCE.combat.weaponSynergyHighMultiplier);
+    const synRes = calculateSkillDamage(hero, enemy, SKILLS.dog_beating_staff, 5, [hero], [enemy]);
+    assert.equal(synRes.weaponSynergy, true);
+    assert.ok(synRes.dmg > baseRes.dmg);
+    // Tolerance due to rounding of variance * crit * synergy
+    assert.ok(
+      Math.abs(synRes.dmg / baseRes.dmg - BALANCE.combat.weaponSynergyHighMultiplier) < 0.03,
+      `expected ~${BALANCE.combat.weaponSynergyHighMultiplier}x, got ${(synRes.dmg / baseRes.dmg).toFixed(3)}x`
+    );
+
+    // Synergy damage still respects T0 single-hit cap
+    const bossBattle = createBattleState(gs, BATTLES.huashan_summit_evil);
+    const boss = bossBattle.units.find((u) => u.bossTier === 'T0');
+    assert.ok(boss);
+    hero.atk = 500;
+    const cappedRes = calculateSkillDamage(hero, boss, SKILLS.dog_beating_staff, 10, [hero], [boss]);
+    assert.equal(cappedRes.weaponSynergy, true);
+    assert.equal(cappedRes.capped, true);
+    assert.equal(cappedRes.dmg, Math.floor(boss.maxHp * BALANCE.bosses.singleHitCapRatio.T0));
+  } finally {
+    Math.random = origRandom;
+  }
+});
+
+test('ruanwei_armor reflects damage on skill hits, ignores medical/throwing, and stops lethal double strike', () => {
+  const gs = createNewGameState('甲胄侠', { maxHp: 300, hp: 300, maxMp: 160, mp: 160, atk: 50, def: 40, spd: 80 });
+  gs.party[0].equippedArmor = 'ruanwei_armor';
+  gs.party[0].skills.push({ id: 'healing_art', level: 3, exp: 0 });
+  addItemToInventory(gs, 'feihuang_shi', 1);
+
+  const battle = createBattleState(gs, BATTLES.sparring_heluo);
+  const hero = battle.units.find((u) => u.id === 'xiao_xiami');
+  const enemy = getLivingUnits(battle, 'enemy')[0];
+  assert.ok(hero && enemy);
+  hero.x = 5;
+  hero.y = 5;
+  enemy.x = 6;
+  enemy.y = 5;
+
+  assert.equal(getArmorReflectDamage(hero, 100).reflectDmg, 25);
+  assert.equal(getArmorReflectDamage(hero, 1).reflectDmg, BALANCE.combat.reflectMinDamage);
+  assert.equal(getArmorReflectDamage(hero, 0).reflectDmg, 0);
+
+  // Enemy attacks hero wearing ruanwei_armor
+  const enemyHpBefore = enemy.hp;
+  const hitRes = executeSkill(battle, enemy, 'yinyang_palm', hero.x, hero.y);
+  assert.equal(hitRes.ok, true);
+  assert.ok(hitRes.hits[0].dmg && hitRes.hits[0].dmg > 0);
+  const expectedReflect = Math.max(
+    BALANCE.combat.reflectMinDamage,
+    Math.round(hitRes.hits[0].dmg * BALANCE.combat.ruanweiReflectRatio)
+  );
+  assert.equal(hitRes.hits[0].reflectDmg, expectedReflect);
+  assert.equal(enemyHpBefore - enemy.hp, expectedReflect);
+  assert.ok(battle.logs.some((line) => line.includes('反震')));
+  assert.ok(battle.vfxQueue.some((v) => v.text && v.text.includes(`-${expectedReflect}`) && v.color === '#ff9f43'));
+
+  // Throwing items and medical skills never trigger reflect
+  enemy.equippedArmor = 'ruanwei_armor';
+  const heroHpBefore = hero.hp;
+  const throwRes = executeBattleItem(battle, hero, 'feihuang_shi', enemy.x, enemy.y);
+  assert.equal(throwRes.ok, true);
+  assert.equal(hero.hp, heroHpBefore);
+  const healRes = executeSkill(battle, hero, 'healing_art', hero.x, hero.y);
+  assert.equal(healRes.ok, true);
+  assert.ok(hero.hp >= heroHpBefore);
+
+  // Lethal reflect on 1st strike prevents zuoyou_hubo 2nd strike
+  enemy.skills.push({ id: 'zuoyou_hubo', level: 1, exp: 0 });
+  enemy.aptitude = 30;
+  enemy.hp = 1;
+  hero.hp = hero.maxHp;
+  const fatalRes = executeSkill(battle, enemy, 'yinyang_palm', hero.x, hero.y);
+  assert.equal(fatalRes.ok, true);
+  assert.equal(fatalRes.strikes, 2);
+  assert.equal(fatalRes.hits.length, 1);
+  assert.equal(enemy.hp, 0);
+});
+
+test('Yang Guo and Xiaolongnv trigger Twin Swords Synergy only when both are alive on the same team', () => {
+  const gs = createNewGameState('旁观侠');
+  const yang = createCharacterInstance(COMPANIONS.yang_guo);
+  const longnv = createCharacterInstance(COMPANIONS.xiao_longnv);
+  gs.party.push(yang, longnv);
+
+  const battle = createBattleState(gs, BATTLES.sparring_heluo);
+  const uYang = battle.units.find((u) => u.id === 'yang_guo');
+  const uLong = battle.units.find((u) => u.id === 'xiao_longnv');
+  const enemy = getLivingUnits(battle, 'enemy')[0];
+  assert.ok(uYang && uLong && enemy);
+
+  const origRandom = Math.random;
+  Math.random = () => 0.5;
+  try {
+    assert.deepEqual(getYangLongSynergyMultiplier(uLong, 'yunv_sword', [uLong]), {
+      multiplier: 1.0,
+      active: false,
+    });
+    assert.deepEqual(getYangLongSynergyMultiplier(uLong, 'yunv_sword', [uYang, uLong]), {
+      multiplier: BALANCE.combat.yangLongSynergyMultiplier,
+      active: true,
+    });
+
+    const soloDmg = calculateSkillDamage(uLong, enemy, SKILLS.yunv_sword, 5, [uLong], [enemy]);
+    const duoDmg = calculateSkillDamage(uLong, enemy, SKILLS.yunv_sword, 5, [uYang, uLong], [enemy]);
+    assert.equal(soloDmg.coupleSynergy, false);
+    assert.equal(duoDmg.coupleSynergy, true);
+    assert.ok(duoDmg.dmg > soloDmg.dmg);
+
+    // KO partner disables synergy
+    uYang.hp = 0;
+    const koRes = calculateSkillDamage(uLong, enemy, SKILLS.yunv_sword, 5, [uYang, uLong], [enemy]);
+    assert.equal(koRes.coupleSynergy, false);
+    assert.equal(koRes.dmg, soloDmg.dmg);
+  } finally {
+    Math.random = origRandom;
+  }
+});
+
+test('legacy save JSON without new weapon/armor fields deserializes cleanly and equips new gear', () => {
+  const fresh = createNewGameState('旧档侠');
+  const legacyJson = serializeState(fresh);
+  const loaded = deserializeState(legacyJson);
+  assert.equal(loaded.party[0].equippedWeapon, null);
+  addItemToInventory(loaded, 'shenghuo_ling', 1);
+  addItemToInventory(loaded, 'epi_armor', 1);
+  assert.equal(equipGear(loaded, loaded.party[0], 'shenghuo_ling').ok, true);
+  assert.equal(equipGear(loaded, loaded.party[0], 'epi_armor').ok, true);
+  assert.equal(loaded.party[0].equippedWeapon, 'shenghuo_ling');
+  assert.equal(loaded.party[0].equippedArmor, 'epi_armor');
+  const battle = createBattleState(loaded, BATTLES.sparring_heluo);
+  assert.equal(battle.units[0].equippedWeapon, 'shenghuo_ling');
+  assert.equal(battle.units[0].equippedArmor, 'epi_armor');
 });

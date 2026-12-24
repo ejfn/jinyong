@@ -127,6 +127,8 @@ export type WeaponItem = {
   atkBonus?: number;
   defBonus?: number;
   spdBonus?: number;
+  synergySkillIds?: string[];
+  synergyMultiplier?: number;
   description: string;
 };
 
@@ -138,6 +140,7 @@ export type ArmorItem = {
   atkBonus?: number;
   defBonus?: number;
   spdBonus?: number;
+  reflectRatio?: number;
   description: string;
 };
 

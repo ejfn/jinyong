@@ -20,6 +20,7 @@ const BATTLES_RECORD: Record<string, BattleDef> = BATTLES;
 const EVENTS_RECORD: Record<string, EventStep[]> = EVENTS;
 const ITEMS_RECORD: Record<string, ItemDef> = ITEMS;
 const SKILLS_RECORD: Record<string, SkillDef> = SKILLS;
+const COMPANIONS_RECORD: Record<string, CharacterTemplate> = COMPANIONS;
 const ENEMIES_RECORD: Record<string, CharacterTemplate> = ENEMIES;
 
 const VALID_CHEST_OWNERS = new Set<ChestOwner>(['unowned', 'villain', 'cave', 'sect', 'civilian']);
@@ -204,6 +205,63 @@ test('all battles, skills, manuals, and companions cross-reference cleanly', () 
       assert.ok(SKILLS_RECORD[sk.id], `Companion ${c.id} unknown skill ${sk.id}`);
     }
   }
+});
+
+test('all weapons and armors have valid synergy/reflect specs and obtainable sources', () => {
+  const obtainable = new Set<string>();
+  const startGs = createNewGameState('核验侠');
+  for (const inv of startGs.inventory) obtainable.add(inv.id);
+  for (const c of Object.values(COMPANIONS_RECORD)) {
+    if (c.equippedWeapon) obtainable.add(c.equippedWeapon);
+    if (c.equippedArmor) obtainable.add(c.equippedArmor);
+  }
+  for (const sc of Object.values(SCENES)) {
+    for (const ch of sc.chests || []) {
+      for (const it of ch.items || []) obtainable.add(it.id);
+    }
+  }
+  for (const b of Object.values(BATTLES_RECORD)) {
+    for (const d of [...(b.drops || []), ...(b.firstClearDrops || [])]) {
+      obtainable.add(d.id);
+    }
+  }
+  const visitEvent = (steps: EventStep[] | undefined): void => {
+    for (const s of steps || []) {
+      if (s.type === 'giveItem') obtainable.add(s.itemId);
+      else if (s.type === 'choice') s.options.forEach((o) => visitEvent(o.actions));
+      if ('onTrue' in s) visitEvent(s.onTrue);
+      if ('onFalse' in s) visitEvent(s.onFalse);
+      if ('onSuccess' in s) visitEvent(s.onSuccess);
+      if ('onFail' in s) visitEvent(s.onFail);
+    }
+  };
+  for (const steps of Object.values(EVENTS_RECORD)) visitEvent(steps);
+
+  for (const item of Object.values(ITEMS_RECORD)) {
+    if (item.type === 'weapon') {
+      assert.ok(obtainable.has(item.id), `Weapon ${item.id} (${item.name}) has no obtainable source`);
+      if (item.synergySkillIds) {
+        for (const skId of item.synergySkillIds) {
+          assert.ok(SKILLS_RECORD[skId], `Weapon ${item.id} references unknown synergy skill ${skId}`);
+        }
+      }
+      if (item.synergyMultiplier !== undefined) {
+        assert.ok(item.synergyMultiplier >= 1 && item.synergyMultiplier <= 1.5, `Weapon ${item.id} bad synergyMultiplier`);
+      }
+    } else if (item.type === 'armor') {
+      assert.ok(obtainable.has(item.id), `Armor ${item.id} (${item.name}) has no obtainable source`);
+      if (item.reflectRatio !== undefined) {
+        assert.ok(item.reflectRatio > 0 && item.reflectRatio <= 0.5, `Armor ${item.id} bad reflectRatio`);
+      }
+    }
+  }
+
+  const jueqingSwordsChest = SCENES.jueqing_valley.chests.find((c) => c.id === 'chest_jueqing_swords');
+  assert.ok(jueqingSwordsChest, 'Missing chest_jueqing_swords in jueqing_valley');
+  assert.ok(WALKABLE_LAND.has(SCENES.jueqing_valley.grid[jueqingSwordsChest.y][jueqingSwordsChest.x]));
+  assert.equal(evaluateChestMorality(startGs, jueqingSwordsChest).isStealing, true);
+  startGs.flags.book_10_done = true;
+  assert.equal(evaluateChestMorality(startGs, jueqingSwordsChest).isStealing, false);
 });
 
 test('all 14 Heavenly Books (book_01..book_14) are obtainable from battles', () => {

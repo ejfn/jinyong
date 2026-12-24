@@ -420,6 +420,61 @@ export function moveUnit(battle: BattleState, unit: BattleUnit | null, tx: numbe
   return { ok: true, path };
 }
 
+export function getWeaponSynergyMultiplier(
+  attacker: Pick<BattleUnit, 'equippedWeapon'>,
+  skillId: string
+): { multiplier: number; matched: boolean; weaponName: string | null } {
+  if (!attacker.equippedWeapon) {
+    return { multiplier: 1.0, matched: false, weaponName: null };
+  }
+  const weapon = ITEMS_RECORD[attacker.equippedWeapon];
+  if (!weapon || weapon.type !== 'weapon' || !weapon.synergySkillIds?.includes(skillId)) {
+    return { multiplier: 1.0, matched: false, weaponName: null };
+  }
+  return {
+    multiplier: weapon.synergyMultiplier ?? BALANCE.combat.weaponSynergyDefaultMultiplier,
+    matched: true,
+    weaponName: weapon.name,
+  };
+}
+
+export function getYangLongSynergyMultiplier(
+  attacker: Pick<BattleUnit, 'id'>,
+  skillId: string,
+  attackerTeamUnits: readonly Pick<BattleUnit, 'id' | 'hp'>[]
+): { multiplier: number; active: boolean } {
+  if (attacker.id !== 'yang_guo' && attacker.id !== 'xiao_longnv') {
+    return { multiplier: 1.0, active: false };
+  }
+  if (!BALANCE.combat.yangLongSynergySkillIds.includes(skillId)) {
+    return { multiplier: 1.0, active: false };
+  }
+  const hasYang = attackerTeamUnits.some((u) => u.id === 'yang_guo' && u.hp > 0);
+  const hasLong = attackerTeamUnits.some((u) => u.id === 'xiao_longnv' && u.hp > 0);
+  if (!hasYang || !hasLong) {
+    return { multiplier: 1.0, active: false };
+  }
+  return { multiplier: BALANCE.combat.yangLongSynergyMultiplier, active: true };
+}
+
+export function getArmorReflectDamage(
+  defender: Pick<BattleUnit, 'equippedArmor'>,
+  dmgTaken: number
+): { reflectDmg: number; armorName: string | null } {
+  if (dmgTaken <= 0 || !defender.equippedArmor) {
+    return { reflectDmg: 0, armorName: null };
+  }
+  const armor = ITEMS_RECORD[defender.equippedArmor];
+  if (!armor || armor.type !== 'armor' || !armor.reflectRatio || armor.reflectRatio <= 0) {
+    return { reflectDmg: 0, armorName: null };
+  }
+  const reflectDmg = Math.max(
+    BALANCE.combat.reflectMinDamage,
+    Math.round(dmgTaken * armor.reflectRatio)
+  );
+  return { reflectDmg, armorName: armor.name };
+}
+
 export function calculateSkillDamage(
   attacker: BattleUnit,
   defender: BattleUnit,
@@ -427,7 +482,7 @@ export function calculateSkillDamage(
   skillLevel: number,
   attackerTeamUnits: BattleUnit[],
   defenderTeamUnits: BattleUnit[]
-): { dmg: number; isCrit: boolean; capped: boolean } {
+): { dmg: number; isCrit: boolean; capped: boolean; weaponSynergy: boolean; coupleSynergy: boolean } {
   const aStats = getEffectiveStats(attacker, attackerTeamUnits);
   const dStats = getEffectiveStats(defender, defenderTeamUnits);
   const rawPower = getSkillPowerAtLevel(skill, skillLevel);
@@ -436,6 +491,8 @@ export function calculateSkillDamage(
     skill.alignment !== 'neutral' && skill.alignment === attacker.alignment
       ? BALANCE.combat.alignmentMatchMultiplier
       : 1.0;
+  const weaponSyn = getWeaponSynergyMultiplier(attacker, skill.id);
+  const coupleSyn = getYangLongSynergyMultiplier(attacker, skill.id, attackerTeamUnits);
   const staminaMod = clamp(
     BALANCE.combat.staminaModMin + (attacker.stamina ?? 100) / BALANCE.combat.staminaModDivisor,
     BALANCE.combat.staminaModMin,
@@ -453,15 +510,21 @@ export function calculateSkillDamage(
     dStats.def * BALANCE.combat.defWeight;
   const uncappedDmg = Math.max(
     BALANCE.combat.minDamage,
-    Math.round(base * alignMatch * staminaMod * variance * critMod)
+    Math.round(base * alignMatch * weaponSyn.multiplier * coupleSyn.multiplier * staminaMod * variance * critMod)
   );
   const { dmg, capped } = applyBossSingleHitCap(defender, uncappedDmg);
-  return { dmg, isCrit, capped };
+  return {
+    dmg,
+    isCrit,
+    capped,
+    weaponSynergy: weaponSyn.matched,
+    coupleSynergy: coupleSyn.active,
+  };
 }
 
 type SkillHit =
-  | { target: string; heal: number; dmg?: undefined; isCrit?: undefined; ko?: undefined }
-  | { target: string; dmg: number; isCrit: boolean; ko: boolean; heal?: undefined };
+  | { target: string; heal: number; dmg?: undefined; isCrit?: undefined; ko?: undefined; reflectDmg?: undefined }
+  | { target: string; dmg: number; isCrit: boolean; ko: boolean; heal?: undefined; reflectDmg?: number };
 
 export function executeSkill(
   battle: BattleState,
@@ -499,8 +562,12 @@ export function executeSkill(
   // 左右互搏：资质<45且习得左右互搏者，自动连击两次
   const strikes = hasZuoyouHubo(attacker) && skill.category !== 'medical' ? 2 : 1;
   const hits: SkillHit[] = [];
+  let loggedWeaponSynergy = false;
+  let loggedCoupleSynergy = false;
+  const weaponSynInfo = getWeaponSynergyMultiplier(attacker, skill.id);
 
   for (let s = 0; s < strikes; s++) {
+    if (attacker.hp <= 0) break;
     if (s === 1) {
       battle.logs.unshift(t('{name}发动「左右互搏」连击！', { name: t(attacker.name) }));
     }
@@ -532,7 +599,31 @@ export function executeSkill(
     for (const tile of affected) {
       const target = getUnitAt(battle, tile.x, tile.y);
       if (!target || target.team === attacker.team || target.hp <= 0) continue;
-      const { dmg, isCrit, capped } = calculateSkillDamage(attacker, target, skill, level, attackerTeam, enemyTeam);
+      const { dmg, isCrit, capped, weaponSynergy, coupleSynergy } = calculateSkillDamage(
+        attacker,
+        target,
+        skill,
+        level,
+        attackerTeam,
+        enemyTeam
+      );
+      if (weaponSynergy && !loggedWeaponSynergy && weaponSynInfo.weaponName) {
+        loggedWeaponSynergy = true;
+        battle.logs.unshift(
+          t('{name}借「{weapon}」神兵契合，招式威力大增！', {
+            name: t(attacker.name),
+            weapon: t(weaponSynInfo.weaponName),
+          })
+        );
+      }
+      if (coupleSynergy && !loggedCoupleSynergy) {
+        loggedCoupleSynergy = true;
+        battle.logs.unshift(
+          t('{name}与同伴心意相通，触发「双剑合璧」伤害加成！', {
+            name: t(attacker.name),
+          })
+        );
+      }
       target.hp = Math.max(0, target.hp - dmg);
       if (capped) {
         battle.logs.unshift(t('{name}宗师护体，将单次伤害压制在 {dmg}！', { name: t(target.name), dmg }));
@@ -549,7 +640,36 @@ export function executeSkill(
         target.mp -= drain;
         attacker.mp = Math.min(attacker.maxMp, attacker.mp + drain);
       }
-      hits.push({ target: target.name, dmg, isCrit, ko: target.hp <= 0 });
+      let appliedReflect = 0;
+      const { reflectDmg: rawReflect, armorName } = getArmorReflectDamage(target, dmg);
+      if (rawReflect > 0 && attacker.hp > 0 && armorName) {
+        const { dmg: reflectDmg } = applyBossSingleHitCap(attacker, rawReflect);
+        attacker.hp = Math.max(0, attacker.hp - reflectDmg);
+        appliedReflect = reflectDmg;
+        battle.logs.unshift(
+          t('{defender}身穿「{armor}」，反震{attacker} {dmg} 点气血！', {
+            defender: t(target.name),
+            armor: t(armorName),
+            attacker: t(attacker.name),
+            dmg: reflectDmg,
+          })
+        );
+        battle.vfxQueue.push({
+          type: 'slash',
+          x: attacker.x,
+          y: attacker.y,
+          text: t('反伤 -{dmg}', { dmg: reflectDmg }),
+          color: '#ff9f43',
+          shake: 3,
+        });
+      }
+      hits.push({
+        target: target.name,
+        dmg,
+        isCrit,
+        ko: target.hp <= 0,
+        ...(appliedReflect > 0 ? { reflectDmg: appliedReflect } : {}),
+      });
       battle.vfxQueue.push({
         type: skill.vfxType || 'palm',
         x: target.x,
@@ -558,9 +678,10 @@ export function executeSkill(
         color: isCrit ? '#ffd166' : '#ff7b6b',
         shake: isCrit || dmg >= 140 ? 7 : 3,
       });
+      if (attacker.hp <= 0) break;
     }
 
-    if (skill.healPower) {
+    if (skill.healPower && attacker.hp > 0) {
       attacker.hp = Math.min(attacker.maxHp, attacker.hp + skill.healPower);
     }
 
