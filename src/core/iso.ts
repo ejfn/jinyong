@@ -52,13 +52,15 @@ export function findPath(
   const startKey = tileKey(start.x, start.y);
   const goalKey = tileKey(goal.x, goal.y);
 
-  const open: PathNode[] = [{ x: start.x, y: start.y, k: startKey, g: 0, f: manhattan(start, goal) }];
+  const startNode: PathNode = { x: start.x, y: start.y, k: startKey, g: 0, f: manhattan(start, goal) };
+  const open: PathNode[] = [startNode];
+  const openMap = new Map<string, PathNode>([[startKey, startNode]]);
   const cameFrom = new Map<string, Coord>();
   const gScore = new Map<string, number>([[startKey, 0]]);
   const closed = new Set<string>();
 
   let iterations = 0;
-  const maxIter = Math.min(2500, width * height * 2);
+  const maxIter = Math.min(8000, width * height * 2);
 
   while (open.length > 0 && iterations++ < maxIter) {
     let bestIdx = 0;
@@ -66,6 +68,7 @@ export function findPath(
       if (open[i].f < open[bestIdx].f) bestIdx = i;
     }
     const current = open.splice(bestIdx, 1)[0];
+    openMap.delete(current.k);
 
     if (current.k === goalKey) {
       const path: Coord[] = [];
@@ -100,12 +103,14 @@ export function findPath(
         cameFrom.set(nk, { x: current.x, y: current.y });
         gScore.set(nk, tentativeG);
         const f = tentativeG + manhattan({ x: nx, y: ny }, goal);
-        const existing = open.find((n) => n.k === nk);
+        const existing = openMap.get(nk);
         if (existing) {
           existing.g = tentativeG;
           existing.f = f;
         } else {
-          open.push({ x: nx, y: ny, k: nk, g: tentativeG, f });
+          const nextNode: PathNode = { x: nx, y: ny, k: nk, g: tentativeG, f };
+          open.push(nextNode);
+          openMap.set(nk, nextNode);
         }
       }
     }

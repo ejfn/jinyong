@@ -22,6 +22,7 @@ import {
   expForNextLevel,
 } from '../systems/progression.ts';
 import { getBookJournalEntries } from '../systems/quest.ts';
+import { getFastTravelInfo, getPathfindInfo } from '../systems/travel.ts';
 import {
   getSaveSlotSummaries,
   saveGameToSlot,
@@ -86,7 +87,8 @@ export function renderCharacterCreateStats(stats: StarterStats): void {
 export type MenuCallbacks = {
   getState: () => GameState | null;
   setState: (loaded: GameState) => void;
-  fastTravel: (locId: string) => void;
+  pathfindTo: (locId: string) => void;
+  fastTravelTo: (locId: string) => void;
   showToast: (text: string, variant?: string) => void;
   onRefresh?: () => void;
   playSfx?: (name: SfxName) => void;
@@ -504,7 +506,32 @@ export class MenuUI {
         : LOCATIONS.filter((loc) => loc.region === this.mapRegionFilter);
 
     const selDiscovered = state.discoveredLocations.includes(selectedLoc.id);
-    const selLockedBoat = Boolean(selectedLoc.requiresBoat && !state.hasBoat);
+    const selPf = getPathfindInfo(state, selectedLoc);
+    const selFt = getFastTravelInfo(state, selectedLoc);
+    const selInsideHere = state.mode === 'scene' && state.sceneId === selectedLoc.sceneId;
+    const selPfLabel = !selPf.available
+      ? '需船契渡海'
+      : selInsideHere
+        ? '已在本地'
+        : selPf.atCurrentLocation
+          ? '进入此地'
+          : '寻路前往';
+    const selFtLabel = selFt.atCurrentLocation
+      ? '驿马速达（免费）'
+      : selFt.available
+        ? `驿马速达（${selFt.fee}两）`
+        : selFt.shortfall > 0
+          ? `驿马（缺${selFt.shortfall}两）`
+          : selectedLoc.requiresBoat || !selectedLoc.fastTravelHub
+            ? '未通驿马'
+            : '尚未探访';
+    const selDesc = !selPf.available
+      ? '此地位于东海海外，需先前往「南贤居」领取船契方可渡海。'
+      : selInsideHere
+        ? '当前正位于此地。'
+        : selFt.available
+          ? `可免费自动寻路前往，或花费 ${selFt.fee} 两驿马速达（当前银两 ${state.silver} 两）。`
+          : `${selFt.reason ? `驿马不可用：${selFt.reason}。` : ''}可点击「寻路前往」免费自动步行/航行前往。`;
     const selBookMark = selectedLoc.bookId
       ? collected.has(selectedLoc.bookId)
         ? ' · 天书已得 ✓'
@@ -522,7 +549,19 @@ export class MenuUI {
       .map((loc) => {
         const discovered = state.discoveredLocations.includes(loc.id);
         const bookMark = loc.bookId ? (collected.has(loc.bookId) ? ' · 天书✓' : ' · ✦有天书') : '';
-        const lockedBoat = Boolean(loc.requiresBoat && !state.hasBoat);
+        const pf = getPathfindInfo(state, loc);
+        const ft = getFastTravelInfo(state, loc);
+        const insideHere = state.mode === 'scene' && state.sceneId === loc.sceneId;
+        const pfText = !pf.available ? '需船契' : insideHere ? '已在本地' : pf.atCurrentLocation ? '进入' : '寻路前往';
+        const ftText = ft.atCurrentLocation
+          ? '驿马(免)'
+          : ft.available
+            ? `驿马 ${ft.fee}两`
+            : ft.shortfall > 0
+              ? `差${ft.shortfall}两`
+              : loc.requiresBoat || !loc.fastTravelHub
+                ? '无驿站'
+                : '未探访';
         const isSel = loc.id === selectedLoc.id;
         return `<div class="map-loc-card ${discovered ? 'discovered' : ''} ${isSel ? 'selected' : ''}" data-select-loc="${loc.id}">
         <div class="item-card-top">
@@ -530,9 +569,14 @@ export class MenuUI {
           <span class="item-tag">${loc.region}</span>
         </div>
         <div class="item-desc">坐标 (${loc.x}, ${loc.y})${bookMark}</div>
-        <button type="button" class="wuxia-btn sm ${discovered && !lockedBoat ? 'primary' : 'ghost'}" data-travel="${loc.id}" ${lockedBoat ? 'disabled' : ''}>
-          ${lockedBoat ? '需船契渡海' : discovered ? '驿马速达' : '标记出发'}
-        </button>
+        <div class="map-loc-actions">
+          <button type="button" class="wuxia-btn sm ${pf.available && !insideHere ? '' : 'ghost'}" data-pathfind="${loc.id}" ${!pf.available || insideHere ? 'disabled' : ''}>
+            ${pfText}
+          </button>
+          <button type="button" class="wuxia-btn sm ${ft.available ? 'primary' : 'ghost'}" data-fast-travel="${loc.id}" ${!ft.available ? 'disabled' : ''} title="${ft.reason || ''}">
+            ${ftText}
+          </button>
+        </div>
       </div>`;
       })
       .join('');
@@ -552,17 +596,23 @@ export class MenuUI {
           <div class="panel-card" style="margin-bottom:10px">
             <div class="panel-title">江湖舆图 · 选中地标</div>
             <div style="font-size:18px;font-weight:700;color:var(--gold-bright);margin-bottom:4px">${selectedLoc.name}</div>
-            <div class="item-desc" style="margin-bottom:8px">
+            <div class="item-desc" style="margin-bottom:6px">
               区域：${selectedLoc.region} ｜ 坐标 (${selectedLoc.x}, ${selectedLoc.y})${selBookMark}
             </div>
-            <div class="item-desc" style="margin-bottom:12px">
-              ${selLockedBoat ? '此地位于东海海外，需先前往「南贤居」领取船契方可渡海。' : selDiscovered ? '已记录驿站路线，可点击下方按钮立刻驿马速达。' : '尚未亲临此地，点击按钮即可直接启程前往。'}
+            <div class="item-desc" style="margin-bottom:6px">
+              状态：${selDiscovered ? '已探访' : '未探访'} ｜ ${selectedLoc.requiresBoat ? '东海海岛' : selectedLoc.fastTravelHub ? '驿马据点' : '秘境险地'} ｜ 持有银两：${state.silver} 两
             </div>
-            <button type="button" class="wuxia-btn sm primary" data-travel="${selectedLoc.id}" ${selLockedBoat ? 'disabled' : ''}>
-              ${selLockedBoat ? '需船契渡海' : selDiscovered ? '驿马速达' : '启程前往'}
-            </button>
+            <div class="item-desc" style="margin-bottom:12px">${selDesc}</div>
+            <div class="map-action-row">
+              <button type="button" class="wuxia-btn sm ${selPf.available && !selInsideHere ? '' : 'ghost'}" data-pathfind="${selectedLoc.id}" ${!selPf.available || selInsideHere ? 'disabled' : ''}>
+                ${selPfLabel}
+              </button>
+              <button type="button" class="wuxia-btn sm ${selFt.available ? 'primary' : 'ghost'}" data-fast-travel="${selectedLoc.id}" ${!selFt.available ? 'disabled' : ''} title="${selFt.reason || ''}">
+                ${selFtLabel}
+              </button>
+            </div>
           </div>
-          <div class="hint-text" style="text-align:left">点击左侧舆图上的任意地标点，或从下方列表筛选快速前往。</div>
+          <div class="hint-text" style="text-align:left">「寻路前往」免费沿路线自动步行/航行，途中按方向键或点击地面可打断接管；「驿马速达」仅限已探访的陆地据点。</div>
         </div>
       </div>
       <div class="map-filter-bar">${regionTabsHtml}</div>
@@ -610,12 +660,21 @@ export class MenuUI {
       });
     });
 
-    this.body.querySelectorAll<HTMLButtonElement>('[data-travel]').forEach((btn) => {
+    this.body.querySelectorAll<HTMLButtonElement>('[data-pathfind]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const locId = btn.dataset.travel;
+        const locId = btn.dataset.pathfind;
         if (!locId) return;
         this.close();
-        this.cb.fastTravel(locId);
+        this.cb.pathfindTo(locId);
+      });
+    });
+
+    this.body.querySelectorAll<HTMLButtonElement>('[data-fast-travel]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const locId = btn.dataset.fastTravel;
+        if (!locId) return;
+        this.close();
+        this.cb.fastTravelTo(locId);
       });
     });
   }
