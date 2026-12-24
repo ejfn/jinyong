@@ -17,6 +17,9 @@ export const EN_EVENTS: Record<string, string> = {
     "Young hero, you are awake at last! You hail from another world—only by gathering all fourteen Heavenly Books and ascending to Mount Hua Sacred Hall can you return to your homeland.",
   "老夫赠你「船契」一纸与「赏善罚恶令」一枚，凭此可渡东海访桃花、神龙、侠客、鸳鸯、冰火诸岛！先去右邻河洛客栈找胡斐同行吧。":
     "I gift you this Boat Deed and a Reward-Good-Punish-Evil Token. With them, you may sail the East Sea to Peach Blossom, Divine Dragon, Xiake, Mandarin Duck, and Ice and Fire Islands! First, visit Heluo Inn next door and ask Hu Fei to join you.",
+  "请教武学心得": "Ask about martial cultivation",
+  "装备不同秘籍参战升级，可永久增长不同底子：太玄经、九阳真经、乾坤大挪移、北冥神功这类内功重在气血、内力与护体；拳掌剑刀与轻功秘籍，则各长攻防、轻功与造诣。":
+    "Equipping and leveling different manuals in battle permanently builds different foundations: internal arts like Taixuan Sutra, Nine Yang Divine Skill, Great Shift of Heaven and Earth, and Beiming Divine Skill strengthen Vitality, Internal Energy, and defense, while fist, weapon, and lightness manuals hone attack, speed, and mastery.",
   "客官住店还是打尖？只需 20 两银子，保您精神抖擞！旁边的胡大侠似乎在等有缘人呢。":
     "Stopping for a meal or staying the night, honoured guest? Just 20 taels of silver will leave you in fine spirits! Hero Hu over there seems to be waiting for someone of destiny.",
   "住店休息（20 两）": "Stay the night (20 taels)",
@@ -145,12 +148,12 @@ export const EN_EVENTS: Record<string, string> = {
   "心诚则灵，待施主手头宽裕再来布施亦不迟。":
     "Sincerity is what matters most; return to make an offering when your purse is fuller.",
   "礼佛离开": "Bow and depart",
-  "少侠远道而来，可愿与老道试一试太极拳意？若能领悟一二，定有所得。":
-    "You have travelled far, young hero. Care to exchange a few moves of Tai Chi Fist with this old Taoist? Even a glimpse of its essence will serve you well.",
+  "少侠远道而来，可愿与老道试一试太极拳意？武林宗师皆有真气护体，寻常一招难以立克，切莫轻敌。若能领悟一二，定有所得。":
+    "You have travelled far, young hero. Care to exchange a few moves of Tai Chi Fist with this old Taoist? Every grandmaster shields themselves with protective qi—no single strike can fell them outright, so do not take this lightly. Even a glimpse of its essence will serve you well.",
   "向张真人讨教！": "Seek guidance from Master Zhang!",
   "改日再来请教": "Another day",
-  "令狐师兄在西边「思过崖」面壁，风老前辈也在那里指点剑法。集齐十四天书后，请直登北方「华山圣堂」！":
-    "Senior Brother Linghu is confined on Sin-Contemplation Cliff to the west, where Senior Feng also imparts swordplay. Once you gather all fourteen Heavenly Books, head straight north to Mount Hua Sacred Hall!",
+  "令狐师兄在西边「思过崖」面壁，风老前辈也在那里指点剑法。集齐十四天书后请直登北方「华山圣堂」——然华山论剑宗师联手凶险万分，若失道寡助更如临绝境，切记携得力同伴共赴！":
+    "Senior Brother Linghu is confined on Sin-Contemplation Cliff to the west, where Senior Feng also imparts swordplay. Once you gather all fourteen Heavenly Books, head north to Mount Hua Sacred Hall—yet the Mount Hua Duel pits you against grandmasters fighting as one, and walking the sinister path makes it deadlier still. Be sure to bring formidable allies!",
   "想学「独孤九剑」？先接老夫几招再说！":
     "You wish to learn Dugu Nine Swords? Take a few of my strokes first!",
   "请前辈赐招！": "Please enlighten me, Senior!",

@@ -78,10 +78,11 @@ export function computeSparringBossScale(gameState: GameState): { hp: number; at
   const extraLevel = Math.max(0, avgLevel - BALANCE.bosses.sparringScaleBaseLevel);
   const perBook = BALANCE.bosses.sparringScalePerBook;
   const perLvl = BALANCE.bosses.sparringScalePerAvgLevel;
+  const maxMul = BALANCE.bosses.sparringScaleMaxMultiplier;
   return {
-    hp: 1 + bookCount * perBook.hp + extraLevel * perLvl.hp,
-    atk: 1 + bookCount * perBook.atk + extraLevel * perLvl.atk,
-    def: 1 + bookCount * perBook.def + extraLevel * perLvl.def,
+    hp: Math.min(maxMul.hp, 1 + bookCount * perBook.hp + extraLevel * perLvl.hp),
+    atk: Math.min(maxMul.atk, 1 + bookCount * perBook.atk + extraLevel * perLvl.atk),
+    def: Math.min(maxMul.def, 1 + bookCount * perBook.def + extraLevel * perLvl.def),
   };
 }
 
@@ -156,14 +157,19 @@ export function createBattleState(gameState: GameState, battleDef: BattleDef): B
     { x: 11, y: 5 }, { x: 11, y: 11 },
   ];
   const bossScale = battleDef.isSparring ? computeSparringBossScale(gameState) : null;
+  const isSummit = battleDef.arena === 'summit';
+  const summitMul = BALANCE.bosses.huashanSummitMultiplier;
   battleDef.enemies.forEach((eid, idx) => {
     const tpl = ENEMIES_RECORD[eid];
     if (!tpl) return;
     const inst = createCharacterInstance(tpl);
     const shouldScale = Boolean(bossScale && tpl.bossTier);
-    const maxHp = shouldScale && bossScale ? Math.round(inst.maxHp * bossScale.hp) : inst.maxHp;
-    const atk = shouldScale && bossScale ? Math.round(inst.atk * bossScale.atk) : inst.atk;
-    const def = shouldScale && bossScale ? Math.round(inst.def * bossScale.def) : inst.def;
+    const hpMul = shouldScale && bossScale ? bossScale.hp : isSummit ? summitMul.hp : 1;
+    const atkMul = shouldScale && bossScale ? bossScale.atk : isSummit ? summitMul.atk : 1;
+    const defMul = shouldScale && bossScale ? bossScale.def : isSummit ? summitMul.def : 1;
+    const maxHp = Math.round(inst.maxHp * hpMul);
+    const atk = Math.round(inst.atk * atkMul);
+    const def = Math.round(inst.def * defMul);
     const sp = enemySpawns[idx % enemySpawns.length];
     enemies.push({
       uid: `enemy_${eid}_${idx}`,

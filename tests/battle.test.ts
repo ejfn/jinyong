@@ -240,6 +240,18 @@ test('sparring boss scales upward with collected books and average party level',
   assert.ok(zHigh.maxHp > zLow.maxHp);
   assert.ok(zHigh.atk > zLow.atk);
   assert.ok(zHigh.def > zLow.def);
+
+  // Huashan Summit version must always remain strictly stronger than everyday sparring even at max level
+  const maxGs = createNewGameState('满级侠', { level: 30, maxHp: 600, hp: 600 });
+  maxGs.collectedBooks = Array.from({ length: 14 }, (_, i) => `book_${String(i + 1).padStart(2, '0')}`);
+  const bMaxSpar = createBattleState(maxGs, BATTLES.wudang_spar);
+  const bSummit = createBattleState(maxGs, BATTLES.huashan_summit_battle);
+  const zMaxSpar = bMaxSpar.units.find((u) => u.id === 'zhang_sanfeng');
+  const zSummit = bSummit.units.find((u) => u.id === 'zhang_sanfeng');
+  assert.ok(zMaxSpar && zSummit);
+  assert.ok(zSummit.maxHp > zMaxSpar.maxHp);
+  assert.ok(zSummit.atk > zMaxSpar.atk);
+  assert.ok(zSummit.def > zMaxSpar.def);
 });
 
 test('upgraded AI chooses AoE target that hits multiple clustered allies', () => {

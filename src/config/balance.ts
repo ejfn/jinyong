@@ -139,22 +139,34 @@ export const BALANCE = {
   },
 
   bosses: {
-    /** T0/T1 宗师单次受击最大掉血占 maxHp 比例（防一拳秒杀） */
+    /** T0/T1 宗师单次受击最大掉血占 maxHp 比例（防一拳秒杀，同时保留满级神功压制力） */
     singleHitCapRatio: {
-      T0: 0.28,
-      T1: 0.35,
+      T0: 0.35,
+      T1: 0.42,
+    },
+    /** 华山论剑终局战（arena: 'summit'）地狱难度倍率（仅终局大战生效） */
+    huashanSummitMultiplier: {
+      hp: 1.35,
+      atk: 1.20,
+      def: 1.18,
     },
     /** 切磋 Boss 随已收集天书数轻微上浮系数 */
     sparringScalePerBook: {
-      hp: 0.04,
-      atk: 0.03,
-      def: 0.03,
+      hp: 0.01,
+      atk: 0.006,
+      def: 0.006,
     },
     /** 切磋 Boss 随队伍平均等级（超出基础等级部分）轻微上浮系数 */
     sparringScalePerAvgLevel: {
-      hp: 0.025,
-      atk: 0.02,
-      def: 0.02,
+      hp: 0.006,
+      atk: 0.004,
+      def: 0.004,
+    },
+    /** 切磋 Boss 动态缩放封顶倍率（防止满级反被惩罚，且始终低于华山论剑倍率） */
+    sparringScaleMaxMultiplier: {
+      hp: 1.15,
+      atk: 1.10,
+      def: 1.10,
     },
     /** 切磋 Boss 等级上浮起算等级 */
     sparringScaleBaseLevel: 5,
