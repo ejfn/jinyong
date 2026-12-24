@@ -2,10 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { DEFAULT_LANG, initLang, getLang, setLang, onLangChange, t, tIn, hasTranslation } from '../src/i18n/index.ts';
+import { DEFAULT_LANG, LANGS, initLang, getLang, setLang, onLangChange, t, tIn, hasTranslation } from '../src/i18n/index.ts';
 import { EN } from '../src/i18n/en.ts';
 import { ZH_HANT } from '../src/i18n/zh-hant.ts';
-import { storageRemove } from '../src/core/state.ts';
+import { storageGet, storageRemove, storageSet } from '../src/core/state.ts';
 import { LOCATIONS } from '../src/data/overworld.ts';
 import { SCENES } from '../src/data/scenes.ts';
 import { ITEMS, BOOKS } from '../src/data/items.ts';
@@ -120,24 +120,42 @@ function collectAllSourceKeys(): Set<string> {
   return keys;
 }
 
-test('default language is Traditional Chinese (zh-Hant) and switching notifies listeners', () => {
+test('default language is Traditional Chinese (zh-Hant), zh-Hans migrates, and switching notifies listeners', () => {
+  assert.deepEqual(
+    LANGS.map((l) => l.id),
+    ['zh-Hant', 'en']
+  );
+  assert.deepEqual(
+    LANGS.map((l) => l.label),
+    ['中文', 'English']
+  );
+
   storageRemove('jinyong.lang');
   assert.equal(DEFAULT_LANG, 'zh-Hant');
   assert.equal(initLang(), 'zh-Hant');
   assert.equal(getLang(), 'zh-Hant');
+
+  // Unsupported persisted languages (including legacy zh-Hans) automatically fall back to default zh-Hant
+  storageSet('jinyong.lang', 'zh-Hans');
+  assert.equal(initLang(), 'zh-Hant');
+  assert.equal(getLang(), 'zh-Hant');
+  assert.equal(storageGet('jinyong.lang'), 'zh-Hant');
+
+  storageSet('jinyong.lang', 'ja');
+  assert.equal(initLang(), 'zh-Hant');
+  assert.equal(getLang(), 'zh-Hant');
+  assert.equal(storageGet('jinyong.lang'), 'zh-Hant');
 
   const seen: string[] = [];
   const off = onLangChange((lang) => seen.push(lang));
   setLang('en');
   assert.equal(getLang(), 'en');
   assert.equal(t('天书 {n}/14', { n: 7 }), 'Books 7/14');
-  setLang('zh-Hans');
-  assert.equal(t('天书 {n}/14', { n: 7 }), '天书 7/14');
   setLang('zh-Hant');
   assert.equal(t('天书 {n}/14', { n: 7 }), '天書 7/14');
   off();
 
-  assert.deepEqual(seen, ['en', 'zh-Hans', 'zh-Hant']);
+  assert.deepEqual(seen, ['en', 'zh-Hant']);
 });
 
 test('official Jin Yong English titles and Traditional Chinese proper nouns match glossary', () => {
