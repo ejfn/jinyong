@@ -115,6 +115,16 @@ export function getTileTexturePattern(
   if (!img.complete || img.naturalWidth === 0) return null;
   const pat = ctx.createPattern(img, 'repeat');
   if (!pat) return null;
+  // Project architectural floor patterns onto the 2:1 isometric ground plane (TILE_W:TILE_H = 64:32)
+  // Scale 0.5 maps the 192x192 texture cleanly onto an exact 3x3 isometric tile period (96x48 per axis).
+  if (
+    (key === 'wood_floor' || key === 'stone_floor') &&
+    typeof DOMMatrix !== 'undefined' &&
+    typeof pat.setTransform === 'function'
+  ) {
+    const s = 0.5;
+    pat.setTransform(new DOMMatrix([s, 0.5 * s, -s, 0.5 * s, 0, 0]));
+  }
   if (!ctxPatterns) {
     ctxPatterns = new Map();
     patternCache.set(ctx, ctxPatterns);

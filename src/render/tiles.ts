@@ -1488,8 +1488,8 @@ export function drawIsoTile(
     case TILES.WOOD_FLOOR: {
       fillGroundDiamond(ctx, sx, sy, 'wood_floor', n > 0.5 ? '#916640' : '#875e39');
       // Subtle warm polish variation & wall contact shadow
-      if (n > 0.62) {
-        ctx.fillStyle = 'rgba(255, 226, 172, 0.05)';
+      if (n > 0.68) {
+        ctx.fillStyle = 'rgba(255, 226, 172, 0.025)';
         drawDiamond(ctx, sx, sy);
         ctx.fill();
       }
@@ -1500,8 +1500,8 @@ export function drawIsoTile(
     case TILES.STONE_FLOOR: {
       fillGroundDiamond(ctx, sx, sy, 'stone_floor', n > 0.5 ? '#8c867c' : '#807a70');
       // Subtle weathered highlight & wall contact shadow
-      if (n < 0.35) {
-        ctx.fillStyle = 'rgba(20, 18, 16, 0.05)';
+      if (n < 0.32) {
+        ctx.fillStyle = 'rgba(20, 18, 16, 0.025)';
         drawDiamond(ctx, sx, sy);
         ctx.fill();
       }
