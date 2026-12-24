@@ -72,6 +72,10 @@ export type TileNeighbors = {
   nw?: TileId;
   se?: TileId;
   sw?: TileId;
+  seaN?: boolean;
+  seaS?: boolean;
+  seaE?: boolean;
+  seaW?: boolean;
 };
 
 export type TileDrawOptions = {
@@ -166,16 +170,27 @@ function drawLandCoastRounding(
   const mwX = sx - hw * 0.5;
   const mwY = sy - hh * 0.5;
 
-  // Each protruding land corner where two adjacent orthogonal neighbors are open sea
-  const corners: [TileId | undefined, TileId | undefined, number, number, number, number, number, number][] = [
-    [neighbors.w, neighbors.n, sx, sy - hh - 0.3, mwX, mwY, mnX, mnY],
-    [neighbors.n, neighbors.e, sx + hw + 0.4, sy, mnX, mnY, meX, meY],
-    [neighbors.e, neighbors.s, sx, sy + hh + 0.3, meX, meY, msX, msY],
-    [neighbors.s, neighbors.w, sx - hw - 0.4, sy, msX, msY, mwX, mwY],
+  // Each protruding land corner where two adjacent orthogonal neighbors are open sea (not narrow river channels)
+  const corners: [
+    TileId | undefined,
+    TileId | undefined,
+    boolean | undefined,
+    boolean | undefined,
+    number,
+    number,
+    number,
+    number,
+    number,
+    number,
+  ][] = [
+    [neighbors.w, neighbors.n, neighbors.seaW, neighbors.seaN, sx, sy - hh - 0.3, mwX, mwY, mnX, mnY],
+    [neighbors.n, neighbors.e, neighbors.seaN, neighbors.seaE, sx + hw + 0.4, sy, mnX, mnY, meX, meY],
+    [neighbors.e, neighbors.s, neighbors.seaE, neighbors.seaS, sx, sy + hh + 0.3, meX, meY, msX, msY],
+    [neighbors.s, neighbors.w, neighbors.seaS, neighbors.seaW, sx - hw - 0.4, sy, msX, msY, mwX, mwY],
   ];
 
-  for (const [t1, t2, vx, vy, m1x, m1y, m2x, m2y] of corners) {
-    if (!isPureWater(t1) || !isPureWater(t2)) continue;
+  for (const [t1, t2, sea1, sea2, vx, vy, m1x, m1y, m2x, m2y] of corners) {
+    if (!isPureWater(t1) || !isPureWater(t2) || !sea1 || !sea2) continue;
     const deep = t1 === TILES.DEEP_WATER && t2 === TILES.DEEP_WATER;
     const ctrlX = sx + (vx - sx) * 0.48;
     const ctrlY = sy + (vy - sy) * 0.48;
