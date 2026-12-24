@@ -45,6 +45,7 @@ test('BALANCE invariants hold across morality, sparring, travel, bosses, and pro
   assert.ok(bosses.singleHitCapRatio.T0 <= bosses.singleHitCapRatio.T1);
 
   assert.ok(progression.expMultiplier > 0);
+  assert.ok(progression.manualExpMultiplier > 0);
 
   assert.ok(
     combat.weaponSynergyStandardMultiplier >= 1.15 &&

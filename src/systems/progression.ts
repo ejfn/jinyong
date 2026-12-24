@@ -167,6 +167,20 @@ export function expForNextLevel(level: number): number {
   return BALANCE.progression.levelUpExpBase + level * BALANCE.progression.levelUpExpPerLevel;
 }
 
+export function calculateManualExpGain(
+  expPerBattle: number,
+  battleExpGain: number,
+  aptitude: number,
+  multiplier: number = BALANCE.progression.manualExpMultiplier
+): number {
+  const aptBonus =
+    BALANCE.progression.aptitudeExpBase + (aptitude || 50) / BALANCE.progression.aptitudeExpDivisor;
+  const base =
+    (expPerBattle || BALANCE.progression.manualDefaultExpPerBattle) * aptBonus +
+    battleExpGain * BALANCE.progression.manualBattleExpScale;
+  return Math.max(0, Math.round(base * multiplier));
+}
+
 export function applyExpAndCultivation(
   char: CharacterInstance,
   expGain: number,
@@ -213,10 +227,7 @@ export function applyExpAndCultivation(
     if (manual && manual.type === 'manual') {
       const skillEntry = char.skills.find((s) => s.id === manual.skillId);
       if (skillEntry && skillEntry.level < MAX_SKILL_LEVEL) {
-        const mGain = Math.round(
-          (manual.expPerBattle || BALANCE.progression.manualDefaultExpPerBattle) * aptBonus +
-            expGain * BALANCE.progression.manualBattleExpScale
-        );
+        const mGain = calculateManualExpGain(manual.expPerBattle, expGain, char.aptitude);
         skillEntry.exp = (skillEntry.exp || 0) + mGain;
         let skillLeveled = false;
         while (

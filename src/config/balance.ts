@@ -81,6 +81,8 @@ export const BALANCE = {
   progression: {
     /** 全局经验获取倍率（便于实测热调） */
     expMultiplier: 1.0,
+    /** 秘籍修炼全局经验倍率（便于实测热调） */
+    manualExpMultiplier: 1.0,
     /** 资质对经验与修炼的修正：base + aptitude / divisor */
     aptitudeExpBase: 0.75,
     aptitudeExpDivisor: 110,

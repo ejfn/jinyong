@@ -205,6 +205,14 @@ test('all battles, skills, manuals, and companions cross-reference cleanly', () 
       assert.ok(SKILLS_RECORD[sk.id], `Companion ${c.id} unknown skill ${sk.id}`);
     }
   }
+  for (const e of Object.values(ENEMIES)) {
+    for (const sk of e.skills) {
+      assert.ok(SKILLS_RECORD[sk.id], `Enemy ${e.id} unknown skill ${sk.id}`);
+    }
+  }
+  assert.ok(ENEMIES.ren_woxing.skills.some((s) => s.id === 'xixing_dafa'));
+  assert.equal(ENEMIES.ren_woxing.skills.some((s) => s.id === 'beiming_gong'), false);
+  assert.ok(ITEMS.xuantie_jian.synergySkillIds?.includes('xuantie_sword'));
 });
 
 test('all weapons and armors have valid synergy/reflect specs and obtainable sources', () => {
@@ -253,6 +261,8 @@ test('all weapons and armors have valid synergy/reflect specs and obtainable sou
       if (item.reflectRatio !== undefined) {
         assert.ok(item.reflectRatio > 0 && item.reflectRatio <= 0.5, `Armor ${item.id} bad reflectRatio`);
       }
+    } else if (item.type === 'manual') {
+      assert.ok(obtainable.has(item.id), `Manual ${item.id} (${item.name}) has no obtainable source`);
     }
   }
 
