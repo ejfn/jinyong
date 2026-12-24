@@ -209,7 +209,7 @@ test('T0/T1 bosses enforce single-hit damage caps against skills and throwing it
   assert.ok(saodi.hp > 0, 'T0 boss must survive single turn burst');
 
   // Verify throwing item cap helper & execution
-  const t1Cap = applyBossSingleHitCap({ maxHp: 400, bossTier: 'T1' }, 220);
+  const t1Cap = applyBossSingleHitCap({ maxHp: 400, bossTier: 'T1' }, 260);
   assert.equal(t1Cap.capped, true);
   assert.equal(t1Cap.dmg, Math.floor(400 * BALANCE.bosses.singleHitCapRatio.T1));
 
