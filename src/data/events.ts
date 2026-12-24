@@ -296,6 +296,17 @@ export const EVENTS = {
               label: '请教天书传闻',
               actions: [{ type: 'showRumor', speaker: '南贤', profile: 'nanxian' }],
             },
+            {
+              label: '请教武学心得',
+              actions: [
+                {
+                  type: 'dialogue',
+                  speaker: '南贤',
+                  profile: 'nanxian',
+                  text: '装备不同秘籍参战升级，可永久增长不同底子：太玄经、九阳真经、乾坤大挪移、北冥神功这类内功重在气血、内力与护体；拳掌剑刀与轻功秘籍，则各长攻防、轻功与造诣。',
+                },
+              ],
+            },
             { label: '告辞', actions: [] },
           ],
         },
@@ -864,7 +875,7 @@ export const EVENTS = {
   ],
 
   wudang_event: [
-    { type: 'dialogue', speaker: '张三丰', enemyProfile: 'zhang_sanfeng', text: '少侠远道而来，可愿与老道试一试太极拳意？若能领悟一二，定有所得。' },
+    { type: 'dialogue', speaker: '张三丰', enemyProfile: 'zhang_sanfeng', text: '少侠远道而来，可愿与老道试一试太极拳意？武林宗师皆有真气护体，寻常一招难以立克，切莫轻敌。若能领悟一二，定有所得。' },
     {
       type: 'choice',
       options: [
@@ -875,7 +886,7 @@ export const EVENTS = {
   ],
 
   huashan_sect_event: [
-    { type: 'dialogue', speaker: '华山弟子', profile: 'huashan_disciple', text: '令狐师兄在西边「思过崖」面壁，风老前辈也在那里指点剑法。集齐十四天书后，请直登北方「华山圣堂」！' },
+    { type: 'dialogue', speaker: '华山弟子', profile: 'huashan_disciple', text: '令狐师兄在西边「思过崖」面壁，风老前辈也在那里指点剑法。集齐十四天书后请直登北方「华山圣堂」——然华山论剑宗师联手凶险万分，若失道寡助更如临绝境，切记携得力同伴共赴！' },
   ],
 
   feng_qingyang_event: [
