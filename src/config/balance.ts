@@ -144,13 +144,7 @@ export const BALANCE = {
       T0: 0.35,
       T1: 0.42,
     },
-    /** 平时切磋的 T0 宗师留手基准系数（仍是绝顶高手，但不超过华山论剑终局版） */
-    sparringT0BaseMultiplier: {
-      hp: 0.82,
-      atk: 0.88,
-      def: 0.88,
-    },
-    /** 华山论剑终局战（arena: 'summit'）地狱难度宗师倍率 */
+    /** 华山论剑终局战（arena: 'summit'）地狱难度倍率（仅终局大战生效） */
     huashanSummitMultiplier: {
       hp: 1.35,
       atk: 1.20,
@@ -158,21 +152,21 @@ export const BALANCE = {
     },
     /** 切磋 Boss 随已收集天书数轻微上浮系数 */
     sparringScalePerBook: {
-      hp: 0.015,
-      atk: 0.01,
-      def: 0.01,
+      hp: 0.01,
+      atk: 0.006,
+      def: 0.006,
     },
     /** 切磋 Boss 随队伍平均等级（超出基础等级部分）轻微上浮系数 */
     sparringScalePerAvgLevel: {
-      hp: 0.008,
-      atk: 0.005,
-      def: 0.005,
+      hp: 0.006,
+      atk: 0.004,
+      def: 0.004,
     },
-    /** 切磋 Boss 动态缩放封顶倍率（防止满级反被惩罚） */
+    /** 切磋 Boss 动态缩放封顶倍率（防止满级反被惩罚，且始终低于华山论剑倍率） */
     sparringScaleMaxMultiplier: {
-      hp: 1.25,
-      atk: 1.15,
-      def: 1.15,
+      hp: 1.15,
+      atk: 1.10,
+      def: 1.10,
     },
     /** 切磋 Boss 等级上浮起算等级 */
     sparringScaleBaseLevel: 5,
