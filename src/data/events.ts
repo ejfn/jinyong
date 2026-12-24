@@ -178,7 +178,7 @@ export const BATTLES = {
     id: 'book_10_battle',
     name: '绝情谷 · 迎战金轮法王',
     arena: 'plains',
-    enemies: ['jinlun_fawang', 'ouyang_ke'],
+    enemies: ['jinlun_fawang', 'huo_du'],
     silverReward: 660,
     expReward: 540,
     drops: [{ id: 'book_10', qty: 1 }],
