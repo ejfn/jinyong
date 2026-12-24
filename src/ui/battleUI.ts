@@ -1,7 +1,7 @@
 import type { BattlePhase, BattleResult, BattleState, BattleUnit, ItemDef, SkillDef } from '../types.ts';
 import { SKILLS, getSkillPowerAtLevel, getSkillHealAtLevel } from '../data/skills.ts';
 import { ITEMS } from '../data/items.ts';
-import { getActiveUnit, getLivingUnits } from '../systems/battle.ts';
+import { getActiveUnit, getDefaultBattleSkillId, getLivingUnits } from '../systems/battle.ts';
 import { getEffectiveStats, hasZuoyouHubo } from '../systems/progression.ts';
 import { generatePortraitSvg } from '../render/sprites.ts';
 import { byId } from './dom.ts';
@@ -196,6 +196,7 @@ export class BattleUI {
   }
 
   renderSkillPopover(active: BattleUnit, battle: BattleState): void {
+    const highlightedSkillId = battle.selectedSkillId || getDefaultBattleSkillId(active);
     const opts = (active.skills || [])
       .map((entry) => {
         const sk = SKILLS_RECORD[entry.id];
@@ -205,7 +206,7 @@ export class BattleUI {
           sk.category === 'medical'
             ? t('治疗 {n}', { n: getSkillHealAtLevel(sk, entry.level) })
             : t('威力 {n}', { n: getSkillPowerAtLevel(sk, entry.level) });
-        const selected = battle.selectedSkillId === sk.id ? 'selected' : '';
+        const selected = highlightedSkillId === sk.id ? 'selected' : '';
         return `<button type="button" class="pop-opt ${selected}" data-skill="${sk.id}" ${noMp ? 'disabled' : ''}>
           <div class="t">${t(sk.name)} Lv.${entry.level}</div>
           <div>${t('{val} · 内力 {mp} · 射程 {range}', { val, mp: sk.mpCost, range: sk.range })}</div>

@@ -259,6 +259,7 @@ export type CharacterInstance = {
   manualExp: number;
   manualLevel: number;
   skills: SkillEntry[];
+  lastBattleSkillId?: string | null;
 };
 
 export type InventoryEntry = {
@@ -525,6 +526,7 @@ export type BattleUnit = {
   equippedArmor: string | null;
   poisonLevel: number;
   skills: SkillEntry[];
+  lastBattleSkillId?: string | null;
   x: number;
   y: number;
   facing: Facing;
