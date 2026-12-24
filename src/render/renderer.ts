@@ -15,7 +15,7 @@ import { OVERWORLD_SIZE, TILES } from '../core/constants.ts';
 import { hash2D } from '../core/rng.ts';
 import { tileToScreen, screenToTile, tileKey, getAffectedTiles, manhattan } from '../core/iso.ts';
 import { drawIsoTile, drawChest, drawTileOverlay, getLandmarkLabelOffset } from './tiles.ts';
-import { preloadLandmarkSprites } from './landmarkSprites.ts';
+import { preloadLandmarkSprites, getLandmarkAssetsVersion } from './landmarkSprites.ts';
 import { preloadTerrainSprites, getTerrainAssetsVersion } from './terrainSprites.ts';
 import { preloadCharacterSprites } from './characterSprites.ts';
 import { drawCharacterSprite } from './sprites.ts';
@@ -82,26 +82,18 @@ type OverworldChunk = {
   worldH: number;
 };
 
-const CHUNK_TILES = 8;
-const CHUNK_PAD_X = 40;
-const CHUNK_PAD_Y = 36;
-const MAX_CACHED_CHUNKS = 24;
-const MAX_BACKING_PIXELS = 1_850_000;
-const LOW_POWER_BACKING_PIXELS = 950_000;
+const CHUNK_TILES = 10;
+const CHUNK_PAD_X = 96;
+const CHUNK_PAD_TOP = 148;
+const CHUNK_PAD_BOTTOM = 44;
+const MAX_CACHED_CHUNKS = 64;
 
 export function computeAdaptiveDpr(
-  cssWidth: number,
-  cssHeight: number,
-  deviceDpr: number,
-  lowPowerMode = false
+  _cssWidth: number,
+  _cssHeight: number,
+  deviceDpr: number
 ): number {
-  const safeW = Math.max(320, cssWidth);
-  const safeH = Math.max(240, cssHeight);
-  const rawDpr = Math.max(1, Math.min(2, deviceDpr || 1));
-  const budget = lowPowerMode ? LOW_POWER_BACKING_PIXELS : MAX_BACKING_PIXELS;
-  const maxDprForBudget = Math.sqrt(budget / (safeW * safeH));
-  const minDpr = lowPowerMode ? 0.65 : 0.8;
-  return Math.max(minDpr, Math.min(rawDpr, maxDprForBudget));
+  return Math.max(1, Math.min(2, deviceDpr || 1));
 }
 
 function isWaterTile(t: TileId | undefined): boolean {
@@ -142,6 +134,23 @@ for (let y = 0; y < OVERWORLD_SIZE; y++) {
 function isOverworldOpenSea(x: number, y: number): boolean {
   if (x < 0 || y < 0 || x >= OVERWORLD_SIZE || y >= OVERWORLD_SIZE) return false;
   return OVERWORLD_SEA_MAP[y * OVERWORLD_SIZE + x] === 1;
+}
+
+const OVERWORLD_MIST_ANCHORS: { sx: number; sy: number; seed: number }[] = [];
+for (let ty = 0; ty < OVERWORLD_SIZE; ty++) {
+  for (let tx = 0; tx < OVERWORLD_SIZE; tx++) {
+    if (OVERWORLD_GRID[ty][tx] !== TILES.MOUNTAIN) continue;
+    const mCount =
+      (OVERWORLD_GRID[ty - 1]?.[tx] === TILES.MOUNTAIN ? 1 : 0) +
+      (OVERWORLD_GRID[ty + 1]?.[tx] === TILES.MOUNTAIN ? 1 : 0) +
+      (OVERWORLD_GRID[ty]?.[tx + 1] === TILES.MOUNTAIN ? 1 : 0) +
+      (OVERWORLD_GRID[ty]?.[tx - 1] === TILES.MOUNTAIN ? 1 : 0);
+    const seed = hash2D(tx, ty, 881);
+    if (mCount >= 2 && seed > 0.8) {
+      const p = tileToScreen(tx, ty);
+      OVERWORLD_MIST_ANCHORS.push({ sx: p.sx, sy: p.sy - 14, seed });
+    }
+  }
 }
 
 function createRadialSprite(stops: [number, string][]): HTMLCanvasElement | null {
@@ -256,7 +265,7 @@ export class GameRenderer {
     const rect = this.canvas.getBoundingClientRect();
     this.width = Math.max(320, rect.width || window.innerWidth);
     this.height = Math.max(240, rect.height || window.innerHeight);
-    this.dpr = computeAdaptiveDpr(this.width, this.height, window.devicePixelRatio || 1, this.lowPowerMode);
+    this.dpr = computeAdaptiveDpr(this.width, this.height, window.devicePixelRatio || 1);
     this.canvas.width = Math.round(this.width * this.dpr);
     this.canvas.height = Math.round(this.height * this.dpr);
     this.ensureScreenGradients();
@@ -308,8 +317,8 @@ export class GameRenderer {
   private getOrBuildOverworldChunk(cx: number, cy: number): OverworldChunk | null {
     if (typeof document === 'undefined') return null;
 
-    const assetsVersion = getTerrainAssetsVersion();
-    const desiredScale = this.lowPowerMode ? 1 : Math.min(1.25, Math.max(1, this.dpr));
+    const assetsVersion = getTerrainAssetsVersion() + getLandmarkAssetsVersion();
+    const desiredScale = Math.max(1, Math.min(2, this.dpr));
     if (this.chunkCacheAssetsVersion !== assetsVersion || Math.abs(this.chunkCacheScale - desiredScale) > 0.05) {
       this.chunkCache.clear();
       this.chunkCacheAssetsVersion = assetsVersion;
@@ -330,9 +339,9 @@ export class GameRenderer {
     const y1 = Math.min(OVERWORLD_SIZE - 1, y0 + CHUNK_TILES - 1);
 
     const originX = Math.floor(tileToScreen(x0, y1).sx - CHUNK_PAD_X);
-    const originY = Math.floor(tileToScreen(x0, y0).sy - CHUNK_PAD_Y);
+    const originY = Math.floor(tileToScreen(x0, y0).sy - CHUNK_PAD_TOP);
     const maxX = Math.ceil(tileToScreen(x1, y0).sx + CHUNK_PAD_X);
-    const maxY = Math.ceil(tileToScreen(x1, y1).sy + CHUNK_PAD_Y);
+    const maxY = Math.ceil(tileToScreen(x1, y1).sy + CHUNK_PAD_BOTTOM);
     const worldW = maxX - originX;
     const worldH = maxY - originY;
 
@@ -344,7 +353,7 @@ export class GameRenderer {
 
     octx.setTransform(desiredScale, 0, 0, desiredScale, -originX * desiredScale, -originY * desiredScale);
     octx.imageSmoothingEnabled = true;
-    octx.imageSmoothingQuality = this.lowPowerMode ? 'low' : 'medium';
+    octx.imageSmoothingQuality = 'high';
 
     const grid = OVERWORLD_GRID;
     for (let sum = x0 + y0; sum <= x1 + y1; sum++) {
@@ -357,6 +366,7 @@ export class GameRenderer {
         const loc = tile === TILES.LANDMARK ? getLocationAt(tx, ty) : null;
         drawIsoTile(octx, tile, p.sx, p.sy, tx, ty, 0, {
           location: loc,
+          hasUncollectedBook: false,
           neighbors: {
             n: grid[ty - 1]?.[tx],
             s: grid[ty + 1]?.[tx],
@@ -372,7 +382,7 @@ export class GameRenderer {
             seaW: isOverworldOpenSea(tx - 1, ty),
           },
           isIndoor: false,
-          layer: 'ground',
+          layer: 'all',
         });
       }
     }
@@ -409,8 +419,8 @@ export class GameRenderer {
         const cMinX = tileToScreen(x0, y1).sx - CHUNK_PAD_X;
         const cMaxX = tileToScreen(x1, y0).sx + CHUNK_PAD_X;
         if (cMaxX < minSx || cMinX > maxSx) continue;
-        const cMinY = tileToScreen(x0, y0).sy - CHUNK_PAD_Y;
-        const cMaxY = tileToScreen(x1, y1).sy + CHUNK_PAD_Y;
+        const cMinY = tileToScreen(x0, y0).sy - CHUNK_PAD_TOP;
+        const cMaxY = tileToScreen(x1, y1).sy + CHUNK_PAD_BOTTOM;
         if (cMaxY < minSy || cMinY > maxSy) continue;
 
         const chunk = this.getOrBuildOverworldChunk(cx, cy);
@@ -556,65 +566,120 @@ export class GameRenderer {
     const labels: { sx: number; sy: number; name: string }[] = [];
     const mistAnchors: { sx: number; sy: number; seed: number }[] = [];
 
-    const usedGroundChunks = isOverworld && this.renderOverworldGroundChunks(ctx);
+    const usedBakedChunks = isOverworld && this.renderOverworldGroundChunks(ctx);
 
-    for (let sum = sMin; sum <= sMax; sum++) {
-      const xStart = Math.max(0, sum - (h - 1), Math.floor((sum + minDiff) * 0.5));
-      const xEnd = Math.min(w - 1, sum, Math.ceil((sum + maxDiff) * 0.5));
-      for (let tx = xStart; tx <= xEnd; tx++) {
-        const ty = sum - tx;
-        const p = tileToScreen(tx, ty);
+    if (usedBakedChunks) {
+      // Hover tile highlight on top of baked terrain
+      if (
+        hoverTile &&
+        hoverTile.x >= 0 &&
+        hoverTile.y >= 0 &&
+        hoverTile.x < w &&
+        hoverTile.y < h
+      ) {
+        const hp = tileToScreen(hoverTile.x, hoverTile.y);
+        const pulse = 0.7 + Math.sin(time * 0.008) * 0.25;
+        drawTileOverlay(
+          ctx,
+          hp.sx,
+          hp.sy,
+          'rgba(244, 210, 122, 0.2)',
+          `rgba(244, 210, 122, ${pulse})`,
+          1.8
+        );
+      }
+
+      // Draw player (and boat wake)
+      const playerEnts = entitiesByKey.get(tileKey(playerDepthX, playerDepthY));
+      if (playerEnts) {
+        for (const drawFn of playerEnts) drawFn(playerDrawScreen.sx, playerDrawScreen.sy);
+      }
+
+      // Re-draw only the small neighborhood of foreground tall props directly in front of the player
+      // so the player still walks cleanly behind trees, mountains, and landmarks.
+      const playerSum = playerDepthX + playerDepthY;
+      const ocMinX = Math.max(0, playerDepthX - 2);
+      const ocMaxX = Math.min(w - 1, playerDepthX + 5);
+      const ocMinY = Math.max(0, playerDepthY - 2);
+      const ocMaxY = Math.min(h - 1, playerDepthY + 5);
+      const ocMaxSum = Math.min(w + h - 2, playerSum + 6);
+      for (let sum = playerSum + 1; sum <= ocMaxSum; sum++) {
+        const txStart = Math.max(ocMinX, sum - ocMaxY);
+        const txEnd = Math.min(ocMaxX, sum - ocMinY);
+        for (let tx = txStart; tx <= txEnd; tx++) {
+          const ty = sum - tx;
+          const tile = grid[ty][tx];
+          if (
+            tile !== TILES.FOREST &&
+            tile !== TILES.BAMBOO &&
+            tile !== TILES.MOUNTAIN &&
+            tile !== TILES.DOCK &&
+            tile !== TILES.LANDMARK
+          ) {
+            continue;
+          }
+          const p = tileToScreen(tx, ty);
+          if (Math.abs(p.sx - playerDrawScreen.sx) > 105) continue;
+          if (p.sy < playerDrawScreen.sy - 8 || p.sy > playerDrawScreen.sy + 145) continue;
+          const loc = tile === TILES.LANDMARK ? getLocationAt(tx, ty) : null;
+          const needNeighbors = tile === TILES.FOREST || tile === TILES.MOUNTAIN;
+          const neighbors = needNeighbors
+            ? {
+                n: grid[ty - 1]?.[tx],
+                s: grid[ty + 1]?.[tx],
+                e: grid[ty]?.[tx + 1],
+                w: grid[ty]?.[tx - 1],
+                ne: grid[ty - 1]?.[tx + 1],
+                nw: grid[ty - 1]?.[tx - 1],
+                se: grid[ty + 1]?.[tx + 1],
+                sw: grid[ty + 1]?.[tx - 1],
+              }
+            : undefined;
+          drawIsoTile(ctx, tile, p.sx, p.sy, tx, ty, time, {
+            location: loc,
+            hasUncollectedBook: false,
+            neighbors,
+            isIndoor: false,
+            layer: 'props',
+          });
+        }
+      }
+
+      // Collect visible landmark plaques directly from the 28-entry LOCATIONS table
+      for (const loc of LOCATIONS) {
+        const p = tileToScreen(loc.x, loc.y);
         if (Math.abs(p.sx - this.camX) > halfW) continue;
         const dy = p.sy - this.camY;
         if (dy < topCull || dy > botCull) continue;
+        labels.push({
+          sx: p.sx,
+          sy: p.sy - getLandmarkLabelOffset(loc),
+          name: loc.name,
+        });
+      }
 
-        const tile = grid[ty][tx];
-        const loc = isOverworld && tile === TILES.LANDMARK ? getLocationAt(tx, ty) : null;
+      // Collect visible precomputed mountain mist anchors
+      if (!this.lowPowerMode) {
+        for (const a of OVERWORLD_MIST_ANCHORS) {
+          if (Math.abs(a.sx - this.camX) > halfW) continue;
+          const dy = a.sy - this.camY;
+          if (dy < topCull || dy > botCull) continue;
+          mistAnchors.push(a);
+        }
+      }
+    } else {
+      for (let sum = sMin; sum <= sMax; sum++) {
+        const xStart = Math.max(0, sum - (h - 1), Math.floor((sum + minDiff) * 0.5));
+        const xEnd = Math.min(w - 1, sum, Math.ceil((sum + maxDiff) * 0.5));
+        for (let tx = xStart; tx <= xEnd; tx++) {
+          const ty = sum - tx;
+          const p = tileToScreen(tx, ty);
+          if (Math.abs(p.sx - this.camX) > halfW) continue;
+          const dy = p.sy - this.camY;
+          if (dy < topCull || dy > botCull) continue;
 
-        if (usedGroundChunks) {
-          if (
-            tile === TILES.FOREST ||
-            tile === TILES.BAMBOO ||
-            tile === TILES.MOUNTAIN ||
-            tile === TILES.DOCK ||
-            tile === TILES.LANDMARK
-          ) {
-            const needNeighbors = tile === TILES.FOREST || tile === TILES.MOUNTAIN;
-            const neighbors = needNeighbors
-              ? {
-                  n: grid[ty - 1]?.[tx],
-                  s: grid[ty + 1]?.[tx],
-                  e: grid[ty]?.[tx + 1],
-                  w: grid[ty]?.[tx - 1],
-                  ne: grid[ty - 1]?.[tx + 1],
-                  nw: grid[ty - 1]?.[tx - 1],
-                  se: grid[ty + 1]?.[tx + 1],
-                  sw: grid[ty + 1]?.[tx - 1],
-                }
-              : undefined;
-
-            drawIsoTile(ctx, tile, p.sx, p.sy, tx, ty, time, {
-              location: loc,
-              hasUncollectedBook: false,
-              neighbors,
-              isIndoor: false,
-              layer: 'props',
-            });
-
-            // Collect mountain-range mist anchors for soft drifting alpine haze
-            if (!this.lowPowerMode && tile === TILES.MOUNTAIN && neighbors) {
-              const mCount =
-                (neighbors.n === TILES.MOUNTAIN ? 1 : 0) +
-                (neighbors.s === TILES.MOUNTAIN ? 1 : 0) +
-                (neighbors.e === TILES.MOUNTAIN ? 1 : 0) +
-                (neighbors.w === TILES.MOUNTAIN ? 1 : 0);
-              const seed = hash2D(tx, ty, 881);
-              if (mCount >= 2 && seed > 0.8) {
-                mistAnchors.push({ sx: p.sx, sy: p.sy - 14, seed });
-              }
-            }
-          }
-        } else {
+          const tile = grid[ty][tx];
+          const loc = isOverworld && tile === TILES.LANDMARK ? getLocationAt(tx, ty) : null;
           const neighbors = {
             n: grid[ty - 1]?.[tx],
             s: grid[ty + 1]?.[tx],
@@ -648,31 +713,31 @@ export class GameRenderer {
               mistAnchors.push({ sx: p.sx, sy: p.sy - 14, seed });
             }
           }
-        }
 
-        if (hoverTile && hoverTile.x === tx && hoverTile.y === ty) {
-          const pulse = 0.7 + Math.sin(time * 0.008) * 0.25;
-          drawTileOverlay(
-            ctx,
-            p.sx,
-            p.sy,
-            'rgba(244, 210, 122, 0.2)',
-            `rgba(244, 210, 122, ${pulse})`,
-            1.8
-          );
-        }
+          if (hoverTile && hoverTile.x === tx && hoverTile.y === ty) {
+            const pulse = 0.7 + Math.sin(time * 0.008) * 0.25;
+            drawTileOverlay(
+              ctx,
+              p.sx,
+              p.sy,
+              'rgba(244, 210, 122, 0.2)',
+              `rgba(244, 210, 122, ${pulse})`,
+              1.8
+            );
+          }
 
-        const ents = entitiesByKey.get(tileKey(tx, ty));
-        if (ents) {
-          for (const drawFn of ents) drawFn(p.sx, p.sy);
-        }
+          const ents = entitiesByKey.get(tileKey(tx, ty));
+          if (ents) {
+            for (const drawFn of ents) drawFn(p.sx, p.sy);
+          }
 
-        if (loc) {
-          labels.push({
-            sx: p.sx,
-            sy: p.sy - getLandmarkLabelOffset(loc),
-            name: loc.name,
-          });
+          if (loc) {
+            labels.push({
+              sx: p.sx,
+              sy: p.sy - getLandmarkLabelOffset(loc),
+              name: loc.name,
+            });
+          }
         }
       }
     }
@@ -1057,7 +1122,7 @@ export class GameRenderer {
     isMoving: boolean,
     visualPlayerPos: Coord | null = null
   ): void {
-    // Adaptive performance guard: automatically scale down DPR and heavy atmospheric overdraw on slower devices
+    // Adaptive performance guard: on slower devices, skip heavy atmospheric overdraw without lowering resolution
     if (this.lastRenderTime > 0 && time > this.lastRenderTime) {
       const frameMs = time - this.lastRenderTime;
       if (frameMs < 250) {
@@ -1068,8 +1133,6 @@ export class GameRenderer {
             this.slowFrameStreak++;
             if (this.slowFrameStreak >= 35) {
               this.lowPowerMode = true;
-              this.chunkCache.clear();
-              this.resize();
             }
           } else {
             this.slowFrameStreak = Math.max(0, this.slowFrameStreak - 1);
@@ -1084,7 +1147,7 @@ export class GameRenderer {
     ctx.save();
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = this.lowPowerMode ? 'low' : 'medium';
+    ctx.imageSmoothingQuality = 'high';
 
     // Rich contextual backdrop gradient (cached per canvas size)
     if (this.bgGradients) {
