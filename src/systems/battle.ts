@@ -142,6 +142,7 @@ export function createBattleState(gameState: GameState, battleDef: BattleDef): B
       equippedArmor: m.equippedArmor || null,
       poisonLevel: m.poisonLevel || 0,
       skills: (m.skills || []).map((s) => ({ ...s })),
+      lastBattleSkillId: m.lastBattleSkillId ?? null,
       x: sp.x,
       y: sp.y,
       facing: 'e',
@@ -204,6 +205,7 @@ export function createBattleState(gameState: GameState, battleDef: BattleDef): B
       equippedArmor: inst.equippedArmor,
       poisonLevel: 0,
       skills: inst.skills,
+      lastBattleSkillId: null,
       x: sp.x,
       y: sp.y,
       facing: 'w',
@@ -247,6 +249,37 @@ export function getActiveUnit(battle: BattleState): BattleUnit | null {
 
 export function getUnitAt(battle: BattleState, x: number, y: number): BattleUnit | null {
   return battle.units.find((u) => u.hp > 0 && u.x === x && u.y === y) || null;
+}
+
+export function rememberUnitBattleSkill(unit: BattleUnit, skillId: string): void {
+  const hasSkill = (unit.skills || []).some((s) => s.id === skillId);
+  const sd = SKILLS_RECORD[skillId];
+  if (!hasSkill || !sd || sd.passive) return;
+  unit.lastBattleSkillId = skillId;
+  if (unit.sourceRef) {
+    unit.sourceRef.lastBattleSkillId = skillId;
+  }
+}
+
+export function getDefaultBattleSkillId(
+  unit: BattleUnit,
+  options?: { attackOnly?: boolean }
+): string | null {
+  const attackOnly = Boolean(options?.attackOnly);
+  const isUsable = (skillId: string | null | undefined): boolean => {
+    if (!skillId) return false;
+    if (!(unit.skills || []).some((s) => s.id === skillId)) return false;
+    const sd = SKILLS_RECORD[skillId];
+    if (!sd || sd.passive) return false;
+    if (attackOnly && sd.category === 'medical') return false;
+    return unit.mp >= sd.mpCost;
+  };
+
+  if (isUsable(unit.lastBattleSkillId)) {
+    return unit.lastBattleSkillId ?? null;
+  }
+  const fallback = (unit.skills || []).find((s) => isUsable(s.id));
+  return fallback ? fallback.id : null;
 }
 
 export function isBattleTileWalkable(

@@ -7,8 +7,10 @@ import { SKILLS, getSkillPowerAtLevel } from '../src/data/skills.ts';
 import {
   createBattleState,
   getActiveUnit,
+  getDefaultBattleSkillId,
   getUnitAt,
   getLivingUnits,
+  rememberUnitBattleSkill,
   executeSkill,
   executeBattleItem,
   runAiTurn,
@@ -278,4 +280,50 @@ test('upgraded AI chooses AoE target that hits multiple clustered allies', () =>
   const damagedAllies = allies.filter((a) => a.hp < a.maxHp).length;
   assert.ok(damagedAllies >= 2, `expected AoE AI to hit >=2 allies, hit ${damagedAllies}`);
   assert.ok(getUnitAt(battle, boss.x, boss.y));
+});
+
+test('rememberUnitBattleSkill persists per-character selection across battles while auto-battle decides freely', () => {
+  const gs = createNewGameState('忘忧侠', { maxMp: 120, mp: 120, atk: 60 });
+  gs.party[0].skills = [
+    { id: 'baseball_fist', level: 1, exp: 0 },
+    { id: 'dragon_palm', level: 5, exp: 0 },
+    { id: 'healing_art', level: 3, exp: 0 },
+  ];
+
+  const b1 = createBattleState(gs, BATTLES.sparring_heluo);
+  const hero1 = b1.units.find((u) => u.id === 'xiao_xiami');
+  assert.ok(hero1);
+  // Before any manual pick, defaults to first usable skill
+  assert.equal(getDefaultBattleSkillId(hero1), 'baseball_fist');
+
+  // Remember manual choice and verify it syncs to party CharacterInstance
+  rememberUnitBattleSkill(hero1, 'dragon_palm');
+  assert.equal(hero1.lastBattleSkillId, 'dragon_palm');
+  assert.equal(gs.party[0].lastBattleSkillId, 'dragon_palm');
+  assert.equal(getDefaultBattleSkillId(hero1), 'dragon_palm');
+  assert.equal(getDefaultBattleSkillId(hero1, { attackOnly: true }), 'dragon_palm');
+
+  // Low MP falls back without erasing saved preference
+  hero1.mp = 0;
+  assert.equal(getDefaultBattleSkillId(hero1), 'baseball_fist');
+  assert.equal(hero1.lastBattleSkillId, 'dragon_palm');
+  hero1.mp = 120;
+  assert.equal(getDefaultBattleSkillId(hero1), 'dragon_palm');
+
+  // Persists into a new battle
+  const b2 = createBattleState(gs, BATTLES.sparring_heluo);
+  const hero2 = b2.units.find((u) => u.id === 'xiao_xiami');
+  assert.ok(hero2);
+  assert.equal(getDefaultBattleSkillId(hero2), 'dragon_palm');
+
+  // Remembered medical skill is used as default after moving, but skipped for attackOnly quick-clicks
+  rememberUnitBattleSkill(hero2, 'healing_art');
+  assert.equal(getDefaultBattleSkillId(hero2), 'healing_art');
+  assert.equal(getDefaultBattleSkillId(hero2, { attackOnly: true }), 'baseball_fist');
+
+  // Auto-battle AI acts independently and does not overwrite player's saved skill preference
+  b2.activeUid = hero2.uid;
+  runAiTurn(b2);
+  assert.equal(hero2.lastBattleSkillId, 'healing_art');
+  assert.equal(gs.party[0].lastBattleSkillId, 'healing_art');
 });

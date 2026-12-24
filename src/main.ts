@@ -35,8 +35,10 @@ import { addItemToInventory, changeMorality } from './systems/progression.ts';
 import {
   createBattleState,
   getActiveUnit,
+  getDefaultBattleSkillId,
   getUnitAt,
   moveUnit,
+  rememberUnitBattleSkill,
   executeSkill,
   executeBattleItem,
   executeRest,
@@ -194,6 +196,8 @@ const battleUI = new BattleUI({
   },
   onSkillPick: (skillId) => {
     if (!battle) return;
+    const active = getActiveUnit(battle);
+    if (active) rememberUnitBattleSkill(active, skillId);
     battle.selectedSkillId = skillId;
     battle.phase = 'skill_target';
     battleUI.render(battle);
@@ -693,14 +697,13 @@ function handleBattleClick(tile: Coord): void {
   if (battle.phase === 'move') {
     const clickedUnit = getUnitAt(battle, tile.x, tile.y);
     if (clickedUnit && clickedUnit.team === 'enemy') {
-      const quickSkill = (active.skills || []).find((s) => {
-        const sd = SKILLS_RECORD[s.id];
-        return sd && !sd.passive && sd.category !== 'medical' && active.mp >= sd.mpCost;
-      });
-      if (quickSkill && manhattan(active, clickedUnit) <= (SKILLS_RECORD[quickSkill.id].range || 1)) {
-        executeSkill(battle, active, quickSkill.id, clickedUnit.x, clickedUnit.y);
+      const quickSkillId = getDefaultBattleSkillId(active, { attackOnly: true });
+      const quickDef = quickSkillId ? SKILLS_RECORD[quickSkillId] : null;
+      const quickRange = quickDef ? (quickDef.pattern === 'self_aoe' ? quickDef.radius : quickDef.range) || 1 : 0;
+      if (quickSkillId && quickDef && manhattan(active, clickedUnit) <= quickRange) {
+        executeSkill(battle, active, quickSkillId, clickedUnit.x, clickedUnit.y);
         flushBattleVfx();
-        audio.sfx(SKILLS_RECORD[quickSkill.id].vfxType === 'slash' ? 'slash' : 'palm');
+        audio.sfx(quickDef.vfxType === 'slash' ? 'slash' : 'palm');
         endActiveBattleTurn();
         return;
       }
@@ -709,12 +712,9 @@ function handleBattleClick(tile: Coord): void {
     if (res.ok) {
       audio.sfx('step');
       battle.phase = 'skill_target';
-      const fallback = (active.skills || []).find((s) => {
-        const sd = SKILLS_RECORD[s.id];
-        return sd && !sd.passive && active.mp >= sd.mpCost;
-      });
-      battle.selectedSkillId = fallback ? fallback.id : null;
-      if (!fallback) battle.phase = 'move';
+      const defaultSkillId = getDefaultBattleSkillId(active);
+      battle.selectedSkillId = defaultSkillId;
+      if (!defaultSkillId) battle.phase = 'move';
       battleUI.render(battle);
     }
     return;
