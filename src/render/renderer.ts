@@ -278,6 +278,10 @@ export class GameRenderer {
               s: grid[ty + 1]?.[tx],
               e: grid[ty]?.[tx + 1],
               w: grid[ty]?.[tx - 1],
+              ne: grid[ty - 1]?.[tx + 1],
+              nw: grid[ty - 1]?.[tx - 1],
+              se: grid[ty + 1]?.[tx + 1],
+              sw: grid[ty + 1]?.[tx - 1],
             }
           : undefined;
 
