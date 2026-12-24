@@ -40,7 +40,7 @@ import {
   runAiTurn,
   advanceTurn,
 } from './systems/battle.ts';
-import { EventRunner } from './systems/quest.ts';
+import { EventRunner, evaluateChestMorality, type ChestMoralityEval } from './systems/quest.ts';
 import { EffectsManager } from './render/effects.ts';
 import { GameRenderer } from './render/renderer.ts';
 import { updateHud, showToast } from './ui/hud.ts';
@@ -254,7 +254,11 @@ function getNearbyInteractable(): InteractTarget | null {
   }
   for (const ch of sc.chests || []) {
     if (manhattan(p, ch) <= 1 && !gameState.openedChests.includes(ch.id)) {
-      return { kind: 'chest', chest: ch, label: `按空格开启「${ch.label || '宝箱'}」` };
+      const evalRes = evaluateChestMorality(gameState, ch);
+      const label = evalRes.isStealing
+        ? `按空格强取「${ch.label || '宝箱'}」（道德 ${evalRes.moralityDelta}）`
+        : `按空格开启「${ch.label || '宝箱'}」`;
+      return { kind: 'chest', chest: ch, label };
     }
   }
   return null;
@@ -357,7 +361,7 @@ function fastTravelTo(locId: string): void {
   enterScene(locId);
 }
 
-function openChest(chest: ChestDef): void {
+function executeOpenChest(chest: ChestDef, evalRes: ChestMoralityEval): void {
   if (!gameState || gameState.openedChests.includes(chest.id)) return;
   gameState.openedChests.push(chest.id);
   const parts: string[] = [];
@@ -369,14 +373,51 @@ function openChest(chest: ChestDef): void {
     addItemToInventory(gameState, it.id, it.qty || 1);
     parts.push(`${ITEMS_RECORD[it.id]?.name || it.id}×${it.qty || 1}`);
   }
-  if (chest.moralityDelta) {
-    changeMorality(gameState, chest.moralityDelta);
-    parts.push(`道德 ${chest.moralityDelta > 0 ? '+' : ''}${chest.moralityDelta}`);
+  if (evalRes.moralityDelta) {
+    changeMorality(gameState, evalRes.moralityDelta);
+    parts.push(`道德 ${evalRes.moralityDelta > 0 ? '+' : ''}${evalRes.moralityDelta}`);
   }
   audio.sfx('chest');
   showToast(`开启${chest.label || '宝箱'}：${parts.join('、') || '空空如也'}`);
   refreshHud();
   saveGameToSlot(0, gameState);
+}
+
+function openChest(chest: ChestDef): void {
+  if (!gameState || gameState.openedChests.includes(chest.id) || dialogueUI.active) return;
+  const evalRes = evaluateChestMorality(gameState, chest);
+  if (!evalRes.isStealing) {
+    executeOpenChest(chest, evalRes);
+    return;
+  }
+  dialogueUI.show({
+    speaker: chest.label || '宝箱',
+    role: chest.owner === 'sect' ? '门派之物' : '有主之物',
+    portrait: gameState.party[0]?.portrait || {
+      robe: '#2f5d87',
+      accent: '#e6b85c',
+      hair: '#1d1714',
+      style: 'youth',
+      gender: 'm',
+    },
+    text: `此「${chest.label || '宝箱'}」乃主人之物，未经许可强行取走会降低道德（${evalRes.moralityDelta}），是否执意开启？`,
+    choices: [
+      {
+        label: `强行开启（道德 ${evalRes.moralityDelta}）`,
+        onSelect: () => {
+          dialogueUI.hide();
+          executeOpenChest(chest, evalRes);
+        },
+      },
+      {
+        label: '暂不触碰',
+        onSelect: () => {
+          dialogueUI.hide();
+        },
+      },
+    ],
+    onAdvance: null,
+  });
 }
 
 function interact(target: InteractTarget | null = null): void {

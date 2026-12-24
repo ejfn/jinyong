@@ -7,13 +7,55 @@ import { BATTLES, EVENTS } from '../src/data/events.ts';
 import { ITEMS, BOOKS } from '../src/data/items.ts';
 import { SKILLS } from '../src/data/skills.ts';
 import { COMPANIONS, ENEMIES } from '../src/data/characters.ts';
-import type { BattleDef, CharacterTemplate, EventStep, ItemDef, SkillDef } from '../src/types.ts';
+import { createNewGameState } from '../src/core/state.ts';
+import { dismissCompanion, recruitCompanion } from '../src/systems/progression.ts';
+import { evaluateChestMorality } from '../src/systems/quest.ts';
+import type { BattleDef, CharacterTemplate, ChestOwner, EventStep, ItemDef, SkillDef } from '../src/types.ts';
 
 const BATTLES_RECORD: Record<string, BattleDef> = BATTLES;
 const EVENTS_RECORD: Record<string, EventStep[]> = EVENTS;
 const ITEMS_RECORD: Record<string, ItemDef> = ITEMS;
 const SKILLS_RECORD: Record<string, SkillDef> = SKILLS;
 const ENEMIES_RECORD: Record<string, CharacterTemplate> = ENEMIES;
+
+const VALID_CHEST_OWNERS = new Set<ChestOwner>(['unowned', 'villain', 'cave', 'sect', 'civilian']);
+
+function collectProducedFlags(): Set<string> {
+  const flags = new Set<string>();
+  const visit = (steps: EventStep[] | undefined): void => {
+    if (!steps) return;
+    for (const step of steps) {
+      switch (step.type) {
+        case 'setFlag':
+          flags.add(step.flag);
+          break;
+        case 'choice':
+          for (const opt of step.options) visit(opt.actions);
+          break;
+        case 'checkFlag':
+        case 'checkBooks':
+        case 'checkMorality':
+        case 'checkItem':
+        case 'checkParty':
+          visit(step.onTrue);
+          visit(step.onFalse);
+          break;
+        case 'spendSilver':
+        case 'recruit':
+          visit(step.onSuccess);
+          visit(step.onFail);
+          break;
+        default:
+          break;
+      }
+    }
+  };
+  for (const steps of Object.values(EVENTS_RECORD)) visit(steps);
+  for (const b of Object.values(BATTLES_RECORD)) {
+    for (const f of b.onVictoryFlags || []) flags.add(f);
+  }
+  return flags;
+}
 
 test('all 28 overworld landmarks are within bounds and linked to valid scenes', () => {
   assert.ok(LOCATIONS.length >= 26);
@@ -35,6 +77,7 @@ test('all 28 overworld landmarks are within bounds and linked to valid scenes', 
 });
 
 test('all scenes have valid walkable spawn and exit portals', () => {
+  const producedFlags = collectProducedFlags();
   for (const sc of Object.values(SCENES)) {
     assert.ok(sc.spawn, `${sc.id} missing spawn`);
     assert.ok(WALKABLE_LAND.has(sc.grid[sc.spawn.y][sc.spawn.x]), `${sc.id} spawn not walkable`);
@@ -43,11 +86,96 @@ test('all scenes have valid walkable spawn and exit portals', () => {
       assert.ok(EVENTS_RECORD[npc.eventId], `NPC ${npc.id} in ${sc.id} missing event ${npc.eventId}`);
     }
     for (const ch of sc.chests || []) {
+      assert.ok(VALID_CHEST_OWNERS.has(ch.owner), `Chest ${ch.id} invalid owner ${ch.owner}`);
+      if (ch.owner === 'unowned' || ch.owner === 'villain' || ch.owner === 'cave') {
+        assert.notEqual(ch.stealing, true, `Chest ${ch.id} (${ch.owner}) must not be stealing`);
+        assert.equal(ch.moralityDelta, 0, `Chest ${ch.id} (${ch.owner}) must have 0 moralityDelta`);
+      }
+      if (ch.unlockCompanionId) {
+        assert.ok(ch.unlockCompanionId in COMPANIONS, `Chest ${ch.id} unknown unlockCompanionId ${ch.unlockCompanionId}`);
+      }
+      if (ch.unlockFlag) {
+        assert.ok(producedFlags.has(ch.unlockFlag), `Chest ${ch.id} unlockFlag ${ch.unlockFlag} is never set`);
+      }
       for (const it of ch.items || []) {
         assert.ok(ITEMS_RECORD[it.id], `Chest ${ch.id} references unknown item ${it.id}`);
       }
     }
   }
+});
+
+test('evaluateChestMorality enforces owner rules, unlock flags, and companion exemptions', () => {
+  const findChest = (sceneId: string, chestId: string) => {
+    const ch = SCENES[sceneId].chests.find((c) => c.id === chestId);
+    assert.ok(ch, `Missing chest ${chestId} in ${sceneId}`);
+    return ch;
+  };
+
+  const gs = createNewGameState('正气侠');
+
+  // Unowned / cave / villain chests never deduct morality
+  for (const [sceneId, chestId] of [
+    ['tangshi_cave', 'chest_tangshi'],
+    ['heimu_cliff', 'chest_heimu'],
+    ['shenlong_island', 'chest_shenlong'],
+    ['xiaoxiami_home', 'chest_home_starter'],
+  ] as const) {
+    assert.deepEqual(evaluateChestMorality(gs, findChest(sceneId, chestId)), {
+      isStealing: false,
+      moralityDelta: 0,
+      unlockedByOwner: false,
+    });
+  }
+
+  // Owned civilian chest: stealing before unlockFlag, exempt after
+  const fuweiChest = findChest('fuwei_agency', 'chest_fuwei_bixie');
+  assert.deepEqual(evaluateChestMorality(gs, fuweiChest), {
+    isStealing: true,
+    moralityDelta: -4,
+    unlockedByOwner: false,
+  });
+  gs.flags.fuwei_done = true;
+  assert.deepEqual(evaluateChestMorality(gs, fuweiChest), {
+    isStealing: false,
+    moralityDelta: 0,
+    unlockedByOwner: true,
+  });
+
+  // Sect chest: stealing initially, exempt via companion (party or roster) or victory flag
+  const shaolinChest = findChest('shaolin_temple', 'chest_shaolin');
+  assert.deepEqual(evaluateChestMorality(gs, shaolinChest), {
+    isStealing: true,
+    moralityDelta: -3,
+    unlockedByOwner: false,
+  });
+  assert.equal(recruitCompanion(gs, 'xu_zhu').ok, true);
+  assert.deepEqual(evaluateChestMorality(gs, shaolinChest), {
+    isStealing: false,
+    moralityDelta: 0,
+    unlockedByOwner: true,
+  });
+  assert.equal(dismissCompanion(gs, 'xu_zhu').ok, true);
+  assert.deepEqual(evaluateChestMorality(gs, shaolinChest), {
+    isStealing: false,
+    moralityDelta: 0,
+    unlockedByOwner: true,
+  });
+
+  const gsFlagOnly = createNewGameState('闯阵侠');
+  gsFlagOnly.flags.shaolin_spar_won = true;
+  assert.deepEqual(evaluateChestMorality(gsFlagOnly, shaolinChest), {
+    isStealing: false,
+    moralityDelta: 0,
+    unlockedByOwner: true,
+  });
+
+  // Inn counter hidden stash: always stealing
+  const heluoChest = findChest('heluo_inn', 'chest_heluo');
+  assert.deepEqual(evaluateChestMorality(gs, heluoChest), {
+    isStealing: true,
+    moralityDelta: -2,
+    unlockedByOwner: false,
+  });
 });
 
 test('all battles, skills, manuals, and companions cross-reference cleanly', () => {
