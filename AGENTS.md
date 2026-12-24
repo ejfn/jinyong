@@ -4,7 +4,7 @@ Guidance for coding agents working in `/home/eric/repos/jinyong`.
 
 ## Project Overview
 
-Zero-runtime-dependency TypeScript + Vite clone of **《金庸群侠传》 (Heroes of Jin Yong)**. Builds both a standard Vite app (`dist/`) and a self-contained single-file HTML bundle (`dist/jinyong-canvas.html`) for Google Gemini Canvas.
+Zero-runtime-dependency TypeScript + Vite clone of **《金庸群侠传》 (Heroes of Jin Yong)**, deployed to GitHub Pages (`dist/`). Supports **繁體中文 (default)**, **简体中文**, and **English**.
 
 ## Commands
 
@@ -13,7 +13,8 @@ Run from repo root:
 - `npm run dev` — Vite dev server on `http://127.0.0.1:4173`
 - `npm run typecheck` — `tsc --noEmit` (strict mode)
 - `npm test` — `node --test tests/*.test.ts` (uses Node 24 native type stripping)
-- `npm run build` — runs `typecheck`, `vite build`, `vite build --mode canvas`, and `node scripts/finalize-canvas.mjs`
+- `npm run build` — runs `typecheck` and `vite build` (outputs to `dist/` for GitHub Pages)
+- `npm run i18n:hant` — regenerates `src/i18n/zh-hant.ts` from Simplified Chinese keys via OpenCC (`s2twp`)
 - `npm run preview` — preview built `dist/` on `http://127.0.0.1:4173`
 
 Always run `npm run typecheck && npm test && npm run build` after non-trivial edits.
@@ -24,10 +25,11 @@ Always run `npm run typecheck && npm test && npm run build` after non-trivial ed
 - `src/core/` — Pure core helpers (`constants.ts`, `rng.ts`, `iso.ts`, `state.ts`, `audio.ts`).
 - `src/data/` — Declarative game tables (`skills.ts`, `items.ts`, `characters.ts`, `overworld.ts`, `scenes.ts`, `events.ts`).
 - `src/systems/` — Headless gameplay logic (`progression.ts`, `battle.ts`, `quest.ts`). Keep DOM access out of `core/`, `data/`, and `systems/` so tests run directly in Node.
+- `src/i18n/` — Zero-runtime-dep internationalization (`index.ts`, `en.ts`, `zh-hant.ts`); defaults to `zh-Hant` (繁體中文).
 - `src/render/` — Canvas isometric renderer (`tiles.ts`, `sprites.ts`, `effects.ts`, `renderer.ts`) and procedural SVG portraits.
 - `src/ui/` — DOM UI modules (`dom.ts`, `hud.ts`, `dialogue.ts`, `menus.ts`, `battleUI.ts`).
 - `src/main.ts` — Main loop, keyboard/mouse input, and glue between systems, renderer, and UI.
-- `scripts/finalize-canvas.mjs` — Moves `dist/canvas/index.html` to `dist/jinyong-canvas.html` and asserts no external `<script src=...>`, no external `<link rel="stylesheet">`, and presence of the `ARTIFACT_READY` marker.
+- `scripts/gen-zh-hant.mjs` — Offline generator (`opencc-js` devDependency) producing `src/i18n/zh-hant.ts`.
 
 ## Coding Conventions
 
@@ -41,12 +43,13 @@ Always run `npm run typecheck && npm test && npm run build` after non-trivial ed
 - **Exhaustive unions**: Keep the exhaustive `default: { const _never: never = step; void _never; }` branch in `EventRunner.next` (`src/systems/quest.ts`) when adding new `EventStep` variants.
 - **DOM access**: Use `byId<T>('id')` from `src/ui/dom.ts` instead of raw `document.getElementById`. Handle nullable `getContext('2d')` explicitly.
 
-## Single-File Bundle & Sandbox Constraints
+## Runtime & Deployment Constraints
 
-- Keep zero external runtime dependencies, CDNs, or web font links so `dist/jinyong-canvas.html` works offline and inside strict CSP iframes.
-- Preserve the `<!-- ARTIFACT_READY -->` comment in `index.html` — `scripts/finalize-canvas.mjs` asserts its presence.
-- Keep `localStorage` access wrapped in `src/core/state.ts` (`storageGet`/`storageSet`/`storageRemove`) with its in-memory fallback for sandboxed iframes.
+- Keep zero third-party `npm` runtime dependencies (`dependencies` empty); build/dev tools belong in `devDependencies`.
+- Web fonts (e.g. Google Fonts `LXGW WenKai TC`) are allowed in `index.html` with graceful local serif/kaiti fallbacks in `styles.css`.
+- Keep `localStorage` access wrapped in `src/core/state.ts` (`storageGet`/`storageSet`/`storageRemove`) with its in-memory fallback.
 - Wrap Web Audio calls in `try/catch` (`src/core/audio.ts`) and unlock on user interaction.
+- Keep save data storing canonical Simplified Chinese source strings so switching languages never breaks saves.
 
 ## World & Data Integrity Rules
 

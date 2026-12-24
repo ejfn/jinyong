@@ -28,6 +28,7 @@ import {
 } from './progression.ts';
 import { BALANCE, getSparringDecayMultiplier } from '../config/balance.ts';
 import { clamp } from '../core/rng.ts';
+import { t } from '../i18n/index.ts';
 
 const SKILLS_RECORD: Record<string, SkillDef> = SKILLS;
 const ITEMS_RECORD: Record<string, ItemDef> = ITEMS;
@@ -220,7 +221,7 @@ export function createBattleState(gameState: GameState, battleDef: BattleDef): B
     selectedSkillId: null,
     selectedItemId: null,
     autoBattle: false,
-    logs: [`战斗开始：${battleDef.name}`],
+    logs: [t('战斗开始：{name}', { name: t(battleDef.name) })],
     vfxQueue: [],
     result: null,
   };
@@ -301,7 +302,7 @@ export function checkBattleOutcome(battle: BattleState): 'victory' | 'defeat' | 
   }
   if (alliesAlive.length === 0) {
     battle.phase = 'defeat';
-    battle.logs.unshift('全队不敌，暂且撤回休整…');
+    battle.logs.unshift(t('全队不敌，暂且撤回休整…'));
     syncBackToParty(battle, true);
     battle.result = { outcome: 'defeat' };
     return 'defeat';
@@ -343,10 +344,10 @@ export function advanceTurn(battle: BattleState, initial = false): 'victory' | '
     );
     active.hp = Math.max(0, active.hp - tick);
     active.poisonLevel = Math.max(0, active.poisonLevel - BALANCE.combat.poisonDecayPerTurn);
-    battle.logs.unshift(`${active.name}毒发，流失 ${tick} 点气血！`);
-    battle.vfxQueue.push({ type: 'poison', x: active.x, y: active.y, text: `-${tick} 毒`, color: '#6ee07e' });
+    battle.logs.unshift(t('{name}毒发，流失 {n} 点气血！', { name: t(active.name), n: tick }));
+    battle.vfxQueue.push({ type: 'poison', x: active.x, y: active.y, text: t('-{n} 毒', { n: tick }), color: '#6ee07e' });
     if (active.hp <= 0) {
-      battle.logs.unshift(`${active.name}毒发身亡！`);
+      battle.logs.unshift(t('{name}毒发身亡！', { name: t(active.name) }));
       return advanceTurn(battle, false);
     }
   }
@@ -431,13 +432,13 @@ export function executeSkill(
   targetY: number
 ): { ok: true; strikes: number; hits: SkillHit[] } | { ok: false; reason: string } {
   const skill = SKILLS_RECORD[skillId];
-  if (!skill || skill.passive) return { ok: false, reason: '无效武功' };
+  if (!skill || skill.passive) return { ok: false, reason: t('无效武功') };
   const learned = attacker.skills.find((s) => s.id === skillId);
   const level = learned ? learned.level : 1;
 
-  if (attacker.mp < skill.mpCost) return { ok: false, reason: '内力不足' };
+  if (attacker.mp < skill.mpCost) return { ok: false, reason: t('内力不足') };
   const dist = manhattan(attacker, { x: targetX, y: targetY });
-  if (skill.pattern !== 'self_aoe' && dist > skill.range) return { ok: false, reason: '超出攻击范围' };
+  if (skill.pattern !== 'self_aoe' && dist > skill.range) return { ok: false, reason: t('超出攻击范围') };
 
   attacker.mp -= skill.mpCost;
   attacker.stamina = Math.max(10, attacker.stamina - (skill.staminaCost || 0));
@@ -462,7 +463,7 @@ export function executeSkill(
 
   for (let s = 0; s < strikes; s++) {
     if (s === 1) {
-      battle.logs.unshift(`${attacker.name}发动「左右互搏」连击！`);
+      battle.logs.unshift(t('{name}发动「左右互搏」连击！', { name: t(attacker.name) }));
     }
 
     if (skill.category === 'medical') {
@@ -479,7 +480,13 @@ export function executeSkill(
           battle.vfxQueue.push({ type: 'heal', x: ally.x, y: ally.y, text: `+${healBase}`, color: '#6ee8a8' });
         }
       }
-      battle.logs.unshift(`${attacker.name}施展「${skill.name}」，救治了 ${hits.length} 名同伴！`);
+      battle.logs.unshift(
+        t('{name}施展「{skill}」，救治了 {n} 名同伴！', {
+          name: t(attacker.name),
+          skill: t(skill.name),
+          n: hits.length,
+        })
+      );
       continue;
     }
 
@@ -489,7 +496,7 @@ export function executeSkill(
       const { dmg, isCrit, capped } = calculateSkillDamage(attacker, target, skill, level, attackerTeam, enemyTeam);
       target.hp = Math.max(0, target.hp - dmg);
       if (capped) {
-        battle.logs.unshift(`${target.name}宗师护体，将单次伤害压制在 ${dmg}！`);
+        battle.logs.unshift(t('{name}宗师护体，将单次伤害压制在 {dmg}！', { name: t(target.name), dmg }));
       }
       if (skill.poisonPower) {
         const pwr = Math.max(
@@ -508,7 +515,7 @@ export function executeSkill(
         type: skill.vfxType || 'palm',
         x: target.x,
         y: target.y,
-        text: capped ? `-${dmg} 护体` : isCrit ? `暴击 -${dmg}` : `-${dmg}`,
+        text: capped ? t('-{dmg} 护体', { dmg }) : isCrit ? t('暴击 -{dmg}', { dmg }) : `-${dmg}`,
         color: isCrit ? '#ffd166' : '#ff7b6b',
         shake: isCrit || dmg >= 140 ? 7 : 3,
       });
@@ -519,13 +526,20 @@ export function executeSkill(
     }
 
     if (hits.length === 0) {
-      battle.vfxQueue.push({ type: skill.vfxType || 'palm', x: targetX, y: targetY, text: skill.name, color: '#f4d27a' });
+      battle.vfxQueue.push({ type: skill.vfxType || 'palm', x: targetX, y: targetY, text: t(skill.name), color: '#f4d27a' });
     }
   }
 
   if (skill.category !== 'medical') {
     const total = hits.reduce((acc, h) => acc + (h.dmg || 0), 0);
-    battle.logs.unshift(`${attacker.name}使出「${skill.name}(Lv.${level})」造成 ${total} 点总伤害！`);
+    battle.logs.unshift(
+      t('{name}使出「{skill}(Lv.{lv})」造成 {total} 点总伤害！', {
+        name: t(attacker.name),
+        skill: t(skill.name),
+        lv: level,
+        total,
+      })
+    );
   }
   return { ok: true, strikes, hits };
 }
@@ -538,10 +552,10 @@ export function executeBattleItem(
   targetY: number
 ): { ok: true } | { ok: false; reason: string } {
   const item = ITEMS_RECORD[itemId];
-  if (!item) return { ok: false, reason: '无效物品' };
+  if (!item) return { ok: false, reason: t('无效物品') };
   const gs = battle.gameState;
   const invEntry = gs.inventory.find((i) => i.id === itemId);
-  if (!invEntry || invEntry.qty <= 0) return { ok: false, reason: '物品已用尽' };
+  if (!invEntry || invEntry.qty <= 0) return { ok: false, reason: t('物品已用尽') };
 
   const target = getUnitAt(battle, targetX, targetY);
 
@@ -553,14 +567,16 @@ export function executeBattleItem(
     if (item.staminaRestore) recipient.stamina = Math.min(recipient.maxStamina, recipient.stamina + item.staminaRestore);
     if (item.curePoison) recipient.poisonLevel = 0;
     user.acted = true;
-    battle.logs.unshift(`${user.name}对${recipient.name}使用了「${item.name}」！`);
-    battle.vfxQueue.push({ type: 'heal', x: recipient.x, y: recipient.y, text: item.name, color: '#7be8b4' });
+    battle.logs.unshift(
+      t('{user}对{target}使用了「{item}」！', { user: t(user.name), target: t(recipient.name), item: t(item.name) })
+    );
+    battle.vfxQueue.push({ type: 'heal', x: recipient.x, y: recipient.y, text: t(item.name), color: '#7be8b4' });
     return { ok: true };
   }
 
   if (item.type === 'throwing') {
     if (manhattan(user, { x: targetX, y: targetY }) > (item.range || 4)) {
-      return { ok: false, reason: '超出暗器射程' };
+      return { ok: false, reason: t('超出暗器射程') };
     }
     removeItemFromInventory(gs, itemId, 1);
     const affected = getAffectedTiles(
@@ -578,7 +594,7 @@ export function executeBattleItem(
         const { dmg, capped } = applyBossSingleHitCap(victim, item.damage);
         victim.hp = Math.max(0, victim.hp - dmg);
         if (capped) {
-          battle.logs.unshift(`${victim.name}宗师护体，将暗器伤害压制在 ${dmg}！`);
+          battle.logs.unshift(t('{name}宗师护体，将暗器伤害压制在 {dmg}！', { name: t(victim.name), dmg }));
         }
         if (item.poisonPower) {
           victim.poisonLevel = clamp((victim.poisonLevel || 0) + item.poisonPower, 0, 100);
@@ -587,18 +603,18 @@ export function executeBattleItem(
           type: 'fire',
           x: victim.x,
           y: victim.y,
-          text: capped ? `-${dmg} 护体` : `-${dmg}`,
+          text: capped ? t('-{dmg} 护体', { dmg }) : `-${dmg}`,
           color: '#ffad5a',
           shake: 4,
         });
       }
     }
     user.acted = true;
-    battle.logs.unshift(`${user.name}掷出「${item.name}」！`);
+    battle.logs.unshift(t('{user}掷出「{item}」！', { user: t(user.name), item: t(item.name) }));
     return { ok: true };
   }
 
-  return { ok: false, reason: '无法在战斗中使用' };
+  return { ok: false, reason: t('无法在战斗中使用') };
 }
 
 export function executeRest(battle: BattleState, unit: BattleUnit): { ok: true } {
@@ -608,8 +624,15 @@ export function executeRest(battle: BattleState, unit: BattleUnit): { ok: true }
   unit.hp = Math.min(unit.maxHp, unit.hp + hpRec);
   unit.stamina = Math.min(unit.maxStamina, unit.stamina + BALANCE.combat.restStaminaGain);
   unit.acted = true;
-  battle.logs.unshift(`${unit.name}调息休整，恢复气血 ${hpRec}、内力 ${mpRec}、体力 ${BALANCE.combat.restStaminaGain}。`);
-  battle.vfxQueue.push({ type: 'heal', x: unit.x, y: unit.y, text: '调息', color: '#8fd3ff' });
+  battle.logs.unshift(
+    t('{name}调息休整，恢复气血 {hp}、内力 {mp}、体力 {st}。', {
+      name: t(unit.name),
+      hp: hpRec,
+      mp: mpRec,
+      st: BALANCE.combat.restStaminaGain,
+    })
+  );
+  battle.vfxQueue.push({ type: 'heal', x: unit.x, y: unit.y, text: t('调息'), color: '#8fd3ff' });
   return { ok: true };
 }
 
@@ -779,11 +802,11 @@ function finalizeVictory(battle: BattleState): void {
 
     if (silverEarned > 0) {
       gs.silver += silverEarned;
-      rewardLogs.push(`获得银两 +${silverEarned}`);
+      rewardLogs.push(t('获得银两 +{n}', { n: silverEarned }));
     }
     if (def.moralityDelta) {
       changeMorality(gs, def.moralityDelta);
-      rewardLogs.push(`道德 ${def.moralityDelta > 0 ? '+' : ''}${def.moralityDelta}`);
+      rewardLogs.push(t('道德 {delta}', { delta: `${def.moralityDelta > 0 ? '+' : ''}${def.moralityDelta}` }));
     }
     if (def.onVictoryFlags) {
       for (const flag of def.onVictoryFlags) {
@@ -800,8 +823,8 @@ function finalizeVictory(battle: BattleState): void {
       for (const drop of firstClearOnly) {
         const qty = drop.qty || 1;
         addItemToInventory(gs, drop.id, qty);
-        const itemName = ITEMS_RECORD[drop.id]?.name || drop.id;
-        rewardLogs.push(`获得 ${itemName} ×${qty}`);
+        const itemName = ITEMS_RECORD[drop.id] ? t(ITEMS_RECORD[drop.id].name) : drop.id;
+        rewardLogs.push(t('获得 {item} ×{qty}', { item: itemName, qty }));
       }
     }
 
@@ -811,8 +834,8 @@ function finalizeVictory(battle: BattleState): void {
         for (const drop of repeatableDrops) {
           const qty = drop.qty || 1;
           addItemToInventory(gs, drop.id, qty);
-          const itemName = ITEMS_RECORD[drop.id]?.name || drop.id;
-          rewardLogs.push(`获得 ${itemName} ×${qty}`);
+          const itemName = ITEMS_RECORD[drop.id] ? t(ITEMS_RECORD[drop.id].name) : drop.id;
+          rewardLogs.push(t('获得 {item} ×{qty}', { item: itemName, qty }));
         }
       } else {
         const consMult = getSparringDecayMultiplier(priorWins, BALANCE.sparring.consumableDecayMultipliers);
@@ -821,27 +844,27 @@ function finalizeVictory(battle: BattleState): void {
           const scaledQty = Math.floor((drop.qty || 1) * consMult);
           if (scaledQty > 0) {
             addItemToInventory(gs, drop.id, scaledQty);
-            const itemName = ITEMS_RECORD[drop.id]?.name || drop.id;
-            rewardLogs.push(`获得 ${itemName} ×${scaledQty}`);
+            const itemName = ITEMS_RECORD[drop.id] ? t(ITEMS_RECORD[drop.id].name) : drop.id;
+            rewardLogs.push(t('获得 {item} ×{qty}', { item: itemName, qty: scaledQty }));
             grantedCount += scaledQty;
           }
         }
         if (grantedCount === 0) {
           const fallbackId = BALANCE.sparring.repeatFallbackConsumableId;
           addItemToInventory(gs, fallbackId, 1);
-          const fallbackName = ITEMS_RECORD[fallbackId]?.name || fallbackId;
-          rewardLogs.push(`获得 ${fallbackName} ×1`);
+          const fallbackName = ITEMS_RECORD[fallbackId] ? t(ITEMS_RECORD[fallbackId].name) : fallbackId;
+          rewardLogs.push(t('获得 {item} ×{qty}', { item: fallbackName, qty: 1 }));
         }
       }
     }
   } else {
     if (silverEarned) {
       gs.silver += silverEarned;
-      rewardLogs.push(`获得银两 +${silverEarned}`);
+      rewardLogs.push(t('获得银两 +{n}', { n: silverEarned }));
     }
     if (def.moralityDelta) {
       changeMorality(gs, def.moralityDelta);
-      rewardLogs.push(`道德 ${def.moralityDelta > 0 ? '+' : ''}${def.moralityDelta}`);
+      rewardLogs.push(t('道德 {delta}', { delta: `${def.moralityDelta > 0 ? '+' : ''}${def.moralityDelta}` }));
     }
     if (def.onVictoryFlags) {
       for (const flag of def.onVictoryFlags) {
@@ -851,8 +874,8 @@ function finalizeVictory(battle: BattleState): void {
     for (const drop of [...(def.firstClearDrops || []), ...(def.drops || [])]) {
       const qty = drop.qty || 1;
       addItemToInventory(gs, drop.id, qty);
-      const itemName = ITEMS_RECORD[drop.id]?.name || drop.id;
-      rewardLogs.push(`获得 ${itemName} ×${qty}`);
+      const itemName = ITEMS_RECORD[drop.id] ? t(ITEMS_RECORD[drop.id].name) : drop.id;
+      rewardLogs.push(t('获得 {item} ×{qty}', { item: itemName, qty }));
     }
   }
 
@@ -861,7 +884,7 @@ function finalizeVictory(battle: BattleState): void {
     applyExpAndCultivation(member, victoryExp, growthLogs);
   }
 
-  battle.logs.unshift(`战斗胜利！获得经验 ${victoryExp}`);
+  battle.logs.unshift(t('战斗胜利！获得经验 {exp}', { exp: victoryExp }));
   battle.result = {
     outcome: 'victory',
     silver: silverEarned,

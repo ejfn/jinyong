@@ -13,6 +13,7 @@ import { createCharacterInstance } from '../core/state.ts';
 import { MAX_PARTY_SIZE, MAX_LEVEL, MAX_SKILL_LEVEL, ZUOYOU_HUBO_MAX_APTITUDE } from '../core/constants.ts';
 import { BALANCE } from '../config/balance.ts';
 import { clamp } from '../core/rng.ts';
+import { t } from '../i18n/index.ts';
 
 const ITEMS_RECORD: Record<string, ItemDef> = ITEMS;
 
@@ -99,12 +100,12 @@ export function getItemQty(state: GameState, itemId: string): number {
 
 export function canEquipManual(char: CharacterInstance, manualId: string): ActionResult {
   const item = ITEMS_RECORD[manualId];
-  if (!item || item.type !== 'manual') return { ok: false, reason: '不是武学秘籍' };
+  if (!item || item.type !== 'manual') return { ok: false, reason: t('不是武学秘籍') };
   if (item.minAptitude !== undefined && char.aptitude < item.minAptitude) {
-    return { ok: false, reason: `需要资质 ≥ ${item.minAptitude}` };
+    return { ok: false, reason: t('需要资质 ≥ {n}', { n: item.minAptitude }) };
   }
   if (item.maxAptitude !== undefined && char.aptitude >= item.maxAptitude) {
-    return { ok: false, reason: `需要资质 < ${item.maxAptitude}` };
+    return { ok: false, reason: t('需要资质 < {n}', { n: item.maxAptitude }) };
   }
   return { ok: true };
 }
@@ -112,12 +113,12 @@ export function canEquipManual(char: CharacterInstance, manualId: string): Actio
 export function equipManual(char: CharacterInstance, manualId: string | null): ActionResult {
   if (!manualId) {
     char.equippedManual = null;
-    return { ok: true, message: '已卸下秘籍' };
+    return { ok: true, message: t('已卸下秘籍') };
   }
   const check = canEquipManual(char, manualId);
   if (!check.ok) return check;
   const item = ITEMS_RECORD[manualId];
-  if (!item || item.type !== 'manual') return { ok: false, reason: '不是武学秘籍' };
+  if (!item || item.type !== 'manual') return { ok: false, reason: t('不是武学秘籍') };
   char.equippedManual = manualId;
   char.manualExp = 0;
 
@@ -128,38 +129,38 @@ export function equipManual(char: CharacterInstance, manualId: string | null): A
     }
     char.manualLevel = existing ? existing.level : 1;
   }
-  return { ok: true, message: `${char.name}开始修炼《${item.name}》` };
+  return { ok: true, message: t('{char}开始修炼《{manual}》', { char: t(char.name), manual: t(item.name) }) };
 }
 
 export function equipGear(state: GameState, char: CharacterInstance, itemId: string): ActionResult {
   const item = ITEMS_RECORD[itemId];
-  if (!item || !hasItem(state, itemId)) return { ok: false, reason: '物品不存在' };
+  if (!item || !hasItem(state, itemId)) return { ok: false, reason: t('物品不存在') };
   if (item.type === 'weapon') {
     if (char.equippedWeapon) addItemToInventory(state, char.equippedWeapon, 1);
     removeItemFromInventory(state, itemId, 1);
     char.equippedWeapon = itemId;
-    return { ok: true, message: `${char.name}装备了「${item.name}」` };
+    return { ok: true, message: t('{char}装备了「{item}」', { char: t(char.name), item: t(item.name) }) };
   }
   if (item.type === 'armor') {
     if (char.equippedArmor) addItemToInventory(state, char.equippedArmor, 1);
     removeItemFromInventory(state, itemId, 1);
     char.equippedArmor = itemId;
-    return { ok: true, message: `${char.name}穿戴了「${item.name}」` };
+    return { ok: true, message: t('{char}穿戴了「{item}」', { char: t(char.name), item: t(item.name) }) };
   }
-  return { ok: false, reason: '无法装备该物品' };
+  return { ok: false, reason: t('无法装备该物品') };
 }
 
 export function useConsumableOutsideBattle(state: GameState, char: CharacterInstance, itemId: string): ActionResult {
   const item = ITEMS_RECORD[itemId];
   if (!item || item.type !== 'consumable' || !hasItem(state, itemId)) {
-    return { ok: false, reason: '无法使用该物品' };
+    return { ok: false, reason: t('无法使用该物品') };
   }
   removeItemFromInventory(state, itemId, 1);
   if (item.hpRestore) char.hp = Math.min(char.maxHp, char.hp + item.hpRestore);
   if (item.mpRestore) char.mp = Math.min(char.maxMp, char.mp + item.mpRestore);
   if (item.staminaRestore) char.stamina = Math.min(char.maxStamina, char.stamina + item.staminaRestore);
   if (item.curePoison) char.poisonLevel = 0;
-  return { ok: true, message: `${char.name}服用了「${item.name}」` };
+  return { ok: true, message: t('{char}服用了「{item}」', { char: t(char.name), item: t(item.name) }) };
 }
 
 export function expForNextLevel(level: number): number {
@@ -203,7 +204,7 @@ export function applyExpAndCultivation(
     char.exp = 0;
   }
   if (leveledUp > 0) {
-    logs.push(`${char.name}等级提升至 Lv.${char.level}！气血内力大增。`);
+    logs.push(t('{char}等级提升至 Lv.{lv}！气血内力大增。', { char: t(char.name), lv: char.level }));
   }
 
   // Cultivate equipped manual
@@ -238,9 +239,19 @@ export function applyExpAndCultivation(
         char.manualLevel = skillEntry.level;
         if (skillLeveled) {
           const skDef = (SKILLS as Record<string, { name: string } | undefined>)[manual.skillId];
-          const skName = skDef?.name || manual.name;
-          const extra = manual.skillId === 'baseball_fist' && skillEntry.level === 10 ? '（神功大成！威力暴涨！）' : '';
-          logs.push(`${char.name}的「${skName}」突破至 ${skillEntry.level} 级！${extra}`);
+          const skName = t(skDef?.name || manual.name);
+          const extra =
+            manual.skillId === 'baseball_fist' && skillEntry.level === 10
+              ? t('（神功大成！威力暴涨！）')
+              : '';
+          logs.push(
+            t('{char}的「{skill}」突破至 {lv} 级！{extra}', {
+              char: t(char.name),
+              skill: skName,
+              lv: skillEntry.level,
+              extra,
+            })
+          );
         }
       }
     }
@@ -271,10 +282,13 @@ export function recruitCompanion(
   companionId: string
 ): { ok: true; member: CharacterInstance } | { ok: false; reason: string } {
   if (state.party.some((m) => m.id === companionId)) {
-    return { ok: false, reason: '该同伴已在队伍中' };
+    return { ok: false, reason: t('该同伴已在队伍中') };
   }
   if (state.party.length >= MAX_PARTY_SIZE) {
-    return { ok: false, reason: `队伍已满（最多 ${MAX_PARTY_SIZE} 人），请先在队伍界面请离一名同伴。` };
+    return {
+      ok: false,
+      reason: t('队伍已满（最多 {n} 人），请先在队伍界面请离一名同伴。', { n: MAX_PARTY_SIZE }),
+    };
   }
   let member: CharacterInstance;
   if (state.roster && state.roster[companionId]) {
@@ -282,7 +296,7 @@ export function recruitCompanion(
     delete state.roster[companionId];
   } else {
     const tpl = (COMPANIONS as Record<string, (typeof COMPANIONS)[keyof typeof COMPANIONS] | undefined>)[companionId];
-    if (!tpl) return { ok: false, reason: '未找到该角色' };
+    if (!tpl) return { ok: false, reason: t('未找到该角色') };
     member = createCharacterInstance(tpl);
   }
   state.party.push(member);
@@ -294,9 +308,9 @@ export function dismissCompanion(
   memberId: string
 ): { ok: true; member: CharacterInstance } | { ok: false; reason: string } {
   const idx = state.party.findIndex((m) => m.id === memberId);
-  if (idx < 0) return { ok: false, reason: '队员不在队伍中' };
+  if (idx < 0) return { ok: false, reason: t('队员不在队伍中') };
   const member = state.party[idx];
-  if (member.isHero) return { ok: false, reason: '主角不可离队' };
+  if (member.isHero) return { ok: false, reason: t('主角不可离队') };
   if (!state.roster) state.roster = {};
   state.roster[memberId] = member;
   state.party.splice(idx, 1);

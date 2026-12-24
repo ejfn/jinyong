@@ -58,6 +58,7 @@ import { DialogueUI } from './ui/dialogue.ts';
 import { MenuUI, renderCharacterCreateStats } from './ui/menus.ts';
 import { BattleUI, showBattleResultModal } from './ui/battleUI.ts';
 import { byId } from './ui/dom.ts';
+import { initLang, getLang, setLang, onLangChange, translateDom, t, type Lang } from './i18n/index.ts';
 
 const BATTLES_RECORD: Record<string, BattleDef> = BATTLES;
 const EVENTS_RECORD: Record<string, EventStep[]> = EVENTS;
@@ -237,7 +238,7 @@ const battleUI = new BattleUI({
     snapCameraToPlayer();
     refreshHud();
     audio.playBgm(gameState.mode === 'overworld' ? 'overworld' : 'scene');
-    showToast('已撤出战斗。');
+    showToast(t('已撤出战斗。'));
   },
   onRequestRender: () => {
     if (battle) battleUI.render(battle);
@@ -288,27 +289,28 @@ function getNearbyInteractable(): InteractTarget | null {
   if (!gameState || battle) return null;
   if (gameState.mode === 'overworld') {
     const loc = getLocationInFootprint(gameState.overworldPos.x, gameState.overworldPos.y);
-    if (loc) return { kind: 'landmark', loc, label: `进入「${loc.name}」` };
+    if (loc) return { kind: 'landmark', loc, label: t('进入「{name}」', { name: t(loc.name) }) };
     return null;
   }
   const sc = currentScene();
   if (!sc) return null;
   const p = gameState.scenePos;
   if (sc.exit && manhattan(p, sc.exit) === 0) {
-    return { kind: 'exit', label: '离开前往江湖舆图' };
+    return { kind: 'exit', label: t('离开前往江湖舆图') };
   }
   for (const npc of sc.npcs || []) {
     if (npc.companionId && gameState.party.some((m) => m.id === npc.companionId)) continue;
     if (manhattan(p, npc) <= 1) {
-      return { kind: 'npc', npc, label: `与「${npc.name}」交谈` };
+      return { kind: 'npc', npc, label: t('与「{name}」交谈', { name: t(npc.name) }) };
     }
   }
   for (const ch of sc.chests || []) {
     if (manhattan(p, ch) <= 1 && !gameState.openedChests.includes(ch.id)) {
       const evalRes = evaluateChestMorality(gameState, ch);
+      const chestLabel = t(ch.label || '宝箱');
       const label = evalRes.isStealing
-        ? `强取「${ch.label || '宝箱'}」（道德 ${evalRes.moralityDelta}）`
-        : `开启「${ch.label || '宝箱'}」`;
+        ? t('强取「{label}」（道德 {delta}）', { label: chestLabel, delta: evalRes.moralityDelta })
+        : t('开启「{label}」', { label: chestLabel });
       return { kind: 'chest', chest: ch, label };
     }
   }
@@ -349,7 +351,7 @@ function enterScene(locId: string, instant = false): void {
     refreshHud();
     audio.playBgm('scene');
     saveGameToSlot(0, gameState);
-    showToast(`进入「${sc.name}」`);
+    showToast(t('进入「{name}」', { name: t(sc.name) }));
   };
   if (instant) {
     apply();
@@ -407,13 +409,13 @@ function beginAutoWalkTo(targetLoc: LocationDef): void {
   if (!gameState) return;
   const route = computeOverworldRoute(gameState.overworldPos, targetLoc, gameState.hasBoat);
   if (route.length === 0) {
-    showToast(`暂未找到通往「${targetLoc.name}」的路线，请手动绕行。`);
+    showToast(t('暂未找到通往「{name}」的路线，请手动绕行。', { name: t(targetLoc.name) }));
     return;
   }
   walkPath = route;
   pendingInteract = { kind: 'landmark', loc: targetLoc };
   autoTravelLocId = targetLoc.id;
-  showToast(`前往「${targetLoc.name}」…`);
+  showToast(t('前往「{name}」…', { name: t(targetLoc.name) }));
 }
 
 function pathfindToLocation(locId: string): void {
@@ -422,11 +424,11 @@ function pathfindToLocation(locId: string): void {
   if (!loc) return;
   const pf = getPathfindInfo(gameState, loc);
   if (!pf.available) {
-    showToast(pf.reason || '无法前往该地标');
+    showToast(pf.reason || t('无法前往该地标'));
     return;
   }
   if (gameState.mode === 'scene' && gameState.sceneId === loc.sceneId) {
-    showToast(`已在「${loc.name}」`);
+    showToast(t('已在「{name}」', { name: t(loc.name) }));
     return;
   }
   if (gameState.mode === 'overworld' && isPlayerAtLocation(gameState, loc)) {
@@ -445,12 +447,12 @@ function fastTravelTo(locId: string): void {
   if (!loc) return;
   const info = getFastTravelInfo(gameState, loc);
   if (!info.available) {
-    showToast(info.reason || '无法驿马速达');
+    showToast(info.reason || t('无法驿马速达'));
     return;
   }
   if (info.atCurrentLocation) {
     if (gameState.mode === 'scene') {
-      showToast(`已在「${loc.name}」，无需花费银两。`);
+      showToast(t('已在「{name}」，无需花费银两。', { name: t(loc.name) }));
     } else {
       enterScene(loc.id);
     }
@@ -462,8 +464,8 @@ function fastTravelTo(locId: string): void {
       enterScene(loc.id, true);
     },
     {
-      bannerTitle: '驿马兼程',
-      bannerSub: `疾驰前往「${loc.name}」（花费 ${info.fee} 两）`,
+      bannerTitle: t('驿马兼程'),
+      bannerSub: t('疾驰前往「{name}」（花费 {fee} 两）', { name: t(loc.name), fee: info.fee }),
       durationMs: BALANCE.travel.fastTravelTransitionMs,
       sfx: 'gallop',
     }
@@ -476,18 +478,25 @@ function executeOpenChest(chest: ChestDef, evalRes: ChestMoralityEval): void {
   const parts: string[] = [];
   if (chest.silver) {
     gameState.silver += chest.silver;
-    parts.push(`银两 +${chest.silver}`);
+    parts.push(t('银两 +{n}', { n: chest.silver }));
   }
   for (const it of chest.items || []) {
     addItemToInventory(gameState, it.id, it.qty || 1);
-    parts.push(`${ITEMS_RECORD[it.id]?.name || it.id}×${it.qty || 1}`);
+    const itName = ITEMS_RECORD[it.id] ? t(ITEMS_RECORD[it.id].name) : it.id;
+    parts.push(`${itName}×${it.qty || 1}`);
   }
   if (evalRes.moralityDelta) {
     changeMorality(gameState, evalRes.moralityDelta);
-    parts.push(`道德 ${evalRes.moralityDelta > 0 ? '+' : ''}${evalRes.moralityDelta}`);
+    parts.push(t('道德 {delta}', { delta: `${evalRes.moralityDelta > 0 ? '+' : ''}${evalRes.moralityDelta}` }));
   }
   audio.sfx('chest');
-  showToast(`开启${chest.label || '宝箱'}：${parts.join('、') || '空空如也'}`);
+  const sep = getLang() === 'en' ? ', ' : '、';
+  showToast(
+    t('开启{label}：{items}', {
+      label: t(chest.label || '宝箱'),
+      items: parts.join(sep) || t('空空如也'),
+    })
+  );
   refreshHud();
   saveGameToSlot(0, gameState);
 }
@@ -499,8 +508,9 @@ function openChest(chest: ChestDef): void {
     executeOpenChest(chest, evalRes);
     return;
   }
+  const chestLabel = chest.label || '宝箱';
   dialogueUI.show({
-    speaker: chest.label || '宝箱',
+    speaker: chestLabel,
     role: chest.owner === 'sect' ? '门派之物' : '有主之物',
     portrait: gameState.party[0]?.portrait || {
       robe: '#2f5d87',
@@ -509,10 +519,13 @@ function openChest(chest: ChestDef): void {
       style: 'youth',
       gender: 'm',
     },
-    text: `此「${chest.label || '宝箱'}」乃主人之物，未经许可强行取走会降低道德（${evalRes.moralityDelta}），是否执意开启？`,
+    text: t('此「{label}」乃主人之物，未经许可强行取走会降低道德（{delta}），是否执意开启？', {
+      label: t(chestLabel),
+      delta: evalRes.moralityDelta,
+    }),
     choices: [
       {
-        label: `强行开启（道德 ${evalRes.moralityDelta}）`,
+        label: t('强行开启（道德 {delta}）', { delta: evalRes.moralityDelta }),
         onSelect: () => {
           dialogueUI.hide();
           executeOpenChest(chest, evalRes);
@@ -545,7 +558,7 @@ function interact(target: InteractTarget | null = null): void {
     if (script) {
       eventRunner.run(script, gameState);
     } else {
-      showToast(`${item.npc.name}微笑点头。`);
+      showToast(t('{name}微笑点头。', { name: t(item.npc.name) }));
     }
   }
 }
@@ -725,7 +738,7 @@ function handleBattleClick(tile: Coord): void {
       flushBattleVfx();
       endActiveBattleTurn();
     } else {
-      showToast(res.reason || '无法施展');
+      showToast(res.reason || t('无法施展'));
     }
     return;
   }
@@ -737,7 +750,7 @@ function handleBattleClick(tile: Coord): void {
       flushBattleVfx();
       endActiveBattleTurn();
     } else {
-      showToast(res.reason || '无法使用');
+      showToast(res.reason || t('无法使用'));
     }
   }
 }
@@ -748,19 +761,19 @@ function showEnding(): void {
   const hero = gameState.party[0];
   const route = getMoralityRoute(gameState.morality);
   const moralLabel =
-    route === 'righteous' ? '一代正道大侠' : route === 'evil' ? '纵横邪道枭雄' : '逍遥自在浪子';
+    route === 'righteous' ? t('一代正道大侠') : route === 'evil' ? t('纵横邪道枭雄') : t('逍遥自在浪子');
   const epilogue =
     route === 'righteous'
-      ? '你力挫魔道绝顶、守护武林苍生，正道群侠尊你为一代盟主。'
+      ? t('你力挫魔道绝顶、守护武林苍生，正道群侠尊你为一代盟主。')
       : route === 'evil'
-        ? '你孤身破尽正道围剿、独步华山绝顶，天下武林无不闻风敬畏。'
-        : '你不拘正邪门户，于群雄争锋间笑傲绝顶，留下逍遥不羁的传说。';
+        ? t('你孤身破尽正道围剿、独步华山绝顶，天下武林无不闻风敬畏。')
+        : t('你不拘正邪门户，于群雄争锋间笑傲绝顶，留下逍遥不羁的传说。');
   byId('ending-summary').innerHTML = `
-    <p>少侠 <strong>${gameState.playerName}</strong> 历经千难万险，集齐十四部天书并在华山论剑力压群雄！</p>
-    <p style="margin-top:8px">江湖称号：<strong>${moralLabel}</strong>（道德 ${gameState.morality}）</p>
-    <p>最终等级：<strong>Lv.${hero.level}</strong> ｜ 同伴人数：<strong>${gameState.party.length}</strong> ｜ 结余银两：<strong>${gameState.silver} 两</strong></p>
+    <p>${t('少侠 <strong>{name}</strong> 历经千难万险，集齐十四部天书并在华山论剑力压群雄！', { name: t(gameState.playerName) })}</p>
+    <p style="margin-top:8px">${t('江湖称号：<strong>{title}</strong>（道德 {moral}）', { title: moralLabel, moral: gameState.morality })}</p>
+    <p>${t('最终等级：<strong>Lv.{lv}</strong> ｜ 同伴人数：<strong>{party}</strong> ｜ 结余银两：<strong>{silver} 两</strong>', { lv: hero.level, party: gameState.party.length, silver: gameState.silver })}</p>
     <p style="margin-top:8px">${epilogue}</p>
-    <p style="margin-top:10px;color:var(--gold-bright)">飞雪连天射白鹿，笑书神侠倚碧鸳。时空之门开启，而你的江湖传说将永载武林史册！</p>
+    <p style="margin-top:10px;color:var(--gold-bright)">${t('飞雪连天射白鹿，笑书神侠倚碧鸳。时空之门开启，而你的江湖传说将永载武林史册！')}</p>
   `;
   endingScreen.classList.remove('hidden');
   audio.playBgm('victory');
@@ -1044,15 +1057,58 @@ window.addEventListener('blur', () => {
 });
 
 // === Buttons Wiring ===
-function toggleAudio(): void {
-  const muted = audio.toggleMute();
-  byId('hud-btn-audio').textContent = muted ? '音关' : '音开';
+function syncAudioBtnLabel(): void {
+  byId('hud-btn-audio').textContent = audio.muted ? t('音关') : t('音开');
 }
+
+function toggleAudio(): void {
+  audio.toggleMute();
+  syncAudioBtnLabel();
+}
+
+function syncLangSwitchers(): void {
+  const cur = getLang();
+  document.querySelectorAll<HTMLButtonElement>('#title-lang-switcher .lang-btn').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.lang === cur);
+  });
+}
+
+function applyLanguageUI(): void {
+  document.title = t('金庸群侠传 · 网页重制版');
+  translateDom();
+  syncLangSwitchers();
+  syncAudioBtnLabel();
+  if (!charCreateScreen.classList.contains('hidden')) {
+    renderCharacterCreateStats(starterStats);
+  }
+  if (gameState && !battle) {
+    refreshHud();
+  }
+  if (menuUI.isOpen()) {
+    menuUI.render();
+  }
+  if (battle) {
+    battleUI.render(battle);
+  }
+  if (!endingScreen.classList.contains('hidden') && gameState) {
+    showEnding();
+  }
+}
+
+document.querySelectorAll<HTMLButtonElement>('#title-lang-switcher .lang-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const lang = btn.dataset.lang as Lang | undefined;
+    if (lang) setLang(lang);
+  });
+});
+
+onLangChange(() => applyLanguageUI());
 
 byId('btn-new-game').addEventListener('click', () => {
   audio.unlock();
   audio.sfx('click');
   starterStats = rollStarterStats();
+  byId<HTMLInputElement>('player-name-input').value = t('小虾米');
   renderCharacterCreateStats(starterStats);
   titleScreen.classList.add('hidden');
   charCreateScreen.classList.remove('hidden');
@@ -1073,7 +1129,8 @@ byId('btn-back-title').addEventListener('click', () => {
 byId('btn-start-journey').addEventListener('click', () => {
   audio.unlock();
   audio.sfx('book');
-  const name = byId<HTMLInputElement>('player-name-input').value.trim() || '小虾米';
+  const rawName = byId<HTMLInputElement>('player-name-input').value.trim();
+  const name = !rawName || rawName === t('小虾米') ? '小虾米' : rawName;
   gameState = createNewGameState(name, starterStats);
   saveGameToSlot(0, gameState);
   charCreateScreen.classList.add('hidden');
@@ -1081,7 +1138,7 @@ byId('btn-start-journey').addEventListener('click', () => {
   snapCameraToPlayer();
   refreshHud();
   audio.playBgm('scene');
-  showToast('欢迎踏入江湖！先打开右方旧木箱，再往南出门拜访南贤。');
+  showToast(t('欢迎踏入江湖！先打开右方旧木箱，再往南出门拜访南贤。'));
 });
 
 byId('btn-continue').addEventListener('click', () => {
@@ -1090,7 +1147,7 @@ byId('btn-continue').addEventListener('click', () => {
     .filter((s): s is Extract<typeof s, { empty: false }> => !s.empty)
     .sort((a, b) => b.updatedAt - a.updatedAt);
   if (summaries.length === 0) {
-    showToast('尚无存档，请先点击「初入江湖」。');
+    showToast(t('尚无存档，请先点击「初入江湖」。'));
     return;
   }
   const loaded = loadGameFromSlot(summaries[0].slot);
@@ -1101,7 +1158,7 @@ byId('btn-continue').addEventListener('click', () => {
     snapCameraToPlayer();
     refreshHud();
     audio.playBgm(gameState.mode === 'overworld' ? 'overworld' : 'scene');
-    showToast(`继续存档：${gameState.playerName}`);
+    showToast(t('继续存档：{name}', { name: t(gameState.playerName) }));
   }
 });
 
@@ -1215,6 +1272,8 @@ function tick(now: number): void {
 }
 
 // Initial Setup
+initLang();
+applyLanguageUI();
 byId<HTMLButtonElement>('btn-continue').disabled = !hasAnySave();
 audio.playBgm('title');
 renderer.snapCamera(40, 40);

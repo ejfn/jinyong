@@ -23,6 +23,7 @@ import {
   changeMorality,
   recruitCompanion,
 } from './progression.ts';
+import { t } from '../i18n/index.ts';
 
 const ITEMS_RECORD: Record<string, ItemDef> = ITEMS;
 const COMPANIONS_RECORD: Record<string, { name: string; title?: string; portrait?: PortraitSpec }> = COMPANIONS;
@@ -117,7 +118,7 @@ export class EventRunner {
           };
           this.handlers.showDialogue({
             ...this.lastSpeakerInfo,
-            text: step.text,
+            text: t(step.text),
             choices: null,
             onAdvance: () => this.next(state),
           });
@@ -133,7 +134,7 @@ export class EventRunner {
             speaker: lastSpeaker.speaker,
             role: lastSpeaker.role,
             portrait: lastSpeaker.portrait,
-            text: step.prompt || '你将如何应对？',
+            text: t(step.prompt || '你将如何应对？'),
             choices: step.options.map((opt) => ({
               label: opt.label,
               onSelect: () => {
@@ -184,7 +185,10 @@ export class EventRunner {
           addItemToInventory(state, step.itemId, step.qty || 1);
           const item = ITEMS_RECORD[step.itemId];
           this.handlers.playSfx?.(item?.type === 'book' ? 'book' : 'chest');
-          this.handlers.showToast(`获得「${item?.name || step.itemId}」×${step.qty || 1}`, item?.type === 'book' ? 'book' : '');
+          this.handlers.showToast(
+            t('获得「{item}」×{qty}', { item: item ? t(item.name) : step.itemId, qty: step.qty || 1 }),
+            item?.type === 'book' ? 'book' : ''
+          );
           this.handlers.onStateChange();
           break;
         }
@@ -196,13 +200,17 @@ export class EventRunner {
         case 'giveBook': {
           addItemToInventory(state, step.bookId, 1);
           this.handlers.playSfx?.('book');
-          this.handlers.showToast(`天书入手：《${ITEMS_RECORD[step.bookId]?.name || step.bookId}》`, 'book');
+          const bookDef = ITEMS_RECORD[step.bookId];
+          this.handlers.showToast(
+            t('天书入手：《{book}》', { book: bookDef ? t(bookDef.name) : step.bookId }),
+            'book'
+          );
           this.handlers.onStateChange();
           break;
         }
         case 'changeMorality': {
           changeMorality(state, step.delta || 0);
-          this.handlers.showToast(`道德 ${step.delta >= 0 ? '+' : ''}${step.delta}`);
+          this.handlers.showToast(t('道德 {delta}', { delta: `${step.delta >= 0 ? '+' : ''}${step.delta}` }));
           this.handlers.onStateChange();
           break;
         }
@@ -215,7 +223,7 @@ export class EventRunner {
           const res = recruitCompanion(state, step.companionId);
           if (res.ok) {
             this.handlers.playSfx?.('levelup');
-            this.handlers.showToast(`${res.member.name}加入队伍！`);
+            this.handlers.showToast(t('{name}加入队伍！', { name: t(res.member.name) }));
             this.insertFront(step.onSuccess || []);
           } else {
             this.handlers.showToast(res.reason);
@@ -233,7 +241,7 @@ export class EventRunner {
         case 'giveBoat': {
           state.hasBoat = true;
           this.handlers.playSfx?.('chest');
-          this.handlers.showToast('已获得渡海舟楫！可乘船前往东海诸岛。');
+          this.handlers.showToast(t('已获得渡海舟楫！可乘船前往东海诸岛。'));
           this.handlers.onStateChange();
           break;
         }
@@ -245,7 +253,7 @@ export class EventRunner {
           break;
         }
         case 'toast': {
-          this.handlers.showToast(step.text);
+          this.handlers.showToast(t(step.text));
           break;
         }
         case 'startBattle': {
@@ -269,8 +277,13 @@ export class EventRunner {
             portrait: visual.portrait,
           };
           const text = rumor
-            ? `【${rumor.tierLabel} · ${rumor.book.name}】${rumor.text}\n（消息来源：${rumor.book.rumorSource}）`
-            : '十四部天书已悉数现世！江湖中人都在传言，华山圣堂的时空之门即将开启！';
+            ? t('【{tier} · {book}】{text}\n（消息来源：{source}）', {
+                tier: t(rumor.tierLabel),
+                book: t(rumor.book.name),
+                text: t(rumor.text),
+                source: t(rumor.book.rumorSource),
+              })
+            : t('十四部天书已悉数现世！江湖中人都在传言，华山圣堂的时空之门即将开启！');
           this.handlers.showDialogue({
             ...this.lastSpeakerInfo,
             text,

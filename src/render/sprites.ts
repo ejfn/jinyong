@@ -4,6 +4,7 @@ import {
   resolveCharacterSpriteKey,
 } from './characterSprites.ts';
 import { PORTRAIT_URLS, resolvePortraitKey } from './portraitSprites.ts';
+import { t } from '../i18n/index.ts';
 
 export type SpriteDrawOptions = {
   facing?: Facing;
@@ -106,13 +107,14 @@ export function drawCharacterSprite(
     }
 
     if (name) {
-      ctx.font = 'bold 12px "WuxiaKaiti", serif';
+      const label = t(name);
+      ctx.font = 'bold 12px "LXGW WenKai TC", "WuxiaKaiti", "Georgia", serif';
       ctx.textAlign = 'center';
       ctx.lineWidth = 3;
       ctx.strokeStyle = 'rgba(10, 6, 4, 0.9)';
-      ctx.strokeText(name, x, y - 52 + rock);
+      ctx.strokeText(label, x, y - 52 + rock);
       ctx.fillStyle = '#f7e6bf';
-      ctx.fillText(name, x, y - 52 + rock);
+      ctx.fillText(label, x, y - 52 + rock);
     }
     return;
   }
@@ -231,14 +233,15 @@ export function drawCharacterSprite(
   }
 
   if (name) {
-    ctx.font = 'bold 12px "WuxiaKaiti", serif';
+    const label = t(name);
+    ctx.font = 'bold 12px "LXGW WenKai TC", "WuxiaKaiti", "Georgia", serif';
     ctx.textAlign = 'center';
     ctx.lineWidth = 3.2;
     ctx.strokeStyle = 'rgba(10, 6, 4, 0.92)';
     const labelY = hpRatio !== null ? bodyY - 62 : bodyY - 52;
-    ctx.strokeText(name, x, labelY);
+    ctx.strokeText(label, x, labelY);
     ctx.fillStyle = team === 'enemy' ? '#ffc4bc' : '#f7e6bf';
-    ctx.fillText(name, x, labelY);
+    ctx.fillText(label, x, labelY);
   }
 }
 
@@ -247,6 +250,6 @@ export function generatePortraitSvg(portrait: Partial<PortraitSpec> = {}, name =
   const url = PORTRAIT_URLS[key];
   const accent = portrait.accent || '#e6b85c';
   const robe = portrait.robe || '#2f5d87';
-  const safeAlt = (name || '角色').replace(/"/g, '&quot;');
+  const safeAlt = t(name || '角色').replace(/"/g, '&quot;');
   return `<div class="pixel-portrait" style="--portrait-accent:${accent};--portrait-robe:${robe}"><img src="${url}" alt="${safeAlt}" class="pixel-portrait-img" draggable="false"/></div>`;
 }

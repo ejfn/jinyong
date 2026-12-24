@@ -5,6 +5,7 @@ import { BALANCE } from '../src/config/balance.ts';
 import { createNewGameState } from '../src/core/state.ts';
 import { LOCATIONS, LOCATION_MAP } from '../src/data/overworld.ts';
 import { computeOverworldRoute, getFastTravelInfo, getPathfindInfo } from '../src/systems/travel.ts';
+import { t } from '../src/i18n/index.ts';
 
 test('isometric tileToScreen and screenToTile roundtrip accurately', () => {
   for (let x = 0; x <= 20; x += 4) {
@@ -52,7 +53,7 @@ test('getFastTravelInfo enforces hub, discovered, boat, current-location, and si
   const shaolin = LOCATION_MAP.shaolin_temple;
   const undisc = getFastTravelInfo(gs, shaolin);
   assert.equal(undisc.available, false);
-  assert.ok(undisc.reason?.includes('尚未探访'));
+  assert.equal(undisc.reason, t('尚未探访，暂未通驿'));
 
   // Discovered cave / summit are not relay hubs
   gs.discoveredLocations.push('chuangwang_cave', 'huashan_summit', 'taohua_island');
