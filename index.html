@@ -23,7 +23,6 @@
           <button id="btn-guide" class="wuxia-btn ghost" type="button">江湖指南</button>
         </div>
         <div class="title-footer">
-          <span>鼠标点击移动 / WASD 方向键 / 空格交互</span>
           <span>十四天书 · 华山论剑 · 圣堂归途</span>
         </div>
       </div>
@@ -72,13 +71,13 @@
         <div class="hud-quick-actions">
           <button id="hud-btn-menu" class="hud-btn" type="button" title="菜单 (Esc/C)">菜单</button>
           <button id="hud-btn-books" class="hud-btn" type="button" title="天书图鉴 (J)">天书</button>
-          <button id="hud-btn-map" class="hud-btn" type="button" title="江湖地图 (M)">地图</button>
-          <button id="hud-btn-audio" class="hud-btn" type="button" title="开关音效">音开</button>
+          <button id="hud-btn-save" class="hud-btn" type="button" title="存档读档 (L)">存取</button>
+          <button id="hud-btn-audio" class="hud-btn" type="button" title="开关音效 (B)">音开</button>
         </div>
       </div>
 
       <!-- Minimap -->
-      <div id="minimap-wrap" class="minimap-wrap">
+      <div id="minimap-wrap" class="minimap-wrap" title="点击打开江湖地图 (M)">
         <canvas id="minimap-canvas" width="128" height="128"></canvas>
         <div class="minimap-caption" id="minimap-caption">江湖舆图</div>
       </div>
@@ -142,7 +141,7 @@
           </div>
           <div id="dialogue-text" class="dialogue-text"></div>
           <div id="dialogue-choices" class="dialogue-choices hidden"></div>
-          <div id="dialogue-next-hint" class="dialogue-next-hint">点击或按空格继续 ▸</div>
+          <div id="dialogue-next-hint" class="dialogue-next-hint">继续 ▸</div>
         </div>
       </div>
     </div>
@@ -175,12 +174,12 @@
         <div class="guide-body">
           <p><strong>核心目标：</strong>遍历大江南北 28 处名胜门派，搜集「飞雪连天射白鹿，笑书神侠倚碧鸳」十四部天书，登华山论剑，入圣堂归乡！</p>
           <ul>
-            <li><strong>移动交互：</strong>点击地面自动寻路，或使用 <code>WASD / 方向键</code> 行走；点击 NPC、宝箱或按 <code>空格 / Enter</code> 交互。</li>
+            <li><strong>移动交互：</strong>点击地面行走，点击人物、宝箱或地标交互（键盘亦支持 <code>WASD / 方向键</code> 与 <code>空格</code>）。</li>
             <li><strong>资质奥秘：</strong>资质低于 <code>45</code> 可学「左右互搏」（每回合连击两次）；资质越高，秘籍修炼升级越快。</li>
             <li><strong>野球拳传说：</strong>起始威力平平，但只要坚持修炼至 <code>10 级</code>，威力暴涨至绝世神功！</li>
             <li><strong>道德值：</strong>行侠仗义提升道德（可招募郭靖、胡斐、张无忌等侠士）；亦可走邪派路线体验不同奇遇。</li>
             <li><strong>王语嫣光环：</strong>熟读天下武学，上阵时为我方全体提供 <code>+15%</code> 攻击与防御加成。</li>
-            <li><strong>快捷键：</strong><code>C/Esc</code> 菜单、<code>I</code> 背包、<code>J</code> 天书、<code>M</code> 地图、<code>B</code> 切换音效。</li>
+            <li><strong>桌面快捷键：</strong><code>C/Esc</code> 菜单、<code>I</code> 背包、<code>J</code> 天书、<code>M</code> 地图、<code>L</code> 存取、<code>B</code> 切换音效。</li>
           </ul>
         </div>
         <div class="modal-actions center">

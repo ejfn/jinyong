@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { OVERWORLD_SIZE, TILES, WALKABLE_LAND } from '../src/core/constants.ts';
+import fs from 'node:fs';
+import path from 'node:path';
+import { OVERWORLD_SIZE, TILES, WALKABLE_LAND, WALKABLE_WATER } from '../src/core/constants.ts';
 import { LOCATIONS, OVERWORLD_GRID, getLocationInFootprint } from '../src/data/overworld.ts';
 import { SCENES } from '../src/data/scenes.ts';
 import { BATTLES, EVENTS } from '../src/data/events.ts';
@@ -10,6 +12,7 @@ import { COMPANIONS, ENEMIES } from '../src/data/characters.ts';
 import { createNewGameState } from '../src/core/state.ts';
 import { dismissCompanion, recruitCompanion } from '../src/systems/progression.ts';
 import { EventRunner, evaluateChestMorality, getMoralityRoute, getNextBookRumor } from '../src/systems/quest.ts';
+import { LANDMARK_SPRITE_METRICS, resolveLandmarkSpriteKey } from '../src/render/landmarkMeta.ts';
 import type { BattleDef, BookTier, CharacterTemplate, ChestOwner, DialogueShowOptions, EventStep, ItemDef, SkillDef } from '../src/types.ts';
 
 const BATTLES_RECORD: Record<string, BattleDef> = BATTLES;
@@ -326,4 +329,121 @@ test('repeatable Shaolin and Heluo inn donations increase morality', () => {
   runChoiceByLabel(EVENTS.shaolin_event, '添香油');
   assert.equal(gs.morality, 50);
   assert.equal(gs.silver, 110);
+});
+
+test('overworld connectivity, docks, 2x2 footprints, and exit tiles are all valid', () => {
+  const bfs = (allowWater: boolean): Set<string> => {
+    const visited = new Set<string>(['40,42']);
+    const queue: { x: number; y: number }[] = [{ x: 40, y: 42 }];
+    while (queue.length > 0) {
+      const p = queue.shift()!;
+      for (const [dx, dy] of [
+        [0, 1],
+        [0, -1],
+        [1, 0],
+        [-1, 0],
+      ]) {
+        const nx = p.x + dx;
+        const ny = p.y + dy;
+        if (nx < 0 || ny < 0 || nx >= OVERWORLD_SIZE || ny >= OVERWORLD_SIZE) continue;
+        const key = `${nx},${ny}`;
+        if (visited.has(key)) continue;
+        const t = OVERWORLD_GRID[ny][nx];
+        if (WALKABLE_LAND.has(t) || (allowWater && WALKABLE_WATER.has(t))) {
+          visited.add(key);
+          queue.push({ x: nx, y: ny });
+        }
+      }
+    }
+    return visited;
+  };
+
+  const landReach = bfs(false);
+  const boatReach = bfs(true);
+  const docks: { x: number; y: number }[] = [];
+  for (let y = 0; y < OVERWORLD_SIZE; y++) {
+    for (let x = 0; x < OVERWORLD_SIZE; x++) {
+      if (OVERWORLD_GRID[y][x] === TILES.DOCK) docks.push({ x, y });
+    }
+  }
+  const mainlandDocks = docks.filter((d) => landReach.has(`${d.x},${d.y}`));
+  assert.equal(mainlandDocks.length, 3, 'expected 3 land-reachable mainland docks');
+  assert.equal(docks.length, 8, 'expected 8 total docks (3 mainland + 5 islands)');
+
+  for (const d of docks) {
+    assert.ok(boatReach.has(`${d.x},${d.y}`), `dock (${d.x},${d.y}) unreachable by boat`);
+    const adjWater = [
+      [0, 1],
+      [0, -1],
+      [1, 0],
+      [-1, 0],
+    ].some(([dx, dy]) => WALKABLE_WATER.has(OVERWORLD_GRID[d.y + dy]?.[d.x + dx]));
+    assert.ok(adjWater, `dock (${d.x},${d.y}) is not adjacent to walkable water`);
+  }
+
+  const ownedTiles = new Map<string, string>();
+  for (const loc of LOCATIONS) {
+    if (loc.requiresBoat) {
+      assert.ok(boatReach.has(`${loc.x},${loc.y}`), `island ${loc.id} unreachable with boat`);
+    } else {
+      assert.ok(landReach.has(`${loc.x},${loc.y}`), `mainland ${loc.id} unreachable on foot`);
+    }
+
+    for (const dx of [0, -1]) {
+      for (const dy of [0, -1]) {
+        const fx = loc.x + dx;
+        const fy = loc.y + dy;
+        const key = `${fx},${fy}`;
+        assert.ok(WALKABLE_LAND.has(OVERWORLD_GRID[fy][fx]), `${loc.id} footprint (${key}) not walkable land`);
+        assert.equal(ownedTiles.has(key), false, `footprint tile (${key}) overlaps ${ownedTiles.get(key)} and ${loc.id}`);
+        ownedTiles.set(key, loc.id);
+      }
+    }
+
+    const exitCandidates = [
+      { x: loc.x, y: loc.y + 1 },
+      { x: loc.x + 1, y: loc.y },
+      { x: loc.x + 1, y: loc.y + 1 },
+      { x: loc.x - 1, y: loc.y + 1 },
+      { x: loc.x + 1, y: loc.y - 1 },
+      { x: loc.x - 2, y: loc.y },
+      { x: loc.x, y: loc.y - 2 },
+    ];
+    const validExit = exitCandidates.find((c) => {
+      if (c.x < 0 || c.y < 0 || c.x >= OVERWORLD_SIZE || c.y >= OVERWORLD_SIZE) return false;
+      if (!WALKABLE_LAND.has(OVERWORLD_GRID[c.y][c.x])) return false;
+      const owner = getLocationInFootprint(c.x, c.y);
+      return !owner || owner.id === loc.id;
+    });
+    assert.ok(validExit, `${loc.id} has no valid walkable non-overlapping exit tile`);
+  }
+});
+
+test('all 27 landmark sprites are valid RGBA PNGs with calibrated plaque clearance', () => {
+  const dir = path.resolve('src/assets/landmarks');
+  for (const loc of LOCATIONS) {
+    const key = resolveLandmarkSpriteKey(loc);
+    assert.ok(key in LANDMARK_SPRITE_METRICS, `${loc.id} resolved to unknown sprite key ${key}`);
+  }
+
+  for (const [key, metrics] of Object.entries(LANDMARK_SPRITE_METRICS)) {
+    const pngPath = path.join(dir, `${key}.png`);
+    assert.ok(fs.existsSync(pngPath), `missing landmark PNG ${pngPath}`);
+    const buf = fs.readFileSync(pngPath);
+    // PNG signature + IHDR check
+    assert.deepEqual(Array.from(buf.subarray(0, 8)), [137, 80, 78, 71, 13, 10, 26, 10], `${key} invalid PNG signature`);
+    const width = buf.readUInt32BE(16);
+    const height = buf.readUInt32BE(20);
+    const bitDepth = buf[24];
+    const colorType = buf[25];
+    assert.equal(bitDepth, 8, `${key} expected 8-bit PNG`);
+    assert.equal(colorType, 6, `${key} expected RGBA PNG (colorType=6)`);
+
+    const drawH = (height / width) * metrics.drawWidth;
+    const minLabelOffset = drawH - metrics.baseOffsetY + 12;
+    assert.ok(
+      metrics.labelOffsetY >= minLabelOffset,
+      `${key} plaque overlaps sprite (labelOffsetY=${metrics.labelOffsetY}, min=${minLabelOffset.toFixed(1)})`
+    );
+  }
 });
