@@ -1,4 +1,5 @@
 import type { BattleDef, EventStep } from '../types.ts';
+import { BALANCE } from '../config/balance.ts';
 
 export const BATTLES = {
   sparring_heluo: {
@@ -408,21 +409,55 @@ export const EVENTS = {
       type: 'checkParty',
       companionId: 'wang_yuyan',
       onFalse: [
-        { type: 'dialogue', speaker: '王语嫣', companionId: 'wang_yuyan', text: '小女子虽不会武艺，却熟读天下武学典籍，愿在一旁指点诸位招式破绽（全队攻防 +15%）。' },
         {
-          type: 'choice',
-          options: [
+          type: 'checkFlag',
+          flag: 'book_04_done',
+          onTrue: [
+            { type: 'dialogue', speaker: '王语嫣', companionId: 'wang_yuyan', text: '小女子虽不会武艺，却熟读天下武学典籍，愿在一旁指点诸位招式破绽（全队攻防 +15%）。' },
             {
-              label: '有劳王姑娘相助！',
-              actions: [
+              type: 'choice',
+              options: [
                 {
-                  type: 'recruit',
-                  companionId: 'wang_yuyan',
-                  onSuccess: [{ type: 'setFlag', flag: 'recruited_wang_yuyan', value: true }],
+                  label: '有劳王姑娘相助！',
+                  actions: [
+                    {
+                      type: 'recruit',
+                      companionId: 'wang_yuyan',
+                      onSuccess: [{ type: 'setFlag', flag: 'recruited_wang_yuyan', value: true }],
+                    },
+                  ],
                 },
+                { label: '稍后再请', actions: [] },
               ],
             },
-            { label: '稍后再请', actions: [] },
+          ],
+          onFalse: [
+            {
+              type: 'checkParty',
+              companionId: 'duan_yu',
+              onTrue: [
+                { type: 'dialogue', speaker: '王语嫣', companionId: 'wang_yuyan', text: '原来是段公子引荐！小女子虽不会武艺，却熟读天下武学典籍，愿在一旁指点诸位招式破绽（全队攻防 +15%）。' },
+                {
+                  type: 'choice',
+                  options: [
+                    {
+                      label: '有劳王姑娘相助！',
+                      actions: [
+                        {
+                          type: 'recruit',
+                          companionId: 'wang_yuyan',
+                          onSuccess: [{ type: 'setFlag', flag: 'recruited_wang_yuyan', value: true }],
+                        },
+                      ],
+                    },
+                    { label: '稍后再请', actions: [] },
+                  ],
+                },
+              ],
+              onFalse: [
+                { type: 'dialogue', speaker: '王语嫣', companionId: 'wang_yuyan', text: '表哥正在燕子坞议事，若无段公子引荐或先了结燕子坞之事，小女子不便擅离。' },
+              ],
+            },
           ],
         },
       ],
@@ -435,21 +470,31 @@ export const EVENTS = {
       type: 'checkParty',
       companionId: 'xu_zhu',
       onFalse: [
-        { type: 'dialogue', speaker: '虚竹', companionId: 'xu_zhu', text: '阿弥陀佛，小僧虚竹。若施主心存善念，小僧愿随行护法。' },
         {
-          type: 'choice',
-          options: [
+          type: 'checkMorality',
+          op: 'gte',
+          value: BALANCE.recruitment.xuZhuMinMorality,
+          onTrue: [
+            { type: 'dialogue', speaker: '虚竹', companionId: 'xu_zhu', text: '阿弥陀佛，小僧虚竹。若施主心存善念，小僧愿随行护法。' },
             {
-              label: '请虚竹小师父同行',
-              actions: [
+              type: 'choice',
+              options: [
                 {
-                  type: 'recruit',
-                  companionId: 'xu_zhu',
-                  onSuccess: [{ type: 'setFlag', flag: 'recruited_xuzhu', value: true }],
+                  label: '请虚竹小师父同行',
+                  actions: [
+                    {
+                      type: 'recruit',
+                      companionId: 'xu_zhu',
+                      onSuccess: [{ type: 'setFlag', flag: 'recruited_xuzhu', value: true }],
+                    },
+                  ],
                 },
+                { label: '不打扰师父清修', actions: [] },
               ],
             },
-            { label: '不打扰师父清修', actions: [] },
+          ],
+          onFalse: [
+            { type: 'dialogue', speaker: '虚竹', companionId: 'xu_zhu', text: `阿弥陀佛，小僧感念施主盛意，但方丈嘱咐须随德行深厚之正道侠士同行（需道德 ≥ ${BALANCE.recruitment.xuZhuMinMorality}）。` },
           ],
         },
       ],
@@ -462,21 +507,30 @@ export const EVENTS = {
       type: 'checkParty',
       companionId: 'linghu_chong',
       onFalse: [
-        { type: 'dialogue', speaker: '令狐冲', companionId: 'linghu_chong', text: '哈哈！在思过崖闷久了，正想找个酒友一同去黑木崖会会东方不败！' },
         {
-          type: 'choice',
-          options: [
+          type: 'checkBooks',
+          count: BALANCE.recruitment.linghuMinBooks,
+          onTrue: [
+            { type: 'dialogue', speaker: '令狐冲', companionId: 'linghu_chong', text: '哈哈！在思过崖闷久了，正想找个酒友一同去黑木崖会会东方不败！' },
             {
-              label: '令狐兄快请入队！',
-              actions: [
+              type: 'choice',
+              options: [
                 {
-                  type: 'recruit',
-                  companionId: 'linghu_chong',
-                  onSuccess: [{ type: 'setFlag', flag: 'recruited_linghu', value: true }],
+                  label: '令狐兄快请入队！',
+                  actions: [
+                    {
+                      type: 'recruit',
+                      companionId: 'linghu_chong',
+                      onSuccess: [{ type: 'setFlag', flag: 'recruited_linghu', value: true }],
+                    },
+                  ],
                 },
+                { label: '少候片刻', actions: [] },
               ],
             },
-            { label: '少候片刻', actions: [] },
+          ],
+          onFalse: [
+            { type: 'dialogue', speaker: '令狐冲', companionId: 'linghu_chong', text: `哈哈！在思过崖闷虽闷了些，可与我同闯黑木崖总得先见识你的本事——待你先寻得至少 ${BALANCE.recruitment.linghuMinBooks} 部天书再来找我痛饮同行！` },
           ],
         },
       ],
@@ -516,25 +570,53 @@ export const EVENTS = {
       type: 'checkParty',
       companionId: 'zhang_wuji',
       onFalse: [
-        { type: 'dialogue', speaker: '张无忌', companionId: 'zhang_wuji', text: '少侠若能助我揭破成昆阴谋，无忌愿以九阳神功与乾坤大挪移相随！' },
         {
-          type: 'choice',
-          options: [
+          type: 'checkFlag',
+          flag: 'book_12_done',
+          onFalse: [
+            { type: 'dialogue', speaker: '张无忌', companionId: 'zhang_wuji', text: '光明顶危在旦夕，成昆阴谋未破！请少侠先助我击败成昆，解此大劫再议同行。' },
+          ],
+          onTrue: [
             {
-              label: '邀张教主同行！',
-              actions: [
+              type: 'checkMorality',
+              op: 'gte',
+              value: BALANCE.recruitment.zhangWujiMinMorality,
+              onFalse: [
+                { type: 'dialogue', speaker: '张无忌', companionId: 'zhang_wuji', text: `少侠虽有恩于明教，然行止尚欠正大光明。无忌愿与仁厚侠士同行（需道德 ≥ ${BALANCE.recruitment.zhangWujiMinMorality}）。` },
+              ],
+              onTrue: [
                 {
-                  type: 'recruit',
-                  companionId: 'zhang_wuji',
-                  onSuccess: [{ type: 'setFlag', flag: 'recruited_zhang_wuji', value: true }],
+                  type: 'checkBooks',
+                  count: BALANCE.recruitment.zhangWujiMinBooks,
+                  onFalse: [
+                    { type: 'dialogue', speaker: '张无忌', companionId: 'zhang_wuji', text: `多谢少侠相助明教！教中事务千头万绪，待少侠集齐至少 ${BALANCE.recruitment.zhangWujiMinBooks} 部天书再来共赴华山大局！` },
+                  ],
+                  onTrue: [
+                    { type: 'dialogue', speaker: '张无忌', companionId: 'zhang_wuji', text: '多谢少侠揭破成昆阴谋！无忌愿以九阳神功与乾坤大挪移相随，共护武林安宁！' },
+                    {
+                      type: 'choice',
+                      options: [
+                        {
+                          label: '邀张教主同行！',
+                          actions: [
+                            {
+                              type: 'recruit',
+                              companionId: 'zhang_wuji',
+                              onSuccess: [{ type: 'setFlag', flag: 'recruited_zhang_wuji', value: true }],
+                            },
+                          ],
+                        },
+                        { label: '稍后再议', actions: [] },
+                      ],
+                    },
+                  ],
                 },
               ],
             },
-            { label: '稍后再议', actions: [] },
           ],
         },
       ],
-      onTrue: [{ type: 'dialogue', speaker: '张无忌', companionId: 'zhang_wuji', text: '我们快去会会成昆！' }],
+      onTrue: [{ type: 'dialogue', speaker: '张无忌', companionId: 'zhang_wuji', text: '明教上下定当与少侠同进共退！' }],
     },
   ],
 
@@ -548,25 +630,50 @@ export const EVENTS = {
           companionId: 'guo_jing',
           onTrue: [
             { type: 'dialogue', speaker: '黄蓉', companionId: 'huang_rong', text: '靖哥哥也在队里呀！咯咯，那我更要一起闯荡江湖啦，有打狗棒法与软猬甲保驾呢！' },
-          ],
-          onFalse: [
-            { type: 'dialogue', speaker: '黄蓉', companionId: 'huang_rong', text: '咯咯，你这小虾米倒是机灵！不如带上我，有打狗棒法与软猬甲保驾呢！' },
-          ],
-        },
-        {
-          type: 'choice',
-          options: [
             {
-              label: '欢迎黄帮主！',
-              actions: [
+              type: 'choice',
+              options: [
                 {
-                  type: 'recruit',
-                  companionId: 'huang_rong',
-                  onSuccess: [{ type: 'setFlag', flag: 'recruited_huang_rong', value: true }],
+                  label: '欢迎黄帮主！',
+                  actions: [
+                    {
+                      type: 'recruit',
+                      companionId: 'huang_rong',
+                      onSuccess: [{ type: 'setFlag', flag: 'recruited_huang_rong', value: true }],
+                    },
+                  ],
                 },
+                { label: '暂时不用', actions: [] },
               ],
             },
-            { label: '暂时不用', actions: [] },
+          ],
+          onFalse: [
+            {
+              type: 'checkFlag',
+              flag: 'book_05_done',
+              onTrue: [
+                { type: 'dialogue', speaker: '黄蓉', companionId: 'huang_rong', text: '咯咯，你这小虾米倒是机灵！不如带上我，有打狗棒法与软猬甲保驾呢！' },
+                {
+                  type: 'choice',
+                  options: [
+                    {
+                      label: '欢迎黄帮主！',
+                      actions: [
+                        {
+                          type: 'recruit',
+                          companionId: 'huang_rong',
+                          onSuccess: [{ type: 'setFlag', flag: 'recruited_huang_rong', value: true }],
+                        },
+                      ],
+                    },
+                    { label: '暂时不用', actions: [] },
+                  ],
+                },
+              ],
+              onFalse: [
+                { type: 'dialogue', speaker: '黄蓉', companionId: 'huang_rong', text: '咯咯，你这小虾米倒机灵，不过欧阳锋父子正在桃花岛捣乱呢！先去帮靖哥哥击退他们再说同行吧。' },
+              ],
+            },
           ],
         },
       ],
@@ -579,21 +686,39 @@ export const EVENTS = {
       type: 'checkParty',
       companionId: 'xiao_longnv',
       onFalse: [
-        { type: 'dialogue', speaker: '小龙女', companionId: 'xiao_longnv', text: '若你肯助过儿寻回安宁，我愿随你离开绝情谷。' },
         {
-          type: 'choice',
-          options: [
+          type: 'checkFlag',
+          flag: 'book_10_done',
+          onFalse: [
+            { type: 'dialogue', speaker: '小龙女', companionId: 'xiao_longnv', text: '金轮法王仍在绝情谷虎视眈眈，请先助过儿击退强敌，寻回安宁。' },
+          ],
+          onTrue: [
             {
-              label: '请龙姑娘入队',
-              actions: [
+              type: 'checkBooks',
+              count: BALANCE.recruitment.xiaoLongnvMinBooks,
+              onFalse: [
+                { type: 'dialogue', speaker: '小龙女', companionId: 'xiao_longnv', text: `谷外风波险恶，待你集齐至少 ${BALANCE.recruitment.xiaoLongnvMinBooks} 部天书、足以自保之时，我再随你出谷。` },
+              ],
+              onTrue: [
+                { type: 'dialogue', speaker: '小龙女', companionId: 'xiao_longnv', text: '多谢你助过儿寻回安宁，我愿随你离开绝情谷。' },
                 {
-                  type: 'recruit',
-                  companionId: 'xiao_longnv',
-                  onSuccess: [{ type: 'setFlag', flag: 'recruited_xiaolongnv', value: true }],
+                  type: 'choice',
+                  options: [
+                    {
+                      label: '请龙姑娘入队',
+                      actions: [
+                        {
+                          type: 'recruit',
+                          companionId: 'xiao_longnv',
+                          onSuccess: [{ type: 'setFlag', flag: 'recruited_xiaolongnv', value: true }],
+                        },
+                      ],
+                    },
+                    { label: '稍后再请', actions: [] },
+                  ],
                 },
               ],
             },
-            { label: '稍后再请', actions: [] },
           ],
         },
       ],
@@ -791,11 +916,11 @@ export const EVENTS = {
       type: 'checkFlag',
       flag: 'book_05_done',
       onFalse: [
-        { type: 'dialogue', speaker: '郭靖', companionId: 'guo_jing', text: '少侠来得正好！西毒欧阳锋父子又在桃花岛捣乱，助我击退他们，我便随你同行并奉上《射雕英雄传》！' },
+        { type: 'dialogue', speaker: '郭靖', companionId: 'guo_jing', text: '少侠来得正好！西毒欧阳锋父子又在桃花岛捣乱，助我击退他们，我便奉上《射雕英雄传》；若少侠仁义兼备、历练足够，郭某自愿同行！' },
         {
           type: 'choice',
           options: [
-            { label: '与郭大侠并肩迎战！', actions: [{ type: 'recruit', companionId: 'guo_jing' }, { type: 'startBattle', battleId: 'book_05_battle' }] },
+            { label: '挺身击退欧阳锋！', actions: [{ type: 'startBattle', battleId: 'book_05_battle' }] },
             { label: '先作准备', actions: [] },
           ],
         },
@@ -805,12 +930,40 @@ export const EVENTS = {
           type: 'checkParty',
           companionId: 'guo_jing',
           onFalse: [
-            { type: 'dialogue', speaker: '郭靖', companionId: 'guo_jing', text: '侠之大者，为国为民。少侠若需相助，郭某随时愿再同行！' },
             {
-              type: 'choice',
-              options: [
-                { label: '请郭大侠入队！', actions: [{ type: 'recruit', companionId: 'guo_jing' }] },
-                { label: '改日再来', actions: [] },
+              type: 'checkMorality',
+              op: 'gte',
+              value: BALANCE.recruitment.guoJingMinMorality,
+              onFalse: [
+                { type: 'dialogue', speaker: '郭靖', companionId: 'guo_jing', text: `侠之大者，为国为民。郭某平生最重仁义德行，待少侠多行侠义再来相邀吧（需道德 ≥ ${BALANCE.recruitment.guoJingMinMorality}）。` },
+              ],
+              onTrue: [
+                {
+                  type: 'checkBooks',
+                  count: BALANCE.recruitment.guoJingMinBooks,
+                  onFalse: [
+                    { type: 'dialogue', speaker: '郭靖', companionId: 'guo_jing', text: `多谢少侠击退西毒！只是桃花岛尚须镇守，待少侠再历练一番、集齐至少 ${BALANCE.recruitment.guoJingMinBooks} 部天书再来并肩闯荡！` },
+                  ],
+                  onTrue: [
+                    { type: 'dialogue', speaker: '郭靖', companionId: 'guo_jing', text: '侠之大者，为国为民。少侠若需相助，郭某随时愿再同行！' },
+                    {
+                      type: 'choice',
+                      options: [
+                        {
+                          label: '请郭大侠入队！',
+                          actions: [
+                            {
+                              type: 'recruit',
+                              companionId: 'guo_jing',
+                              onSuccess: [{ type: 'setFlag', flag: 'recruited_guo_jing', value: true }],
+                            },
+                          ],
+                        },
+                        { label: '改日再来', actions: [] },
+                      ],
+                    },
+                  ],
+                },
               ],
             },
           ],
@@ -897,11 +1050,11 @@ export const EVENTS = {
       type: 'checkFlag',
       flag: 'book_10_done',
       onFalse: [
-        { type: 'dialogue', speaker: '杨过', companionId: 'yang_guo', text: '金轮法王追至绝情谷！少侠助我与姑姑击退法王，《神雕侠侣》相赠，我也愿入队相随！' },
+        { type: 'dialogue', speaker: '杨过', companionId: 'yang_guo', text: '金轮法王追至绝情谷！少侠助我与姑姑击退法王，《神雕侠侣》双手奉上！' },
         {
           type: 'choice',
           options: [
-            { label: '迎战金轮法王！', actions: [{ type: 'recruit', companionId: 'yang_guo' }, { type: 'startBattle', battleId: 'book_10_battle' }] },
+            { label: '迎战金轮法王！', actions: [{ type: 'startBattle', battleId: 'book_10_battle' }] },
             { label: '先作准备', actions: [] },
           ],
         },
@@ -911,12 +1064,30 @@ export const EVENTS = {
           type: 'checkParty',
           companionId: 'yang_guo',
           onFalse: [
-            { type: 'dialogue', speaker: '杨过', companionId: 'yang_guo', text: '十六年之约已圆，多谢兄弟！若还要闯荡江湖，随时叫我同去！' },
             {
-              type: 'choice',
-              options: [
-                { label: '杨兄请再入队！', actions: [{ type: 'recruit', companionId: 'yang_guo' }] },
-                { label: '改日再聚', actions: [] },
+              type: 'checkBooks',
+              count: BALANCE.recruitment.yangGuoMinBooks,
+              onFalse: [
+                { type: 'dialogue', speaker: '杨过', companionId: 'yang_guo', text: `多谢兄弟助我击退金轮法王！我与姑姑刚得重逢，待兄弟集齐至少 ${BALANCE.recruitment.yangGuoMinBooks} 部天书、江湖历练更深时，我必提玄铁重剑相随！` },
+              ],
+              onTrue: [
+                { type: 'dialogue', speaker: '杨过', companionId: 'yang_guo', text: '十六年之约已圆，多谢兄弟！若还要闯荡江湖，随时叫我同去！' },
+                {
+                  type: 'choice',
+                  options: [
+                    {
+                      label: '杨兄请再入队！',
+                      actions: [
+                        {
+                          type: 'recruit',
+                          companionId: 'yang_guo',
+                          onSuccess: [{ type: 'setFlag', flag: 'recruited_yang_guo', value: true }],
+                        },
+                      ],
+                    },
+                    { label: '改日再聚', actions: [] },
+                  ],
+                },
               ],
             },
           ],

@@ -16,7 +16,43 @@ import {
 } from '../src/systems/progression.ts';
 import { EventRunner } from '../src/systems/quest.ts';
 import { EVENTS } from '../src/data/events.ts';
-import type { DialogueShowOptions } from '../src/types.ts';
+import { BALANCE } from '../src/config/balance.ts';
+import type { DialogueShowOptions, EventStep, GameState } from '../src/types.ts';
+
+function runEvent(
+  steps: EventStep[],
+  gs: GameState,
+  choiceIdx = 0
+): { seenTexts: string[]; battlesStarted: string[] } {
+  const seenTexts: string[] = [];
+  const battlesStarted: string[] = [];
+  let currentDlg: DialogueShowOptions | null = null;
+  const runner = new EventRunner({
+    showDialogue: (opts) => {
+      currentDlg = opts;
+      seenTexts.push(opts.text);
+    },
+    showToast: () => {},
+    startBattle: (battleId) => {
+      battlesStarted.push(battleId);
+    },
+    openEnding: () => {},
+    onStateChange: () => {},
+  });
+  runner.run(steps, gs);
+  let guard = 0;
+  while (currentDlg && guard++ < 12) {
+    const dlg: DialogueShowOptions = currentDlg;
+    currentDlg = null;
+    if (dlg.choices && dlg.choices.length > 0) {
+      const idx = Math.min(choiceIdx, dlg.choices.length - 1);
+      dlg.choices[idx].onSelect();
+    } else if (dlg.onAdvance) {
+      dlg.onAdvance();
+    }
+  }
+  return { seenTexts, battlesStarted };
+}
 
 test('rollStarterStats stays within balanced bounds', () => {
   for (let i = 0; i < 30; i++) {
@@ -137,4 +173,118 @@ test('deserializeState migrates legacy saves without sparringWins and preserves 
   noisyObj.sparringWins = { valid: 2.9, neg: -1, bad: 'nope', nan: null };
   const cleaned = deserializeState(JSON.stringify(noisyObj));
   assert.deepEqual(cleaned.sparringWins, { valid: 2 });
+});
+
+test('early companions are recruitable immediately while top-tier companions enforce gates', () => {
+  // Early-game roster: hu_fei, duan_yu, tian_boguang, cheng_lingsu
+  const early = createNewGameState('初入江湖');
+  runEvent(EVENTS.recruit_hu_fei, early);
+  runEvent(EVENTS.recruit_duan_yu, early);
+  runEvent(EVENTS.recruit_tian_boguang, early);
+  runEvent(EVENTS.recruit_cheng_lingsu, early);
+  for (const id of ['hu_fei', 'duan_yu', 'tian_boguang', 'cheng_lingsu']) {
+    assert.equal(early.party.some((m) => m.id === id), true, `${id} should join at start`);
+  }
+
+  // Wang Yuyan requires book_04_done OR duan_yu in party
+  const wangFresh = createNewGameState('独行侠');
+  const wangBlocked = runEvent(EVENTS.recruit_wang_yuyan, wangFresh);
+  assert.equal(wangFresh.party.some((m) => m.id === 'wang_yuyan'), false);
+  assert.ok(wangBlocked.seenTexts.some((t) => t.includes('段公子')));
+  assert.equal(recruitCompanion(wangFresh, 'duan_yu').ok, true);
+  runEvent(EVENTS.recruit_wang_yuyan, wangFresh);
+  assert.equal(wangFresh.party.some((m) => m.id === 'wang_yuyan'), true);
+
+  const wangByFlag = createNewGameState('破局侠');
+  wangByFlag.flags.book_04_done = true;
+  runEvent(EVENTS.recruit_wang_yuyan, wangByFlag);
+  assert.equal(wangByFlag.party.some((m) => m.id === 'wang_yuyan'), true);
+
+  // Linghu Chong requires linghuMinBooks
+  const linghuGs = createNewGameState('酒友');
+  linghuGs.collectedBooks = ['book_01'];
+  runEvent(EVENTS.recruit_linghu, linghuGs);
+  assert.equal(linghuGs.party.some((m) => m.id === 'linghu_chong'), false);
+  linghuGs.collectedBooks = Array.from({ length: BALANCE.recruitment.linghuMinBooks }, (_, i) => `book_0${i + 1}`);
+  runEvent(EVENTS.recruit_linghu, linghuGs);
+  assert.equal(linghuGs.party.some((m) => m.id === 'linghu_chong'), true);
+
+  // Xu Zhu requires xuZhuMinMorality
+  const xuzhuGs = createNewGameState('善心侠');
+  xuzhuGs.morality = BALANCE.recruitment.xuZhuMinMorality - 1;
+  runEvent(EVENTS.recruit_xuzhu, xuzhuGs);
+  assert.equal(xuzhuGs.party.some((m) => m.id === 'xu_zhu'), false);
+  xuzhuGs.morality = BALANCE.recruitment.xuZhuMinMorality;
+  runEvent(EVENTS.recruit_xuzhu, xuzhuGs);
+  assert.equal(xuzhuGs.party.some((m) => m.id === 'xu_zhu'), true);
+
+  // Guo Jing is NOT recruited pre-battle, then requires book_05_done + morality + books
+  const guoGs = createNewGameState('北侠徒');
+  const guoPre = runEvent(EVENTS.book_05_event, guoGs);
+  assert.deepEqual(guoPre.battlesStarted, ['book_05_battle']);
+  assert.equal(guoGs.party.some((m) => m.id === 'guo_jing'), false);
+
+  guoGs.flags.book_05_done = true;
+  guoGs.morality = BALANCE.recruitment.guoJingMinMorality - 1;
+  guoGs.collectedBooks = ['book_01', 'book_02', 'book_05'];
+  runEvent(EVENTS.book_05_event, guoGs);
+  assert.equal(guoGs.party.some((m) => m.id === 'guo_jing'), false);
+
+  guoGs.morality = BALANCE.recruitment.guoJingMinMorality;
+  guoGs.collectedBooks = ['book_05'];
+  runEvent(EVENTS.book_05_event, guoGs);
+  assert.equal(guoGs.party.some((m) => m.id === 'guo_jing'), false);
+
+  guoGs.collectedBooks = Array.from({ length: BALANCE.recruitment.guoJingMinBooks }, (_, i) => `book_0${i + 1}`);
+  runEvent(EVENTS.book_05_event, guoGs);
+  assert.equal(guoGs.party.some((m) => m.id === 'guo_jing'), true);
+
+  // Huang Rong is blocked fresh without book_05_done or Guo Jing, joins after book_05_done
+  const rongGs = createNewGameState('机灵鬼');
+  runEvent(EVENTS.recruit_huang_rong, rongGs);
+  assert.equal(rongGs.party.some((m) => m.id === 'huang_rong'), false);
+  rongGs.flags.book_05_done = true;
+  runEvent(EVENTS.recruit_huang_rong, rongGs);
+  assert.equal(rongGs.party.some((m) => m.id === 'huang_rong'), true);
+
+  // Zhang Wuji requires book_12_done, zhangWujiMinMorality, and zhangWujiMinBooks
+  const zhangGs = createNewGameState('明教客');
+  zhangGs.morality = 80;
+  zhangGs.collectedBooks = ['book_01', 'book_02', 'book_03', 'book_04', 'book_05'];
+  runEvent(EVENTS.recruit_zhang_wuji, zhangGs);
+  assert.equal(zhangGs.party.some((m) => m.id === 'zhang_wuji'), false);
+
+  zhangGs.flags.book_12_done = true;
+  zhangGs.morality = BALANCE.recruitment.zhangWujiMinMorality - 1;
+  runEvent(EVENTS.recruit_zhang_wuji, zhangGs);
+  assert.equal(zhangGs.party.some((m) => m.id === 'zhang_wuji'), false);
+
+  zhangGs.morality = BALANCE.recruitment.zhangWujiMinMorality;
+  zhangGs.collectedBooks = ['book_01', 'book_02', 'book_03', 'book_04'];
+  runEvent(EVENTS.recruit_zhang_wuji, zhangGs);
+  assert.equal(zhangGs.party.some((m) => m.id === 'zhang_wuji'), false);
+
+  zhangGs.collectedBooks = Array.from({ length: BALANCE.recruitment.zhangWujiMinBooks }, (_, i) => `book_0${i + 1}`);
+  runEvent(EVENTS.recruit_zhang_wuji, zhangGs);
+  assert.equal(zhangGs.party.some((m) => m.id === 'zhang_wuji'), true);
+
+  // Yang Guo & Xiao Longnv are NOT pre-recruited and allow neutral/evil routes once books/flag are met
+  const shendiaoGs = createNewGameState('邪派侠');
+  shendiaoGs.morality = 25;
+  const yangPre = runEvent(EVENTS.book_10_event, shendiaoGs);
+  assert.deepEqual(yangPre.battlesStarted, ['book_10_battle']);
+  assert.equal(shendiaoGs.party.some((m) => m.id === 'yang_guo'), false);
+
+  shendiaoGs.flags.book_10_done = true;
+  shendiaoGs.collectedBooks = ['book_01', 'book_02', 'book_10'];
+  runEvent(EVENTS.book_10_event, shendiaoGs);
+  runEvent(EVENTS.recruit_xiaolongnv, shendiaoGs);
+  assert.equal(shendiaoGs.party.some((m) => m.id === 'yang_guo'), false);
+  assert.equal(shendiaoGs.party.some((m) => m.id === 'xiao_longnv'), false);
+
+  shendiaoGs.collectedBooks = Array.from({ length: BALANCE.recruitment.yangGuoMinBooks }, (_, i) => `book_0${i + 1}`);
+  runEvent(EVENTS.book_10_event, shendiaoGs);
+  runEvent(EVENTS.recruit_xiaolongnv, shendiaoGs);
+  assert.equal(shendiaoGs.party.some((m) => m.id === 'yang_guo'), true);
+  assert.equal(shendiaoGs.party.some((m) => m.id === 'xiao_longnv'), true);
 });
