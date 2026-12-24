@@ -245,7 +245,7 @@ export function buildOverworldGrid(): Grid {
     ['jinshe_cave', 'jueqing_valley'],
     ['wudang_mountain', 'huashan_sect'],
     ['huashan_sect', 'siguo_cliff'],
-    ['huashan_sect', 'huashan_summit'],
+    ['siguo_cliff', 'huashan_summit'],
     ['shaolin_temple', 'leigu_mountain'],
     ['yuelai_inn', 'miaorenfeng_home'],
     ['miaorenfeng_home', 'chuangwang_cave'],
@@ -266,7 +266,7 @@ export function buildOverworldGrid(): Grid {
   // Three mainland harbors placed directly on the East Sea coastline & wired to road network
   placeMainlandDock(grid, 53, 28, 49, 24);
   placeMainlandDock(grid, 53, 44, 52, 48);
-  placeMainlandDock(grid, 52, 56, 49, 55);
+  placeMainlandDock(grid, 52, 56, 52, 55);
 
   // Enforce clean 2x2 footprints, front sightlines, and valid exit tiles for all landmarks
   const landmarkOwners = new Map<string, string>();
