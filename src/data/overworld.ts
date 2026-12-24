@@ -226,7 +226,7 @@ export function buildOverworldGrid(): Grid {
     ['heluo_inn', 'yuelai_inn'],
     ['heluo_inn', 'fuwei_agency'],
     ['fuwei_agency', 'yanziwu'],
-    ['yanziwu', 'pili_hall'],
+    ['pili_hall', 'yanziwu'],
     ['fuwei_agency', 'yaowang_valley'],
     ['yaowang_valley', 'jinshe_cave'],
     ['jinshe_cave', 'jueqing_valley'],
