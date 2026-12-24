@@ -9,10 +9,10 @@ import type {
 } from '../types.ts';
 import { ITEMS } from '../data/items.ts';
 import { SKILLS, getSkillPowerAtLevel, getSkillHealAtLevel } from '../data/skills.ts';
-import { LOCATIONS, OVERWORLD_GRID } from '../data/overworld.ts';
+import { LOCATIONS, LOCATION_MAP, OVERWORLD_GRID } from '../data/overworld.ts';
 import { OVERWORLD_SIZE, TILES, SKILL_CATEGORIES, ALIGNMENTS, MAX_LEVEL, ZUOYOU_HUBO_MAX_APTITUDE } from '../core/constants.ts';
+import { hash2D } from '../core/rng.ts';
 import { generatePortraitSvg } from '../render/sprites.ts';
-import { MINIMAP_COLORS } from '../render/renderer.ts';
 import {
   getEffectiveStats,
   equipManual,
@@ -35,6 +35,51 @@ import { LANGS, getLang, setLang, t, type Lang } from '../i18n/index.ts';
 
 const ITEMS_RECORD: Record<string, ItemDef> = ITEMS;
 const SKILLS_RECORD: Record<string, SkillDef> = SKILLS;
+
+// Antique silk-scroll ink-wash palette for the World Map tab
+const SCROLL_MAP_COLORS: Record<number, string> = {
+  [TILES.GRASS]: '#b6b888',
+  [TILES.FLOWER]: '#c2bd8e',
+  [TILES.ROAD]: '#b9935e',
+  [TILES.FOREST]: '#8c9c70',
+  [TILES.BAMBOO]: '#92a47a',
+  [TILES.MOUNTAIN]: '#978c7a',
+  [TILES.SNOW]: '#e4ded0',
+  [TILES.DESERT]: '#d9be8b',
+  [TILES.WATER]: '#7f9fa8',
+  [TILES.DEEP_WATER]: '#60818e',
+  [TILES.BRIDGE]: '#9c7246',
+  [TILES.DOCK]: '#9c7448',
+  [TILES.LANDMARK]: '#d8b468',
+};
+
+const RELAY_ROUTES: [string, string][] = [
+  ['xiaoxiami_home', 'nanxian_house'],
+  ['xiaoxiami_home', 'heluo_inn'],
+  ['nanxian_house', 'wudang_mountain'],
+  ['nanxian_house', 'shaolin_temple'],
+  ['heluo_inn', 'yuelai_inn'],
+  ['heluo_inn', 'fuwei_agency'],
+  ['fuwei_agency', 'yanziwu'],
+  ['yanziwu', 'pili_hall'],
+  ['fuwei_agency', 'yaowang_valley'],
+  ['yaowang_valley', 'jueqing_valley'],
+  ['wudang_mountain', 'huashan_sect'],
+  ['shaolin_temple', 'leigu_mountain'],
+  ['yuelai_inn', 'miaorenfeng_home'],
+  ['miaorenfeng_home', 'heimu_cliff'],
+  ['huashan_sect', 'hui_tribe'],
+  ['hui_tribe', 'bright_peak'],
+  ['bright_peak', 'jueqing_valley'],
+];
+
+const SEA_LANES: [[number, number], string][] = [
+  [[54, 28], 'shenlong_island'],
+  [[54, 28], 'binghuo_island'],
+  [[54, 44], 'taohua_island'],
+  [[53, 56], 'yuanyang_island'],
+  [[53, 56], 'xiake_island'],
+];
 
 type InventoryFilter = 'all' | 'consumable' | 'gear' | 'throwing' | 'key';
 
@@ -114,6 +159,7 @@ export class MenuUI {
   selectedMapLocId: string | null;
   mapRegionFilter: string;
   inventoryFilter: InventoryFilter;
+  worldMapCache: HTMLCanvasElement | null;
 
   constructor(callbacks: MenuCallbacks) {
     this.cb = callbacks;
@@ -125,6 +171,7 @@ export class MenuUI {
     this.selectedMapLocId = null;
     this.mapRegionFilter = '全部';
     this.inventoryFilter = 'all';
+    this.worldMapCache = null;
 
     this.tabsEl.querySelectorAll<HTMLButtonElement>('.menu-tab').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -725,6 +772,177 @@ export class MenuUI {
     });
   }
 
+  private ensureWorldMapCache(cw: number): HTMLCanvasElement | null {
+    if (this.worldMapCache && this.worldMapCache.width === cw) {
+      return this.worldMapCache;
+    }
+    if (typeof document === 'undefined') return null;
+    const off = document.createElement('canvas');
+    off.width = cw;
+    off.height = cw;
+    const ctx = off.getContext('2d');
+    if (!ctx) return null;
+
+    const scale = cw / OVERWORLD_SIZE;
+    const isWater = (tile: number | undefined): boolean => tile === TILES.WATER || tile === TILES.DEEP_WATER;
+
+    // 1. Aged silk-scroll terrain base
+    for (let y = 0; y < OVERWORLD_SIZE; y++) {
+      for (let x = 0; x < OVERWORLD_SIZE; x++) {
+        const tile = OVERWORLD_GRID[y][x];
+        ctx.fillStyle = SCROLL_MAP_COLORS[tile] || '#b6b888';
+        ctx.fillRect(x * scale, y * scale, Math.ceil(scale), Math.ceil(scale));
+
+        // Subtle Xuan-paper pigment grain
+        const grain = hash2D(x, y, 911);
+        if (grain > 0.72) {
+          ctx.fillStyle = 'rgba(255, 246, 224, 0.08)';
+          ctx.fillRect(x * scale, y * scale, Math.ceil(scale), Math.ceil(scale));
+        } else if (grain < 0.24) {
+          ctx.fillStyle = 'rgba(64, 46, 24, 0.06)';
+          ctx.fillRect(x * scale, y * scale, Math.ceil(scale), Math.ceil(scale));
+        }
+
+        // Ink-wash coastline outline & pale coastal wash
+        const adjWater =
+          isWater(OVERWORLD_GRID[y - 1]?.[x]) ||
+          isWater(OVERWORLD_GRID[y + 1]?.[x]) ||
+          isWater(OVERWORLD_GRID[y]?.[x - 1]) ||
+          isWater(OVERWORLD_GRID[y]?.[x + 1]);
+        if (!isWater(tile) && adjWater) {
+          ctx.fillStyle = 'rgba(52, 36, 22, 0.34)';
+          ctx.fillRect(x * scale, y * scale, Math.ceil(scale), Math.ceil(scale));
+        } else if (isWater(tile)) {
+          const adjLand =
+            (OVERWORLD_GRID[y - 1]?.[x] !== undefined && !isWater(OVERWORLD_GRID[y - 1]?.[x])) ||
+            (OVERWORLD_GRID[y + 1]?.[x] !== undefined && !isWater(OVERWORLD_GRID[y + 1]?.[x])) ||
+            (OVERWORLD_GRID[y]?.[x - 1] !== undefined && !isWater(OVERWORLD_GRID[y]?.[x - 1])) ||
+            (OVERWORLD_GRID[y]?.[x + 1] !== undefined && !isWater(OVERWORLD_GRID[y]?.[x + 1]));
+          if (adjLand) {
+            ctx.fillStyle = 'rgba(238, 228, 202, 0.28)';
+            ctx.fillRect(x * scale, y * scale, Math.ceil(scale), Math.ceil(scale));
+          }
+        }
+      }
+    }
+
+    // 2. Traditional Chinese ink-wash mountain chevrons (山水峰纹)
+    ctx.strokeStyle = 'rgba(62, 50, 38, 0.42)';
+    ctx.lineWidth = 1.1;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    for (let y = 2; y < OVERWORLD_SIZE - 2; y += 2) {
+      for (let x = 2; x < OVERWORLD_SIZE - 2; x += 2) {
+        if (OVERWORLD_GRID[y][x] !== TILES.MOUNTAIN) continue;
+        if (hash2D(x, y, 613) < 0.42) continue;
+        const mx = (x + 0.5) * scale;
+        const my = (y + 0.6) * scale;
+        const h = 3.2 + hash2D(x, y, 719) * 2.2;
+        ctx.beginPath();
+        ctx.moveTo(mx - h * 1.1, my + h * 0.45);
+        ctx.lineTo(mx, my - h * 0.65);
+        ctx.lineTo(mx + h * 1.1, my + h * 0.45);
+        ctx.stroke();
+      }
+    }
+
+    // 3. Classical scalloped sea-wave motifs across the East Sea (海水波纹)
+    ctx.strokeStyle = 'rgba(34, 58, 70, 0.24)';
+    ctx.lineWidth = 0.9;
+    for (let y = 5; y < OVERWORLD_SIZE - 4; y += 5) {
+      for (let x = 58; x < OVERWORLD_SIZE - 2; x += 6) {
+        if (!isWater(OVERWORLD_GRID[y][x])) continue;
+        const wx = (x + ((y % 10) === 0 ? 0.5 : 2.5)) * scale;
+        const wy = y * scale;
+        ctx.beginPath();
+        ctx.arc(wx - 4, wy, 4, Math.PI * 1.15, Math.PI * 1.85);
+        ctx.arc(wx + 4, wy, 4, Math.PI * 1.15, Math.PI * 1.85);
+        ctx.stroke();
+      }
+    }
+
+    // 4. Dotted post-horse relay routes (驿道) & East Sea shipping lanes (海路)
+    ctx.save();
+    ctx.strokeStyle = 'rgba(128, 52, 32, 0.45)';
+    ctx.lineWidth = 1.25;
+    ctx.setLineDash([3.5, 3.5]);
+    for (const [aId, bId] of RELAY_ROUTES) {
+      const a = LOCATION_MAP[aId];
+      const b = LOCATION_MAP[bId];
+      if (!a || !b) continue;
+      ctx.beginPath();
+      ctx.moveTo((a.x + 0.5) * scale, (a.y + 0.5) * scale);
+      ctx.lineTo((b.x + 0.5) * scale, (b.y + 0.5) * scale);
+      ctx.stroke();
+    }
+    ctx.strokeStyle = 'rgba(38, 68, 86, 0.42)';
+    ctx.lineWidth = 1.05;
+    ctx.setLineDash([2.5, 4]);
+    for (const [[hx, hy], targetId] of SEA_LANES) {
+      const target = LOCATION_MAP[targetId];
+      if (!target) continue;
+      ctx.beginPath();
+      ctx.moveTo((hx + 0.5) * scale, (hy + 0.5) * scale);
+      ctx.lineTo((target.x + 0.5) * scale, (target.y + 0.5) * scale);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // 5. Warm aged Xuan-paper tea-stain washes & subtle silk weave
+    const washes: [number, number, number, string][] = [
+      [0.2, 0.2, 0.45, 'rgba(138, 96, 48, 0.1)'],
+      [0.82, 0.78, 0.48, 'rgba(116, 78, 38, 0.11)'],
+      [0.52, 0.48, 0.55, 'rgba(244, 232, 198, 0.08)'],
+    ];
+    for (const [wx, wy, wr, col] of washes) {
+      const g = ctx.createRadialGradient(cw * wx, cw * wy, 8, cw * wx, cw * wy, cw * wr);
+      g.addColorStop(0, col);
+      g.addColorStop(1, 'rgba(138, 96, 48, 0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, cw, cw);
+    }
+
+    // Subtle silk-scroll horizontal fibers & cartographic grid
+    ctx.strokeStyle = 'rgba(72, 50, 26, 0.09)';
+    ctx.lineWidth = 0.8;
+    for (let i = 1; i < 4; i++) {
+      const pos = (cw / 4) * i;
+      ctx.beginPath();
+      ctx.moveTo(pos, 8);
+      ctx.lineTo(pos, cw - 8);
+      ctx.moveTo(8, pos);
+      ctx.lineTo(cw - 8, pos);
+      ctx.stroke();
+    }
+
+    // Soft antique scroll edge vignette
+    const vig = ctx.createRadialGradient(cw / 2, cw / 2, cw * 0.3, cw / 2, cw / 2, cw * 0.72);
+    vig.addColorStop(0, 'rgba(0,0,0,0)');
+    vig.addColorStop(1, 'rgba(42, 26, 12, 0.42)');
+    ctx.fillStyle = vig;
+    ctx.fillRect(0, 0, cw, cw);
+
+    // Double classical scroll border with corner flourishes (回纹边角)
+    ctx.strokeStyle = 'rgba(66, 42, 22, 0.65)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(4, 4, cw - 8, cw - 8);
+    ctx.strokeStyle = 'rgba(98, 66, 36, 0.48)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(8, 8, cw - 16, cw - 16);
+    const cornerOffsets: [number, number][] = [
+      [8, 8],
+      [cw - 16, 8],
+      [8, cw - 16],
+      [cw - 16, cw - 16],
+    ];
+    for (const [cx, cy] of cornerOffsets) {
+      ctx.strokeRect(cx, cy, 8, 8);
+    }
+
+    this.worldMapCache = off;
+    return off;
+  }
+
   private drawWorldMapCanvas(canvas: HTMLCanvasElement, state: GameState, selectedLocId: string): void {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
@@ -732,54 +950,17 @@ export class MenuUI {
     const scale = cw / OVERWORLD_SIZE;
     ctx.clearRect(0, 0, cw, cw);
 
-    const isWater = (t: number | undefined): boolean => t === TILES.WATER || t === TILES.DEEP_WATER;
-
-    // Terrain + coastline
-    for (let y = 0; y < OVERWORLD_SIZE; y++) {
-      for (let x = 0; x < OVERWORLD_SIZE; x++) {
-        const t = OVERWORLD_GRID[y][x];
-        ctx.fillStyle = MINIMAP_COLORS[t] || '#557840';
-        ctx.fillRect(x * scale, y * scale, Math.ceil(scale), Math.ceil(scale));
-        if (!isWater(t)) {
-          if (
-            isWater(OVERWORLD_GRID[y - 1]?.[x]) ||
-            isWater(OVERWORLD_GRID[y + 1]?.[x]) ||
-            isWater(OVERWORLD_GRID[y]?.[x - 1]) ||
-            isWater(OVERWORLD_GRID[y]?.[x + 1])
-          ) {
-            ctx.fillStyle = 'rgba(20, 14, 10, 0.42)';
-            ctx.fillRect(x * scale, y * scale, Math.ceil(scale), Math.ceil(scale));
-          }
-        }
-      }
+    const base = this.ensureWorldMapCache(cw);
+    if (base) {
+      ctx.drawImage(base, 0, 0);
     }
 
-    // Antique scroll vignette & subtle grid
-    ctx.strokeStyle = 'rgba(244, 210, 122, 0.08)';
-    ctx.lineWidth = 1;
-    for (let i = 1; i < 4; i++) {
-      const pos = (cw / 4) * i;
-      ctx.beginPath();
-      ctx.moveTo(pos, 0);
-      ctx.lineTo(pos, cw);
-      ctx.moveTo(0, pos);
-      ctx.lineTo(cw, pos);
-      ctx.stroke();
-    }
-
-    const vig = ctx.createRadialGradient(cw / 2, cw / 2, cw * 0.28, cw / 2, cw / 2, cw * 0.72);
-    vig.addColorStop(0, 'rgba(0,0,0,0)');
-    vig.addColorStop(1, 'rgba(16, 10, 6, 0.42)');
-    ctx.fillStyle = vig;
-    ctx.fillRect(0, 0, cw, cw);
-
-    // Region calligraphy watermarks
+    // Region calligraphy watermarks in sepia ink
     const isEn = getLang() === 'en';
     ctx.font = isEn
-      ? '600 12px "Cinzel", "EB Garamond", Georgia, serif'
+      ? '600 11px "Cinzel", "EB Garamond", Georgia, serif'
       : '16px "Ma Shan Zheng", "Yuji Boku", "WuxiaBrush", "LXGW WenKai TC", "WuxiaKaiti", serif';
     ctx.textAlign = 'center';
-    ctx.fillStyle = 'rgba(255, 244, 214, 0.34)';
     const regionLabels: [string, number, number][] = [
       ['北国雪原', 40, 11],
       ['西域大漠', 12, 34],
@@ -788,8 +969,92 @@ export class MenuUI {
       ['东海诸岛', 70, 50],
     ];
     for (const [label, rx, ry] of regionLabels) {
-      ctx.fillText(t(label), rx * scale, ry * scale);
+      const text = t(label);
+      ctx.fillStyle = 'rgba(248, 238, 214, 0.42)';
+      ctx.fillText(text, rx * scale + 0.8, ry * scale + 0.8);
+      ctx.fillStyle = 'rgba(48, 32, 18, 0.56)';
+      ctx.fillText(text, rx * scale, ry * scale);
     }
+
+    // Vermilion artist chop / scroll seal (朱砂印章) in top-left corner
+    const sealX = 16;
+    const sealY = 16;
+    const sealW = isEn ? 26 : 20;
+    const sealH = isEn ? 18 : 34;
+    ctx.fillStyle = 'rgba(168, 38, 28, 0.86)';
+    ctx.beginPath();
+    ctx.roundRect(sealX, sealY, sealW, sealH, 2.5);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(248, 224, 198, 0.72)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(sealX + 2, sealY + 2, sealW - 4, sealH - 4);
+    ctx.fillStyle = '#fae8d4';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    if (isEn) {
+      ctx.font = '700 8px "Cinzel", Georgia, serif';
+      ctx.fillText('MAP', sealX + sealW / 2, sealY + sealH / 2 + 0.5);
+    } else {
+      ctx.font = '12px "Ma Shan Zheng", "Yuji Boku", "WuxiaBrush", serif';
+      ctx.fillText('武', sealX + sealW / 2, sealY + 11);
+      ctx.fillText('林', sealX + sealW / 2, sealY + 24);
+    }
+
+    // Classical 8-point wuxia compass rose (古风罗盘) in bottom-right corner
+    const compX = cw - 30;
+    const compY = cw - 30;
+    const compR = 14;
+    ctx.fillStyle = 'rgba(236, 224, 196, 0.72)';
+    ctx.beginPath();
+    ctx.arc(compX, compY, compR + 2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(66, 44, 24, 0.72)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.arc(compX, compY, compR, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(compX, compY, compR - 3, 0, Math.PI * 2);
+    ctx.stroke();
+    // Diagonal ticks
+    ctx.strokeStyle = 'rgba(72, 48, 28, 0.5)';
+    ctx.lineWidth = 0.9;
+    for (const ang of [Math.PI / 4, (3 * Math.PI) / 4, (5 * Math.PI) / 4, (7 * Math.PI) / 4]) {
+      ctx.beginPath();
+      ctx.moveTo(compX + Math.cos(ang) * 4, compY + Math.sin(ang) * 4);
+      ctx.lineTo(compX + Math.cos(ang) * (compR - 2), compY + Math.sin(ang) * (compR - 2));
+      ctx.stroke();
+    }
+    // North cinnabar pointer
+    ctx.fillStyle = '#b82e24';
+    ctx.beginPath();
+    ctx.moveTo(compX, compY - compR + 1);
+    ctx.lineTo(compX - 3, compY);
+    ctx.lineTo(compX + 3, compY);
+    ctx.closePath();
+    ctx.fill();
+    // South sepia-ink pointer
+    ctx.fillStyle = '#3d2a1a';
+    ctx.beginPath();
+    ctx.moveTo(compX, compY + compR - 1);
+    ctx.lineTo(compX - 2.6, compY);
+    ctx.lineTo(compX + 2.6, compY);
+    ctx.closePath();
+    ctx.fill();
+    // E/W needle
+    ctx.strokeStyle = '#3d2a1a';
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.moveTo(compX - compR + 3, compY);
+    ctx.lineTo(compX + compR - 3, compY);
+    ctx.stroke();
+    // North label
+    ctx.font = isEn
+      ? '700 8px "Cinzel", Georgia, serif'
+      : 'bold 9px "LXGW WenKai TC", "WuxiaKaiti", serif';
+    ctx.fillStyle = '#8e221a';
+    ctx.fillText(t('北'), compX, compY - compR - 5.5);
+    ctx.textBaseline = 'alphabetic';
 
     // Location pins
     const collected = new Set(state.collectedBooks || []);
@@ -803,24 +1068,29 @@ export class MenuUI {
       const isSel = loc.id === selectedLocId;
 
       if (isSel) {
-        ctx.strokeStyle = '#fff5d6';
-        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#8e221a';
+        ctx.lineWidth = 2.2;
         ctx.beginPath();
         ctx.arc(lx, ly, 8.5, 0, Math.PI * 2);
         ctx.stroke();
+        ctx.strokeStyle = '#fff5d6';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(lx, ly, 10.2, 0, Math.PI * 2);
+        ctx.stroke();
       }
       if (hasBook) {
-        ctx.fillStyle = 'rgba(255, 224, 102, 0.32)';
+        ctx.fillStyle = 'rgba(224, 152, 42, 0.38)';
         ctx.beginPath();
-        ctx.arc(lx, ly, 6.5, 0, Math.PI * 2);
+        ctx.arc(lx, ly, 6.8, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      ctx.fillStyle = hasBook ? '#ffe066' : isDisc ? '#6ee0a8' : '#d7cbb4';
+      ctx.fillStyle = hasBook ? '#f2b830' : isDisc ? '#2e8a62' : '#6c5a44';
       ctx.beginPath();
       ctx.arc(lx, ly, isSel ? 4.4 : 3.4, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = '#1b120c';
+      ctx.strokeStyle = '#24170e';
       ctx.lineWidth = 1.2;
       ctx.stroke();
 
@@ -829,11 +1099,11 @@ export class MenuUI {
           ? `${isSel ? '600 10px' : '9px'} "EB Garamond", Georgia, serif`
           : `${isSel ? 'bold 11px' : '10px'} "LXGW WenKai TC", "WuxiaKaiti", serif`;
         ctx.textAlign = 'center';
-        ctx.lineWidth = 3;
-        ctx.strokeStyle = 'rgba(14, 9, 6, 0.9)';
+        ctx.lineWidth = 3.2;
+        ctx.strokeStyle = 'rgba(246, 236, 212, 0.92)';
         const locLabel = t(loc.name);
         ctx.strokeText(locLabel, lx, ly - 8);
-        ctx.fillStyle = isSel ? '#fff3cc' : '#ffe599';
+        ctx.fillStyle = isSel ? '#6e1610' : '#3a2210';
         ctx.fillText(locLabel, lx, ly - 8);
       }
     }
@@ -841,17 +1111,17 @@ export class MenuUI {
     // Player current position beacon
     const px = (state.overworldPos.x + 0.5) * scale;
     const py = (state.overworldPos.y + 0.5) * scale;
-    ctx.strokeStyle = 'rgba(255, 92, 74, 0.85)';
+    ctx.strokeStyle = 'rgba(196, 36, 26, 0.85)';
     ctx.lineWidth = 1.8;
     ctx.beginPath();
     ctx.arc(px, py, 7.5, 0, Math.PI * 2);
     ctx.stroke();
-    ctx.fillStyle = '#ff3b30';
+    ctx.fillStyle = '#d9281e';
     ctx.beginPath();
     ctx.arc(px, py, 4, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = '#fff';
-    ctx.lineWidth = 1.3;
+    ctx.strokeStyle = '#fff9ec';
+    ctx.lineWidth = 1.4;
     ctx.stroke();
   }
 
