@@ -20,6 +20,8 @@ export const BATTLES = {
     silverReward: 200,
     expReward: 150,
     drops: [{ id: 'yuzhen_san', qty: 2 }],
+    onVictoryFlags: ['fuwei_done'],
+    moralityDelta: 4,
   },
   shaolin_spar: {
     id: 'shaolin_spar',
@@ -800,7 +802,7 @@ export const EVENTS = {
         {
           type: 'choice',
           options: [
-            { label: '拔刀相助！（道德+4）', actions: [{ type: 'changeMorality', delta: 4 }, { type: 'setFlag', flag: 'fuwei_done', value: true }, { type: 'startBattle', battleId: 'fuwei_bandits' }] },
+            { label: '拔刀相助！（道德+4）', actions: [{ type: 'startBattle', battleId: 'fuwei_bandits' }] },
             {
               label: '趁火打劫，强索辟邪剑谱（道德-8）',
               actions: [
@@ -895,6 +897,23 @@ export const EVENTS = {
       type: 'choice',
       options: [
         { label: '请前辈赐招！', actions: [{ type: 'startBattle', battleId: 'feng_qingyang_spar' }] },
+        {
+          label: '请教修炼之道',
+          actions: [
+            {
+              type: 'dialogue',
+              speaker: '风清扬',
+              enemyProfile: 'feng_qingyang',
+              text: '练武须懂变通：秘籍修炼进度只在战后结算，不拘泥于战中使哪一招。你大可挂着想练的秘籍，实战照旧用最顺手的绝学速战速决！',
+            },
+            {
+              type: 'dialogue',
+              speaker: '风清扬',
+              enemyProfile: 'feng_qingyang',
+              text: '此外，修炼《凌波微步》等轻功秘籍能永久提升轻功，既抢先手又增战阵移动格数（最高 6 格）。人物满级后仍可继续修习各门秘籍，河洛客栈、少林寺、思过崖与武当山皆可反复切磋练功。',
+            },
+          ],
+        },
         { label: '暂且告退', actions: [] },
       ],
     },

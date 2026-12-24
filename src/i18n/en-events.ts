@@ -157,6 +157,11 @@ export const EN_EVENTS: Record<string, string> = {
   "想学「独孤九剑」？先接老夫几招再说！":
     "You wish to learn Dugu Nine Swords? Take a few of my strokes first!",
   "请前辈赐招！": "Please enlighten me, Senior!",
+  "请教修炼之道": "Ask about martial cultivation",
+  "练武须懂变通：秘籍修炼进度只在战后结算，不拘泥于战中使哪一招。你大可挂着想练的秘籍，实战照旧用最顺手的绝学速战速决！":
+    "A martial artist must stay flexible: manual cultivation progress is awarded after each victory, regardless of which move you cast in battle. Equip the manual you wish to train, and feel free to finish fights with your strongest art!",
+  "此外，修炼《凌波微步》等轻功秘籍能永久提升轻功，既抢先手又增战阵移动格数（最高 6 格）。人物满级后仍可继续修习各门秘籍，河洛客栈、少林寺、思过崖与武当山皆可反复切磋练功。":
+    "Furthermore, training lightness manuals such as Micro-Steps over the Waves permanently raises Speed—giving earlier turns and longer battle movement (up to 6 tiles). Even at max level you can keep mastering manuals; Heluo Inn, Shaolin Temple, Sin-Contemplation Cliff, and Wudang Mountain all offer repeatable sparring.",
   "暂且告退": "Withdraw for now",
   "逍遥派绝学博大精深，少侠善加运用。":
     "The supreme arts of the Carefree Sect are vast and profound—use them wisely, young hero.",
