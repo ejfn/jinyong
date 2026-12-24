@@ -11,6 +11,7 @@ import { SKILLS } from '../data/skills.ts';
 import { COMPANIONS } from '../data/characters.ts';
 import { createCharacterInstance } from '../core/state.ts';
 import { MAX_PARTY_SIZE, MAX_LEVEL, MAX_SKILL_LEVEL, ZUOYOU_HUBO_MAX_APTITUDE } from '../core/constants.ts';
+import { BALANCE } from '../config/balance.ts';
 import { clamp } from '../core/rng.ts';
 
 const ITEMS_RECORD: Record<string, ItemDef> = ITEMS;
@@ -51,8 +52,8 @@ export function getEffectiveStats(
   // 王语嫣武学活字典光环：我方全体攻防 +15%
   const wuxueAura = hasPartyAura(party, 'wuxue_encyclopedia');
   if (wuxueAura) {
-    atk = Math.round(atk * 1.15);
-    def = Math.round(def * 1.15);
+    atk = Math.round(atk * BALANCE.combat.wuxueAuraMultiplier);
+    def = Math.round(def * BALANCE.combat.wuxueAuraMultiplier);
   }
 
   return { atk, def, spd, maxHp, maxMp, wuxueAura };
@@ -162,7 +163,7 @@ export function useConsumableOutsideBattle(state: GameState, char: CharacterInst
 }
 
 export function expForNextLevel(level: number): number {
-  return 60 + level * 45;
+  return BALANCE.progression.levelUpExpBase + level * BALANCE.progression.levelUpExpPerLevel;
 }
 
 export function applyExpAndCultivation(
@@ -170,8 +171,12 @@ export function applyExpAndCultivation(
   expGain: number,
   logs: string[] = []
 ): { realExp: number; leveledUp: number } {
-  const aptBonus = 0.75 + (char.aptitude || 50) / 110;
-  const realExp = Math.max(10, Math.round(expGain * aptBonus));
+  const aptBonus =
+    BALANCE.progression.aptitudeExpBase + (char.aptitude || 50) / BALANCE.progression.aptitudeExpDivisor;
+  const realExp = Math.max(
+    BALANCE.progression.minExpGain,
+    Math.round(expGain * BALANCE.progression.expMultiplier * aptBonus)
+  );
   char.exp = (char.exp || 0) + realExp;
 
   let leveledUp = 0;
@@ -179,15 +184,19 @@ export function applyExpAndCultivation(
     char.exp -= expForNextLevel(char.level);
     char.level += 1;
     leveledUp += 1;
-    const hpInc = 12 + Math.round((char.aptitude || 50) / 12);
-    const mpInc = 10 + Math.round((char.aptitude || 50) / 14);
+    const hpInc =
+      BALANCE.progression.levelUpHpBase +
+      Math.round((char.aptitude || 50) / BALANCE.progression.levelUpHpAptDivisor);
+    const mpInc =
+      BALANCE.progression.levelUpMpBase +
+      Math.round((char.aptitude || 50) / BALANCE.progression.levelUpMpAptDivisor);
     char.maxHp += hpInc;
     char.maxMp += mpInc;
     char.hp = char.maxHp;
     char.mp = char.maxMp;
-    char.atk += 3;
-    char.def += 2;
-    char.spd += 2;
+    char.atk += BALANCE.progression.levelUpAtkGain;
+    char.def += BALANCE.progression.levelUpDefGain;
+    char.spd += BALANCE.progression.levelUpSpdGain;
   }
   if (leveledUp > 0) {
     logs.push(`${char.name}等级提升至 Lv.${char.level}！气血内力大增。`);
@@ -199,11 +208,21 @@ export function applyExpAndCultivation(
     if (manual && manual.type === 'manual') {
       const skillEntry = char.skills.find((s) => s.id === manual.skillId);
       if (skillEntry && skillEntry.level < MAX_SKILL_LEVEL) {
-        const mGain = Math.round((manual.expPerBattle || 24) * aptBonus + expGain * 0.12);
+        const mGain = Math.round(
+          (manual.expPerBattle || BALANCE.progression.manualDefaultExpPerBattle) * aptBonus +
+            expGain * BALANCE.progression.manualBattleExpScale
+        );
         skillEntry.exp = (skillEntry.exp || 0) + mGain;
         let skillLeveled = false;
-        while (skillEntry.level < MAX_SKILL_LEVEL && skillEntry.exp >= 55 + skillEntry.level * 12) {
-          skillEntry.exp -= 55 + skillEntry.level * 12;
+        while (
+          skillEntry.level < MAX_SKILL_LEVEL &&
+          skillEntry.exp >=
+            BALANCE.progression.skillLevelExpBase +
+              skillEntry.level * BALANCE.progression.skillLevelExpPerLevel
+        ) {
+          skillEntry.exp -=
+            BALANCE.progression.skillLevelExpBase +
+            skillEntry.level * BALANCE.progression.skillLevelExpPerLevel;
           skillEntry.level += 1;
           skillLeveled = true;
           for (const [k, v] of Object.entries(manual.statGrowth) as [StatKey, number][]) {
@@ -235,7 +254,11 @@ export function healParty(state: GameState): void {
 }
 
 export function changeMorality(state: GameState, delta: number): number {
-  state.morality = clamp((state.morality ?? 50) + delta, 0, 100);
+  state.morality = clamp(
+    (state.morality ?? BALANCE.morality.initial) + delta,
+    BALANCE.morality.min,
+    BALANCE.morality.max
+  );
   return state.morality;
 }
 
