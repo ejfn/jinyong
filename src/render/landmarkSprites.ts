@@ -86,6 +86,11 @@ export const LANDMARK_SPRITE_SPECS: Record<LandmarkSpriteKey, LandmarkSpriteSpec
 ) as Record<LandmarkSpriteKey, LandmarkSpriteSpec>;
 
 const imageCache = new Map<LandmarkSpriteKey, HTMLImageElement>();
+let landmarkAssetsVersion = 0;
+
+export function getLandmarkAssetsVersion(): number {
+  return landmarkAssetsVersion;
+}
 
 export function getLandmarkSpriteImage(key: LandmarkSpriteKey): HTMLImageElement | null {
   if (typeof Image === 'undefined') return null;
@@ -93,6 +98,9 @@ export function getLandmarkSpriteImage(key: LandmarkSpriteKey): HTMLImageElement
   if (!img) {
     img = new Image();
     img.decoding = 'async';
+    img.onload = () => {
+      landmarkAssetsVersion += 1;
+    };
     img.src = LANDMARK_SPRITE_SPECS[key].url;
     imageCache.set(key, img);
   }

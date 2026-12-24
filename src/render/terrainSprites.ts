@@ -94,6 +94,9 @@ export function getTerrainSpriteImage(key: TerrainSpriteKey): HTMLImageElement |
   if (!img) {
     img = new Image();
     img.decoding = 'async';
+    img.onload = () => {
+      terrainAssetsVersion += 1;
+    };
     img.src = TERRAIN_SPRITE_SPECS[key].url;
     imageCache.set(key, img);
   }
