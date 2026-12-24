@@ -399,6 +399,13 @@ export const ENEMIES = {
     sprite: { robe: '#9e6a23', trim: '#f4d27a', hair: '#b8a07a', skin: '#d8ad84', weapon: 'none' },
     portrait: { robe: '#9e6a23', accent: '#f4d27a', hair: '#b8a07a', style: 'monk', gender: 'm' },
   },
+  huo_du: {
+    id: 'huo_du', name: '霍都', title: '蒙古王子', alignment: 'yin',
+    level: 9, maxHp: 240, maxMp: 180, atk: 72, def: 52, spd: 58, special: 70, poison: 62,
+    skills: [{ id: 'kuangfeng_blade', level: 6 }, { id: 'five_poisons', level: 5 }],
+    sprite: { robe: '#d9c698', trim: '#8a2b2b', hair: '#1d1816', skin: '#e8c7a3', weapon: 'none' },
+    portrait: { robe: '#d9c698', accent: '#8a2b2b', hair: '#1d1816', style: 'scholar', gender: 'm' },
+  },
   cheng_kun: {
     id: 'cheng_kun', name: '成昆', title: '混元霹雳手', alignment: 'yin', bossTier: 'T1',
     level: 12, maxHp: 520, maxMp: 280, atk: 96, def: 80, spd: 58, fist: 88,

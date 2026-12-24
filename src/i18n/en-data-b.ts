@@ -249,6 +249,8 @@ export const EN_DATA_B: Record<string, string> = {
   '吸星老魔': 'Star-Absorbing Old Fiend',
   '金轮法王': 'Jinlun Fawang',
   '蒙古国师': 'Imperial Preceptor of the Mongols',
+  '霍都': 'Huo Du',
+  '蒙古王子': 'Mongol Prince',
   '混元霹雳手': 'Hunyuan Thunderbolt Hand',
   '灭绝师太': 'Abbess Miejue',
   '峨眉掌门': 'Head of the Emei Sect',
