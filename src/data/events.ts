@@ -28,6 +28,7 @@ export const BATTLES = {
     silverReward: 180,
     expReward: 220,
     isSparring: true,
+    onVictoryFlags: ['shaolin_spar_won'],
     drops: [{ id: 'xiaohuan_dan', qty: 3 }],
   },
   wudang_spar: {
@@ -38,6 +39,7 @@ export const BATTLES = {
     silverReward: 300,
     expReward: 380,
     isSparring: true,
+    onVictoryFlags: ['wudang_spar_won'],
     firstClearDrops: [{ id: 'manual_taiji_fist', qty: 1 }],
   },
   feng_qingyang_spar: {

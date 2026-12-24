@@ -1,5 +1,6 @@
 import type {
   BookJournalEntry,
+  ChestDef,
   DialogueShowOptions,
   EventStep,
   GameState,
@@ -7,6 +8,7 @@ import type {
   PortraitSpec,
   SfxName,
 } from '../types.ts';
+import { BALANCE } from '../config/balance.ts';
 import { BOOKS, ITEMS } from '../data/items.ts';
 import { LOCATION_MAP } from '../data/overworld.ts';
 import { COMPANIONS, ENEMIES, NPC_PROFILES } from '../data/characters.ts';
@@ -268,6 +270,47 @@ export class EventRunner {
     this.running = false;
     this.handlers.hideDialogue?.();
   }
+}
+
+export type ChestMoralityEval = {
+  isStealing: boolean;
+  moralityDelta: number;
+  unlockedByOwner: boolean;
+};
+
+export function evaluateChestMorality(state: GameState, chest: ChestDef): ChestMoralityEval {
+  if (chest.owner === 'unowned' || chest.owner === 'cave' || chest.owner === 'villain') {
+    return { isStealing: false, moralityDelta: 0, unlockedByOwner: false };
+  }
+
+  const basePenalty =
+    chest.moralityDelta < 0
+      ? chest.moralityDelta
+      : chest.stealing
+        ? chest.owner === 'sect'
+          ? BALANCE.chests.sectStealingMoralityPenalty
+          : BALANCE.chests.defaultStealingMoralityPenalty
+        : 0;
+
+  if (!chest.stealing && basePenalty >= 0) {
+    return { isStealing: false, moralityDelta: chest.moralityDelta || 0, unlockedByOwner: false };
+  }
+
+  const flagUnlocked = Boolean(chest.unlockFlag && state.flags?.[chest.unlockFlag]);
+  const companionUnlocked = Boolean(
+    chest.unlockCompanionId &&
+      (state.party.some((m) => m.id === chest.unlockCompanionId) ||
+        Boolean(state.roster?.[chest.unlockCompanionId]))
+  );
+  if (flagUnlocked || companionUnlocked) {
+    return { isStealing: false, moralityDelta: 0, unlockedByOwner: true };
+  }
+
+  return {
+    isStealing: basePenalty < 0,
+    moralityDelta: basePenalty,
+    unlockedByOwner: false,
+  };
 }
 
 export function getBookJournalEntries(state: GameState): BookJournalEntry[] {

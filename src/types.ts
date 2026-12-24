@@ -313,6 +313,8 @@ export type LocationDef = {
   bookId?: string;
 };
 
+export type ChestOwner = 'unowned' | 'villain' | 'cave' | 'sect' | 'civilian';
+
 export type ChestDef = {
   id: string;
   x: number;
@@ -321,6 +323,10 @@ export type ChestDef = {
   items: InventoryEntry[];
   moralityDelta: number;
   label: string;
+  owner: ChestOwner;
+  stealing?: boolean;
+  unlockFlag?: string;
+  unlockCompanionId?: string;
 };
 
 export type NpcDef = {
