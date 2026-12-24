@@ -233,8 +233,9 @@ function drawWaterCoveRounding(
     if (t1 === TILES.DOCK || t2 === TILES.DOCK || t1 === TILES.BRIDGE || t2 === TILES.BRIDGE) continue;
 
     let biome: 'grass' | 'snow' | 'desert' = 'grass';
-    if (t1 === TILES.SNOW || t2 === TILES.SNOW || ty < 22) biome = 'snow';
+    if (t1 === TILES.SNOW || t2 === TILES.SNOW) biome = 'snow';
     else if (t1 === TILES.DESERT || t2 === TILES.DESERT) biome = 'desert';
+    else biome = inferSurroundingBiome(tx, ty, neighbors);
 
     const ctrlX = sx + (vx - sx) * 0.48;
     const ctrlY = sy + (vy - sy) * 0.48;
@@ -1126,10 +1127,7 @@ export function drawIsoTile(
 
     case TILES.FOREST: {
       const nb = options.neighbors;
-      const adjSnow =
-        nb !== undefined &&
-        (nb.n === TILES.SNOW || nb.s === TILES.SNOW || nb.e === TILES.SNOW || nb.w === TILES.SNOW);
-      const isNorthern = ty < 22 || adjSnow;
+      const isNorthern = inferSurroundingBiome(tx, ty, nb) === 'snow';
       fillGroundDiamond(ctx, sx, sy, isNorthern ? 'snow' : 'grass', isNorthern ? '#cedbe5' : '#4a6d37');
       drawBiomeTransitions(ctx, isNorthern ? 'snow' : 'grass', sx, sy, tx, ty, nb);
       drawLandCoastRounding(ctx, sx, sy, tx, ty, time, nb);
@@ -1219,22 +1217,17 @@ export function drawIsoTile(
 
     case TILES.MOUNTAIN: {
       const nb = options.neighbors;
-      const adjSnow =
-        nb !== undefined &&
-        (nb.n === TILES.SNOW || nb.s === TILES.SNOW || nb.e === TILES.SNOW || nb.w === TILES.SNOW);
-      const adjDesert =
-        nb !== undefined &&
-        (nb.n === TILES.DESERT || nb.s === TILES.DESERT || nb.e === TILES.DESERT || nb.w === TILES.DESERT);
-      const isSnow = ty < 23 || adjSnow;
-      const isDesert = !isSnow && ((tx < 23 && ty <= 50) || adjDesert);
+      const mountainBiome = inferSurroundingBiome(tx, ty, nb);
+      const isSnow = mountainBiome === 'snow';
+      const isDesert = mountainBiome === 'desert';
       fillGroundDiamond(
         ctx,
         sx,
         sy,
-        isSnow ? 'snow' : isDesert ? 'desert' : 'grass',
+        mountainBiome,
         isSnow ? '#cddae4' : isDesert ? '#c99f5e' : '#557542'
       );
-      drawBiomeTransitions(ctx, isSnow ? 'snow' : isDesert ? 'desert' : 'grass', sx, sy, tx, ty, nb);
+      drawBiomeTransitions(ctx, mountainBiome, sx, sy, tx, ty, nb);
       drawLandCoastRounding(ctx, sx, sy, tx, ty, time, nb);
 
       // Mix foothills/hills on range edges and varied interior peaks
@@ -1263,7 +1256,11 @@ export function drawIsoTile(
       const scale = 0.92 + n * 0.14;
       const flip = n2 > 0.5;
       const isHill = key === 'hill_green' || key === 'hill_rock';
-      if (!drawTerrainProp(ctx, key, sx, sy, scale, flip, isHill ? 24 : 28, isHill ? 10 : 12)) {
+      const jitterX = (n2 - 0.5) * 6;
+      const jitterY = (n - 0.5) * 3;
+      const mx = sx + jitterX;
+      const my = sy + jitterY;
+      if (!drawTerrainProp(ctx, key, mx, my, scale, flip, isHill ? 24 : 28, isHill ? 10 : 12)) {
         ctx.fillStyle = '#625c53';
         ctx.beginPath();
         ctx.moveTo(sx, sy - 36);
@@ -1271,6 +1268,41 @@ export function drawIsoTile(
         ctx.lineTo(sx + hw - 2, sy + 2);
         ctx.closePath();
         ctx.fill();
+      } else if (nb) {
+        // Soften the mountain sprite's diamond V-base into surrounding snowdrifts / sand dunes / foothills
+        const exposedS = nb.s !== TILES.MOUNTAIN;
+        const exposedE = nb.e !== TILES.MOUNTAIN;
+        if (exposedS || exposedE) {
+          const rgb = isSnow ? '226, 234, 244' : isDesert ? '210, 174, 114' : '92, 124, 68';
+          const peakA = isSnow ? 0.92 : isDesert ? 0.84 : 0.62;
+          const drawDrift = (dx: number, dy: number, rx: number, ry: number): void => {
+            ctx.save();
+            ctx.translate(mx + dx, my + dy);
+            ctx.scale(1, ry / rx);
+            const g = ctx.createRadialGradient(0, 0, rx * 0.18, 0, 0, rx);
+            g.addColorStop(0, `rgba(${rgb}, ${peakA})`);
+            g.addColorStop(0.55, `rgba(${rgb}, ${peakA * 0.52})`);
+            g.addColorStop(1, `rgba(${rgb}, 0)`);
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(0, 0, rx, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          };
+          if (exposedS) {
+            drawDrift(-28 * scale, 2 * scale, 16 * scale, 7.5 * scale);
+            drawDrift(-19 * scale, 6 * scale, 18 * scale, 8 * scale);
+            drawDrift(-8 * scale, 11 * scale, 17 * scale, 8 * scale);
+          }
+          if (exposedE) {
+            drawDrift(28 * scale, 2 * scale, 16 * scale, 7.5 * scale);
+            drawDrift(19 * scale, 6 * scale, 18 * scale, 8 * scale);
+            drawDrift(8 * scale, 11 * scale, 17 * scale, 8 * scale);
+          }
+          if (exposedS && exposedE) {
+            drawDrift(0, 13 * scale, 22 * scale, 10 * scale);
+          }
+        }
       }
       break;
     }
