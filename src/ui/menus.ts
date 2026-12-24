@@ -559,8 +559,8 @@ export class MenuUI {
       : selInsideHere
         ? '当前正位于此地。'
         : selFt.available
-          ? `可免费自动寻路前往，或花费 ${selFt.fee} 两驿马速达（当前银两 ${state.silver} 两）。`
-          : `${selFt.reason ? `驿马不可用：${selFt.reason}。` : ''}可点击「寻路前往」免费自动步行/航行前往。`;
+          ? `可免费寻路前往，或花费 ${selFt.fee} 两驿马速达。`
+          : `${selFt.reason ? `${selFt.reason}，` : ''}可免费寻路前往。`;
     const selBookMark = selectedLoc.bookId
       ? collected.has(selectedLoc.bookId)
         ? ' · 天书已得 ✓'
@@ -641,7 +641,6 @@ export class MenuUI {
               </button>
             </div>
           </div>
-          <div class="hint-text" style="text-align:left">「寻路前往」免费沿路线自动步行/航行，途中按方向键或点击地面可打断接管；「驿马速达」仅限已探访的陆地据点。</div>
         </div>
       </div>
       <div class="map-filter-bar">${regionTabsHtml}</div>
@@ -658,7 +657,7 @@ export class MenuUI {
         let bestId: string | null = null;
         let bestDist = 4.5;
         for (const loc of LOCATIONS) {
-          const d = Math.hypot(loc.x - gx, loc.y - gy);
+          const d = Math.hypot(loc.x + 0.5 - gx, loc.y + 0.5 - gy);
           if (d < bestDist) {
             bestDist = d;
             bestId = loc.id;
@@ -776,8 +775,8 @@ export class MenuUI {
     const discovered = new Set(state.discoveredLocations || []);
 
     for (const loc of LOCATIONS) {
-      const lx = loc.x * scale;
-      const ly = loc.y * scale;
+      const lx = (loc.x + 0.5) * scale;
+      const ly = (loc.y + 0.5) * scale;
       const hasBook = Boolean(loc.bookId && !collected.has(loc.bookId));
       const isDisc = discovered.has(loc.id);
       const isSel = loc.id === selectedLocId;
@@ -816,8 +815,8 @@ export class MenuUI {
     }
 
     // Player current position beacon
-    const px = state.overworldPos.x * scale;
-    const py = state.overworldPos.y * scale;
+    const px = (state.overworldPos.x + 0.5) * scale;
+    const py = (state.overworldPos.y + 0.5) * scale;
     ctx.strokeStyle = 'rgba(255, 92, 74, 0.85)';
     ctx.lineWidth = 1.8;
     ctx.beginPath();
@@ -860,7 +859,7 @@ export class MenuUI {
           <button type="button" class="wuxia-btn sm" id="btn-export-json">复制存档代码</button>
           <button type="button" class="wuxia-btn sm" id="btn-import-json">从下方代码导入</button>
         </div>
-        <textarea id="save-json-area" class="wuxia-input" style="height:80px;text-align:left;font-size:12px;font-family:monospace" placeholder="导出时会显示存档 JSON，或在此粘贴存档代码点击导入"></textarea>
+        <textarea id="save-json-area" class="wuxia-input" style="height:80px;text-align:left;font-size:12px;font-family:monospace" placeholder="粘贴或复制存档 JSON"></textarea>
       </div>
     `;
 

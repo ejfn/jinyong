@@ -1,4 +1,11 @@
-import type { LocationDef } from '../types.ts';
+import {
+  LANDMARK_SPRITE_METRICS,
+  getLandmarkHitRect,
+  resolveLandmarkSpriteKey,
+  type LandmarkHitRect,
+  type LandmarkSpriteKey,
+  type LandmarkSpriteMetrics,
+} from './landmarkMeta.ts';
 
 import shaolinUrl from '../assets/landmarks/shaolin_temple.png';
 import wudangUrl from '../assets/landmarks/wudang_mountain.png';
@@ -28,137 +35,57 @@ import jueqingValleyUrl from '../assets/landmarks/jueqing_valley.png';
 import piliHallUrl from '../assets/landmarks/pili_hall.png';
 import nanxianHouseUrl from '../assets/landmarks/nanxian_house.png';
 
-export type LandmarkSpriteKey =
-  | 'shaolin_temple'
-  | 'wudang_mountain'
-  | 'huashan_sect'
-  | 'huashan_summit'
-  | 'bright_peak'
-  | 'heimu_cliff'
-  | 'taohua_island'
-  | 'yanziwu'
-  | 'binghuo_island'
-  | 'shenlong_island'
-  | 'xiake_island'
-  | 'inn'
-  | 'home'
-  | 'home_snow'
-  | 'nanxian_house'
-  | 'hall'
-  | 'pili_hall'
-  | 'cave'
-  | 'cave_snow'
-  | 'cave_desert'
-  | 'jinshe_cave'
-  | 'tangshi_cave'
-  | 'leigu_mountain'
-  | 'jueqing_valley'
-  | 'garden'
-  | 'tent'
-  | 'island';
-
-export interface LandmarkSpriteSpec {
-  url: string;
-  /** Target display width in world pixels (height scales proportionally). */
-  drawWidth: number;
-  /** Vertical pixel offset from tile center (sy) to sprite bottom edge. */
-  baseOffsetY: number;
-  /** Estimated label height above tile center (sy) when sprite is rendered. */
-  labelOffsetY: number;
-}
-
-export const LANDMARK_SPRITE_SPECS: Record<LandmarkSpriteKey, LandmarkSpriteSpec> = {
-  shaolin_temple: { url: shaolinUrl, drawWidth: 112, baseOffsetY: 20, labelOffsetY: 96 },
-  wudang_mountain: { url: wudangUrl, drawWidth: 102, baseOffsetY: 20, labelOffsetY: 106 },
-  huashan_sect: { url: huashanUrl, drawWidth: 98, baseOffsetY: 20, labelOffsetY: 108 },
-  huashan_summit: { url: huashanSummitUrl, drawWidth: 112, baseOffsetY: 20, labelOffsetY: 96 },
-  bright_peak: { url: brightPeakUrl, drawWidth: 108, baseOffsetY: 20, labelOffsetY: 102 },
-  heimu_cliff: { url: heimuCliffUrl, drawWidth: 74, baseOffsetY: 20, labelOffsetY: 118 },
-  taohua_island: { url: taohuaIslandUrl, drawWidth: 108, baseOffsetY: 20, labelOffsetY: 72 },
-  yanziwu: { url: yanziwuUrl, drawWidth: 108, baseOffsetY: 20, labelOffsetY: 84 },
-  binghuo_island: { url: binghuoIslandUrl, drawWidth: 110, baseOffsetY: 20, labelOffsetY: 94 },
-  shenlong_island: { url: shenlongIslandUrl, drawWidth: 104, baseOffsetY: 20, labelOffsetY: 94 },
-  xiake_island: { url: xiakeIslandUrl, drawWidth: 108, baseOffsetY: 20, labelOffsetY: 88 },
-  inn: { url: innUrl, drawWidth: 92, baseOffsetY: 18, labelOffsetY: 88 },
-  home: { url: homeUrl, drawWidth: 94, baseOffsetY: 18, labelOffsetY: 80 },
-  home_snow: { url: homeSnowUrl, drawWidth: 98, baseOffsetY: 18, labelOffsetY: 82 },
-  nanxian_house: { url: nanxianHouseUrl, drawWidth: 102, baseOffsetY: 18, labelOffsetY: 82 },
-  hall: { url: hallUrl, drawWidth: 104, baseOffsetY: 20, labelOffsetY: 92 },
-  pili_hall: { url: piliHallUrl, drawWidth: 102, baseOffsetY: 20, labelOffsetY: 90 },
-  cave: { url: caveUrl, drawWidth: 92, baseOffsetY: 18, labelOffsetY: 82 },
-  cave_snow: { url: caveSnowUrl, drawWidth: 94, baseOffsetY: 18, labelOffsetY: 84 },
-  cave_desert: { url: caveDesertUrl, drawWidth: 96, baseOffsetY: 18, labelOffsetY: 84 },
-  jinshe_cave: { url: jinsheCaveUrl, drawWidth: 94, baseOffsetY: 18, labelOffsetY: 84 },
-  tangshi_cave: { url: tangshiCaveUrl, drawWidth: 94, baseOffsetY: 18, labelOffsetY: 88 },
-  leigu_mountain: { url: leiguMountainUrl, drawWidth: 104, baseOffsetY: 20, labelOffsetY: 94 },
-  jueqing_valley: { url: jueqingValleyUrl, drawWidth: 102, baseOffsetY: 20, labelOffsetY: 94 },
-  garden: { url: gardenUrl, drawWidth: 100, baseOffsetY: 18, labelOffsetY: 80 },
-  tent: { url: tentUrl, drawWidth: 104, baseOffsetY: 18, labelOffsetY: 68 },
-  island: { url: islandUrl, drawWidth: 100, baseOffsetY: 20, labelOffsetY: 90 },
+export {
+  LANDMARK_SPRITE_METRICS,
+  getLandmarkHitRect,
+  resolveLandmarkSpriteKey,
+  type LandmarkHitRect,
+  type LandmarkSpriteKey,
+  type LandmarkSpriteMetrics,
 };
 
-const imageCache = new Map<LandmarkSpriteKey, HTMLImageElement>();
-
-export function resolveLandmarkSpriteKey(loc: LocationDef | null | undefined): LandmarkSpriteKey {
-  if (!loc) return 'home';
-  switch (loc.id) {
-    case 'shaolin_temple':
-    case 'wudang_mountain':
-    case 'huashan_sect':
-    case 'huashan_summit':
-    case 'bright_peak':
-    case 'heimu_cliff':
-    case 'taohua_island':
-    case 'yanziwu':
-    case 'binghuo_island':
-    case 'shenlong_island':
-    case 'xiake_island':
-    case 'jinshe_cave':
-    case 'tangshi_cave':
-    case 'leigu_mountain':
-    case 'jueqing_valley':
-    case 'pili_hall':
-    case 'nanxian_house':
-      return loc.id;
-    case 'chuangwang_cave':
-      return 'cave_snow';
-    case 'miaorenfeng_home':
-      return 'home_snow';
-    case 'gaochang_maze':
-      return 'cave_desert';
-    default:
-      break;
-  }
-
-  switch (loc.icon) {
-    case 'inn':
-      return 'inn';
-    case 'hall':
-      return 'hall';
-    case 'cave':
-      if (loc.region === '雪山') return 'cave_snow';
-      if (loc.region === '西域') return 'cave_desert';
-      return 'cave';
-    case 'garden':
-      return 'garden';
-    case 'tent':
-      return 'tent';
-    case 'island':
-      return 'island';
-    case 'temple':
-      return 'shaolin_temple';
-    case 'mountain':
-      return 'huashan_sect';
-    case 'summit':
-      return 'huashan_summit';
-    case 'palace':
-      return 'yanziwu';
-    case 'home':
-    case 'sage':
-    default:
-      return 'home';
-  }
+export interface LandmarkSpriteSpec extends LandmarkSpriteMetrics {
+  url: string;
 }
+
+const LANDMARK_URLS: Record<LandmarkSpriteKey, string> = {
+  shaolin_temple: shaolinUrl,
+  wudang_mountain: wudangUrl,
+  huashan_sect: huashanUrl,
+  huashan_summit: huashanSummitUrl,
+  bright_peak: brightPeakUrl,
+  heimu_cliff: heimuCliffUrl,
+  taohua_island: taohuaIslandUrl,
+  yanziwu: yanziwuUrl,
+  binghuo_island: binghuoIslandUrl,
+  shenlong_island: shenlongIslandUrl,
+  xiake_island: xiakeIslandUrl,
+  inn: innUrl,
+  home: homeUrl,
+  home_snow: homeSnowUrl,
+  nanxian_house: nanxianHouseUrl,
+  hall: hallUrl,
+  pili_hall: piliHallUrl,
+  cave: caveUrl,
+  cave_snow: caveSnowUrl,
+  cave_desert: caveDesertUrl,
+  jinshe_cave: jinsheCaveUrl,
+  tangshi_cave: tangshiCaveUrl,
+  leigu_mountain: leiguMountainUrl,
+  jueqing_valley: jueqingValleyUrl,
+  garden: gardenUrl,
+  tent: tentUrl,
+  island: islandUrl,
+};
+
+export const LANDMARK_SPRITE_SPECS: Record<LandmarkSpriteKey, LandmarkSpriteSpec> = Object.fromEntries(
+  (Object.keys(LANDMARK_SPRITE_METRICS) as LandmarkSpriteKey[]).map((key) => [
+    key,
+    { ...LANDMARK_SPRITE_METRICS[key], url: LANDMARK_URLS[key] },
+  ])
+) as Record<LandmarkSpriteKey, LandmarkSpriteSpec>;
+
+const imageCache = new Map<LandmarkSpriteKey, HTMLImageElement>();
 
 export function getLandmarkSpriteImage(key: LandmarkSpriteKey): HTMLImageElement | null {
   if (typeof Image === 'undefined') return null;

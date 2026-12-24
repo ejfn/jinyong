@@ -26,7 +26,7 @@ import {
   getSaveSlotSummaries,
 } from './core/state.ts';
 import { audio } from './core/audio.ts';
-import { OVERWORLD_GRID, LOCATION_MAP, getLocationInFootprint } from './data/overworld.ts';
+import { OVERWORLD_GRID, LOCATIONS, LOCATION_MAP, getLocationInFootprint } from './data/overworld.ts';
 import { SCENES } from './data/scenes.ts';
 import { BATTLES, EVENTS } from './data/events.ts';
 import { ITEMS } from './data/items.ts';
@@ -47,6 +47,12 @@ import { EventRunner, evaluateChestMorality, getMoralityRoute, type ChestMoralit
 import { computeOverworldRoute, getFastTravelInfo, getPathfindInfo, isPlayerAtLocation } from './systems/travel.ts';
 import { EffectsManager } from './render/effects.ts';
 import { GameRenderer } from './render/renderer.ts';
+import {
+  LANDMARK_SPRITE_METRICS,
+  getLandmarkHitRect,
+  getLandmarkSpriteImage,
+  resolveLandmarkSpriteKey,
+} from './render/landmarkSprites.ts';
 import { updateHud, showToast } from './ui/hud.ts';
 import { DialogueUI } from './ui/dialogue.ts';
 import { MenuUI, renderCharacterCreateStats } from './ui/menus.ts';
@@ -294,15 +300,15 @@ function getNearbyInteractable(): InteractTarget | null {
   for (const npc of sc.npcs || []) {
     if (npc.companionId && gameState.party.some((m) => m.id === npc.companionId)) continue;
     if (manhattan(p, npc) <= 1) {
-      return { kind: 'npc', npc, label: `按空格与「${npc.name}」交谈` };
+      return { kind: 'npc', npc, label: `与「${npc.name}」交谈` };
     }
   }
   for (const ch of sc.chests || []) {
     if (manhattan(p, ch) <= 1 && !gameState.openedChests.includes(ch.id)) {
       const evalRes = evaluateChestMorality(gameState, ch);
       const label = evalRes.isStealing
-        ? `按空格强取「${ch.label || '宝箱'}」（道德 ${evalRes.moralityDelta}）`
-        : `按空格开启「${ch.label || '宝箱'}」`;
+        ? `强取「${ch.label || '宝箱'}」（道德 ${evalRes.moralityDelta}）`
+        : `开启「${ch.label || '宝箱'}」`;
       return { kind: 'chest', chest: ch, label };
     }
   }
@@ -407,7 +413,7 @@ function beginAutoWalkTo(targetLoc: LocationDef): void {
   walkPath = route;
   pendingInteract = { kind: 'landmark', loc: targetLoc };
   autoTravelLocId = targetLoc.id;
-  showToast(`自动寻路前往「${targetLoc.name}」（按方向键或点击地面可打断）`);
+  showToast(`前往「${targetLoc.name}」…`);
 }
 
 function pathfindToLocation(locId: string): void {
@@ -761,12 +767,65 @@ function showEnding(): void {
 }
 
 // === Input Bindings ===
+function findOverworldLandmarkAtScreenPoint(clickX: number, clickY: number): LocationDef | null {
+  const sorted = LOCATIONS.slice().sort((a, b) => b.x + b.y - (a.x + a.y));
+  for (const loc of sorted) {
+    const pt = renderer.tileToCanvasPoint(loc.x, loc.y);
+    const key = resolveLandmarkSpriteKey(loc);
+    const metrics = LANDMARK_SPRITE_METRICS[key];
+    const img = getLandmarkSpriteImage(key);
+    const rect = getLandmarkHitRect(
+      metrics,
+      pt.x,
+      pt.y,
+      img?.naturalWidth || metrics.drawWidth,
+      img?.naturalHeight || metrics.drawWidth
+    );
+    if (clickX >= rect.left && clickX <= rect.right && clickY >= rect.top && clickY <= rect.bottom) {
+      return loc;
+    }
+  }
+  return null;
+}
+
 canvas.addEventListener('mousemove', (e) => {
   hoverTile = renderer.screenPointToTile(e.clientX, e.clientY);
   if (battle) {
+    canvas.style.cursor = '';
     const hu = getUnitAt(battle, hoverTile.x, hoverTile.y);
     battleUI.render(battle, hu);
+    return;
   }
+  if (!gameState || dialogueUI.active || menuUI.isOpen()) {
+    canvas.style.cursor = '';
+    return;
+  }
+  const rect = canvas.getBoundingClientRect();
+  const px = e.clientX - rect.left;
+  const py = e.clientY - rect.top;
+  if (gameState.mode === 'overworld') {
+    const hoveredLoc = findOverworldLandmarkAtScreenPoint(px, py) || getLocationInFootprint(hoverTile.x, hoverTile.y);
+    canvas.style.cursor = hoveredLoc ? 'pointer' : '';
+    return;
+  }
+  const sc = currentScene();
+  if (!sc) {
+    canvas.style.cursor = '';
+    return;
+  }
+  const hoveredNpc = (sc.npcs || []).some((n) => {
+    if (n.companionId && gameState!.party.some((m) => m.id === n.companionId)) return false;
+    if (n.x === hoverTile!.x && n.y === hoverTile!.y) return true;
+    const pt = renderer.tileToCanvasPoint(n.x, n.y);
+    return Math.abs(px - pt.x) <= 22 && py >= pt.y - 54 && py <= pt.y + 8;
+  });
+  const hoveredChest = (sc.chests || []).some((c) => {
+    if (gameState!.openedChests.includes(c.id)) return false;
+    if (c.x === hoverTile!.x && c.y === hoverTile!.y) return true;
+    const pt = renderer.tileToCanvasPoint(c.x, c.y);
+    return Math.abs(px - pt.x) <= 22 && py >= pt.y - 30 && py <= pt.y + 12;
+  });
+  canvas.style.cursor = hoveredNpc || hoveredChest ? 'pointer' : '';
 });
 
 canvas.addEventListener('click', (e) => {
@@ -777,6 +836,9 @@ canvas.addEventListener('click', (e) => {
     return;
   }
   if (menuUI.isOpen()) return;
+  const rect = canvas.getBoundingClientRect();
+  const clickX = e.clientX - rect.left;
+  const clickY = e.clientY - rect.top;
   const tile = renderer.screenPointToTile(e.clientX, e.clientY);
   if (battle) {
     handleBattleClick(tile);
@@ -786,32 +848,28 @@ canvas.addEventListener('click', (e) => {
   pendingInteract = null;
   if (autoTravelLocId) {
     autoTravelLocId = null;
-    showToast('已取消自动寻路，转为手动操作。');
   }
   if (gameState.mode === 'overworld') {
     if (tile.x < 0 || tile.y < 0 || tile.x >= OVERWORLD_SIZE || tile.y >= OVERWORLD_SIZE) return;
-    const loc = getLocationInFootprint(tile.x, tile.y);
+    const loc = findOverworldLandmarkAtScreenPoint(clickX, clickY) || getLocationInFootprint(tile.x, tile.y);
     if (loc && getLocationInFootprint(gameState.overworldPos.x, gameState.overworldPos.y)?.id === loc.id) {
       enterScene(loc.id);
       return;
     }
+    const targetTile = loc ? { x: loc.x, y: loc.y } : tile;
     const isPathTileAllowed = (x: number, y: number): boolean => {
       if (!isTileWalkableForPlayer(x, y)) return false;
       const stepLoc = getLocationInFootprint(x, y);
       if (stepLoc && stepLoc.id !== loc?.id) return false;
       return true;
     };
-    walkPath = findPath(OVERWORLD_SIZE, OVERWORLD_SIZE, gameState.overworldPos, tile, isPathTileAllowed, 80);
+    walkPath = findPath(OVERWORLD_SIZE, OVERWORLD_SIZE, gameState.overworldPos, targetTile, isPathTileAllowed, 80);
     if (loc) pendingInteract = { kind: 'landmark', loc };
     return;
   }
 
   const sc = currentScene();
   if (!sc) return;
-
-  const rect = canvas.getBoundingClientRect();
-  const clickX = e.clientX - rect.left;
-  const clickY = e.clientY - rect.top;
 
   const visibleNpcs = (sc.npcs || []).filter(
     (n) => !(n.companionId && gameState!.party.some((m) => m.id === n.companionId))
@@ -918,6 +976,10 @@ window.addEventListener('keydown', (e) => {
     menuUI.open('map');
     return;
   }
+  if (k === 'l') {
+    menuUI.open('save');
+    return;
+  }
   if (k === 'b') {
     toggleAudio();
     return;
@@ -948,7 +1010,6 @@ window.addEventListener('keydown', (e) => {
     if (autoTravelLocId) {
       autoTravelLocId = null;
       pendingInteract = null;
-      showToast('已取消自动寻路，转为手动操作。');
     }
     if (!heldDirs.includes(moveDir.facing)) {
       heldDirs.push(moveDir.facing);
@@ -1049,7 +1110,7 @@ byId('btn-close-guide').addEventListener('click', () => guideScreen.classList.ad
 
 byId('hud-btn-menu').addEventListener('click', () => menuUI.open('party'));
 byId('hud-btn-books').addEventListener('click', () => menuUI.open('books'));
-byId('hud-btn-map').addEventListener('click', () => menuUI.open('map'));
+byId('hud-btn-save').addEventListener('click', () => menuUI.open('save'));
 byId('hud-btn-audio').addEventListener('click', () => toggleAudio());
 byId('minimap-wrap').addEventListener('click', () => menuUI.open('map'));
 

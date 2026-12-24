@@ -253,7 +253,11 @@ export function drawIsoTile(
     }
 
     case TILES.FOREST: {
-      const isNorthern = ty < 23;
+      const nb = options.neighbors;
+      const adjSnow =
+        nb !== undefined &&
+        (nb.n === TILES.SNOW || nb.s === TILES.SNOW || nb.e === TILES.SNOW || nb.w === TILES.SNOW);
+      const isNorthern = ty < 22 || adjSnow;
       fillGroundDiamond(ctx, sx, sy, isNorthern ? 'snow' : 'grass', isNorthern ? '#cedbe5' : '#4a6d37');
 
       // Airy, varied woodland mix so forests read cleanly instead of repeating noise
@@ -334,8 +338,15 @@ export function drawIsoTile(
     }
 
     case TILES.MOUNTAIN: {
-      const isSnow = ty < 25;
-      const isDesert = !isSnow && tx < 24 && ty <= 50;
+      const nb = options.neighbors;
+      const adjSnow =
+        nb !== undefined &&
+        (nb.n === TILES.SNOW || nb.s === TILES.SNOW || nb.e === TILES.SNOW || nb.w === TILES.SNOW);
+      const adjDesert =
+        nb !== undefined &&
+        (nb.n === TILES.DESERT || nb.s === TILES.DESERT || nb.e === TILES.DESERT || nb.w === TILES.DESERT);
+      const isSnow = ty < 23 || adjSnow;
+      const isDesert = !isSnow && ((tx < 23 && ty <= 50) || adjDesert);
       fillGroundDiamond(
         ctx,
         sx,
@@ -345,7 +356,6 @@ export function drawIsoTile(
       );
 
       // Mix foothills/hills on range edges and varied interior peaks
-      const nb = options.neighbors;
       const onEdge =
         nb !== undefined &&
         (nb.n !== TILES.MOUNTAIN ||
@@ -653,22 +663,27 @@ function drawSpecializedLandmark(
     groundKey = 'desert';
     ground = '#cca262';
   } else if (id === 'yanziwu') {
-    groundKey = 'water';
-    ground = '#2f7294';
+    groundKey = 'grass';
+    ground = '#557b40';
   } else if (id === 'xiaoxiami_home' || id === 'nanxian_house' || id === 'heluo_inn' || id === 'yuelai_inn') {
     groundKey = 'road';
     ground = '#a9895e';
   }
   fillGroundDiamond(ctx, sx, sy, groundKey, ground);
 
-  // Soft contact shadow so the pixel-art landmark grounds naturally onto the map
-  ctx.fillStyle = 'rgba(14, 10, 6, 0.28)';
-  ctx.beginPath();
-  ctx.ellipse(sx, sy + 6, 36, 15, 0, 0, Math.PI * 2);
-  ctx.fill();
-
   const key = resolveLandmarkSpriteKey(loc);
   const spec = LANDMARK_SPRITE_SPECS[key];
+
+  // Upper-left-lit cast shadow (shifted down-right) + tight base contact shadow
+  ctx.fillStyle = 'rgba(14, 10, 6, 0.2)';
+  ctx.beginPath();
+  ctx.ellipse(sx + 6, sy + 5, Math.round(spec.drawWidth * 0.36), Math.round(spec.drawWidth * 0.145), 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(14, 10, 6, 0.24)';
+  ctx.beginPath();
+  ctx.ellipse(sx, sy + 4, Math.round(spec.drawWidth * 0.3), Math.round(spec.drawWidth * 0.12), 0, 0, Math.PI * 2);
+  ctx.fill();
+
   const img = getLandmarkSpriteImage(key);
 
   if (img) {

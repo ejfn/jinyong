@@ -1,5 +1,5 @@
 import type { Grid, LocationDef, TileId } from '../types.ts';
-import { OVERWORLD_SIZE, TILES } from '../core/constants.ts';
+import { OVERWORLD_SIZE, TILES, WALKABLE_LAND } from '../core/constants.ts';
 import { smoothNoise } from '../core/rng.ts';
 
 export const LOCATIONS: LocationDef[] = [
@@ -62,14 +62,54 @@ function createIsland(
       const dist = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2;
       if (dist <= 1.0) {
         grid[y][x] = biome;
-      } else if (dist <= 1.45) {
+      } else if (dist <= 1.55) {
         grid[y][x] = TILES.WATER;
       }
     }
   }
   if (dockY >= 0 && dockY < OVERWORLD_SIZE && dockX >= 0 && dockX < OVERWORLD_SIZE) {
+    carveRoad(grid, dockX, dockY, cx, cy);
     grid[dockY][dockX] = TILES.DOCK;
+    if (dockX - 1 >= 0 && grid[dockY][dockX - 1] !== TILES.DOCK && grid[dockY][dockX - 1] !== TILES.LANDMARK) {
+      grid[dockY][dockX - 1] = TILES.WATER;
+    }
   }
+}
+
+function isWater(tile: TileId | undefined): boolean {
+  return tile === TILES.WATER || tile === TILES.DEEP_WATER;
+}
+
+function placeMainlandDock(
+  grid: Grid,
+  startX: number,
+  y: number,
+  connectToX: number,
+  connectToY: number
+): void {
+  let dockX = startX;
+  for (let x = startX; x < OVERWORLD_SIZE - 1; x++) {
+    if (!isWater(grid[y][x]) && isWater(grid[y][x + 1])) {
+      dockX = x;
+      break;
+    }
+    if (isWater(grid[y][x])) {
+      dockX = Math.max(2, x - 1);
+      break;
+    }
+  }
+  if (!isWater(grid[y][dockX + 1])) {
+    grid[y][dockX + 1] = TILES.WATER;
+  }
+  carveRoad(grid, dockX, y, connectToX, connectToY);
+  grid[y][dockX] = TILES.DOCK;
+}
+
+function getBiomeFallbackTile(loc: LocationDef): TileId {
+  if (loc.region === '北地' || loc.region === '雪山' || loc.id === 'binghuo_island') return TILES.SNOW;
+  if (loc.region === '西域') return TILES.DESERT;
+  if (loc.id === 'taohua_island') return TILES.FLOWER;
+  return TILES.GRASS;
 }
 
 function carveRoad(grid: Grid, x1: number, y1: number, x2: number, y2: number): void {
@@ -101,28 +141,42 @@ export function buildOverworldGrid(): Grid {
       const n = smoothNoise(x, y, 9, 1996);
       const detail = smoothNoise(x, y, 3.5, 4242);
 
-      // East Sea coastline
+      // East Sea coastline with organic bays and shallow shoals
       const coastX = 56 + Math.sin(y / 9) * 3.2 + (n - 0.5) * 4;
       if (x > coastX) {
         grid[y][x] = x > coastX + 4 ? TILES.DEEP_WATER : TILES.WATER;
         continue;
       }
 
-      // Outer border ocean/mountains
+      // Outer border mountains
       if (x <= 1 || y <= 1 || y >= OVERWORLD_SIZE - 2) {
         grid[y][x] = TILES.MOUNTAIN;
         continue;
       }
 
-      // Northern Snowfields
-      if (y < 23 + (n - 0.5) * 5) {
-        grid[y][x] = detail > 0.78 ? TILES.MOUNTAIN : TILES.SNOW;
+      // Northern Snowfields with softer feathered transition band
+      const snowLine = 22.5 + (n - 0.5) * 6 + (detail - 0.5) * 2.5;
+      if (y < snowLine) {
+        const edgeBand = snowLine - y;
+        if (edgeBand < 2.2 && detail < 0.42) {
+          grid[y][x] = n > 0.55 ? TILES.FOREST : TILES.GRASS;
+        } else {
+          grid[y][x] = detail > 0.78 ? TILES.MOUNTAIN : edgeBand < 1.2 && detail > 0.62 ? TILES.FOREST : TILES.SNOW;
+        }
         continue;
       }
 
-      // Western Desert
-      if (x < 22 + (n - 0.5) * 5 && y >= 22 && y <= 50) {
-        grid[y][x] = detail > 0.84 ? TILES.MOUNTAIN : TILES.DESERT;
+      // Western Desert with softer feathered transition band
+      const desertEdge = 21.5 + (n - 0.5) * 6 + (detail - 0.5) * 2.4;
+      if (x < desertEdge && y >= 21 && y <= 51) {
+        const edgeBand = desertEdge - x;
+        if (y > 48 && detail < 0.55) {
+          grid[y][x] = TILES.GRASS;
+        } else if (edgeBand < 2.0 && detail < 0.45) {
+          grid[y][x] = TILES.GRASS;
+        } else {
+          grid[y][x] = detail > 0.84 ? TILES.MOUNTAIN : TILES.DESERT;
+        }
         continue;
       }
 
@@ -138,26 +192,19 @@ export function buildOverworldGrid(): Grid {
   }
 
   // Yellow River & Yangtze-inspired scenic rivers
-  for (let x = 22; x < 59; x++) {
+  for (let x = 22; x < 60; x++) {
     const ry = Math.round(30 + Math.sin(x / 6) * 2);
     if (grid[ry][x] !== TILES.DEEP_WATER) grid[ry][x] = TILES.WATER;
     const yz = Math.round(46 + Math.cos(x / 7) * 2);
     if (grid[yz][x] !== TILES.DEEP_WATER) grid[yz][x] = TILES.WATER;
   }
 
-  // East Sea Islands
+  // East Sea Islands (each with shoals, open dock, and carved approach path)
   createIsland(grid, 66, 44, 3, 3, 63, 44, TILES.FLOWER); // 桃花岛
   createIsland(grid, 68, 28, 3, 3, 65, 28, TILES.BAMBOO); // 神龙岛
   createIsland(grid, 70, 60, 3, 3, 67, 60, TILES.GRASS); // 侠客岛
   createIsland(grid, 69, 14, 3, 3, 66, 14, TILES.SNOW); // 冰火岛
   createIsland(grid, 62, 56, 3, 3, 59, 56, TILES.GRASS); // 鸳鸯岛
-
-  // Mainland Docks facing the East Sea
-  grid[44][55] = TILES.DOCK;
-  grid[44][56] = TILES.DOCK;
-  grid[44][57] = TILES.WATER;
-  grid[28][55] = TILES.DOCK;
-  grid[56][54] = TILES.DOCK;
 
   // Major roads connecting landmarks & bridges over rivers
   const roadPairs = [
@@ -192,24 +239,64 @@ export function buildOverworldGrid(): Grid {
     if (a && b) carveRoad(grid, a.x, a.y, b.x, b.y);
   }
 
-  // Ensure every mainland dock connects to road
-  carveRoad(grid, 55, 44, 52, 48);
-  carveRoad(grid, 55, 28, 49, 24);
-  carveRoad(grid, 54, 56, 49, 55);
+  // Three mainland harbors placed directly on the East Sea coastline & wired to road network
+  placeMainlandDock(grid, 53, 28, 49, 24);
+  placeMainlandDock(grid, 53, 44, 52, 48);
+  placeMainlandDock(grid, 52, 56, 49, 55);
 
-  // Stamp all landmarks and clear surrounding 1-tile ring for easy entry
+  // Enforce clean 2x2 footprints, front sightlines, and valid exit tiles for all landmarks
+  const landmarkOwners = new Map<string, string>();
   for (const loc of LOCATIONS) {
-    for (let dy = -1; dy <= 1; dy++) {
-      for (let dx = -1; dx <= 1; dx++) {
+    for (const dx of [0, -1]) {
+      for (const dy of [0, -1]) {
+        landmarkOwners.set(`${loc.x + dx},${loc.y + dy}`, loc.id);
+      }
+    }
+  }
+
+  for (const loc of LOCATIONS) {
+    const fallback = getBiomeFallbackTile(loc);
+
+    // Clear obstructive mountains in the front sightline so facades & plaques read clearly
+    for (let dy = 0; dy <= 2; dy++) {
+      for (let dx = -1; dx <= 2; dx++) {
         const nx = loc.x + dx;
         const ny = loc.y + dy;
-        if (nx >= 0 && ny >= 0 && nx < OVERWORLD_SIZE && ny < OVERWORLD_SIZE) {
-          if (grid[ny][nx] === TILES.MOUNTAIN) {
-            grid[ny][nx] = loc.region === '北地' || loc.region === '雪山' ? TILES.SNOW : loc.region === '西域' ? TILES.DESERT : TILES.GRASS;
-          }
+        if (nx < 0 || ny < 0 || nx >= OVERWORLD_SIZE || ny >= OVERWORLD_SIZE) continue;
+        if (grid[ny][nx] === TILES.MOUNTAIN) {
+          grid[ny][nx] = fallback;
         }
       }
     }
+
+    // Ensure all 4 tiles in the 2x2 footprint are walkable land
+    for (const dx of [0, -1]) {
+      for (const dy of [0, -1]) {
+        const nx = loc.x + dx;
+        const ny = loc.y + dy;
+        if (nx < 0 || ny < 0 || nx >= OVERWORLD_SIZE || ny >= OVERWORLD_SIZE) continue;
+        if (!WALKABLE_LAND.has(grid[ny][nx])) {
+          grid[ny][nx] = fallback;
+        }
+      }
+    }
+
+    // Ensure preferred exit tile is walkable land and not owned by another landmark
+    const southKey = `${loc.x},${loc.y + 1}`;
+    const eastKey = `${loc.x + 1},${loc.y}`;
+    if (loc.y + 1 < OVERWORLD_SIZE && (!landmarkOwners.has(southKey) || landmarkOwners.get(southKey) === loc.id)) {
+      if (!WALKABLE_LAND.has(grid[loc.y + 1][loc.x])) {
+        grid[loc.y + 1][loc.x] = fallback;
+      }
+    } else if (loc.x + 1 < OVERWORLD_SIZE && (!landmarkOwners.has(eastKey) || landmarkOwners.get(eastKey) === loc.id)) {
+      if (!WALKABLE_LAND.has(grid[loc.y][loc.x + 1])) {
+        grid[loc.y][loc.x + 1] = fallback;
+      }
+    }
+  }
+
+  // Stamp all landmark center tiles last
+  for (const loc of LOCATIONS) {
     grid[loc.y][loc.x] = TILES.LANDMARK;
   }
 

@@ -173,13 +173,13 @@ export class BattleUI {
     this.btnAuto.textContent = battle.autoBattle ? '托管中' : '托管';
 
     if (battle.phase === 'move') {
-      this.hintEl.textContent = isPlayerTurn && active ? `${active.name}：点击蓝格移动，或选择武功/物品` : '敌方行动中…';
+      this.hintEl.textContent = isPlayerTurn && active ? `${active.name}：选择移动或出招` : '敌方行动中…';
     } else if (battle.phase === 'skill_target') {
       const sk = battle.selectedSkillId ? SKILLS_RECORD[battle.selectedSkillId] : undefined;
-      this.hintEl.textContent = `请选择「${sk?.name || '武功'}」目标格（点自己释放周身招式）`;
+      this.hintEl.textContent = `选择「${sk?.name || '武功'}」目标`;
     } else if (battle.phase === 'item_target') {
       const it = battle.selectedItemId ? ITEMS_RECORD[battle.selectedItemId] : undefined;
-      this.hintEl.textContent = `请选择「${it?.name || '物品'}」使用目标`;
+      this.hintEl.textContent = `选择「${it?.name || '物品'}」目标`;
     } else {
       this.hintEl.textContent = battle.autoBattle ? '自动托管战斗中…' : '回合演算中…';
     }

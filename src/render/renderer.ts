@@ -239,7 +239,7 @@ export class GameRenderer {
         const tile = grid[ty][tx];
         const loc = isOverworld && tile === TILES.LANDMARK ? getLocationAt(tx, ty) : null;
         const neighbors =
-          isWaterTile(tile)
+          isWaterTile(tile) || tile === TILES.MOUNTAIN || tile === TILES.FOREST
             ? {
                 n: grid[ty - 1]?.[tx],
                 s: grid[ty + 1]?.[tx],
@@ -615,8 +615,8 @@ export class GameRenderer {
     const collected = new Set(state.collectedBooks || []);
     for (const loc of LOCATIONS) {
       const hasBook = Boolean(loc.bookId && !collected.has(loc.bookId));
-      const lx = loc.x * scale;
-      const ly = loc.y * scale;
+      const lx = (loc.x + 0.5) * scale;
+      const ly = (loc.y + 0.5) * scale;
       if (hasBook) {
         mctx.fillStyle = 'rgba(255, 224, 102, 0.45)';
         mctx.beginPath();
@@ -629,8 +629,8 @@ export class GameRenderer {
 
     // Pulsing player beacon
     const p = state.overworldPos;
-    const px = p.x * scale;
-    const py = p.y * scale;
+    const px = (p.x + 0.5) * scale;
+    const py = (p.y + 0.5) * scale;
     const ring = 4 + (Math.sin(time * 0.006) * 0.5 + 0.5) * 3;
     mctx.strokeStyle = 'rgba(255, 90, 75, 0.7)';
     mctx.lineWidth = 1;

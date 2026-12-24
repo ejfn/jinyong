@@ -39,7 +39,7 @@ export function updateHud(
     const sc = SCENES[state.sceneId];
     locNameEl.textContent = sc?.name || state.sceneId;
     coordsEl.textContent = `(${state.scenePos.x}, ${state.scenePos.y}) · 舆图(${state.overworldPos.x},${state.overworldPos.y})`;
-    minimapCap.textContent = '点击打开地图';
+    minimapCap.textContent = '江湖舆图';
   }
 
   booksPill.textContent = `天书 ${(state.collectedBooks || []).length}/14`;
