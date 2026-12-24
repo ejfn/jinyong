@@ -681,9 +681,6 @@ function finalizeVictory(battle: BattleState): void {
     const silverMult = getSparringDecayMultiplier(priorWins, BALANCE.sparring.silverDecayMultipliers);
     silverEarned = Math.round((def.silverReward || 0) * silverMult);
 
-    if (priorWins > 0) {
-      rewardLogs.push(`切磋第 ${priorWins + 1} 胜（经验与赏银按次调整）`);
-    }
     if (silverEarned > 0) {
       gs.silver += silverEarned;
       rewardLogs.push(`获得银两 +${silverEarned}`);
@@ -703,16 +700,12 @@ function finalizeVictory(battle: BattleState): void {
       ...(def.firstClearDrops || []),
       ...allDrops.filter((d) => !isRepeatableDrop(d.id)),
     ];
-    if (firstClearOnly.length > 0) {
-      if (priorWins === 0) {
-        for (const drop of firstClearOnly) {
-          const qty = drop.qty || 1;
-          addItemToInventory(gs, drop.id, qty);
-          const itemName = ITEMS_RECORD[drop.id]?.name || drop.id;
-          rewardLogs.push(`首次胜出获得 ${itemName} ×${qty}`);
-        }
-      } else {
-        rewardLogs.push('秘籍与宝物仅首次胜出发放（此前已领取）');
+    if (firstClearOnly.length > 0 && priorWins === 0) {
+      for (const drop of firstClearOnly) {
+        const qty = drop.qty || 1;
+        addItemToInventory(gs, drop.id, qty);
+        const itemName = ITEMS_RECORD[drop.id]?.name || drop.id;
+        rewardLogs.push(`首次胜出获得 ${itemName} ×${qty}`);
       }
     }
 
