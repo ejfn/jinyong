@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { OVERWORLD_SIZE, TILES, WALKABLE_LAND, WALKABLE_WATER } from '../src/core/constants.ts';
-import { LOCATIONS, OVERWORLD_GRID, getLocationInFootprint } from '../src/data/overworld.ts';
+import { LOCATIONS, LOCATION_MAP, OVERWORLD_GRID, getLocationInFootprint } from '../src/data/overworld.ts';
 import { SCENES } from '../src/data/scenes.ts';
 import { BATTLES, EVENTS } from '../src/data/events.ts';
 import { ITEMS, BOOKS } from '../src/data/items.ts';
@@ -62,8 +62,13 @@ function collectProducedFlags(): Set<string> {
   return flags;
 }
 
-test('all 28 overworld landmarks are within bounds and linked to valid scenes', () => {
-  assert.ok(LOCATIONS.length >= 26);
+test('all overworld landmarks are within bounds and linked to valid scenes', () => {
+  assert.ok(LOCATIONS.length >= 34);
+  assert.equal(LOCATION_MAP.beichou_house?.fastTravelHub, true);
+  assert.equal(LOCATION_MAP.lingshe_island?.requiresBoat, true);
+  for (const id of ['beichou_house', 'xueshan_sect', 'motian_cliff', 'shendiao_cave', 'wuliang_cave', 'lingshe_island']) {
+    assert.ok(LOCATION_MAP[id], `missing new landmark ${id}`);
+  }
   for (const loc of LOCATIONS) {
     assert.ok(loc.x >= 0 && loc.x < OVERWORLD_SIZE, `${loc.id} x out of bounds`);
     assert.ok(loc.y >= 0 && loc.y < OVERWORLD_SIZE, `${loc.id} y out of bounds`);
@@ -401,9 +406,10 @@ test('repeatable Shaolin and Heluo inn donations increase morality', () => {
 });
 
 test('overworld connectivity, docks, 2x2 footprints, and exit tiles are all valid', () => {
+  const home = LOCATION_MAP.xiaoxiami_home;
   const bfs = (allowWater: boolean): Set<string> => {
-    const visited = new Set<string>(['40,42']);
-    const queue: { x: number; y: number }[] = [{ x: 40, y: 42 }];
+    const visited = new Set<string>([`${home.x},${home.y}`]);
+    const queue: { x: number; y: number }[] = [{ x: home.x, y: home.y }];
     while (queue.length > 0) {
       const p = queue.shift()!;
       for (const [dx, dy] of [
@@ -437,7 +443,7 @@ test('overworld connectivity, docks, 2x2 footprints, and exit tiles are all vali
   }
   const mainlandDocks = docks.filter((d) => landReach.has(`${d.x},${d.y}`));
   assert.equal(mainlandDocks.length, 3, 'expected 3 land-reachable mainland docks');
-  assert.equal(docks.length, 8, 'expected 8 total docks (3 mainland + 5 islands)');
+  assert.equal(docks.length, 9, 'expected 9 total docks (3 mainland + 6 islands)');
 
   for (const d of docks) {
     assert.ok(boatReach.has(`${d.x},${d.y}`), `dock (${d.x},${d.y}) unreachable by boat`);

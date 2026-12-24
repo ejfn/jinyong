@@ -9,7 +9,7 @@ import type {
 } from '../types.ts';
 import { ITEMS } from '../data/items.ts';
 import { SKILLS, getSkillPowerAtLevel, getSkillHealAtLevel } from '../data/skills.ts';
-import { LOCATIONS, LOCATION_MAP, OVERWORLD_GRID } from '../data/overworld.ts';
+import { LOCATIONS, LOCATION_MAP, MAINLAND_HARBORS, OVERWORLD_GRID } from '../data/overworld.ts';
 import { OVERWORLD_SIZE, TILES, SKILL_CATEGORIES, ALIGNMENTS, MAX_LEVEL, ZUOYOU_HUBO_MAX_APTITUDE } from '../core/constants.ts';
 import { BALANCE } from '../config/balance.ts';
 import { hash2D } from '../core/rng.ts';
@@ -68,6 +68,8 @@ const RELAY_ROUTES: [string, string][] = [
   ['wudang_mountain', 'huashan_sect'],
   ['shaolin_temple', 'leigu_mountain'],
   ['yuelai_inn', 'miaorenfeng_home'],
+  ['miaorenfeng_home', 'beichou_house'],
+  ['beichou_house', 'heimu_cliff'],
   ['miaorenfeng_home', 'heimu_cliff'],
   ['huashan_sect', 'hui_tribe'],
   ['hui_tribe', 'bright_peak'],
@@ -75,11 +77,12 @@ const RELAY_ROUTES: [string, string][] = [
 ];
 
 const SEA_LANES: [[number, number], string][] = [
-  [[54, 28], 'shenlong_island'],
-  [[54, 28], 'binghuo_island'],
-  [[54, 44], 'taohua_island'],
-  [[53, 56], 'yuanyang_island'],
-  [[53, 56], 'xiake_island'],
+  [MAINLAND_HARBORS[0], 'shenlong_island'],
+  [MAINLAND_HARBORS[0], 'binghuo_island'],
+  [MAINLAND_HARBORS[1], 'lingshe_island'],
+  [MAINLAND_HARBORS[1], 'taohua_island'],
+  [MAINLAND_HARBORS[2], 'yuanyang_island'],
+  [MAINLAND_HARBORS[2], 'xiake_island'],
 ];
 
 type InventoryFilter = 'all' | 'consumable' | 'gear' | 'throwing' | 'key';
@@ -876,7 +879,7 @@ export class MenuUI {
     ctx.strokeStyle = 'rgba(34, 58, 70, 0.24)';
     ctx.lineWidth = 0.9;
     for (let y = 5; y < OVERWORLD_SIZE - 4; y += 5) {
-      for (let x = 58; x < OVERWORLD_SIZE - 2; x += 6) {
+      for (let x = Math.floor(OVERWORLD_SIZE * 0.72); x < OVERWORLD_SIZE - 2; x += 6) {
         if (!isWater(OVERWORLD_GRID[y][x])) continue;
         const wx = (x + ((y % 10) === 0 ? 0.5 : 2.5)) * scale;
         const wy = y * scale;

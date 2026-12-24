@@ -616,6 +616,113 @@ export function buildScenes(): Record<string, SceneDef> {
     };
   }
 
+  // 29. 北丑居
+  {
+    const g = createRoom(14, 14, TILES.WOOD_FLOOR, TILES.WALL, TILES.SNOW);
+    addProps(g, TILES.STONE_FLOOR, [[5, 3], [6, 3], [7, 3], [8, 3], [6, 4], [7, 4]]);
+    scenes.beichou_house = {
+      id: 'beichou_house',
+      name: '北丑居',
+      width: 14, height: 14,
+      spawn: { x: 7, y: 11 },
+      exit: { x: 7, y: 13 },
+      grid: g,
+      chests: [],
+      npcs: [
+        { id: 'npc_beichou', name: '北丑', profile: 'beichou', x: 7, y: 4, eventId: 'beichou_talk' },
+      ],
+    };
+  }
+
+  // 30. 大轮寺
+  {
+    const g = createRoom(16, 14, TILES.STONE_FLOOR, TILES.MOUNTAIN);
+    addProps(g, TILES.ALTAR, [[8, 2]]);
+    addPillars(g, [[4, 5], [12, 5]]);
+    scenes.xueshan_sect = {
+      id: 'xueshan_sect',
+      name: '大轮寺',
+      width: 16, height: 14,
+      spawn: { x: 8, y: 11 },
+      exit: { x: 8, y: 13 },
+      grid: g,
+      chests: [],
+      npcs: [
+        { id: 'npc_xueshan_guide', name: '知客僧', profile: 'monk_guide', x: 8, y: 5, eventId: 'xueshan_sect_event' },
+      ],
+    };
+  }
+
+  // 31. 摩天崖
+  {
+    const g = createRoom(14, 14, TILES.STONE_FLOOR, TILES.MOUNTAIN);
+    scenes.motian_cliff = {
+      id: 'motian_cliff',
+      name: '摩天崖',
+      width: 14, height: 14,
+      spawn: { x: 7, y: 11 },
+      exit: { x: 7, y: 13 },
+      grid: g,
+      chests: [],
+      npcs: [
+        { id: 'npc_motian_stele', name: '石崖刻字', profile: 'stone_statue', x: 7, y: 4, eventId: 'motian_cliff_event' },
+      ],
+    };
+  }
+
+  // 32. 神雕剑冢
+  {
+    const g = createRoom(16, 14, TILES.STONE_FLOOR, TILES.MOUNTAIN);
+    addProps(g, TILES.ALTAR, [[8, 3]]);
+    scenes.shendiao_cave = {
+      id: 'shendiao_cave',
+      name: '神雕剑冢',
+      width: 16, height: 14,
+      spawn: { x: 8, y: 11 },
+      exit: { x: 8, y: 13 },
+      grid: g,
+      chests: [],
+      npcs: [
+        { id: 'npc_shendiao_stele', name: '剑冢石碑', profile: 'stone_statue', x: 8, y: 4, eventId: 'shendiao_cave_event' },
+      ],
+    };
+  }
+
+  // 33. 无量山洞
+  {
+    const g = createRoom(14, 14, TILES.STONE_FLOOR, TILES.MOUNTAIN, TILES.FLOWER);
+    scenes.wuliang_cave = {
+      id: 'wuliang_cave',
+      name: '无量山洞',
+      width: 14, height: 14,
+      spawn: { x: 7, y: 11 },
+      exit: { x: 7, y: 13 },
+      grid: g,
+      chests: [],
+      npcs: [
+        { id: 'npc_wuliang_stele', name: '琅嬛石壁', profile: 'stone_statue', x: 7, y: 4, eventId: 'wuliang_cave_event' },
+      ],
+    };
+  }
+
+  // 34. 灵蛇岛
+  {
+    const g = createRoom(16, 14, TILES.GRASS, TILES.WATER);
+    addProps(g, TILES.PORTAL, [[8, 13]]);
+    scenes.lingshe_island = {
+      id: 'lingshe_island',
+      name: '灵蛇岛',
+      width: 16, height: 14,
+      spawn: { x: 8, y: 11 },
+      exit: { x: 8, y: 13 },
+      grid: g,
+      chests: [],
+      npcs: [
+        { id: 'npc_lingshe_stele', name: '灵蛇古碑', profile: 'stone_statue', x: 8, y: 4, eventId: 'lingshe_island_event' },
+      ],
+    };
+  }
+
   return scenes;
 }
 

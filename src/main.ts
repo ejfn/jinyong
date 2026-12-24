@@ -863,7 +863,7 @@ canvas.addEventListener('click', (e) => {
       if (stepLoc && stepLoc.id !== loc?.id) return false;
       return true;
     };
-    walkPath = findPath(OVERWORLD_SIZE, OVERWORLD_SIZE, gameState.overworldPos, targetTile, isPathTileAllowed, 80);
+    walkPath = findPath(OVERWORLD_SIZE, OVERWORLD_SIZE, gameState.overworldPos, targetTile, isPathTileAllowed, 180);
     if (loc) pendingInteract = { kind: 'landmark', loc };
     return;
   }

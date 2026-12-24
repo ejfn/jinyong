@@ -147,7 +147,7 @@ export const BALANCE = {
     /** 驿马速达起步价（两） */
     fastTravelBaseFee: 20,
     /** 每格曼哈顿/欧氏距离递增费用（两） */
-    fastTravelFeePerTile: 1.5,
+    fastTravelFeePerTile: 1.0,
     /** 驿马速达封顶价（两） */
     fastTravelMaxFee: 90,
     /** 「驿马兼程」过场时长（毫秒） */

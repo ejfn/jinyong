@@ -298,6 +298,7 @@ export const EVENTS = {
         { type: 'giveItem', itemId: 'hero_invite', qty: 1 },
         { type: 'unlockLocation', locationId: 'taohua_island' },
         { type: 'unlockLocation', locationId: 'shenlong_island' },
+        { type: 'unlockLocation', locationId: 'lingshe_island' },
         { type: 'unlockLocation', locationId: 'xiake_island' },
         { type: 'unlockLocation', locationId: 'binghuo_island' },
         { type: 'unlockLocation', locationId: 'yuanyang_island' },
@@ -1420,6 +1421,43 @@ export const EVENTS = {
         },
       ],
     },
+  ],
+  // === 新增核心地标（#53） ===
+  beichou_talk: [
+    { type: 'dialogue', speaker: '北丑', profile: 'beichou', text: '嘿嘿，南贤居那老头子管中原，北地冰天雪地的江湖秘闻，自然归我北丑管！' },
+    {
+      type: 'choice',
+      options: [
+        {
+          label: '请教天书传闻',
+          actions: [{ type: 'showRumor', speaker: '北丑', profile: 'beichou' }],
+        },
+        {
+          label: '告辞',
+          actions: [],
+        },
+      ],
+    },
+  ],
+
+  xueshan_sect_event: [
+    { type: 'dialogue', speaker: '知客僧', profile: 'monk_guide', text: '此乃西域雪山大轮寺，冰雪严寒，少侠若要参禅悟武，且待日后机缘。' },
+  ],
+
+  motian_cliff_event: [
+    { type: 'dialogue', speaker: '石崖刻字', profile: 'stone_statue', text: '峭壁云深，崖顶隐约留有「玄铁令」旧痕，江湖奇遇正待有缘之人。' },
+  ],
+
+  shendiao_cave_event: [
+    { type: 'dialogue', speaker: '剑冢石碑', profile: 'stone_statue', text: '“纵横江湖三十余载，杀尽仇寇，败尽英雄……”剑魔独孤求败遗冢静立山谷之中。' },
+  ],
+
+  wuliang_cave_event: [
+    { type: 'dialogue', speaker: '琅嬛石壁', profile: 'stone_statue', text: '洞内清泉叮咚，玉像尘封，隐约可见昔年逍遥派轻功步法留下的痕迹。' },
+  ],
+
+  lingshe_island_event: [
+    { type: 'dialogue', speaker: '灵蛇古碑', profile: 'stone_statue', text: '东海孤岛海风凛冽，草木森然，相传曾有西域奇人在此隐居。' },
   ],
 } satisfies Record<string, EventStep[]>;
 

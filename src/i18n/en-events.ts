@@ -294,4 +294,16 @@ export const EN_EVENTS: Record<string, string> = {
   "开启华山论剑最终战！": "Begin the Final Sword Debate!",
   "十四部天书尚未集齐，圣堂之门紧闭。\n请继续游历江湖集齐「飞雪连天射白鹿，笑书神侠倚碧鸳」后再登华山绝顶！":
     "The fourteen Heavenly Books are not yet all gathered, and the Sacred Hall's doors remain sealed.\nContinue roaming the jianghu to collect all fourteen Heavenly Books before ascending to the summit of Mount Hua!",
+  "嘿嘿，南贤居那老头子管中原，北地冰天雪地的江湖秘闻，自然归我北丑管！":
+    "Heh heh! That old coot at Southern Sage's Abode watches the Central Plains, while the frozen secrets of the Northlands belong to me—the Northern Fool!",
+  "此乃西域雪山大轮寺，冰雪严寒，少侠若要参禅悟武，且待日后机缘。":
+    "This is the Great Wheel Monastery of the snowy peaks. Bitter cold grips these halls—if you seek enlightenment or martial insight, await future fate.",
+  "峭壁云深，崖顶隐约留有「玄铁令」旧痕，江湖奇遇正待有缘之人。":
+    "Mist shrouds these sheer cliffs; faint traces of the Dark Iron Token linger at the peak, awaiting a fated wanderer.",
+  "“纵横江湖三十余载，杀尽仇寇，败尽英雄……”剑魔独孤求败遗冢静立山谷之中。":
+    "\"I roamed the jianghu for thirty years, slaying every foe and defeating every hero...\" The tomb of Sword Demon Dugu Qiubai stands silent in the valley.",
+  "洞内清泉叮咚，玉像尘封，隐约可见昔年逍遥派轻功步法留下的痕迹。":
+    "A clear spring murmurs beside a dust-veiled jade statue; faint traces of the Carefree Sect's footwork still grace the stone floor.",
+  "东海孤岛海风凛冽，草木森然，相传曾有西域奇人在此隐居。":
+    "Fierce sea winds sweep this lonely East Sea isle of dense groves; legend says an eccentric master from the Western Regions once lived here in seclusion.",
 };

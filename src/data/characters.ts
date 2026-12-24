@@ -577,6 +577,11 @@ export const NPC_PROFILES = {
     sprite: { robe: '#693a2b', trim: '#f0b84d', hair: '#2a221c', skin: '#d8ad84', weapon: 'blade' },
     portrait: { robe: '#693a2b', accent: '#f0b84d', hair: '#2a221c', style: 'hero', gender: 'm' },
   },
+  beichou: {
+    name: '北丑', title: '北地百晓生',
+    sprite: { robe: '#475766', trim: '#d4a657', hair: '#d8d4cc', skin: '#e2bd99', weapon: 'staff' },
+    portrait: { robe: '#475766', accent: '#d4a657', hair: '#d8d4cc', style: 'elder', gender: 'm' },
+  },
 } satisfies Record<string, NpcProfile>;
 
 export type NpcProfileId = keyof typeof NPC_PROFILES;

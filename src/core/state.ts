@@ -1,14 +1,24 @@
 import type {
   CharacterInstance,
   CharacterTemplate,
+  Coord,
   GameState,
   SaveSlotSummary,
   SkillEntry,
   StarterStats,
 } from '../types.ts';
-import { randInt } from './rng.ts';
-import { SAVE_KEY_PREFIX, SAVE_SLOTS } from './constants.ts';
+import { clamp, randInt } from './rng.ts';
+import {
+  CURRENT_SAVE_VERSION,
+  LEGACY_OVERWORLD_SIZE,
+  OVERWORLD_SIZE,
+  SAVE_KEY_PREFIX,
+  SAVE_SLOTS,
+  WALKABLE_LAND,
+  WALKABLE_WATER,
+} from './constants.ts';
 import { BALANCE } from '../config/balance.ts';
+import { LOCATION_MAP, OVERWORLD_GRID } from '../data/overworld.ts';
 
 const memoryStorage = new Map<string, string>();
 
@@ -141,7 +151,7 @@ export function createNewGameState(playerName?: string, starterStats?: Partial<S
   );
 
   return {
-    version: 1,
+    version: CURRENT_SAVE_VERSION,
     playerName: cleanName,
     createdAt: Date.now(),
     updatedAt: Date.now(),
@@ -149,7 +159,7 @@ export function createNewGameState(playerName?: string, starterStats?: Partial<S
     mode: 'scene',
     sceneId: 'xiaoxiami_home',
     scenePos: { x: 7, y: 9 },
-    overworldPos: { x: 40, y: 42 },
+    overworldPos: { x: LOCATION_MAP.xiaoxiami_home.x, y: LOCATION_MAP.xiaoxiami_home.y },
     facing: 's',
     morality: BALANCE.morality.initial,
     silver: 220,
@@ -182,6 +192,53 @@ export function serializeState(state: GameState): string {
   });
 }
 
+export function migrateOverworldPos(
+  pos: { x?: number; y?: number } | undefined,
+  hasBoat: boolean,
+  fromVersion: number
+): Coord {
+  const home = LOCATION_MAP.xiaoxiami_home;
+  const fallback: Coord = { x: home.x, y: home.y + 1 };
+  if (!pos || typeof pos.x !== 'number' || typeof pos.y !== 'number' || !Number.isFinite(pos.x) || !Number.isFinite(pos.y)) {
+    return fallback;
+  }
+  const scale = fromVersion < CURRENT_SAVE_VERSION ? OVERWORLD_SIZE / LEGACY_OVERWORLD_SIZE : 1;
+  const x = clamp(Math.round(pos.x * scale), 0, OVERWORLD_SIZE - 1);
+  const y = clamp(Math.round(pos.y * scale), 0, OVERWORLD_SIZE - 1);
+
+  const startTile = OVERWORLD_GRID[y]?.[x];
+  if (WALKABLE_LAND.has(startTile) || (hasBoat && WALKABLE_WATER.has(startTile))) {
+    return { x, y };
+  }
+
+  // BFS outward to nearest walkable land tile
+  const maxRadius = 20;
+  const visited = new Set<string>([`${x},${y}`]);
+  const queue: { x: number; y: number; dist: number }[] = [{ x, y, dist: 0 }];
+  while (queue.length > 0) {
+    const cur = queue.shift()!;
+    if (cur.dist >= maxRadius) continue;
+    for (const [dx, dy] of [
+      [0, 1],
+      [0, -1],
+      [1, 0],
+      [-1, 0],
+    ]) {
+      const nx = cur.x + dx;
+      const ny = cur.y + dy;
+      if (nx < 0 || ny < 0 || nx >= OVERWORLD_SIZE || ny >= OVERWORLD_SIZE) continue;
+      const key = `${nx},${ny}`;
+      if (visited.has(key)) continue;
+      visited.add(key);
+      if (WALKABLE_LAND.has(OVERWORLD_GRID[ny][nx])) {
+        return { x: nx, y: ny };
+      }
+      queue.push({ x: nx, y: ny, dist: cur.dist + 1 });
+    }
+  }
+  return fallback;
+}
+
 export function deserializeState(json: string): GameState {
   const parsed: unknown = JSON.parse(json);
   if (
@@ -193,6 +250,11 @@ export function deserializeState(json: string): GameState {
   ) {
     throw new Error('存档数据格式无效');
   }
+  const raw = parsed as Partial<GameState> & { version?: unknown; overworldPos?: { x?: number; y?: number }; hasBoat?: unknown };
+  const fromVersion = typeof raw.version === 'number' && Number.isFinite(raw.version) ? raw.version : 1;
+  const hasBoat = Boolean(raw.hasBoat);
+  const overworldPos = migrateOverworldPos(raw.overworldPos, hasBoat, fromVersion);
+
   const rawSparring = (parsed as { sparringWins?: unknown }).sparringWins;
   const sparringWins: Record<string, number> = {};
   if (rawSparring && typeof rawSparring === 'object' && !Array.isArray(rawSparring)) {
@@ -204,6 +266,8 @@ export function deserializeState(json: string): GameState {
   }
   return {
     ...(parsed as GameState),
+    version: CURRENT_SAVE_VERSION,
+    overworldPos,
     sparringWins,
   };
 }
