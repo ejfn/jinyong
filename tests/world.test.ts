@@ -7,8 +7,9 @@ import { BATTLES, EVENTS } from '../src/data/events.ts';
 import { ITEMS, BOOKS } from '../src/data/items.ts';
 import { SKILLS } from '../src/data/skills.ts';
 import { COMPANIONS, ENEMIES } from '../src/data/characters.ts';
-import type { CharacterTemplate, EventStep, ItemDef, SkillDef } from '../src/types.ts';
+import type { BattleDef, CharacterTemplate, EventStep, ItemDef, SkillDef } from '../src/types.ts';
 
+const BATTLES_RECORD: Record<string, BattleDef> = BATTLES;
 const EVENTS_RECORD: Record<string, EventStep[]> = EVENTS;
 const ITEMS_RECORD: Record<string, ItemDef> = ITEMS;
 const SKILLS_RECORD: Record<string, SkillDef> = SKILLS;
@@ -50,12 +51,15 @@ test('all scenes have valid walkable spawn and exit portals', () => {
 });
 
 test('all battles, skills, manuals, and companions cross-reference cleanly', () => {
-  for (const b of Object.values(BATTLES)) {
+  for (const b of Object.values(BATTLES_RECORD)) {
     for (const eid of b.enemies) {
       assert.ok(ENEMIES_RECORD[eid], `Battle ${b.id} unknown enemy ${eid}`);
     }
     for (const d of b.drops || []) {
       assert.ok(ITEMS_RECORD[d.id], `Battle ${b.id} unknown drop ${d.id}`);
+    }
+    for (const d of b.firstClearDrops || []) {
+      assert.ok(ITEMS_RECORD[d.id], `Battle ${b.id} unknown firstClearDrop ${d.id}`);
     }
   }
   for (const item of Object.values(ITEMS_RECORD)) {
@@ -73,7 +77,7 @@ test('all battles, skills, manuals, and companions cross-reference cleanly', () 
 test('all 14 Heavenly Books (book_01..book_14) are obtainable from battles', () => {
   assert.equal(BOOKS.length, 14);
   const droppedBooks = new Set<string>();
-  for (const b of Object.values(BATTLES)) {
+  for (const b of Object.values(BATTLES_RECORD)) {
     for (const d of b.drops || []) {
       if (ITEMS_RECORD[d.id]?.type === 'book') {
         droppedBooks.add(d.id);

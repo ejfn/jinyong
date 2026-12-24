@@ -275,6 +275,7 @@ export type GameState = {
   discoveredLocations: string[];
   openedChests: string[];
   flags: Record<string, boolean>;
+  sparringWins: Record<string, number>;
   dismissedMembers: string[];
   party: CharacterInstance[];
   roster: Record<string, CharacterInstance>;
@@ -354,7 +355,9 @@ export type BattleDef = {
   enemies: string[];
   silverReward: number;
   expReward: number;
+  isSparring?: boolean;
   drops?: InventoryEntry[];
+  firstClearDrops?: InventoryEntry[];
   onVictoryFlags?: string[];
   moralityDelta?: number;
   openEndingAfter?: boolean;
