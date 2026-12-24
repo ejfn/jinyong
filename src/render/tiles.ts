@@ -296,6 +296,42 @@ function isNarrowRiverChannel(neighbors?: TileNeighbors): boolean {
   return false;
 }
 
+function inferSurroundingBiome(
+  tx: number,
+  ty: number,
+  neighbors?: TileNeighbors
+): 'grass' | 'snow' | 'desert' {
+  if (neighbors) {
+    let grass = 0;
+    let snow = 0;
+    let desert = 0;
+    const samples: [TileId | undefined, number, number, number][] = [
+      [neighbors.n, tx, ty - 1, 2],
+      [neighbors.s, tx, ty + 1, 2],
+      [neighbors.e, tx + 1, ty, 2],
+      [neighbors.w, tx - 1, ty, 2],
+      [neighbors.ne, tx + 1, ty - 1, 1],
+      [neighbors.nw, tx - 1, ty - 1, 1],
+      [neighbors.se, tx + 1, ty + 1, 1],
+      [neighbors.sw, tx - 1, ty + 1, 1],
+    ];
+    for (const [tile, ntx, nty, weight] of samples) {
+      const b = getTileGroundBiome(tile, ntx, nty);
+      if (b === 'grass') grass += weight;
+      else if (b === 'snow') snow += weight;
+      else if (b === 'desert') desert += weight;
+    }
+    if (grass > 0 || snow > 0 || desert > 0) {
+      if (snow >= grass && snow >= desert && snow > 0) return 'snow';
+      if (desert > grass && desert >= snow) return 'desert';
+      return 'grass';
+    }
+  }
+  if (ty < 22) return 'snow';
+  if (tx < 21 && ty <= 48) return 'desert';
+  return 'grass';
+}
+
 function drawOrganicRiverWater(
   ctx: CanvasRenderingContext2D,
   sx: number,
@@ -307,25 +343,8 @@ function drawOrganicRiverWater(
 ): void {
   const wave = Math.sin(time * 0.0024 + tx * 0.72 + ty * 0.54) * 0.5 + 0.5;
 
-  // Infer surrounding land biome so riverbanks blend seamlessly into grass, snow, or desert
-  let baseBiome: 'grass' | 'snow' | 'desert' = 'grass';
-  if (
-    ty < 22 ||
-    neighbors?.n === TILES.SNOW ||
-    neighbors?.s === TILES.SNOW ||
-    neighbors?.e === TILES.SNOW ||
-    neighbors?.w === TILES.SNOW
-  ) {
-    baseBiome = 'snow';
-  } else if (
-    (tx < 23 && ty <= 50) ||
-    neighbors?.n === TILES.DESERT ||
-    neighbors?.s === TILES.DESERT ||
-    neighbors?.e === TILES.DESERT ||
-    neighbors?.w === TILES.DESERT
-  ) {
-    baseBiome = 'desert';
-  }
+  // Infer surrounding land biome by weighted 8-neighbor vote so riverbanks match neighbors seamlessly
+  const baseBiome = inferSurroundingBiome(tx, ty, neighbors);
 
   fillGroundDiamond(
     ctx,
@@ -581,25 +600,8 @@ function drawConnectedRoad(
   n2: number,
   neighbors?: TileNeighbors
 ): void {
-  // Choose underlying biome so roads rest organically on grass, snow, or desert
-  let baseBiome: 'grass' | 'snow' | 'desert' = 'grass';
-  if (
-    ty < 22 ||
-    neighbors?.n === TILES.SNOW ||
-    neighbors?.s === TILES.SNOW ||
-    neighbors?.e === TILES.SNOW ||
-    neighbors?.w === TILES.SNOW
-  ) {
-    baseBiome = 'snow';
-  } else if (
-    (tx < 23 && ty <= 50) ||
-    neighbors?.n === TILES.DESERT ||
-    neighbors?.s === TILES.DESERT ||
-    neighbors?.e === TILES.DESERT ||
-    neighbors?.w === TILES.DESERT
-  ) {
-    baseBiome = 'desert';
-  }
+  // Choose underlying biome by weighted 8-neighbor vote so roads rest organically on grass, snow, or desert
+  const baseBiome = inferSurroundingBiome(tx, ty, neighbors);
 
   fillGroundDiamond(
     ctx,
