@@ -310,6 +310,7 @@ export type LocationDef = {
   roofColor: string;
   icon: string;
   requiresBoat?: boolean;
+  fastTravelHub?: boolean;
   bookId?: string;
 };
 
@@ -572,7 +573,8 @@ export type SfxName =
   | 'heal'
   | 'chest'
   | 'levelup'
-  | 'book';
+  | 'book'
+  | 'gallop';
 
 export type ActionResult = { ok: true; message?: string } | { ok: false; reason: string };
 

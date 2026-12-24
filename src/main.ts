@@ -8,11 +8,14 @@ import type {
   GameState,
   InteractTarget,
   ItemDef,
+  LocationDef,
   SceneDef,
+  SfxName,
   SkillDef,
   StarterStats,
 } from './types.ts';
 import { OVERWORLD_SIZE, WALKABLE_LAND, WALKABLE_WATER, DIRS } from './core/constants.ts';
+import { BALANCE } from './config/balance.ts';
 import { findPath, manhattan } from './core/iso.ts';
 import {
   rollStarterStats,
@@ -41,6 +44,7 @@ import {
   advanceTurn,
 } from './systems/battle.ts';
 import { EventRunner, evaluateChestMorality, type ChestMoralityEval } from './systems/quest.ts';
+import { computeOverworldRoute, getFastTravelInfo, getPathfindInfo, isPlayerAtLocation } from './systems/travel.ts';
 import { EffectsManager } from './render/effects.ts';
 import { GameRenderer } from './render/renderer.ts';
 import { updateHud, showToast } from './ui/hud.ts';
@@ -66,6 +70,7 @@ const OVERWORLD_STEP_MS = 115;
 const SCENE_STEP_MS = 105;
 let heldDirs: Facing[] = [];
 let pendingInteract: InteractTarget | null = null;
+let autoTravelLocId: string | null = null;
 let lastFrameTime = performance.now();
 let aiTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -78,14 +83,52 @@ const hudLayer = byId('hud-layer');
 const guideScreen = byId('guide-screen');
 const endingScreen = byId('ending-screen');
 const sceneTransition = byId('scene-transition');
+const sceneTransitionBanner = byId('scene-transition-banner');
 let isTransitioning = false;
 
-function runSceneTransition(onMidpoint: () => void): void {
+type TransitionOptions = {
+  bannerTitle?: string;
+  bannerSub?: string;
+  durationMs?: number;
+  sfx?: SfxName;
+};
+
+function runSceneTransition(onMidpoint: () => void, opts?: TransitionOptions): void {
   if (isTransitioning) return;
   isTransitioning = true;
   walkPath = [];
   heldDirs = [];
   pendingInteract = null;
+  autoTravelLocId = null;
+
+  if (opts?.bannerTitle) {
+    const totalMs = Math.max(600, opts.durationMs ?? BALANCE.travel.fastTravelTransitionMs);
+    const fadeInMs = Math.round(totalMs * 0.26);
+    const holdMs = Math.round(totalMs * 0.48);
+    const fadeOutMs = Math.round(totalMs * 0.26);
+    sceneTransitionBanner.innerHTML = `
+      <div class="ft-title">${opts.bannerTitle}</div>
+      ${opts.bannerSub ? `<div class="ft-sub">${opts.bannerSub}</div>` : ''}
+      <div class="ft-line"></div>
+    `;
+    sceneTransitionBanner.classList.remove('hidden');
+    sceneTransition.classList.add('fast-travel', 'active');
+    if (opts.sfx) audio.sfx(opts.sfx);
+    setTimeout(() => {
+      onMidpoint();
+      setTimeout(() => {
+        sceneTransition.classList.remove('active');
+        setTimeout(() => {
+          sceneTransition.classList.remove('fast-travel');
+          sceneTransitionBanner.classList.add('hidden');
+          sceneTransitionBanner.innerHTML = '';
+          isTransitioning = false;
+        }, fadeOutMs);
+      }, holdMs);
+    }, fadeInMs);
+    return;
+  }
+
   sceneTransition.classList.add('active');
   setTimeout(() => {
     onMidpoint();
@@ -119,6 +162,7 @@ const menuUI = new MenuUI({
     gameState = loaded;
     battle = null;
     walkPath = [];
+    autoTravelLocId = null;
     battleUI.hide();
     titleScreen.classList.add('hidden');
     hudLayer.classList.remove('hidden');
@@ -126,7 +170,8 @@ const menuUI = new MenuUI({
     refreshHud();
     audio.playBgm(gameState.mode === 'overworld' ? 'overworld' : 'scene');
   },
-  fastTravel: (locId) => fastTravelTo(locId),
+  pathfindTo: (locId) => pathfindToLocation(locId),
+  fastTravelTo: (locId) => fastTravelTo(locId),
   showToast: (text, variant) => showToast(text, variant),
   onRefresh: () => refreshHud(),
   playSfx: (name) => audio.sfx(name),
@@ -293,6 +338,7 @@ function enterScene(locId: string, instant = false): void {
     stepFromPos = null;
     stepAnimMs = 0;
     pendingInteract = null;
+    autoTravelLocId = null;
     snapCameraToPlayer();
     refreshHud();
     audio.playBgm('scene');
@@ -338,6 +384,7 @@ function exitToOverworld(instant = false): void {
     stepFromPos = null;
     stepAnimMs = 0;
     pendingInteract = null;
+    autoTravelLocId = null;
     snapCameraToPlayer();
     refreshHud();
     audio.playBgm('overworld');
@@ -350,15 +397,71 @@ function exitToOverworld(instant = false): void {
   }
 }
 
+function beginAutoWalkTo(targetLoc: LocationDef): void {
+  if (!gameState) return;
+  const route = computeOverworldRoute(gameState.overworldPos, targetLoc, gameState.hasBoat);
+  if (route.length === 0) {
+    showToast(`暂未找到通往「${targetLoc.name}」的路线，请手动绕行。`);
+    return;
+  }
+  walkPath = route;
+  pendingInteract = { kind: 'landmark', loc: targetLoc };
+  autoTravelLocId = targetLoc.id;
+  showToast(`自动寻路前往「${targetLoc.name}」（按方向键或点击地面可打断）`);
+}
+
+function pathfindToLocation(locId: string): void {
+  if (!gameState) return;
+  const loc = LOCATION_MAP[locId];
+  if (!loc) return;
+  const pf = getPathfindInfo(gameState, loc);
+  if (!pf.available) {
+    showToast(pf.reason || '无法前往该地标');
+    return;
+  }
+  if (gameState.mode === 'scene' && gameState.sceneId === loc.sceneId) {
+    showToast(`已在「${loc.name}」`);
+    return;
+  }
+  if (gameState.mode === 'overworld' && isPlayerAtLocation(gameState, loc)) {
+    enterScene(loc.id);
+    return;
+  }
+  if (gameState.mode === 'scene') {
+    exitToOverworld(true);
+  }
+  beginAutoWalkTo(loc);
+}
+
 function fastTravelTo(locId: string): void {
   if (!gameState) return;
   const loc = LOCATION_MAP[locId];
   if (!loc) return;
-  if (loc.requiresBoat && !gameState.hasBoat) {
-    showToast('需先前往「南贤居」领取船契方可渡海！');
+  const info = getFastTravelInfo(gameState, loc);
+  if (!info.available) {
+    showToast(info.reason || '无法驿马速达');
     return;
   }
-  enterScene(locId);
+  if (info.atCurrentLocation) {
+    if (gameState.mode === 'scene') {
+      showToast(`已在「${loc.name}」，无需花费银两。`);
+    } else {
+      enterScene(loc.id);
+    }
+    return;
+  }
+  gameState.silver -= info.fee;
+  runSceneTransition(
+    () => {
+      enterScene(loc.id, true);
+    },
+    {
+      bannerTitle: '驿马兼程',
+      bannerSub: `疾驰前往「${loc.name}」（花费 ${info.fee} 两）`,
+      durationMs: BALANCE.travel.fastTravelTransitionMs,
+      sfx: 'gallop',
+    }
+  );
 }
 
 function executeOpenChest(chest: ChestDef, evalRes: ChestMoralityEval): void {
@@ -672,6 +775,10 @@ canvas.addEventListener('click', (e) => {
   }
 
   pendingInteract = null;
+  if (autoTravelLocId) {
+    autoTravelLocId = null;
+    showToast('已取消自动寻路，转为手动操作。');
+  }
   if (gameState.mode === 'overworld') {
     if (tile.x < 0 || tile.y < 0 || tile.x >= OVERWORLD_SIZE || tile.y >= OVERWORLD_SIZE) return;
     const loc = getLocationInFootprint(tile.x, tile.y);
@@ -829,6 +936,11 @@ window.addEventListener('keydown', (e) => {
   if (moveDir) {
     e.preventDefault();
     walkPath = [];
+    if (autoTravelLocId) {
+      autoTravelLocId = null;
+      pendingInteract = null;
+      showToast('已取消自动寻路，转为手动操作。');
+    }
     if (!heldDirs.includes(moveDir.facing)) {
       heldDirs.push(moveDir.facing);
     }

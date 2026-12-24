@@ -1,6 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { tileToScreen, screenToTile, findPath, getReachableTiles, getAffectedTiles } from '../src/core/iso.ts';
+import { BALANCE } from '../src/config/balance.ts';
+import { createNewGameState } from '../src/core/state.ts';
+import { LOCATIONS, LOCATION_MAP } from '../src/data/overworld.ts';
+import { computeOverworldRoute, getFastTravelInfo, getPathfindInfo } from '../src/systems/travel.ts';
 
 test('isometric tileToScreen and screenToTile roundtrip accurately', () => {
   for (let x = 0; x <= 20; x += 4) {
@@ -37,4 +41,76 @@ test('getAffectedTiles handles single, line, cross, diamond, self_aoe', () => {
   assert.equal(getAffectedTiles({ x: 5, y: 5 }, { x: 7, y: 5 }, 'cross', 3, 1).length, 5);
   assert.equal(getAffectedTiles({ x: 5, y: 5 }, { x: 7, y: 5 }, 'diamond', 3, 1).length, 5);
   assert.equal(getAffectedTiles({ x: 5, y: 5 }, { x: 5, y: 5 }, 'self_aoe', 0, 2).length, 13);
+});
+
+test('getFastTravelInfo enforces hub, discovered, boat, current-location, and silver rules', () => {
+  const gs = createNewGameState('行者');
+  gs.mode = 'overworld';
+  gs.overworldPos = { x: 40, y: 43 };
+
+  // Undiscovered mainland hub
+  const shaolin = LOCATION_MAP.shaolin_temple;
+  const undisc = getFastTravelInfo(gs, shaolin);
+  assert.equal(undisc.available, false);
+  assert.ok(undisc.reason?.includes('尚未探访'));
+
+  // Discovered cave / summit are not relay hubs
+  gs.discoveredLocations.push('chuangwang_cave', 'huashan_summit', 'taohua_island');
+  assert.equal(getFastTravelInfo(gs, LOCATION_MAP.chuangwang_cave).available, false);
+  assert.equal(getFastTravelInfo(gs, LOCATION_MAP.huashan_summit).available, false);
+  assert.equal(getFastTravelInfo(gs, LOCATION_MAP.taohua_island).available, false);
+
+  // At current location -> free (on landmark footprint or inside scene)
+  gs.overworldPos = { x: 40, y: 42 };
+  const homeInfo = getFastTravelInfo(gs, LOCATION_MAP.xiaoxiami_home);
+  assert.equal(homeInfo.available, true);
+  assert.equal(homeInfo.atCurrentLocation, true);
+  assert.equal(homeInfo.fee, 0);
+
+  // Discovered distant hub with enough silver
+  gs.discoveredLocations.push('shaolin_temple', 'bright_peak');
+  gs.silver = 200;
+  const shaolinInfo = getFastTravelInfo(gs, shaolin);
+  assert.equal(shaolinInfo.available, true);
+  assert.ok(shaolinInfo.fee >= BALANCE.travel.fastTravelBaseFee);
+  assert.ok(shaolinInfo.fee <= BALANCE.travel.fastTravelMaxFee);
+
+  // Insufficient silver reports exact shortfall
+  gs.silver = shaolinInfo.fee - 13;
+  const brokeInfo = getFastTravelInfo(gs, shaolin);
+  assert.equal(brokeInfo.available, false);
+  assert.equal(brokeInfo.shortfall, 13);
+  assert.ok(brokeInfo.reason?.includes('13'));
+});
+
+test('getPathfindInfo blocks islands without boat deed and allows undiscovered mainland', () => {
+  const gs = createNewGameState('游侠');
+  gs.hasBoat = false;
+  assert.equal(getPathfindInfo(gs, LOCATION_MAP.shaolin_temple).available, true);
+  const islandLocked = getPathfindInfo(gs, LOCATION_MAP.taohua_island);
+  assert.equal(islandLocked.available, false);
+  assert.ok(islandLocked.reason?.includes('船契'));
+
+  gs.hasBoat = true;
+  assert.equal(getPathfindInfo(gs, LOCATION_MAP.taohua_island).available, true);
+});
+
+test('computeOverworldRoute reaches every mainland landmark without boat and every island with boat', () => {
+  const start = { x: 40, y: 43 };
+  for (const loc of LOCATIONS) {
+    if (loc.requiresBoat) {
+      assert.deepEqual(
+        computeOverworldRoute(start, loc, false),
+        [],
+        `${loc.id} should be unreachable without boat`
+      );
+      const seaRoute = computeOverworldRoute(start, loc, true);
+      assert.ok(seaRoute.length > 0, `${loc.id} should be reachable with boat`);
+      assert.deepEqual(seaRoute[seaRoute.length - 1], { x: loc.x, y: loc.y });
+    } else {
+      const landRoute = computeOverworldRoute(start, loc, false);
+      assert.ok(landRoute.length > 0, `${loc.id} should be reachable on foot`);
+      assert.deepEqual(landRoute[landRoute.length - 1], { x: loc.x, y: loc.y });
+    }
+  }
 });

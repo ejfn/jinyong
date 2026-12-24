@@ -79,6 +79,9 @@ html, body {
 .scene-transition {
   position: absolute;
   inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   background: #0b0806;
   opacity: 0;
   pointer-events: none;
@@ -90,6 +93,52 @@ html, body {
   opacity: 1;
   pointer-events: auto;
   transition: opacity 640ms ease-in;
+}
+
+.scene-transition.fast-travel {
+  transition: opacity 260ms ease-out;
+}
+
+.scene-transition.fast-travel.active {
+  transition: opacity 260ms ease-in;
+}
+
+.scene-transition-banner {
+  text-align: center;
+  padding: 20px 36px;
+  border-top: 1px solid rgba(224, 179, 84, 0.45);
+  border-bottom: 1px solid rgba(224, 179, 84, 0.45);
+  background: radial-gradient(ellipse at center, rgba(64, 38, 20, 0.45), transparent 72%);
+  color: var(--gold-bright);
+}
+
+.scene-transition-banner .ft-title {
+  font-family: var(--font-display);
+  font-size: 36px;
+  letter-spacing: 0.28em;
+  text-indent: 0.28em;
+  text-shadow: 0 2px 14px rgba(224, 179, 84, 0.35);
+}
+
+.scene-transition-banner .ft-sub {
+  margin-top: 8px;
+  font-size: 14px;
+  letter-spacing: 0.12em;
+  color: var(--paper-soft);
+}
+
+.scene-transition-banner .ft-line {
+  width: 140px;
+  height: 2px;
+  margin: 14px auto 0;
+  background: linear-gradient(90deg, transparent, var(--gold-bright), transparent);
+  animation: ft-dash 0.9s ease-in-out infinite;
+}
+
+@keyframes ft-dash {
+  0% { transform: scaleX(0.35) translateX(-45%); opacity: 0.2; }
+  50% { transform: scaleX(1) translateX(0); opacity: 1; }
+  100% { transform: scaleX(0.35) translateX(45%); opacity: 0.2; }
 }
 
 /* Overlays */
@@ -1112,6 +1161,25 @@ html, body {
   border-color: var(--gold-bright);
   background: rgba(74, 34, 22, 0.55);
   box-shadow: 0 0 0 1px rgba(244, 210, 122, 0.3) inset;
+}
+
+.map-action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.map-loc-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+  margin-top: 2px;
+}
+
+.map-loc-actions .wuxia-btn.sm {
+  padding: 4px 6px;
+  font-size: 11px;
+  white-space: nowrap;
 }
 
 /* Battle HUD */

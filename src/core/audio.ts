@@ -173,6 +173,21 @@ class WuxiaAudio {
           setTimeout(() => this.playTone(f, 0.28, 'triangle', 0.08), i * 95);
         });
         break;
+      case 'gallop': {
+        // Two-stride hoofbeat cadence for fast-travel relay transition
+        const beats: [number, number, number][] = [
+          [0, 140, 0.075],
+          [85, 118, 0.06],
+          [200, 152, 0.085],
+          [380, 140, 0.07],
+          [465, 114, 0.055],
+          [580, 148, 0.08],
+        ];
+        for (const [delay, freq, vol] of beats) {
+          setTimeout(() => this.playTone(freq, 0.055, 'triangle', vol, freq * 0.55), delay);
+        }
+        break;
+      }
       default:
         break;
     }
