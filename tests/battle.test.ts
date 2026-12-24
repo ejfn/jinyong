@@ -150,7 +150,9 @@ test('wudang_spar awards manual_taiji_fist only on first clear', () => {
   assert.equal(r2.exp, 285);
   assert.equal(r2.silver, 150);
   assert.equal(getItemQty(gs, 'manual_taiji_fist'), 1);
-  assert.ok(r2.rewards.some((msg) => msg.includes('仅首次胜出发放')));
+  assert.equal(r2.rewards.some((msg) => msg.includes('太极拳经')), false);
+  assert.equal(r2.rewards.some((msg) => msg.includes('仅首次胜出发放')), false);
+  assert.equal(r2.rewards.some((msg) => msg.includes('按次调整')), false);
 });
 
 test('non-sparring battles keep full rewards and do not record sparringWins', () => {
