@@ -82,6 +82,11 @@ const TILE_TEXTURE_URLS: Record<TileTextureKey, string> = {
 const imageCache = new Map<TerrainSpriteKey, HTMLImageElement>();
 const tileImageCache = new Map<TileTextureKey, HTMLImageElement>();
 const patternCache = new WeakMap<CanvasRenderingContext2D, Map<TileTextureKey, CanvasPattern>>();
+let terrainAssetsVersion = 0;
+
+export function getTerrainAssetsVersion(): number {
+  return terrainAssetsVersion;
+}
 
 export function getTerrainSpriteImage(key: TerrainSpriteKey): HTMLImageElement | null {
   if (typeof Image === 'undefined') return null;
@@ -109,6 +114,9 @@ export function getTileTexturePattern(
   if (!img) {
     img = new Image();
     img.decoding = 'async';
+    img.onload = () => {
+      terrainAssetsVersion += 1;
+    };
     img.src = TILE_TEXTURE_URLS[key];
     tileImageCache.set(key, img);
   }
@@ -142,6 +150,9 @@ export function preloadTerrainSprites(): void {
     if (!tileImageCache.has(key)) {
       const img = new Image();
       img.decoding = 'async';
+      img.onload = () => {
+        terrainAssetsVersion += 1;
+      };
       img.src = TILE_TEXTURE_URLS[key];
       tileImageCache.set(key, img);
     }

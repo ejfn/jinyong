@@ -83,6 +83,7 @@ export type TileDrawOptions = {
   hasUncollectedBook?: boolean;
   neighbors?: TileNeighbors;
   isIndoor?: boolean;
+  layer?: 'all' | 'ground' | 'props';
 };
 
 function isLandTile(tile: TileId | undefined): boolean {
@@ -1100,6 +1101,18 @@ export function drawIsoTile(
   time: number,
   options: TileDrawOptions = {}
 ): void {
+  const layer = options.layer || 'all';
+  if (
+    layer === 'props' &&
+    tile !== TILES.FOREST &&
+    tile !== TILES.BAMBOO &&
+    tile !== TILES.MOUNTAIN &&
+    tile !== TILES.DOCK &&
+    tile !== TILES.LANDMARK
+  ) {
+    return;
+  }
+
   const n = hash2D(tx, ty, 777);
   const n2 = hash2D(tx, ty, 1319);
   const hw = TILE_W / 2;
@@ -1330,9 +1343,12 @@ export function drawIsoTile(
     case TILES.FOREST: {
       const nb = options.neighbors;
       const isNorthern = inferSurroundingBiome(tx, ty, nb) === 'snow';
-      fillGroundDiamond(ctx, sx, sy, isNorthern ? 'snow' : 'grass', isNorthern ? '#cedbe5' : '#4a6d37');
-      drawBiomeTransitions(ctx, isNorthern ? 'snow' : 'grass', sx, sy, tx, ty, nb);
-      drawLandCoastRounding(ctx, sx, sy, tx, ty, time, nb);
+      if (layer !== 'props') {
+        fillGroundDiamond(ctx, sx, sy, isNorthern ? 'snow' : 'grass', isNorthern ? '#cedbe5' : '#4a6d37');
+        drawBiomeTransitions(ctx, isNorthern ? 'snow' : 'grass', sx, sy, tx, ty, nb);
+        drawLandCoastRounding(ctx, sx, sy, tx, ty, time, nb);
+      }
+      if (layer === 'ground') break;
 
       // Airy, varied woodland mix so forests read cleanly instead of repeating noise
       let key: TerrainSpriteKey;
@@ -1362,9 +1378,12 @@ export function drawIsoTile(
     }
 
     case TILES.BAMBOO: {
-      fillGroundDiamond(ctx, sx, sy, 'grass', n > 0.5 ? '#4a7041' : '#44683c');
-      drawBiomeTransitions(ctx, 'grass', sx, sy, tx, ty, options.neighbors);
-      drawLandCoastRounding(ctx, sx, sy, tx, ty, time, options.neighbors);
+      if (layer !== 'props') {
+        fillGroundDiamond(ctx, sx, sy, 'grass', n > 0.5 ? '#4a7041' : '#44683c');
+        drawBiomeTransitions(ctx, 'grass', sx, sy, tx, ty, options.neighbors);
+        drawLandCoastRounding(ctx, sx, sy, tx, ty, time, options.neighbors);
+      }
+      if (layer === 'ground') break;
 
       // Leave ~28% of tiles as sunlit mossy glades so bamboo groves breathe naturally
       if (n < 0.28) {
@@ -1422,15 +1441,18 @@ export function drawIsoTile(
       const mountainBiome = inferSurroundingBiome(tx, ty, nb);
       const isSnow = mountainBiome === 'snow';
       const isDesert = mountainBiome === 'desert';
-      fillGroundDiamond(
-        ctx,
-        sx,
-        sy,
-        mountainBiome,
-        isSnow ? '#cddae4' : isDesert ? '#c99f5e' : '#557542'
-      );
-      drawBiomeTransitions(ctx, mountainBiome, sx, sy, tx, ty, nb);
-      drawLandCoastRounding(ctx, sx, sy, tx, ty, time, nb);
+      if (layer !== 'props') {
+        fillGroundDiamond(
+          ctx,
+          sx,
+          sy,
+          mountainBiome,
+          isSnow ? '#cddae4' : isDesert ? '#c99f5e' : '#557542'
+        );
+        drawBiomeTransitions(ctx, mountainBiome, sx, sy, tx, ty, nb);
+        drawLandCoastRounding(ctx, sx, sy, tx, ty, time, nb);
+      }
+      if (layer === 'ground') break;
 
       // Mix foothills/hills on range edges and varied interior peaks
       const onEdge =
@@ -1480,7 +1502,10 @@ export function drawIsoTile(
     }
 
     case TILES.DOCK: {
-      fillGroundDiamond(ctx, sx, sy, 'water', '#29688d', ((time * 0.009) % 160), 0);
+      if (layer !== 'props') {
+        fillGroundDiamond(ctx, sx, sy, 'water', '#29688d', ((time * 0.009) % 160), 0);
+      }
+      if (layer === 'ground') break;
       if (!drawTerrainProp(ctx, 'dock', sx, sy, 1, false, 22, 10)) {
         drawPrism(ctx, sx, sy, 6, '#a3774a', '#654526', '#7f5833', TILE_W - 2, TILE_H - 2);
       }
@@ -1701,7 +1726,8 @@ export function drawIsoTile(
         time,
         options.location || null,
         Boolean(options.hasUncollectedBook),
-        options.neighbors
+        options.neighbors,
+        layer
       );
       break;
     }
@@ -1736,11 +1762,6 @@ function drawTerrainProp(
   ctx.ellipse(sx, sy + 4, shadowRx * scale, shadowRy * scale, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  const prevSmooth = ctx.imageSmoothingEnabled;
-  const prevQuality = ctx.imageSmoothingQuality;
-  ctx.imageSmoothingEnabled = true;
-  ctx.imageSmoothingQuality = 'high';
-
   if (flip) {
     ctx.save();
     ctx.translate(sx, 0);
@@ -1750,9 +1771,6 @@ function drawTerrainProp(
   } else {
     ctx.drawImage(img, sx - drawW / 2, sy + spec.baseOffsetY - drawH, drawW, drawH);
   }
-
-  ctx.imageSmoothingEnabled = prevSmooth;
-  ctx.imageSmoothingQuality = prevQuality;
   return true;
 }
 
@@ -1770,38 +1788,42 @@ function drawSpecializedLandmark(
   time: number,
   loc: LocationDef | null,
   hasUncollectedBook: boolean,
-  neighbors?: TileNeighbors
+  neighbors?: TileNeighbors,
+  layer: 'all' | 'ground' | 'props' = 'all'
 ): void {
   const id = loc?.id || '';
   const roof = loc?.roofColor || '#9e3226';
   const region = loc?.region || '';
 
-  // Contextual biome ground tile beneath the landmark
-  let groundKey: TileTextureKey = 'grass';
-  let ground = '#557b40';
-  if (
-    region === '雪山' ||
-    id === 'miaorenfeng_home' ||
-    id === 'binghuo_island' ||
-    id === 'chuangwang_cave' ||
-    id === 'tangshi_cave'
-  ) {
-    groundKey = 'snow';
-    ground = '#cfdce6';
-  } else if (region === '西域' || id === 'gaochang_maze') {
-    groundKey = 'desert';
-    ground = '#cca262';
-  } else if (id === 'yanziwu') {
-    groundKey = 'grass';
-    ground = '#557b40';
-  } else if (id === 'xiaoxiami_home' || id === 'nanxian_house' || id === 'heluo_inn' || id === 'yuelai_inn') {
-    groundKey = 'road';
-    ground = '#a9895e';
+  if (layer !== 'props') {
+    // Contextual biome ground tile beneath the landmark
+    let groundKey: TileTextureKey = 'grass';
+    let ground = '#557b40';
+    if (
+      region === '雪山' ||
+      id === 'miaorenfeng_home' ||
+      id === 'binghuo_island' ||
+      id === 'chuangwang_cave' ||
+      id === 'tangshi_cave'
+    ) {
+      groundKey = 'snow';
+      ground = '#cfdce6';
+    } else if (region === '西域' || id === 'gaochang_maze') {
+      groundKey = 'desert';
+      ground = '#cca262';
+    } else if (id === 'yanziwu') {
+      groundKey = 'grass';
+      ground = '#557b40';
+    } else if (id === 'xiaoxiami_home' || id === 'nanxian_house' || id === 'heluo_inn' || id === 'yuelai_inn') {
+      groundKey = 'road';
+      ground = '#a9895e';
+    }
+    fillGroundDiamond(ctx, sx, sy, groundKey, ground);
+    if (groundKey === 'grass' || groundKey === 'snow' || groundKey === 'desert') {
+      drawBiomeTransitions(ctx, groundKey, sx, sy, tx, ty, neighbors);
+    }
   }
-  fillGroundDiamond(ctx, sx, sy, groundKey, ground);
-  if (groundKey === 'grass' || groundKey === 'snow' || groundKey === 'desert') {
-    drawBiomeTransitions(ctx, groundKey, sx, sy, tx, ty, neighbors);
-  }
+  if (layer === 'ground') return;
 
   const key = resolveLandmarkSpriteKey(loc);
   const spec = LANDMARK_SPRITE_SPECS[key];
@@ -1842,14 +1864,7 @@ function drawSpecializedLandmark(
     const drawH = (img.naturalHeight / img.naturalWidth) * drawW;
     const dx = sx - drawW / 2;
     const dy = sy + spec.baseOffsetY - drawH;
-
-    const prevSmooth = ctx.imageSmoothingEnabled;
-    const prevQuality = ctx.imageSmoothingQuality;
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(img, dx, dy, drawW, drawH);
-    ctx.imageSmoothingEnabled = prevSmooth;
-    ctx.imageSmoothingQuality = prevQuality;
   } else {
     // Brief fallback while sprite image decodes on first paint
     drawPrism(ctx, sx, sy, 14, '#e6d5b5', '#6e523a', '#8c694b', 38, 19);
