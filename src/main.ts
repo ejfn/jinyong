@@ -43,7 +43,7 @@ import {
   runAiTurn,
   advanceTurn,
 } from './systems/battle.ts';
-import { EventRunner, evaluateChestMorality, type ChestMoralityEval } from './systems/quest.ts';
+import { EventRunner, evaluateChestMorality, getMoralityRoute, type ChestMoralityEval } from './systems/quest.ts';
 import { computeOverworldRoute, getFastTravelInfo, getPathfindInfo, isPlayerAtLocation } from './systems/travel.ts';
 import { EffectsManager } from './render/effects.ts';
 import { GameRenderer } from './render/renderer.ts';
@@ -740,11 +740,20 @@ function showEnding(): void {
   if (!gameState) return;
   gameState.endingReached = true;
   const hero = gameState.party[0];
-  const moralLabel = gameState.morality >= 70 ? '一代正道大侠' : gameState.morality <= 30 ? '纵横邪道枭雄' : '逍遥自在浪子';
+  const route = getMoralityRoute(gameState.morality);
+  const moralLabel =
+    route === 'righteous' ? '一代正道大侠' : route === 'evil' ? '纵横邪道枭雄' : '逍遥自在浪子';
+  const epilogue =
+    route === 'righteous'
+      ? '你力挫魔道绝顶、守护武林苍生，正道群侠尊你为一代盟主。'
+      : route === 'evil'
+        ? '你孤身破尽正道围剿、独步华山绝顶，天下武林无不闻风敬畏。'
+        : '你不拘正邪门户，于群雄争锋间笑傲绝顶，留下逍遥不羁的传说。';
   byId('ending-summary').innerHTML = `
     <p>少侠 <strong>${gameState.playerName}</strong> 历经千难万险，集齐十四部天书并在华山论剑力压群雄！</p>
     <p style="margin-top:8px">江湖称号：<strong>${moralLabel}</strong>（道德 ${gameState.morality}）</p>
     <p>最终等级：<strong>Lv.${hero.level}</strong> ｜ 同伴人数：<strong>${gameState.party.length}</strong> ｜ 结余银两：<strong>${gameState.silver} 两</strong></p>
+    <p style="margin-top:8px">${epilogue}</p>
     <p style="margin-top:10px;color:var(--gold-bright)">飞雪连天射白鹿，笑书神侠倚碧鸳。时空之门开启，而你的江湖传说将永载武林史册！</p>
   `;
   endingScreen.classList.remove('hidden');

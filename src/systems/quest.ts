@@ -1,10 +1,13 @@
 import type {
   BookJournalEntry,
+  BookMeta,
+  BookTier,
   ChestDef,
   DialogueShowOptions,
   EventStep,
   GameState,
   ItemDef,
+  MoralityRoute,
   PortraitSpec,
   SfxName,
 } from '../types.ts';
@@ -252,6 +255,30 @@ export class EventRunner {
           this.handlers.startBattle(step.battleId);
           return;
         }
+        case 'showRumor': {
+          const rumor = getNextBookRumor(state);
+          const visual = resolveSpeakerVisual({
+            type: 'dialogue',
+            speaker: step.speaker,
+            profile: step.profile,
+            text: '',
+          });
+          this.lastSpeakerInfo = {
+            speaker: step.speaker || visual.name,
+            role: visual.title || '',
+            portrait: visual.portrait,
+          };
+          const text = rumor
+            ? `【${rumor.tierLabel} · ${rumor.book.name}】${rumor.text}\n（消息来源：${rumor.book.rumorSource}）`
+            : '十四部天书已悉数现世！江湖中人都在传言，华山圣堂的时空之门即将开启！';
+          this.handlers.showDialogue({
+            ...this.lastSpeakerInfo,
+            text,
+            choices: null,
+            onAdvance: () => this.next(state),
+          });
+          return;
+        }
         case 'openEnding': {
           this.running = false;
           this.stack = [];
@@ -310,6 +337,36 @@ export function evaluateChestMorality(state: GameState, chest: ChestDef): ChestM
     isStealing: basePenalty < 0,
     moralityDelta: basePenalty,
     unlockedByOwner: false,
+  };
+}
+
+const BOOK_TIER_ORDER: Record<BookTier, number> = { early: 0, mid: 1, late: 2 };
+
+export const BOOK_TIER_LABELS: Record<BookTier, string> = {
+  early: '前期',
+  mid: '中期',
+  late: '后期',
+};
+
+export function getMoralityRoute(morality: number): MoralityRoute {
+  if (morality >= BALANCE.morality.righteousThreshold) return 'righteous';
+  if (morality < BALANCE.morality.evilThreshold) return 'evil';
+  return 'neutral';
+}
+
+export function getNextBookRumor(
+  state: GameState
+): { book: BookMeta; tierLabel: string; text: string } | null {
+  const collected = new Set(state.collectedBooks || []);
+  const pending = BOOKS.filter((b) => !collected.has(b.id)).sort(
+    (a, b) => BOOK_TIER_ORDER[a.tier] - BOOK_TIER_ORDER[b.tier]
+  );
+  const next = pending[0];
+  if (!next) return null;
+  return {
+    book: next,
+    tierLabel: BOOK_TIER_LABELS[next.tier],
+    text: next.rumor,
   };
 }
 

@@ -3,6 +3,7 @@ import type {
   BattleDef,
   BattleState,
   BattleUnit,
+  CharacterTemplate,
   Coord,
   GameState,
   Grid,
@@ -30,7 +31,7 @@ import { clamp } from '../core/rng.ts';
 
 const SKILLS_RECORD: Record<string, SkillDef> = SKILLS;
 const ITEMS_RECORD: Record<string, ItemDef> = ITEMS;
-const ENEMIES_RECORD: Record<string, (typeof ENEMIES)[keyof typeof ENEMIES]> = ENEMIES;
+const ENEMIES_RECORD: Record<string, CharacterTemplate> = ENEMIES;
 
 function buildArenaGrid(arena: BattleArena = 'plains'): Grid {
   const size = BATTLE_GRID_SIZE;
@@ -66,6 +67,34 @@ function buildArenaGrid(arena: BattleArena = 'plains'): Grid {
     grid[ry][rx] = obs;
   }
   return grid;
+}
+
+export function computeSparringBossScale(gameState: GameState): { hp: number; atk: number; def: number } {
+  const bookCount = (gameState.collectedBooks || []).length;
+  const party = gameState.party || [];
+  const avgLevel =
+    party.length > 0 ? party.reduce((sum, m) => sum + (m.level || 1), 0) / party.length : 1;
+  const extraLevel = Math.max(0, avgLevel - BALANCE.bosses.sparringScaleBaseLevel);
+  const perBook = BALANCE.bosses.sparringScalePerBook;
+  const perLvl = BALANCE.bosses.sparringScalePerAvgLevel;
+  return {
+    hp: 1 + bookCount * perBook.hp + extraLevel * perLvl.hp,
+    atk: 1 + bookCount * perBook.atk + extraLevel * perLvl.atk,
+    def: 1 + bookCount * perBook.def + extraLevel * perLvl.def,
+  };
+}
+
+export function applyBossSingleHitCap(
+  target: Pick<BattleUnit, 'maxHp' | 'bossTier'>,
+  rawDmg: number
+): { dmg: number; capped: boolean } {
+  if (!target.bossTier) return { dmg: rawDmg, capped: false };
+  const ratio = BALANCE.bosses.singleHitCapRatio[target.bossTier];
+  const maxDmg = Math.max(BALANCE.combat.minDamage, Math.floor(target.maxHp * ratio));
+  if (rawDmg > maxDmg) {
+    return { dmg: maxDmg, capped: true };
+  }
+  return { dmg: rawDmg, capped: false };
 }
 
 export function createBattleState(gameState: GameState, battleDef: BattleDef): BattleState {
@@ -125,10 +154,15 @@ export function createBattleState(gameState: GameState, battleDef: BattleDef): B
     { x: 12, y: 8 }, { x: 13, y: 6 }, { x: 13, y: 10 },
     { x: 11, y: 5 }, { x: 11, y: 11 },
   ];
+  const bossScale = battleDef.isSparring ? computeSparringBossScale(gameState) : null;
   battleDef.enemies.forEach((eid, idx) => {
     const tpl = ENEMIES_RECORD[eid];
     if (!tpl) return;
     const inst = createCharacterInstance(tpl);
+    const shouldScale = Boolean(bossScale && tpl.bossTier);
+    const maxHp = shouldScale && bossScale ? Math.round(inst.maxHp * bossScale.hp) : inst.maxHp;
+    const atk = shouldScale && bossScale ? Math.round(inst.atk * bossScale.atk) : inst.atk;
+    const def = shouldScale && bossScale ? Math.round(inst.def * bossScale.def) : inst.def;
     const sp = enemySpawns[idx % enemySpawns.length];
     enemies.push({
       uid: `enemy_${eid}_${idx}`,
@@ -139,16 +173,17 @@ export function createBattleState(gameState: GameState, battleDef: BattleDef): B
       sprite: inst.sprite,
       portrait: inst.portrait,
       alignment: inst.alignment,
+      bossTier: tpl.bossTier,
       passiveAura: null,
       level: inst.level,
-      hp: inst.maxHp,
-      maxHp: inst.maxHp,
+      hp: maxHp,
+      maxHp,
       mp: inst.maxMp,
       maxMp: inst.maxMp,
       stamina: 100,
       maxStamina: 100,
-      atk: inst.atk,
-      def: inst.def,
+      atk,
+      def,
       spd: inst.spd,
       aptitude: inst.aptitude,
       medical: inst.medical,
@@ -352,7 +387,7 @@ export function calculateSkillDamage(
   skillLevel: number,
   attackerTeamUnits: BattleUnit[],
   defenderTeamUnits: BattleUnit[]
-): { dmg: number; isCrit: boolean } {
+): { dmg: number; isCrit: boolean; capped: boolean } {
   const aStats = getEffectiveStats(attacker, attackerTeamUnits);
   const dStats = getEffectiveStats(defender, defenderTeamUnits);
   const rawPower = getSkillPowerAtLevel(skill, skillLevel);
@@ -376,11 +411,12 @@ export function calculateSkillDamage(
     aStats.atk * BALANCE.combat.atkWeight +
     mastery * BALANCE.combat.masteryWeight -
     dStats.def * BALANCE.combat.defWeight;
-  const dmg = Math.max(
+  const uncappedDmg = Math.max(
     BALANCE.combat.minDamage,
     Math.round(base * alignMatch * staminaMod * variance * critMod)
   );
-  return { dmg, isCrit };
+  const { dmg, capped } = applyBossSingleHitCap(defender, uncappedDmg);
+  return { dmg, isCrit, capped };
 }
 
 type SkillHit =
@@ -450,8 +486,11 @@ export function executeSkill(
     for (const tile of affected) {
       const target = getUnitAt(battle, tile.x, tile.y);
       if (!target || target.team === attacker.team || target.hp <= 0) continue;
-      const { dmg, isCrit } = calculateSkillDamage(attacker, target, skill, level, attackerTeam, enemyTeam);
+      const { dmg, isCrit, capped } = calculateSkillDamage(attacker, target, skill, level, attackerTeam, enemyTeam);
       target.hp = Math.max(0, target.hp - dmg);
+      if (capped) {
+        battle.logs.unshift(`${target.name}宗师护体，将单次伤害压制在 ${dmg}！`);
+      }
       if (skill.poisonPower) {
         const pwr = Math.max(
           BALANCE.combat.poisonMinApply,
@@ -469,7 +508,7 @@ export function executeSkill(
         type: skill.vfxType || 'palm',
         x: target.x,
         y: target.y,
-        text: isCrit ? `暴击 -${dmg}` : `-${dmg}`,
+        text: capped ? `-${dmg} 护体` : isCrit ? `暴击 -${dmg}` : `-${dmg}`,
         color: isCrit ? '#ffd166' : '#ff7b6b',
         shake: isCrit || dmg >= 140 ? 7 : 3,
       });
@@ -536,11 +575,22 @@ export function executeBattleItem(
     for (const tile of affected) {
       const victim = getUnitAt(battle, tile.x, tile.y);
       if (victim && victim.team !== user.team && victim.hp > 0) {
-        victim.hp = Math.max(0, victim.hp - item.damage);
+        const { dmg, capped } = applyBossSingleHitCap(victim, item.damage);
+        victim.hp = Math.max(0, victim.hp - dmg);
+        if (capped) {
+          battle.logs.unshift(`${victim.name}宗师护体，将暗器伤害压制在 ${dmg}！`);
+        }
         if (item.poisonPower) {
           victim.poisonLevel = clamp((victim.poisonLevel || 0) + item.poisonPower, 0, 100);
         }
-        battle.vfxQueue.push({ type: 'fire', x: victim.x, y: victim.y, text: `-${item.damage}`, color: '#ffad5a', shake: 4 });
+        battle.vfxQueue.push({
+          type: 'fire',
+          x: victim.x,
+          y: victim.y,
+          text: capped ? `-${dmg} 护体` : `-${dmg}`,
+          color: '#ffad5a',
+          shake: 4,
+        });
       }
     }
     user.acted = true;
@@ -595,40 +645,86 @@ export function runAiTurn(battle: BattleState): { done: true } {
     .filter((x) => x.def && !x.def.passive && x.def.category !== 'medical' && unit.mp >= x.def.mpCost)
     .sort((a, b) => getSkillPowerAtLevel(b.def, b.entry.level) - getSkillPowerAtLevel(a.def, a.entry.level));
 
-  const chosenSkill = attackSkills[0]?.def || SKILLS.baseball_fist;
+  if (healSkillDef && woundedAlly) {
+    if (!unit.moved && reachable.size > 0) {
+      let bestTile: Coord = { x: unit.x, y: unit.y };
+      let bestScore = -9999;
+      for (const node of reachable.values()) {
+        const d = manhattan(node, woundedAlly);
+        const inRangeBonus = d <= (healSkillDef.range || 3) ? 200 : 0;
+        const score = inRangeBonus - d * 12 - node.cost * 0.5;
+        if (score > bestScore) {
+          bestScore = score;
+          bestTile = { x: node.x, y: node.y };
+        }
+      }
+      moveUnit(battle, unit, bestTile.x, bestTile.y);
+    }
+    if (manhattan(unit, woundedAlly) <= (healSkillDef.range || 3)) {
+      executeSkill(battle, unit, healSkillDef.id, woundedAlly.x, woundedAlly.y);
+      return { done: true };
+    }
+  }
 
+  const candidateTiles: { x: number; y: number; cost: number }[] =
+    !unit.moved && reachable.size > 0
+      ? Array.from(reachable.values()).map((n) => ({ x: n.x, y: n.y, cost: n.cost }))
+      : [{ x: unit.x, y: unit.y, cost: 0 }];
+
+  const usableSkills =
+    attackSkills.length > 0 ? attackSkills : [{ entry: { id: 'baseball_fist', level: 1, exp: 0 }, def: SKILLS.baseball_fist }];
+
+  let bestPlan: { move: Coord; skill: SkillDef; target: Coord; score: number } | null = null;
+  for (const tile of candidateTiles) {
+    for (const sk of usableSkills) {
+      const def = sk.def;
+      const pwr = getSkillPowerAtLevel(def, sk.entry.level);
+      const targets: Coord[] =
+        def.pattern === 'self_aoe'
+          ? [tile]
+          : foes.filter((f) => manhattan(tile, f) <= def.range).map((f) => ({ x: f.x, y: f.y }));
+
+      for (const tgt of targets) {
+        const affected = getAffectedTiles(tile, tgt, def.pattern, def.range, def.radius, battle.width, battle.height);
+        let hitFoes = 0;
+        let lowHpBonus = 0;
+        for (const af of affected) {
+          const foe = foes.find((f) => f.x === af.x && f.y === af.y);
+          if (!foe) continue;
+          hitFoes += 1;
+          if (foe.hp <= Math.max(40, pwr * 0.45)) lowHpBonus += 60;
+        }
+        if (hitFoes === 0) continue;
+        const score = hitFoes * 240 + lowHpBonus + pwr * 0.25 - tile.cost * 2;
+        if (!bestPlan || score > bestPlan.score) {
+          bestPlan = { move: { x: tile.x, y: tile.y }, skill: def, target: tgt, score };
+        }
+      }
+    }
+  }
+
+  if (bestPlan) {
+    if (!unit.moved && (bestPlan.move.x !== unit.x || bestPlan.move.y !== unit.y)) {
+      moveUnit(battle, unit, bestPlan.move.x, bestPlan.move.y);
+    }
+    executeSkill(battle, unit, bestPlan.skill.id, bestPlan.target.x, bestPlan.target.y);
+    return { done: true };
+  }
+
+  // Fallback: close distance toward nearest foe and rest
   if (!unit.moved && reachable.size > 0) {
     let bestTile: Coord = { x: unit.x, y: unit.y };
-    let bestScore = -9999;
-
+    let bestDistTile = bestDist;
     for (const node of reachable.values()) {
-      const target = healSkillDef && woundedAlly ? woundedAlly : nearestFoe;
-      const d = manhattan(node, target);
-      const maxRange = healSkillDef && woundedAlly ? healSkillDef.range || 3 : chosenSkill.range || 1;
-      const inRangeBonus = d <= maxRange ? 200 : 0;
-      const score = inRangeBonus - d * 12 - node.cost * 0.5;
-      if (score > bestScore) {
-        bestScore = score;
+      const d = manhattan(node, nearestFoe);
+      if (d < bestDistTile) {
+        bestDistTile = d;
         bestTile = { x: node.x, y: node.y };
       }
     }
     moveUnit(battle, unit, bestTile.x, bestTile.y);
   }
-
-  if (healSkillDef && woundedAlly && manhattan(unit, woundedAlly) <= (healSkillDef.range || 3)) {
-    executeSkill(battle, unit, healSkillDef.id, woundedAlly.x, woundedAlly.y);
-  } else {
-    const foeInRange = foes
-      .filter((f) => manhattan(unit, f) <= (chosenSkill.pattern === 'self_aoe' ? chosenSkill.radius : chosenSkill.range))
-      .sort((a, b) => a.hp - b.hp)[0];
-
-    if (foeInRange) {
-      executeSkill(battle, unit, chosenSkill.id, foeInRange.x, foeInRange.y);
-    } else {
-      executeRest(battle, unit);
-    }
-  }
-
+  executeRest(battle, unit);
   return { done: true };
 }
 

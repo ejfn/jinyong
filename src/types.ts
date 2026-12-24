@@ -1,3 +1,5 @@
+import type { BossTier } from './config/balance.ts';
+
 export type TileId = number;
 export type Grid = Uint8Array[];
 
@@ -6,6 +8,8 @@ export type Alignment = 'neutral' | 'yin' | 'yang';
 export type AoePattern = 'single' | 'line' | 'cross' | 'diamond' | 'self_aoe';
 export type VfxType = 'palm' | 'taiji' | 'dragon' | 'fire' | 'ice' | 'poison' | 'slash' | 'heal';
 export type Facing = 'n' | 's' | 'e' | 'w';
+export type BookTier = 'early' | 'mid' | 'late';
+export type MoralityRoute = 'righteous' | 'neutral' | 'evil';
 
 export type Coord = {
   x: number;
@@ -85,7 +89,10 @@ export type BookMeta = {
   char: string;
   name: string;
   locationId: string;
+  tier: BookTier;
   hint: string;
+  rumor: string;
+  rumorSource: string;
 };
 
 export type ConsumableItem = {
@@ -185,6 +192,7 @@ export type CharacterTemplate = {
   title?: string;
   isHero?: boolean;
   alignment?: Alignment;
+  bossTier?: BossTier;
   passiveAura?: string | null;
   level?: number;
   maxHp?: number;
@@ -221,6 +229,7 @@ export type CharacterInstance = {
   title: string;
   isHero: boolean;
   alignment: Alignment;
+  bossTier?: BossTier;
   passiveAura: string | null;
   sprite: SpriteSpec;
   portrait: PortraitSpec;
@@ -475,6 +484,11 @@ export type EventStep =
       battleId: string;
     }
   | {
+      type: 'showRumor';
+      speaker?: string;
+      profile?: string;
+    }
+  | {
       type: 'openEnding';
     };
 
@@ -487,6 +501,7 @@ export type BattleUnit = {
   sprite: SpriteSpec;
   portrait: PortraitSpec;
   alignment: Alignment;
+  bossTier?: BossTier;
   passiveAura: string | null;
   level: number;
   hp: number;
