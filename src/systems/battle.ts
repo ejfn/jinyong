@@ -78,10 +78,11 @@ export function computeSparringBossScale(gameState: GameState): { hp: number; at
   const extraLevel = Math.max(0, avgLevel - BALANCE.bosses.sparringScaleBaseLevel);
   const perBook = BALANCE.bosses.sparringScalePerBook;
   const perLvl = BALANCE.bosses.sparringScalePerAvgLevel;
+  const maxMul = BALANCE.bosses.sparringScaleMaxMultiplier;
   return {
-    hp: 1 + bookCount * perBook.hp + extraLevel * perLvl.hp,
-    atk: 1 + bookCount * perBook.atk + extraLevel * perLvl.atk,
-    def: 1 + bookCount * perBook.def + extraLevel * perLvl.def,
+    hp: Math.min(maxMul.hp, 1 + bookCount * perBook.hp + extraLevel * perLvl.hp),
+    atk: Math.min(maxMul.atk, 1 + bookCount * perBook.atk + extraLevel * perLvl.atk),
+    def: Math.min(maxMul.def, 1 + bookCount * perBook.def + extraLevel * perLvl.def),
   };
 }
 
@@ -161,9 +162,11 @@ export function createBattleState(gameState: GameState, battleDef: BattleDef): B
     if (!tpl) return;
     const inst = createCharacterInstance(tpl);
     const shouldScale = Boolean(bossScale && tpl.bossTier);
-    const maxHp = shouldScale && bossScale ? Math.round(inst.maxHp * bossScale.hp) : inst.maxHp;
-    const atk = shouldScale && bossScale ? Math.round(inst.atk * bossScale.atk) : inst.atk;
-    const def = shouldScale && bossScale ? Math.round(inst.def * bossScale.def) : inst.def;
+    const t0Base =
+      shouldScale && tpl.bossTier === 'T0' ? BALANCE.bosses.sparringT0BaseMultiplier : { hp: 1, atk: 1, def: 1 };
+    const maxHp = shouldScale && bossScale ? Math.round(inst.maxHp * t0Base.hp * bossScale.hp) : inst.maxHp;
+    const atk = shouldScale && bossScale ? Math.round(inst.atk * t0Base.atk * bossScale.atk) : inst.atk;
+    const def = shouldScale && bossScale ? Math.round(inst.def * t0Base.def * bossScale.def) : inst.def;
     const sp = enemySpawns[idx % enemySpawns.length];
     enemies.push({
       uid: `enemy_${eid}_${idx}`,
