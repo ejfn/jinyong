@@ -220,6 +220,37 @@ function drawOrganicRiverWater(
   strokeChannel();
 
   ctx.restore();
+
+  // Scenic headwater spring stones & swaying reeds at river sources (dirs.length === 1)
+  if (dirs.length === 1) {
+    const [dx, dy] = dirs[0];
+    // Opposite side of the outgoing river direction is the rounded spring bank
+    const bx = sx - dx * 0.42;
+    const by = sy - dy * 0.21;
+    const sway = Math.sin(time * 0.0026 + tx + ty) * 1.1;
+
+    // Smooth mossy river stones framing the spring headwater
+    ctx.fillStyle = '#7b786e';
+    ctx.beginPath();
+    ctx.ellipse(bx - 4, by + 1, 4.2, 2.3, -0.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#999487';
+    ctx.beginPath();
+    ctx.ellipse(bx + 3.5, by - 1, 3.2, 1.8, 0.25, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Small cluster of lakeside reeds
+    ctx.strokeStyle = 'rgba(72, 114, 54, 0.85)';
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.moveTo(bx - 1, by + 1);
+    ctx.lineTo(bx - 2.5 + sway, by - 6);
+    ctx.moveTo(bx + 1.5, by + 1);
+    ctx.lineTo(bx + 2 + sway, by - 7);
+    ctx.moveTo(bx + 3.5, by + 1.5);
+    ctx.lineTo(bx + 5 + sway * 0.8, by - 5);
+    ctx.stroke();
+  }
 }
 
 type GroundBiome = 'grass' | 'snow' | 'desert' | 'none';
@@ -1113,7 +1144,17 @@ export function drawIsoTile(
     }
 
     case TILES.LANDMARK: {
-      drawSpecializedLandmark(ctx, sx, sy, time, options.location || null, Boolean(options.hasUncollectedBook));
+      drawSpecializedLandmark(
+        ctx,
+        sx,
+        sy,
+        tx,
+        ty,
+        time,
+        options.location || null,
+        Boolean(options.hasUncollectedBook),
+        options.neighbors
+      );
       break;
     }
 
@@ -1176,9 +1217,12 @@ function drawSpecializedLandmark(
   ctx: CanvasRenderingContext2D,
   sx: number,
   sy: number,
+  tx: number,
+  ty: number,
   time: number,
   loc: LocationDef | null,
-  hasUncollectedBook: boolean
+  hasUncollectedBook: boolean,
+  neighbors?: TileNeighbors
 ): void {
   const id = loc?.id || '';
   const roof = loc?.roofColor || '#9e3226';
@@ -1207,6 +1251,9 @@ function drawSpecializedLandmark(
     ground = '#a9895e';
   }
   fillGroundDiamond(ctx, sx, sy, groundKey, ground);
+  if (groundKey === 'grass' || groundKey === 'snow' || groundKey === 'desert') {
+    drawBiomeTransitions(ctx, groundKey, sx, sy, tx, ty, neighbors);
+  }
 
   const key = resolveLandmarkSpriteKey(loc);
   const spec = LANDMARK_SPRITE_SPECS[key];
