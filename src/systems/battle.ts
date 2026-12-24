@@ -25,7 +25,7 @@ import {
   removeItemFromInventory,
   changeMorality,
 } from './progression.ts';
-import { BALANCE } from '../config/balance.ts';
+import { BALANCE, getSparringDecayMultiplier } from '../config/balance.ts';
 import { clamp } from '../core/rng.ts';
 
 const SKILLS_RECORD: Record<string, SkillDef> = SKILLS;
@@ -652,6 +652,11 @@ function syncBackToParty(battle: BattleState, defeated = false): void {
   }
 }
 
+function isRepeatableDrop(itemId: string): boolean {
+  const itemType = ITEMS_RECORD[itemId]?.type;
+  return itemType === 'consumable' || itemType === 'throwing';
+}
+
 function finalizeVictory(battle: BattleState): void {
   battle.phase = 'victory';
   syncBackToParty(battle, false);
@@ -659,29 +664,109 @@ function finalizeVictory(battle: BattleState): void {
   const gs = battle.gameState;
   const def = battle.def;
   const rewardLogs: string[] = [];
+  const baseExp = def.expReward || BALANCE.progression.defaultVictoryExp;
+  let victoryExp = baseExp;
+  let silverEarned = def.silverReward || 0;
 
-  if (def.silverReward) {
-    gs.silver += def.silverReward;
-    rewardLogs.push(`获得银两 +${def.silverReward}`);
-  }
-  if (def.moralityDelta) {
-    changeMorality(gs, def.moralityDelta);
-    rewardLogs.push(`道德 ${def.moralityDelta > 0 ? '+' : ''}${def.moralityDelta}`);
-  }
-  if (def.onVictoryFlags) {
-    for (const flag of def.onVictoryFlags) {
-      gs.flags[flag] = true;
+  if (def.isSparring) {
+    if (!gs.sparringWins) gs.sparringWins = {};
+    const priorWins = gs.sparringWins[def.id] ?? 0;
+    gs.sparringWins[def.id] = priorWins + 1;
+
+    victoryExp =
+      priorWins === 0
+        ? baseExp
+        : Math.max(BALANCE.progression.minExpGain, Math.round(baseExp * BALANCE.sparring.repeatExpMultiplier));
+
+    const silverMult = getSparringDecayMultiplier(priorWins, BALANCE.sparring.silverDecayMultipliers);
+    silverEarned = Math.round((def.silverReward || 0) * silverMult);
+
+    if (priorWins > 0) {
+      rewardLogs.push(`切磋第 ${priorWins + 1} 胜（经验与赏银按次调整）`);
     }
-  }
-  if (def.drops) {
-    for (const drop of def.drops) {
-      addItemToInventory(gs, drop.id, drop.qty || 1);
+    if (silverEarned > 0) {
+      gs.silver += silverEarned;
+      rewardLogs.push(`获得银两 +${silverEarned}`);
+    }
+    if (def.moralityDelta) {
+      changeMorality(gs, def.moralityDelta);
+      rewardLogs.push(`道德 ${def.moralityDelta > 0 ? '+' : ''}${def.moralityDelta}`);
+    }
+    if (def.onVictoryFlags) {
+      for (const flag of def.onVictoryFlags) {
+        gs.flags[flag] = true;
+      }
+    }
+
+    const allDrops = def.drops || [];
+    const firstClearOnly = [
+      ...(def.firstClearDrops || []),
+      ...allDrops.filter((d) => !isRepeatableDrop(d.id)),
+    ];
+    if (firstClearOnly.length > 0) {
+      if (priorWins === 0) {
+        for (const drop of firstClearOnly) {
+          const qty = drop.qty || 1;
+          addItemToInventory(gs, drop.id, qty);
+          const itemName = ITEMS_RECORD[drop.id]?.name || drop.id;
+          rewardLogs.push(`首次胜出获得 ${itemName} ×${qty}`);
+        }
+      } else {
+        rewardLogs.push('秘籍与宝物仅首次胜出发放（此前已领取）');
+      }
+    }
+
+    const repeatableDrops = allDrops.filter((d) => isRepeatableDrop(d.id));
+    if (repeatableDrops.length > 0) {
+      if (priorWins === 0) {
+        for (const drop of repeatableDrops) {
+          const qty = drop.qty || 1;
+          addItemToInventory(gs, drop.id, qty);
+          const itemName = ITEMS_RECORD[drop.id]?.name || drop.id;
+          rewardLogs.push(`获得 ${itemName} ×${qty}`);
+        }
+      } else {
+        const consMult = getSparringDecayMultiplier(priorWins, BALANCE.sparring.consumableDecayMultipliers);
+        let grantedCount = 0;
+        for (const drop of repeatableDrops) {
+          const scaledQty = Math.floor((drop.qty || 1) * consMult);
+          if (scaledQty > 0) {
+            addItemToInventory(gs, drop.id, scaledQty);
+            const itemName = ITEMS_RECORD[drop.id]?.name || drop.id;
+            rewardLogs.push(`获得 ${itemName} ×${scaledQty}`);
+            grantedCount += scaledQty;
+          }
+        }
+        if (grantedCount === 0) {
+          const fallbackId = BALANCE.sparring.repeatFallbackConsumableId;
+          addItemToInventory(gs, fallbackId, 1);
+          const fallbackName = ITEMS_RECORD[fallbackId]?.name || fallbackId;
+          rewardLogs.push(`获得基础补给 ${fallbackName} ×1`);
+        }
+      }
+    }
+  } else {
+    if (silverEarned) {
+      gs.silver += silverEarned;
+      rewardLogs.push(`获得银两 +${silverEarned}`);
+    }
+    if (def.moralityDelta) {
+      changeMorality(gs, def.moralityDelta);
+      rewardLogs.push(`道德 ${def.moralityDelta > 0 ? '+' : ''}${def.moralityDelta}`);
+    }
+    if (def.onVictoryFlags) {
+      for (const flag of def.onVictoryFlags) {
+        gs.flags[flag] = true;
+      }
+    }
+    for (const drop of [...(def.firstClearDrops || []), ...(def.drops || [])]) {
+      const qty = drop.qty || 1;
+      addItemToInventory(gs, drop.id, qty);
       const itemName = ITEMS_RECORD[drop.id]?.name || drop.id;
-      rewardLogs.push(`获得 ${itemName} ×${drop.qty || 1}`);
+      rewardLogs.push(`获得 ${itemName} ×${qty}`);
     }
   }
 
-  const victoryExp = def.expReward || BALANCE.progression.defaultVictoryExp;
   const growthLogs: string[] = [];
   for (const member of gs.party) {
     applyExpAndCultivation(member, victoryExp, growthLogs);
@@ -690,7 +775,7 @@ function finalizeVictory(battle: BattleState): void {
   battle.logs.unshift(`战斗胜利！获得经验 ${victoryExp}`);
   battle.result = {
     outcome: 'victory',
-    silver: def.silverReward || 0,
+    silver: silverEarned,
     exp: victoryExp,
     rewards: rewardLogs,
     growth: growthLogs,

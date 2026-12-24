@@ -120,3 +120,21 @@ test('Huang Rong can be recruited even after full-party attempt, dismissal, or s
   runRecruitHuangRong();
   assert.equal(gs.party.some((m) => m.id === 'huang_rong'), true);
 });
+
+test('deserializeState migrates legacy saves without sparringWins and preserves valid counts', () => {
+  const gs = createNewGameState('老存档侠');
+  const legacyObj: Record<string, unknown> = JSON.parse(serializeState(gs));
+  delete legacyObj.sparringWins;
+
+  const migrated = deserializeState(JSON.stringify(legacyObj));
+  assert.deepEqual(migrated.sparringWins, {});
+
+  gs.sparringWins = { sparring_heluo: 3, wudang_spar: 1 };
+  const roundtrip = deserializeState(serializeState(gs));
+  assert.deepEqual(roundtrip.sparringWins, { sparring_heluo: 3, wudang_spar: 1 });
+
+  const noisyObj = JSON.parse(serializeState(gs)) as Record<string, unknown>;
+  noisyObj.sparringWins = { valid: 2.9, neg: -1, bad: 'nope', nan: null };
+  const cleaned = deserializeState(JSON.stringify(noisyObj));
+  assert.deepEqual(cleaned.sparringWins, { valid: 2 });
+});

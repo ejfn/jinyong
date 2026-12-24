@@ -158,6 +158,7 @@ export function createNewGameState(playerName?: string, starterStats?: Partial<S
     discoveredLocations: ['xiaoxiami_home', 'nanxian_house', 'heluo_inn'],
     openedChests: [],
     flags: {},
+    sparringWins: {},
     dismissedMembers: [],
     party: [hero],
     roster: {},
@@ -192,7 +193,19 @@ export function deserializeState(json: string): GameState {
   ) {
     throw new Error('存档数据格式无效');
   }
-  return parsed as GameState;
+  const rawSparring = (parsed as { sparringWins?: unknown }).sparringWins;
+  const sparringWins: Record<string, number> = {};
+  if (rawSparring && typeof rawSparring === 'object' && !Array.isArray(rawSparring)) {
+    for (const [k, v] of Object.entries(rawSparring as Record<string, unknown>)) {
+      if (typeof v === 'number' && Number.isFinite(v) && v >= 0) {
+        sparringWins[k] = Math.floor(v);
+      }
+    }
+  }
+  return {
+    ...(parsed as GameState),
+    sparringWins,
+  };
 }
 
 export function saveGameToSlot(slot: number, state: GameState): boolean {
