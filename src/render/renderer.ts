@@ -16,7 +16,7 @@ import { hash2D } from '../core/rng.ts';
 import { tileToScreen, screenToTile, tileKey, getAffectedTiles, manhattan } from '../core/iso.ts';
 import { drawIsoTile, drawChest, drawTileOverlay, getLandmarkLabelOffset } from './tiles.ts';
 import { preloadLandmarkSprites } from './landmarkSprites.ts';
-import { preloadTerrainSprites } from './terrainSprites.ts';
+import { preloadTerrainSprites, getTerrainAssetsVersion } from './terrainSprites.ts';
 import { preloadCharacterSprites } from './characterSprites.ts';
 import { drawCharacterSprite } from './sprites.ts';
 import { EffectsManager } from './effects.ts';
@@ -74,6 +74,36 @@ type BoatWakeNode = {
   bornAt: number;
 };
 
+type OverworldChunk = {
+  canvas: HTMLCanvasElement;
+  originX: number;
+  originY: number;
+  worldW: number;
+  worldH: number;
+};
+
+const CHUNK_TILES = 8;
+const CHUNK_PAD_X = 40;
+const CHUNK_PAD_Y = 36;
+const MAX_CACHED_CHUNKS = 24;
+const MAX_BACKING_PIXELS = 1_850_000;
+const LOW_POWER_BACKING_PIXELS = 950_000;
+
+export function computeAdaptiveDpr(
+  cssWidth: number,
+  cssHeight: number,
+  deviceDpr: number,
+  lowPowerMode = false
+): number {
+  const safeW = Math.max(320, cssWidth);
+  const safeH = Math.max(240, cssHeight);
+  const rawDpr = Math.max(1, Math.min(2, deviceDpr || 1));
+  const budget = lowPowerMode ? LOW_POWER_BACKING_PIXELS : MAX_BACKING_PIXELS;
+  const maxDprForBudget = Math.sqrt(budget / (safeW * safeH));
+  const minDpr = lowPowerMode ? 0.65 : 0.8;
+  return Math.max(minDpr, Math.min(rawDpr, maxDprForBudget));
+}
+
 function isWaterTile(t: TileId | undefined): boolean {
   return t === TILES.WATER || t === TILES.DEEP_WATER;
 }
@@ -102,6 +132,36 @@ function isOpenSeaTile(grid: Grid, x: number, y: number): boolean {
   return false;
 }
 
+const OVERWORLD_SEA_MAP = new Uint8Array(OVERWORLD_SIZE * OVERWORLD_SIZE);
+for (let y = 0; y < OVERWORLD_SIZE; y++) {
+  for (let x = 0; x < OVERWORLD_SIZE; x++) {
+    OVERWORLD_SEA_MAP[y * OVERWORLD_SIZE + x] = isOpenSeaTile(OVERWORLD_GRID, x, y) ? 1 : 0;
+  }
+}
+
+function isOverworldOpenSea(x: number, y: number): boolean {
+  if (x < 0 || y < 0 || x >= OVERWORLD_SIZE || y >= OVERWORLD_SIZE) return false;
+  return OVERWORLD_SEA_MAP[y * OVERWORLD_SIZE + x] === 1;
+}
+
+function createRadialSprite(stops: [number, string][]): HTMLCanvasElement | null {
+  if (typeof document === 'undefined') return null;
+  const size = 64;
+  const half = size / 2;
+  const c = document.createElement('canvas');
+  c.width = size;
+  c.height = size;
+  const cctx = c.getContext('2d');
+  if (!cctx) return null;
+  const grad = cctx.createRadialGradient(half, half, half * 0.12, half, half, half);
+  for (const [offset, color] of stops) {
+    grad.addColorStop(offset, color);
+  }
+  cctx.fillStyle = grad;
+  cctx.fillRect(0, 0, size, size);
+  return c;
+}
+
 export class GameRenderer {
   canvas: HTMLCanvasElement;
   ctx: CanvasRenderingContext2D;
@@ -117,10 +177,32 @@ export class GameRenderer {
   motes: AmbientMote[];
   boatWake: BoatWakeNode[];
   lastWakePos: { sx: number; sy: number } | null;
+  lowPowerMode: boolean;
+  private emaFrameMs: number;
+  private slowFrameStreak: number;
+  private lastRenderTime: number;
+  private chunkCache: Map<string, OverworldChunk>;
+  private chunkCacheAssetsVersion: number;
+  private chunkCacheScale: number;
+  private mistSprite: HTMLCanvasElement | null;
+  private cloudSprite: HTMLCanvasElement | null;
+  private gradientSizeKey: string;
+  private bgGradients: {
+    overworld: CanvasGradient;
+    scene: CanvasGradient;
+    battle: CanvasGradient;
+  } | null;
+  private vignetteGradients: {
+    overworld: CanvasGradient;
+    scene: CanvasGradient;
+    battle: CanvasGradient;
+  } | null;
+  private lastMinimapTime: number;
+  private lastMinimapKey: string;
 
   constructor(canvas: HTMLCanvasElement, minimapCanvas: HTMLCanvasElement | null, effects: EffectsManager) {
     this.canvas = canvas;
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext('2d', { alpha: false }) || canvas.getContext('2d');
     if (!ctx) throw new Error('Unable to obtain 2D canvas context');
     this.ctx = ctx;
     this.minimapCanvas = minimapCanvas;
@@ -142,6 +224,28 @@ export class GameRenderer {
     }));
     this.boatWake = [];
     this.lastWakePos = null;
+    this.lowPowerMode = false;
+    this.emaFrameMs = 16.7;
+    this.slowFrameStreak = 0;
+    this.lastRenderTime = 0;
+    this.chunkCache = new Map();
+    this.chunkCacheAssetsVersion = -1;
+    this.chunkCacheScale = 1;
+    this.mistSprite = createRadialSprite([
+      [0, 'rgba(234, 242, 248, 0.2)'],
+      [0.55, 'rgba(222, 234, 244, 0.09)'],
+      [1, 'rgba(222, 234, 244, 0)'],
+    ]);
+    this.cloudSprite = createRadialSprite([
+      [0, 'rgba(12, 18, 28, 0.11)'],
+      [0.6, 'rgba(12, 18, 28, 0.05)'],
+      [1, 'rgba(12, 18, 28, 0)'],
+    ]);
+    this.gradientSizeKey = '';
+    this.bgGradients = null;
+    this.vignetteGradients = null;
+    this.lastMinimapTime = -Infinity;
+    this.lastMinimapKey = '';
     this.resize();
     preloadLandmarkSprites();
     preloadTerrainSprites();
@@ -152,9 +256,170 @@ export class GameRenderer {
     const rect = this.canvas.getBoundingClientRect();
     this.width = Math.max(320, rect.width || window.innerWidth);
     this.height = Math.max(240, rect.height || window.innerHeight);
-    this.dpr = Math.min(2, window.devicePixelRatio || 1);
+    this.dpr = computeAdaptiveDpr(this.width, this.height, window.devicePixelRatio || 1, this.lowPowerMode);
     this.canvas.width = Math.round(this.width * this.dpr);
     this.canvas.height = Math.round(this.height * this.dpr);
+    this.ensureScreenGradients();
+  }
+
+  private ensureScreenGradients(): void {
+    const w = this.width;
+    const h = this.height;
+    const key = `${Math.round(w)}x${Math.round(h)}`;
+    if (this.gradientSizeKey === key && this.bgGradients && this.vignetteGradients) return;
+    this.gradientSizeKey = key;
+
+    const ctx = this.ctx;
+    const maxDim = Math.max(w, h);
+    const minDim = Math.min(w, h);
+
+    const makeBg = (c0: string, c1: string): CanvasGradient => {
+      const g = ctx.createRadialGradient(w * 0.5, h * 0.45, 40, w * 0.5, h * 0.5, maxDim * 0.75);
+      g.addColorStop(0, c0);
+      g.addColorStop(1, c1);
+      return g;
+    };
+    this.bgGradients = {
+      overworld: makeBg('#1a252c', '#0f1316'),
+      scene: makeBg('#241812', '#0d0907'),
+      battle: makeBg('#2a1b18', '#100a0a'),
+    };
+
+    const vigOverworld = ctx.createRadialGradient(w * 0.5, h * 0.5, minDim * 0.34, w * 0.5, h * 0.5, maxDim * 0.72);
+    vigOverworld.addColorStop(0, 'rgba(0, 0, 0, 0)');
+    vigOverworld.addColorStop(1, 'rgba(10, 7, 4, 0.32)');
+
+    const vigBattle = ctx.createRadialGradient(w * 0.5, h * 0.5, minDim * 0.34, w * 0.5, h * 0.5, maxDim * 0.72);
+    vigBattle.addColorStop(0, 'rgba(0, 0, 0, 0)');
+    vigBattle.addColorStop(1, 'rgba(8, 5, 4, 0.46)');
+
+    const vigScene = ctx.createRadialGradient(w * 0.5, h * 0.48, 40, w * 0.5, h * 0.5, maxDim * 0.56);
+    vigScene.addColorStop(0, 'rgba(255, 204, 128, 0.1)');
+    vigScene.addColorStop(0.65, 'rgba(20, 12, 7, 0.08)');
+    vigScene.addColorStop(1, 'rgba(8, 5, 3, 0.54)');
+
+    this.vignetteGradients = {
+      overworld: vigOverworld,
+      scene: vigScene,
+      battle: vigBattle,
+    };
+  }
+
+  private getOrBuildOverworldChunk(cx: number, cy: number): OverworldChunk | null {
+    if (typeof document === 'undefined') return null;
+
+    const assetsVersion = getTerrainAssetsVersion();
+    const desiredScale = this.lowPowerMode ? 1 : Math.min(1.25, Math.max(1, this.dpr));
+    if (this.chunkCacheAssetsVersion !== assetsVersion || Math.abs(this.chunkCacheScale - desiredScale) > 0.05) {
+      this.chunkCache.clear();
+      this.chunkCacheAssetsVersion = assetsVersion;
+      this.chunkCacheScale = desiredScale;
+    }
+
+    const key = `${cx},${cy}`;
+    const cached = this.chunkCache.get(key);
+    if (cached) {
+      this.chunkCache.delete(key);
+      this.chunkCache.set(key, cached);
+      return cached;
+    }
+
+    const x0 = cx * CHUNK_TILES;
+    const y0 = cy * CHUNK_TILES;
+    const x1 = Math.min(OVERWORLD_SIZE - 1, x0 + CHUNK_TILES - 1);
+    const y1 = Math.min(OVERWORLD_SIZE - 1, y0 + CHUNK_TILES - 1);
+
+    const originX = Math.floor(tileToScreen(x0, y1).sx - CHUNK_PAD_X);
+    const originY = Math.floor(tileToScreen(x0, y0).sy - CHUNK_PAD_Y);
+    const maxX = Math.ceil(tileToScreen(x1, y0).sx + CHUNK_PAD_X);
+    const maxY = Math.ceil(tileToScreen(x1, y1).sy + CHUNK_PAD_Y);
+    const worldW = maxX - originX;
+    const worldH = maxY - originY;
+
+    const off = document.createElement('canvas');
+    off.width = Math.max(1, Math.ceil(worldW * desiredScale));
+    off.height = Math.max(1, Math.ceil(worldH * desiredScale));
+    const octx = off.getContext('2d');
+    if (!octx) return null;
+
+    octx.setTransform(desiredScale, 0, 0, desiredScale, -originX * desiredScale, -originY * desiredScale);
+    octx.imageSmoothingEnabled = true;
+    octx.imageSmoothingQuality = this.lowPowerMode ? 'low' : 'medium';
+
+    const grid = OVERWORLD_GRID;
+    for (let sum = x0 + y0; sum <= x1 + y1; sum++) {
+      const txStart = Math.max(x0, sum - y1);
+      const txEnd = Math.min(x1, sum - y0);
+      for (let tx = txStart; tx <= txEnd; tx++) {
+        const ty = sum - tx;
+        const p = tileToScreen(tx, ty);
+        const tile = grid[ty][tx];
+        const loc = tile === TILES.LANDMARK ? getLocationAt(tx, ty) : null;
+        drawIsoTile(octx, tile, p.sx, p.sy, tx, ty, 0, {
+          location: loc,
+          neighbors: {
+            n: grid[ty - 1]?.[tx],
+            s: grid[ty + 1]?.[tx],
+            e: grid[ty]?.[tx + 1],
+            w: grid[ty]?.[tx - 1],
+            ne: grid[ty - 1]?.[tx + 1],
+            nw: grid[ty - 1]?.[tx - 1],
+            se: grid[ty + 1]?.[tx + 1],
+            sw: grid[ty + 1]?.[tx - 1],
+            seaN: isOverworldOpenSea(tx, ty - 1),
+            seaS: isOverworldOpenSea(tx, ty + 1),
+            seaE: isOverworldOpenSea(tx + 1, ty),
+            seaW: isOverworldOpenSea(tx - 1, ty),
+          },
+          isIndoor: false,
+          layer: 'ground',
+        });
+      }
+    }
+
+    const chunk: OverworldChunk = { canvas: off, originX, originY, worldW, worldH };
+    this.chunkCache.set(key, chunk);
+    if (this.chunkCache.size > MAX_CACHED_CHUNKS) {
+      const oldestKey = this.chunkCache.keys().next().value;
+      if (oldestKey !== undefined) this.chunkCache.delete(oldestKey);
+    }
+    return chunk;
+  }
+
+  private renderOverworldGroundChunks(ctx: CanvasRenderingContext2D): boolean {
+    if (typeof document === 'undefined') return false;
+    const minSx = this.camX - this.width * 0.5 - 64;
+    const maxSx = this.camX + this.width * 0.5 + 64;
+    const minSy = this.camY - this.height * 0.5 - 64;
+    const maxSy = this.camY + this.height * 0.5 + 80;
+
+    const numChunks = Math.ceil(OVERWORLD_SIZE / CHUNK_TILES);
+    let drewAny = false;
+
+    for (let csum = 0; csum <= (numChunks - 1) * 2; csum++) {
+      const cxStart = Math.max(0, csum - (numChunks - 1));
+      const cxEnd = Math.min(numChunks - 1, csum);
+      for (let cx = cxStart; cx <= cxEnd; cx++) {
+        const cy = csum - cx;
+        const x0 = cx * CHUNK_TILES;
+        const y0 = cy * CHUNK_TILES;
+        const x1 = Math.min(OVERWORLD_SIZE - 1, x0 + CHUNK_TILES - 1);
+        const y1 = Math.min(OVERWORLD_SIZE - 1, y0 + CHUNK_TILES - 1);
+
+        const cMinX = tileToScreen(x0, y1).sx - CHUNK_PAD_X;
+        const cMaxX = tileToScreen(x1, y0).sx + CHUNK_PAD_X;
+        if (cMaxX < minSx || cMinX > maxSx) continue;
+        const cMinY = tileToScreen(x0, y0).sy - CHUNK_PAD_Y;
+        const cMaxY = tileToScreen(x1, y1).sy + CHUNK_PAD_Y;
+        if (cMaxY < minSy || cMinY > maxSy) continue;
+
+        const chunk = this.getOrBuildOverworldChunk(cx, cy);
+        if (!chunk) return false;
+        ctx.drawImage(chunk.canvas, chunk.originX, chunk.originY, chunk.worldW, chunk.worldH);
+        drewAny = true;
+      }
+    }
+    return drewAny;
   }
 
   getCameraTarget(targetX: number, targetY: number): Coord {
@@ -207,10 +472,16 @@ export class GameRenderer {
     const playerPos = isOverworld ? state.overworldPos : state.scenePos || scene.spawn;
     const vp = visualPlayerPos || playerPos;
 
-    const viewRadX = Math.ceil(this.width / 56) + 4;
-    const viewRadY = Math.ceil(this.height / 26) + 6;
-    const minSum = Math.floor(vp.x + vp.y) - viewRadY;
-    const maxSum = Math.ceil(vp.x + vp.y) + viewRadY;
+    const halfW = this.width * 0.5 + 96;
+    const topCull = -this.height * 0.5 - 64;
+    const botCull = this.height * 0.5 + 150;
+    const camTile = screenToTile(this.camX, this.camY);
+    const viewRadY = Math.ceil((this.height * 0.5 + 150) / 16) + 2;
+    const viewRadDiff = Math.ceil(halfW / 32) + 2;
+    const minSum = Math.floor(camTile.x + camTile.y) - viewRadY;
+    const maxSum = Math.ceil(camTile.x + camTile.y) + viewRadY;
+    const minDiff = Math.floor(camTile.x - camTile.y) - viewRadDiff;
+    const maxDiff = Math.ceil(camTile.x - camTile.y) + viewRadDiff;
 
     const entitiesByKey = new Map<string, ((sx: number, sy: number) => void)[]>();
     const pushEntity = (key: string, fn: (sx: number, sy: number) => void): void => {
@@ -285,49 +556,97 @@ export class GameRenderer {
     const labels: { sx: number; sy: number; name: string }[] = [];
     const mistAnchors: { sx: number; sy: number; seed: number }[] = [];
 
+    const usedGroundChunks = isOverworld && this.renderOverworldGroundChunks(ctx);
+
     for (let sum = sMin; sum <= sMax; sum++) {
-      const xStart = Math.max(0, sum - (h - 1));
-      const xEnd = Math.min(w - 1, sum);
+      const xStart = Math.max(0, sum - (h - 1), Math.floor((sum + minDiff) * 0.5));
+      const xEnd = Math.min(w - 1, sum, Math.ceil((sum + maxDiff) * 0.5));
       for (let tx = xStart; tx <= xEnd; tx++) {
         const ty = sum - tx;
         const p = tileToScreen(tx, ty);
-        if (Math.abs(p.sx - this.camX) > viewRadX * 34) continue;
-        if (Math.abs(p.sy - this.camY) > this.height * 0.72) continue;
+        if (Math.abs(p.sx - this.camX) > halfW) continue;
+        const dy = p.sy - this.camY;
+        if (dy < topCull || dy > botCull) continue;
 
         const tile = grid[ty][tx];
         const loc = isOverworld && tile === TILES.LANDMARK ? getLocationAt(tx, ty) : null;
-        const neighbors = {
-          n: grid[ty - 1]?.[tx],
-          s: grid[ty + 1]?.[tx],
-          e: grid[ty]?.[tx + 1],
-          w: grid[ty]?.[tx - 1],
-          ne: grid[ty - 1]?.[tx + 1],
-          nw: grid[ty - 1]?.[tx - 1],
-          se: grid[ty + 1]?.[tx + 1],
-          sw: grid[ty + 1]?.[tx - 1],
-          seaN: isOverworld ? isOpenSeaTile(grid, tx, ty - 1) : false,
-          seaS: isOverworld ? isOpenSeaTile(grid, tx, ty + 1) : false,
-          seaE: isOverworld ? isOpenSeaTile(grid, tx + 1, ty) : false,
-          seaW: isOverworld ? isOpenSeaTile(grid, tx - 1, ty) : false,
-        };
 
-        drawIsoTile(ctx, tile, p.sx, p.sy, tx, ty, time, {
-          location: loc,
-          hasUncollectedBook: false,
-          neighbors,
-          isIndoor: !isOverworld,
-        });
+        if (usedGroundChunks) {
+          if (
+            tile === TILES.FOREST ||
+            tile === TILES.BAMBOO ||
+            tile === TILES.MOUNTAIN ||
+            tile === TILES.DOCK ||
+            tile === TILES.LANDMARK
+          ) {
+            const needNeighbors = tile === TILES.FOREST || tile === TILES.MOUNTAIN;
+            const neighbors = needNeighbors
+              ? {
+                  n: grid[ty - 1]?.[tx],
+                  s: grid[ty + 1]?.[tx],
+                  e: grid[ty]?.[tx + 1],
+                  w: grid[ty]?.[tx - 1],
+                  ne: grid[ty - 1]?.[tx + 1],
+                  nw: grid[ty - 1]?.[tx - 1],
+                  se: grid[ty + 1]?.[tx + 1],
+                  sw: grid[ty + 1]?.[tx - 1],
+                }
+              : undefined;
 
-        // Collect mountain-range mist anchors for soft drifting alpine haze
-        if (isOverworld && tile === TILES.MOUNTAIN && neighbors) {
-          const mCount =
-            (neighbors.n === TILES.MOUNTAIN ? 1 : 0) +
-            (neighbors.s === TILES.MOUNTAIN ? 1 : 0) +
-            (neighbors.e === TILES.MOUNTAIN ? 1 : 0) +
-            (neighbors.w === TILES.MOUNTAIN ? 1 : 0);
-          const seed = hash2D(tx, ty, 881);
-          if (mCount >= 2 && seed > 0.8) {
-            mistAnchors.push({ sx: p.sx, sy: p.sy - 14, seed });
+            drawIsoTile(ctx, tile, p.sx, p.sy, tx, ty, time, {
+              location: loc,
+              hasUncollectedBook: false,
+              neighbors,
+              isIndoor: false,
+              layer: 'props',
+            });
+
+            // Collect mountain-range mist anchors for soft drifting alpine haze
+            if (!this.lowPowerMode && tile === TILES.MOUNTAIN && neighbors) {
+              const mCount =
+                (neighbors.n === TILES.MOUNTAIN ? 1 : 0) +
+                (neighbors.s === TILES.MOUNTAIN ? 1 : 0) +
+                (neighbors.e === TILES.MOUNTAIN ? 1 : 0) +
+                (neighbors.w === TILES.MOUNTAIN ? 1 : 0);
+              const seed = hash2D(tx, ty, 881);
+              if (mCount >= 2 && seed > 0.8) {
+                mistAnchors.push({ sx: p.sx, sy: p.sy - 14, seed });
+              }
+            }
+          }
+        } else {
+          const neighbors = {
+            n: grid[ty - 1]?.[tx],
+            s: grid[ty + 1]?.[tx],
+            e: grid[ty]?.[tx + 1],
+            w: grid[ty]?.[tx - 1],
+            ne: grid[ty - 1]?.[tx + 1],
+            nw: grid[ty - 1]?.[tx - 1],
+            se: grid[ty + 1]?.[tx + 1],
+            sw: grid[ty + 1]?.[tx - 1],
+            seaN: isOverworld ? isOverworldOpenSea(tx, ty - 1) : false,
+            seaS: isOverworld ? isOverworldOpenSea(tx, ty + 1) : false,
+            seaE: isOverworld ? isOverworldOpenSea(tx + 1, ty) : false,
+            seaW: isOverworld ? isOverworldOpenSea(tx - 1, ty) : false,
+          };
+
+          drawIsoTile(ctx, tile, p.sx, p.sy, tx, ty, time, {
+            location: loc,
+            hasUncollectedBook: false,
+            neighbors,
+            isIndoor: !isOverworld,
+          });
+
+          if (!this.lowPowerMode && isOverworld && tile === TILES.MOUNTAIN) {
+            const mCount =
+              (neighbors.n === TILES.MOUNTAIN ? 1 : 0) +
+              (neighbors.s === TILES.MOUNTAIN ? 1 : 0) +
+              (neighbors.e === TILES.MOUNTAIN ? 1 : 0) +
+              (neighbors.w === TILES.MOUNTAIN ? 1 : 0);
+            const seed = hash2D(tx, ty, 881);
+            if (mCount >= 2 && seed > 0.8) {
+              mistAnchors.push({ sx: p.sx, sy: p.sy - 14, seed });
+            }
           }
         }
 
@@ -360,8 +679,10 @@ export class GameRenderer {
 
     // Living overworld atmospheric layers (world-space): mountain mist, cloud shadows, flying cranes
     if (isOverworld) {
-      this.renderMountainMist(ctx, mistAnchors, time);
-      this.renderCloudShadows(ctx, time);
+      if (!this.lowPowerMode) {
+        this.renderMountainMist(ctx, mistAnchors, time);
+        this.renderCloudShadows(ctx, time);
+      }
       this.renderFlyingCranes(ctx, time);
     }
 
@@ -416,7 +737,23 @@ export class GameRenderer {
     time: number
   ): void {
     if (anchors.length === 0) return;
+    const sprite = this.mistSprite;
     const tSec = time * 0.001;
+    if (sprite) {
+      const prevAlpha = ctx.globalAlpha;
+      for (const a of anchors) {
+        const driftX = Math.sin(tSec * 0.28 + a.seed * 18) * 18;
+        const driftY = Math.cos(tSec * 0.19 + a.seed * 11) * 4;
+        const mx = a.sx + driftX;
+        const my = a.sy + driftY;
+        const rx = 38 + (a.seed - 0.8) * 90;
+        const ry = rx * 0.34;
+        ctx.globalAlpha = 0.75 + Math.sin(tSec * 0.4 + a.seed * 25) * 0.25;
+        ctx.drawImage(sprite, mx - rx, my - ry, rx * 2, ry * 2);
+      }
+      ctx.globalAlpha = prevAlpha;
+      return;
+    }
     for (const a of anchors) {
       const driftX = Math.sin(tSec * 0.28 + a.seed * 18) * 18;
       const driftY = Math.cos(tSec * 0.19 + a.seed * 11) * 4;
@@ -443,6 +780,7 @@ export class GameRenderer {
 
   private renderCloudShadows(ctx: CanvasRenderingContext2D, time: number): void {
     // Repeating world-space cloud shadow field drifting lazily SE across the Jianghu
+    const sprite = this.cloudSprite;
     const cellW = 540;
     const cellH = 340;
     const driftX = time * 0.011;
@@ -460,6 +798,13 @@ export class GameRenderer {
         const sx = cx * cellW + h1 * cellW * 0.7 + driftX;
         const sy = cy * cellH + h2 * cellH * 0.7 + driftY;
         const r = 115 + h2 * 75;
+
+        if (sprite) {
+          const rx = r * 1.45;
+          const ry = r * 0.56;
+          ctx.drawImage(sprite, sx - rx, sy - ry, rx * 2, ry * 2);
+          continue;
+        }
 
         ctx.save();
         ctx.translate(sx, sy);
@@ -648,7 +993,7 @@ export class GameRenderer {
     const h = this.height;
 
     // Subtle ambient drifting particles in overworld
-    if (!battle && (!state || state.mode === 'overworld' || !scene)) {
+    if (!this.lowPowerMode && !battle && (!state || state.mode === 'overworld' || !scene)) {
       const pos = state?.overworldPos || { x: 40, y: 40 };
       const isSnow = pos.y < 24;
       const isDesert = pos.x < 22 && pos.y >= 24;
@@ -692,18 +1037,13 @@ export class GameRenderer {
         ctx.arc(px * w, py * h, m.size * 0.85, 0, Math.PI * 2);
         ctx.fill();
       }
-      const lantern = ctx.createRadialGradient(w * 0.5, h * 0.48, 40, w * 0.5, h * 0.5, Math.max(w, h) * 0.56);
-      lantern.addColorStop(0, 'rgba(255, 204, 128, 0.1)');
-      lantern.addColorStop(0.65, 'rgba(20, 12, 7, 0.08)');
-      lantern.addColorStop(1, 'rgba(8, 5, 3, 0.54)');
-      ctx.fillStyle = lantern;
-      ctx.fillRect(0, 0, w, h);
-    } else {
+      if (this.vignetteGradients) {
+        ctx.fillStyle = this.vignetteGradients.scene;
+        ctx.fillRect(0, 0, w, h);
+      }
+    } else if (this.vignetteGradients) {
       // Soft ink vignette framing overworld & battle
-      const vig = ctx.createRadialGradient(w * 0.5, h * 0.5, Math.min(w, h) * 0.34, w * 0.5, h * 0.5, Math.max(w, h) * 0.72);
-      vig.addColorStop(0, 'rgba(0, 0, 0, 0)');
-      vig.addColorStop(1, battle ? 'rgba(8, 5, 4, 0.46)' : 'rgba(10, 7, 4, 0.32)');
-      ctx.fillStyle = vig;
+      ctx.fillStyle = battle ? this.vignetteGradients.battle : this.vignetteGradients.overworld;
       ctx.fillRect(0, 0, w, h);
     }
   }
@@ -717,30 +1057,45 @@ export class GameRenderer {
     isMoving: boolean,
     visualPlayerPos: Coord | null = null
   ): void {
+    // Adaptive performance guard: automatically scale down DPR and heavy atmospheric overdraw on slower devices
+    if (this.lastRenderTime > 0 && time > this.lastRenderTime) {
+      const frameMs = time - this.lastRenderTime;
+      if (frameMs < 250) {
+        const clamped = Math.max(4, Math.min(100, frameMs));
+        this.emaFrameMs = this.emaFrameMs * 0.92 + clamped * 0.08;
+        if (!this.lowPowerMode) {
+          if (this.emaFrameMs > 28) {
+            this.slowFrameStreak++;
+            if (this.slowFrameStreak >= 35) {
+              this.lowPowerMode = true;
+              this.chunkCache.clear();
+              this.resize();
+            }
+          } else {
+            this.slowFrameStreak = Math.max(0, this.slowFrameStreak - 1);
+          }
+        }
+      }
+    }
+    this.lastRenderTime = time;
+
+    this.ensureScreenGradients();
     const ctx = this.ctx;
     ctx.save();
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = this.lowPowerMode ? 'low' : 'medium';
 
-    // Rich contextual backdrop gradient
-    const bg = ctx.createRadialGradient(
-      this.width * 0.5,
-      this.height * 0.45,
-      40,
-      this.width * 0.5,
-      this.height * 0.5,
-      Math.max(this.width, this.height) * 0.75
-    );
-    if (battle) {
-      bg.addColorStop(0, '#2a1b18');
-      bg.addColorStop(1, '#100a0a');
-    } else if (state?.mode === 'scene') {
-      bg.addColorStop(0, '#241812');
-      bg.addColorStop(1, '#0d0907');
+    // Rich contextual backdrop gradient (cached per canvas size)
+    if (this.bgGradients) {
+      ctx.fillStyle = battle
+        ? this.bgGradients.battle
+        : state?.mode === 'scene'
+          ? this.bgGradients.scene
+          : this.bgGradients.overworld;
     } else {
-      bg.addColorStop(0, '#1a252c');
-      bg.addColorStop(1, '#0f1316');
+      ctx.fillStyle = '#101518';
     }
-    ctx.fillStyle = bg;
     ctx.fillRect(0, 0, this.width, this.height);
 
     const sxOff = this.effects.shake > 0 ? (Math.random() - 0.5) * this.effects.shake : 0;
@@ -772,7 +1127,13 @@ export class GameRenderer {
     ctx.restore();
 
     if (state && !battle && this.minimapCtx && this.minimapCanvas) {
-      this.renderMinimap(state, time);
+      const pos = state.overworldPos;
+      const minimapKey = `${pos.x},${pos.y},${state.collectedBooks.length}`;
+      if (minimapKey !== this.lastMinimapKey || time - this.lastMinimapTime >= 100) {
+        this.renderMinimap(state, time);
+        this.lastMinimapTime = time;
+        this.lastMinimapKey = minimapKey;
+      }
     }
   }
 
