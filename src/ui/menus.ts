@@ -192,6 +192,7 @@ export class MenuUI {
 
   open(tab: MenuTab = 'party', memberId: string | null = null): void {
     this.activeTab = tab;
+    this.selectedMapLocId = null;
     const state = this.cb.getState();
     if (memberId && state?.party.some((m) => m.id === memberId)) {
       this.selectedMemberId = memberId;
@@ -582,9 +583,17 @@ export class MenuUI {
   renderMapTab(state: GameState): void {
     const collected = new Set(state.collectedBooks || []);
     const regions = ['全部', ...Array.from(new Set(LOCATIONS.map((l) => l.region)))];
+    const currentSceneLoc =
+      state.mode === 'scene' ? LOCATIONS.find((l) => l.sceneId === state.sceneId) : null;
+    const nearestLoc = LOCATIONS.slice().sort(
+      (a, b) =>
+        Math.hypot(a.x - state.overworldPos.x, a.y - state.overworldPos.y) -
+        Math.hypot(b.x - state.overworldPos.x, b.y - state.overworldPos.y)
+    )[0];
     const selectedLoc =
       LOCATIONS.find((l) => l.id === this.selectedMapLocId) ||
-      LOCATIONS.find((l) => l.bookId && !collected.has(l.bookId)) ||
+      currentSceneLoc ||
+      nearestLoc ||
       LOCATIONS[0];
     this.selectedMapLocId = selectedLoc.id;
 
@@ -622,11 +631,8 @@ export class MenuUI {
           : selFt.reason
             ? t('{reason}，可免费寻路前往。', { reason: selFt.reason })
             : t('可免费寻路前往。');
-    const selBookMark = selectedLoc.bookId
-      ? collected.has(selectedLoc.bookId)
-        ? t(' · 天书已得 ✓')
-        : t(' · 藏有天书 ✦')
-      : '';
+    const selBookMark =
+      selectedLoc.bookId && collected.has(selectedLoc.bookId) ? t(' · 天书已得 ✓') : '';
 
     const regionTabsHtml = regions
       .map(
@@ -638,7 +644,7 @@ export class MenuUI {
     const cards = filtered
       .map((loc) => {
         const discovered = state.discoveredLocations.includes(loc.id);
-        const bookMark = loc.bookId ? (collected.has(loc.bookId) ? t(' · 天书✓') : t(' · ✦有天书')) : '';
+        const bookMark = loc.bookId && collected.has(loc.bookId) ? t(' · 天书✓') : '';
         const pf = getPathfindInfo(state, loc);
         const ft = getFastTravelInfo(state, loc);
         const insideHere = state.mode === 'scene' && state.sceneId === loc.sceneId;
@@ -677,7 +683,6 @@ export class MenuUI {
           <canvas id="world-map-canvas" width="440" height="440"></canvas>
           <div class="world-map-legend">
             <span><i class="legend-dot player"></i>${t('当前位置')}</span>
-            <span><i class="legend-dot book"></i>${t('未得天书')}</span>
             <span><i class="legend-dot discovered"></i>${t('已探访')}</span>
             <span><i class="legend-dot unknown"></i>${t('未探访')}</span>
           </div>
@@ -1057,13 +1062,11 @@ export class MenuUI {
     ctx.textBaseline = 'alphabetic';
 
     // Location pins
-    const collected = new Set(state.collectedBooks || []);
     const discovered = new Set(state.discoveredLocations || []);
 
     for (const loc of LOCATIONS) {
       const lx = (loc.x + 0.5) * scale;
       const ly = (loc.y + 0.5) * scale;
-      const hasBook = Boolean(loc.bookId && !collected.has(loc.bookId));
       const isDisc = discovered.has(loc.id);
       const isSel = loc.id === selectedLocId;
 
@@ -1079,14 +1082,8 @@ export class MenuUI {
         ctx.arc(lx, ly, 10.2, 0, Math.PI * 2);
         ctx.stroke();
       }
-      if (hasBook) {
-        ctx.fillStyle = 'rgba(224, 152, 42, 0.38)';
-        ctx.beginPath();
-        ctx.arc(lx, ly, 6.8, 0, Math.PI * 2);
-        ctx.fill();
-      }
 
-      ctx.fillStyle = hasBook ? '#f2b830' : isDisc ? '#2e8a62' : '#6c5a44';
+      ctx.fillStyle = isDisc ? '#2e8a62' : '#6c5a44';
       ctx.beginPath();
       ctx.arc(lx, ly, isSel ? 4.4 : 3.4, 0, Math.PI * 2);
       ctx.fill();
@@ -1094,7 +1091,7 @@ export class MenuUI {
       ctx.lineWidth = 1.2;
       ctx.stroke();
 
-      if (isSel || hasBook) {
+      if (isSel || isDisc) {
         ctx.font = isEn
           ? `${isSel ? '600 10px' : '9px'} "EB Garamond", Georgia, serif`
           : `${isSel ? 'bold 11px' : '10px'} "LXGW WenKai TC", "WuxiaKaiti", serif`;

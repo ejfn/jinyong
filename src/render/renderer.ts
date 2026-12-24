@@ -282,8 +282,7 @@ export class GameRenderer {
 
     const sMin = Math.max(0, minSum);
     const sMax = Math.min(w + h - 2, maxSum);
-    const collectedBooks = new Set(state.collectedBooks || []);
-    const labels: { sx: number; sy: number; name: string; hasBook: boolean }[] = [];
+    const labels: { sx: number; sy: number; name: string }[] = [];
     const mistAnchors: { sx: number; sy: number; seed: number }[] = [];
 
     for (let sum = sMin; sum <= sMax; sum++) {
@@ -314,7 +313,7 @@ export class GameRenderer {
 
         drawIsoTile(ctx, tile, p.sx, p.sy, tx, ty, time, {
           location: loc,
-          hasUncollectedBook: Boolean(loc && loc.bookId && !collectedBooks.has(loc.bookId)),
+          hasUncollectedBook: false,
           neighbors,
           isIndoor: !isOverworld,
         });
@@ -354,7 +353,6 @@ export class GameRenderer {
             sx: p.sx,
             sy: p.sy - getLandmarkLabelOffset(loc),
             name: loc.name,
-            hasBook: Boolean(loc.bookId && !collectedBooks.has(loc.bookId)),
           });
         }
       }
@@ -375,24 +373,23 @@ export class GameRenderer {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     for (const lb of labels) {
-      const displayName = t(lb.name);
-      const display = lb.hasBook ? `✦ ${displayName}` : displayName;
+      const display = t(lb.name);
       const tw = ctx.measureText(display).width;
       const pw = tw + 14;
       const ph = 20;
       const px = lb.sx - pw / 2;
       const py = lb.sy - ph / 2;
 
-      ctx.fillStyle = lb.hasBook ? 'rgba(64, 22, 16, 0.88)' : 'rgba(20, 14, 10, 0.84)';
+      ctx.fillStyle = 'rgba(20, 14, 10, 0.84)';
       ctx.beginPath();
       ctx.roundRect(px, py, pw, ph, 4);
       ctx.fill();
 
-      ctx.strokeStyle = lb.hasBook ? 'rgba(244, 210, 122, 0.85)' : 'rgba(224, 179, 84, 0.42)';
+      ctx.strokeStyle = 'rgba(224, 179, 84, 0.42)';
       ctx.lineWidth = 1;
       ctx.stroke();
 
-      ctx.fillStyle = lb.hasBook ? '#ffe699' : '#f0e2c4';
+      ctx.fillStyle = '#f0e2c4';
       ctx.fillText(display, lb.sx, lb.sy + 0.5);
     }
     ctx.textBaseline = 'alphabetic';
@@ -860,19 +857,18 @@ export class GameRenderer {
       mctx.drawImage(cache, 0, 0);
     }
 
-    const collected = new Set(state.collectedBooks || []);
+    const discovered = new Set(state.discoveredLocations || []);
     for (const loc of LOCATIONS) {
-      const hasBook = Boolean(loc.bookId && !collected.has(loc.bookId));
+      const isDisc = discovered.has(loc.id);
       const lx = (loc.x + 0.5) * scale;
       const ly = (loc.y + 0.5) * scale;
-      if (hasBook) {
-        mctx.fillStyle = 'rgba(255, 224, 102, 0.45)';
-        mctx.beginPath();
-        mctx.arc(lx, ly, 3.2, 0, Math.PI * 2);
-        mctx.fill();
-      }
-      mctx.fillStyle = hasBook ? '#ffdf5e' : '#f7ebd2';
-      mctx.fillRect(lx - 1.2, ly - 1.2, 2.5, 2.5);
+      mctx.fillStyle = isDisc ? '#2e8a62' : '#6c5a44';
+      mctx.beginPath();
+      mctx.arc(lx, ly, 1.9, 0, Math.PI * 2);
+      mctx.fill();
+      mctx.strokeStyle = 'rgba(36, 23, 14, 0.75)';
+      mctx.lineWidth = 0.7;
+      mctx.stroke();
     }
 
     // Pulsing player beacon
