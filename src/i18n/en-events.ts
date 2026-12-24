@@ -160,8 +160,8 @@ export const EN_EVENTS: Record<string, string> = {
   "请教修炼之道": "Ask about martial cultivation",
   "练武须懂变通：秘籍修炼进度只在战后结算，不拘泥于战中使哪一招。你大可挂着想练的秘籍，实战照旧用最顺手的绝学速战速决！":
     "A martial artist must stay flexible: manual cultivation progress is awarded after each victory, regardless of which move you cast in battle. Equip the manual you wish to train, and feel free to finish fights with your strongest art!",
-  "此外，修炼《凌波微步》等轻功秘籍能永久提升轻功，既抢先手又增战阵移动格数（最高 6 格）。人物满级后仍可继续修习各门秘籍，河洛客栈、少林寺、思过崖与武当山皆可反复切磋练功。":
-    "Furthermore, training lightness manuals such as Micro-Steps over the Waves permanently raises Speed—giving earlier turns and longer battle movement (up to 6 tiles). Even at max level you can keep mastering manuals; Heluo Inn, Shaolin Temple, Sin-Contemplation Cliff, and Wudang Mountain all offer repeatable sparring.",
+  "此外，修炼《凌波微步》等轻功秘籍能永久提升轻功，既抢先手又增战阵移动格数（最高 6 格）。人物满级后仍可继续修习各门秘籍，河洛客栈、少林寺、百花谷、思过崖与武当山皆可反复切磋练功。":
+    "Furthermore, training lightness manuals such as Micro-Steps over the Waves permanently raises Speed—giving earlier turns and longer battle movement (up to 6 tiles). Even at max level you can keep mastering manuals; Heluo Inn, Shaolin Temple, Hundred Flowers Valley, Sin-Contemplation Cliff, and Wudang Mountain all offer repeatable sparring.",
   "暂且告退": "Withdraw for now",
   "逍遥派绝学博大精深，少侠善加运用。":
     "The supreme arts of the Carefree Sect are vast and profound—use them wisely, young hero.",
@@ -177,8 +177,14 @@ export const EN_EVENTS: Record<string, string> = {
     "A fierce battle surely awaits on Bright Peak—take every care!",
   "哈哈！你既能远渡重洋来到冰火岛，这把屠龙宝刀就放在旁边宝匣中，替老夫好好照看无忌！":
     "Haha! Since you braved the seas to reach Ice and Fire Island, the Dragon Sabre rests in the chest beside me. Look after Wuji for this old man!",
-  "左手画方，右手画圆，嘿嘿！":
-    "Draw a square with the left hand, a circle with the right—heehee!",
+  "阿弥陀佛。施主武学已有小成，若愿以武证禅、切磋印证，老衲随时奉陪。":
+    "Amitabha. Your martial arts have reached fine accomplishment, benefactor. Should you wish to test Chan through combat and exchange blows, this humble monk is always ready.",
+  "向扫地神僧请教！": "Seek guidance from the Sweeping Monk!",
+  "阿弥陀佛，暂不打扰": "Amitabha, I shall not disturb you",
+  "左手画方，右手画圆，嘿嘿！陪老顽童拆几招解解闷吧！":
+    "Draw a square with the left hand, a circle with the right—heehee! Come trade a few moves with this Old Urchin for fun!",
+  "和老顽童过两招！": "Spar with the Old Urchin!",
+  "改日再陪你玩": "Play another day",
   "好玩好玩！我自创的「左右互搏术」送你啦！不过聪明人学不会，只有资质低于 45 的憨直小子才能练成哦！":
     "What fun, what fun! I'll gift you my own Left-Right Combat! Clever folks can't grasp it though—only an honest simpleton with Aptitude below 45 can master it!",
   "持「闯王军刀」北上闯王宝藏，自能寻得下一部天书。":

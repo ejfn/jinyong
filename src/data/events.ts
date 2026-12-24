@@ -55,6 +55,27 @@ export const BATTLES = {
     isSparring: true,
     firstClearDrops: [{ id: 'manual_dugu', qty: 1 }],
   },
+  zhou_botong_spar: {
+    id: 'zhou_botong_spar',
+    name: '百花谷 · 老顽童试招',
+    arena: 'plains',
+    enemies: ['zhou_botong'],
+    silverReward: 220,
+    expReward: 300,
+    isSparring: true,
+    drops: [{ id: 'yuzhen_san', qty: 2 }],
+  },
+  saodi_spar: {
+    id: 'saodi_spar',
+    name: '少林寺 · 请教扫地僧',
+    arena: 'temple',
+    enemies: ['saodi_monk'],
+    silverReward: 360,
+    expReward: 480,
+    isSparring: true,
+    firstClearDrops: [{ id: 'tianwang_pill', qty: 1 }],
+    drops: [{ id: 'jiuhua_pill', qty: 1 }],
+  },
   book_01_battle: {
     id: 'book_01_battle',
     name: '苗人凤居 · 恶医阎基',
@@ -910,7 +931,7 @@ export const EVENTS = {
               type: 'dialogue',
               speaker: '风清扬',
               enemyProfile: 'feng_qingyang',
-              text: '此外，修炼《凌波微步》等轻功秘籍能永久提升轻功，既抢先手又增战阵移动格数（最高 6 格）。人物满级后仍可继续修习各门秘籍，河洛客栈、少林寺、思过崖与武当山皆可反复切磋练功。',
+              text: '此外，修炼《凌波微步》等轻功秘籍能永久提升轻功，既抢先手又增战阵移动格数（最高 6 格）。人物满级后仍可继续修习各门秘籍，河洛客栈、少林寺、百花谷、思过崖与武当山皆可反复切磋练功。',
             },
           ],
         },
@@ -973,6 +994,22 @@ export const EVENTS = {
     },
   ],
 
+  saodi_spar_event: [
+    {
+      type: 'dialogue',
+      speaker: '扫地僧',
+      enemyProfile: 'saodi_monk',
+      text: '阿弥陀佛。施主武学已有小成，若愿以武证禅、切磋印证，老衲随时奉陪。',
+    },
+    {
+      type: 'choice',
+      options: [
+        { label: '向扫地神僧请教！', actions: [{ type: 'startBattle', battleId: 'saodi_spar' }] },
+        { label: '阿弥陀佛，暂不打扰', actions: [] },
+      ],
+    },
+  ],
+
   zuoyou_event: [
     {
       type: 'checkFlag',
@@ -982,7 +1019,16 @@ export const EVENTS = {
         { type: 'giveItem', itemId: 'manual_zuoyou', qty: 1 },
         { type: 'setFlag', flag: 'zuoyou_given', value: true },
       ],
-      onTrue: [{ type: 'dialogue', speaker: '周伯通', profile: 'zhou_botong', text: '左手画方，右手画圆，嘿嘿！' }],
+      onTrue: [
+        { type: 'dialogue', speaker: '周伯通', profile: 'zhou_botong', text: '左手画方，右手画圆，嘿嘿！陪老顽童拆几招解解闷吧！' },
+        {
+          type: 'choice',
+          options: [
+            { label: '和老顽童过两招！', actions: [{ type: 'startBattle', battleId: 'zhou_botong_spar' }] },
+            { label: '改日再陪你玩', actions: [] },
+          ],
+        },
+      ],
     },
   ],
 

@@ -492,6 +492,13 @@ export const ENEMIES = {
     sprite: { robe: '#b8762c', trim: '#703d14', hair: '#d8be98', skin: '#e2bd99', weapon: 'none' },
     portrait: { robe: '#b8762c', accent: '#703d14', hair: '#d8be98', style: 'monk', gender: 'm' },
   },
+  zhou_botong: {
+    id: 'zhou_botong', name: '周伯通', title: '老顽童', alignment: 'neutral', bossTier: 'T1',
+    level: 12, maxHp: 560, maxMp: 320, atk: 88, def: 76, spd: 68, aptitude: 35, fist: 96, special: 90,
+    skills: [{ id: 'taiji_fist', level: 8 }, { id: 'zuoyou_hubo', level: 1 }],
+    sprite: { robe: '#9e8e74', trim: '#c7a45e', hair: '#f0eee8', skin: '#eccfb2', weapon: 'none' },
+    portrait: { robe: '#9e8e74', accent: '#c7a45e', hair: '#f0eee8', style: 'elder', gender: 'm' },
+  },
 } satisfies Record<string, CharacterTemplate>;
 
 export type EnemyId = keyof typeof ENEMIES;
