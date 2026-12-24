@@ -11,6 +11,7 @@ import type {
   TileId,
 } from '../types.ts';
 import { OVERWORLD_SIZE, TILES } from '../core/constants.ts';
+import { hash2D } from '../core/rng.ts';
 import { tileToScreen, screenToTile, tileKey, getAffectedTiles, manhattan } from '../core/iso.ts';
 import { drawIsoTile, drawChest, drawTileOverlay, getLandmarkLabelOffset } from './tiles.ts';
 import { preloadLandmarkSprites } from './landmarkSprites.ts';
@@ -66,6 +67,12 @@ type AmbientMote = {
   phase: number;
 };
 
+type BoatWakeNode = {
+  sx: number;
+  sy: number;
+  bornAt: number;
+};
+
 function isWaterTile(t: TileId | undefined): boolean {
   return t === TILES.WATER || t === TILES.DEEP_WATER;
 }
@@ -83,6 +90,8 @@ export class GameRenderer {
   height: number;
   dpr: number;
   motes: AmbientMote[];
+  boatWake: BoatWakeNode[];
+  lastWakePos: { sx: number; sy: number } | null;
 
   constructor(canvas: HTMLCanvasElement, minimapCanvas: HTMLCanvasElement | null, effects: EffectsManager) {
     this.canvas = canvas;
@@ -106,6 +115,8 @@ export class GameRenderer {
       size: 1.3 + (i % 3) * 0.75,
       phase: i * 1.1,
     }));
+    this.boatWake = [];
+    this.lastWakePos = null;
     this.resize();
     preloadLandmarkSprites();
     preloadTerrainSprites();
@@ -188,7 +199,28 @@ export class GameRenderer {
     const playerDrawScreen = tileToScreen(vp.x, vp.y);
     const playerDepthX = Math.max(0, Math.min(w - 1, Math.round(vp.x)));
     const playerDepthY = Math.max(0, Math.min(h - 1, Math.round(vp.y)));
+
+    // Track boat wake trail when sailing on East Sea water
+    if (onWater) {
+      if (
+        !this.lastWakePos ||
+        Math.hypot(playerDrawScreen.sx - this.lastWakePos.sx, playerDrawScreen.sy - this.lastWakePos.sy) >= 9
+      ) {
+        this.boatWake.push({ sx: playerDrawScreen.sx, sy: playerDrawScreen.sy + 6, bornAt: time });
+        if (this.boatWake.length > 18) this.boatWake.shift();
+        this.lastWakePos = { sx: playerDrawScreen.sx, sy: playerDrawScreen.sy };
+      }
+    } else if (this.boatWake.length > 0) {
+      this.lastWakePos = null;
+    }
+    while (this.boatWake.length > 0 && time - this.boatWake[0].bornAt > 1800) {
+      this.boatWake.shift();
+    }
+
     pushEntity(tileKey(playerDepthX, playerDepthY), () => {
+      if (this.boatWake.length > 0) {
+        this.renderBoatWake(ctx, time);
+      }
       drawCharacterSprite(ctx, playerDrawScreen.sx, playerDrawScreen.sy, state.party[0]?.sprite, {
         facing: state.facing,
         time,
@@ -227,6 +259,7 @@ export class GameRenderer {
     const sMax = Math.min(w + h - 2, maxSum);
     const collectedBooks = new Set(state.collectedBooks || []);
     const labels: { sx: number; sy: number; name: string; hasBook: boolean }[] = [];
+    const mistAnchors: { sx: number; sy: number; seed: number }[] = [];
 
     for (let sum = sMin; sum <= sMax; sum++) {
       const xStart = Math.max(0, sum - (h - 1));
@@ -239,21 +272,33 @@ export class GameRenderer {
 
         const tile = grid[ty][tx];
         const loc = isOverworld && tile === TILES.LANDMARK ? getLocationAt(tx, ty) : null;
-        const neighbors =
-          isWaterTile(tile) || tile === TILES.MOUNTAIN || tile === TILES.FOREST
-            ? {
-                n: grid[ty - 1]?.[tx],
-                s: grid[ty + 1]?.[tx],
-                e: grid[ty]?.[tx + 1],
-                w: grid[ty]?.[tx - 1],
-              }
-            : undefined;
+        const neighbors = isOverworld
+          ? {
+              n: grid[ty - 1]?.[tx],
+              s: grid[ty + 1]?.[tx],
+              e: grid[ty]?.[tx + 1],
+              w: grid[ty]?.[tx - 1],
+            }
+          : undefined;
 
         drawIsoTile(ctx, tile, p.sx, p.sy, tx, ty, time, {
           location: loc,
           hasUncollectedBook: Boolean(loc && loc.bookId && !collectedBooks.has(loc.bookId)),
           neighbors,
         });
+
+        // Collect mountain-range mist anchors for soft drifting alpine haze
+        if (isOverworld && tile === TILES.MOUNTAIN && neighbors) {
+          const mCount =
+            (neighbors.n === TILES.MOUNTAIN ? 1 : 0) +
+            (neighbors.s === TILES.MOUNTAIN ? 1 : 0) +
+            (neighbors.e === TILES.MOUNTAIN ? 1 : 0) +
+            (neighbors.w === TILES.MOUNTAIN ? 1 : 0);
+          const seed = hash2D(tx, ty, 881);
+          if (mCount >= 2 && seed > 0.8) {
+            mistAnchors.push({ sx: p.sx, sy: p.sy - 14, seed });
+          }
+        }
 
         if (hoverTile && hoverTile.x === tx && hoverTile.y === ty) {
           const pulse = 0.7 + Math.sin(time * 0.008) * 0.25;
@@ -281,6 +326,13 @@ export class GameRenderer {
           });
         }
       }
+    }
+
+    // Living overworld atmospheric layers (world-space): mountain mist, cloud shadows, flying cranes
+    if (isOverworld) {
+      this.renderMountainMist(ctx, mistAnchors, time);
+      this.renderCloudShadows(ctx, time);
+      this.renderFlyingCranes(ctx, time);
     }
 
     // Traditional lacquer landmark plaques
@@ -312,6 +364,132 @@ export class GameRenderer {
       ctx.fillText(display, lb.sx, lb.sy + 0.5);
     }
     ctx.textBaseline = 'alphabetic';
+  }
+
+  private renderBoatWake(ctx: CanvasRenderingContext2D, time: number): void {
+    for (const node of this.boatWake) {
+      const age = (time - node.bornAt) / 1800;
+      if (age < 0 || age >= 1) continue;
+      const alpha = (1 - age) * 0.44;
+      const rx = 8 + age * 20;
+      const ry = 3.5 + age * 9;
+      ctx.strokeStyle = `rgba(225, 248, 255, ${alpha})`;
+      ctx.lineWidth = 1.4 - age * 0.7;
+      ctx.beginPath();
+      ctx.ellipse(node.sx, node.sy, rx, ry, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  }
+
+  private renderMountainMist(
+    ctx: CanvasRenderingContext2D,
+    anchors: { sx: number; sy: number; seed: number }[],
+    time: number
+  ): void {
+    if (anchors.length === 0) return;
+    const tSec = time * 0.001;
+    for (const a of anchors) {
+      const driftX = Math.sin(tSec * 0.28 + a.seed * 18) * 18;
+      const driftY = Math.cos(tSec * 0.19 + a.seed * 11) * 4;
+      const mx = a.sx + driftX;
+      const my = a.sy + driftY;
+      const rx = 38 + (a.seed - 0.8) * 90;
+      const ry = rx * 0.34;
+      const pulse = 0.75 + Math.sin(tSec * 0.4 + a.seed * 25) * 0.25;
+
+      ctx.save();
+      ctx.translate(mx, my);
+      ctx.scale(1, ry / rx);
+      const grad = ctx.createRadialGradient(0, 0, rx * 0.12, 0, 0, rx);
+      grad.addColorStop(0, `rgba(234, 242, 248, ${0.2 * pulse})`);
+      grad.addColorStop(0.55, `rgba(222, 234, 244, ${0.09 * pulse})`);
+      grad.addColorStop(1, 'rgba(222, 234, 244, 0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(0, 0, rx, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  private renderCloudShadows(ctx: CanvasRenderingContext2D, time: number): void {
+    // Repeating world-space cloud shadow field drifting lazily SE across the Jianghu
+    const cellW = 540;
+    const cellH = 340;
+    const driftX = time * 0.011;
+    const driftY = time * 0.0045;
+    const minCx = Math.floor((this.camX - this.width * 0.7 - driftX) / cellW);
+    const maxCx = Math.ceil((this.camX + this.width * 0.7 - driftX) / cellW);
+    const minCy = Math.floor((this.camY - this.height * 0.7 - driftY) / cellH);
+    const maxCy = Math.ceil((this.camY + this.height * 0.7 - driftY) / cellH);
+
+    for (let cy = minCy; cy <= maxCy; cy++) {
+      for (let cx = minCx; cx <= maxCx; cx++) {
+        const h1 = hash2D(cx + 200, cy + 200, 313);
+        if (h1 < 0.35) continue;
+        const h2 = hash2D(cx + 200, cy + 200, 719);
+        const sx = cx * cellW + h1 * cellW * 0.7 + driftX;
+        const sy = cy * cellH + h2 * cellH * 0.7 + driftY;
+        const r = 115 + h2 * 75;
+
+        ctx.save();
+        ctx.translate(sx, sy);
+        ctx.scale(1.45, 0.56);
+        const grad = ctx.createRadialGradient(0, 0, r * 0.12, 0, 0, r);
+        grad.addColorStop(0, 'rgba(12, 18, 28, 0.11)');
+        grad.addColorStop(0.6, 'rgba(12, 18, 28, 0.05)');
+        grad.addColorStop(1, 'rgba(12, 18, 28, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+  }
+
+  private renderFlyingCranes(ctx: CanvasRenderingContext2D, time: number): void {
+    // Graceful white wuxia cranes gliding high above the overworld in small V-formations
+    const tSec = time * 0.001;
+    const spanW = 1400;
+    const spanH = 900;
+    for (let flock = 0; flock < 3; flock++) {
+      const speed = 22 + flock * 5;
+      const rawX = tSec * speed + flock * 470;
+      const rawY = tSec * (8 + flock * 2) + flock * 290;
+      // Anchor flock near camera modulo world span so players occasionally spot cranes anywhere on the map
+      const baseX = this.camX - spanW / 2 + (((rawX - (this.camX - spanW / 2)) % spanW) + spanW) % spanW;
+      const baseY = this.camY - spanH / 2 + (((rawY - (this.camY - spanH / 2)) % spanH) + spanH) % spanH;
+
+      const birdCount = flock === 1 ? 3 : 2;
+      for (let b = 0; b < birdCount; b++) {
+        const bx = baseX - b * 16 + Math.sin(tSec * 0.9 + flock + b) * 3;
+        const by = baseY + (b === 1 ? -9 : b === 2 ? 9 : 0) + Math.cos(tSec * 1.1 + b) * 2;
+        const flap = Math.sin(tSec * 6.5 + flock * 2.3 + b * 1.1) * 4.2;
+
+        // Soft distant ground shadow
+        ctx.fillStyle = 'rgba(14, 18, 24, 0.14)';
+        ctx.beginPath();
+        ctx.ellipse(bx + 12, by + 34, 4.5, 1.8, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Ink-wash white crane wings
+        ctx.strokeStyle = 'rgba(248, 246, 238, 0.88)';
+        ctx.lineWidth = 1.6;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(bx - 6, by - flap);
+        ctx.quadraticCurveTo(bx - 2, by - 2.5, bx, by);
+        ctx.quadraticCurveTo(bx + 2, by - 2.5, bx + 6, by - flap);
+        ctx.stroke();
+
+        // Tiny dark crane wingtips & body dot
+        ctx.fillStyle = 'rgba(38, 36, 34, 0.72)';
+        ctx.beginPath();
+        ctx.arc(bx + 1.2, by + 0.3, 1.1, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
   }
 
   renderBattle(ctx: CanvasRenderingContext2D, battle: BattleState, hoverTile: Coord | null, time: number): void {
