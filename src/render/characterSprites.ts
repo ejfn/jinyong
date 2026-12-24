@@ -44,6 +44,7 @@ import murongFuUrl from '../assets/characters/murong_fu.png';
 import ouyangKeUrl from '../assets/characters/ouyang_ke.png';
 import jiumozhiUrl from '../assets/characters/jiumozhi.png';
 import jinlunFawangUrl from '../assets/characters/jinlun_fawang.png';
+import huoDuUrl from '../assets/characters/huo_du.png';
 import renWoxingUrl from '../assets/characters/ren_woxing.png';
 import dingChunqiuUrl from '../assets/characters/ding_chunqiu.png';
 import xuedaoLaozuUrl from '../assets/characters/xuedao_laozu.png';
@@ -109,6 +110,7 @@ export type CharacterSpriteKey =
   | 'ouyang_ke'
   | 'jiumozhi'
   | 'jinlun_fawang'
+  | 'huo_du'
   | 'ren_woxing'
   | 'ding_chunqiu'
   | 'xuedao_laozu'
@@ -172,6 +174,7 @@ export const CHARACTER_SPRITE_URLS: Record<CharacterSpriteKey, string> = {
   ouyang_ke: ouyangKeUrl,
   jiumozhi: jiumozhiUrl,
   jinlun_fawang: jinlunFawangUrl,
+  huo_du: huoDuUrl,
   ren_woxing: renWoxingUrl,
   ding_chunqiu: dingChunqiuUrl,
   xuedao_laozu: xuedaoLaozuUrl,
@@ -248,6 +251,7 @@ export function resolveCharacterSpriteKey(
   if (n.includes('慕容复')) return 'murong_fu';
   if (n.includes('鸠摩智')) return 'jiumozhi';
   if (n.includes('金轮')) return 'jinlun_fawang';
+  if (n.includes('霍都')) return 'huo_du';
   if (n.includes('任我行')) return 'ren_woxing';
   if (n.includes('丁春秋')) return 'ding_chunqiu';
   if (n.includes('血刀')) return 'xuedao_laozu';

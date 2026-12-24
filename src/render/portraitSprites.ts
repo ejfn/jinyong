@@ -35,6 +35,7 @@ import ouyangKeUrl from '../assets/portraits/ouyang_ke.jpg';
 import murongFuUrl from '../assets/portraits/murong_fu.jpg';
 import jiumozhiUrl from '../assets/portraits/jiumozhi.jpg';
 import jinlunFawangUrl from '../assets/portraits/jinlun_fawang.jpg';
+import huoDuUrl from '../assets/portraits/huo_du.jpg';
 import renWoxingUrl from '../assets/portraits/ren_woxing.jpg';
 import dingChunqiuUrl from '../assets/portraits/ding_chunqiu.jpg';
 import xuedaoLaozuUrl from '../assets/portraits/xuedao_laozu.jpg';
@@ -86,6 +87,7 @@ export type PortraitKey =
   | 'murong_fu'
   | 'jiumozhi'
   | 'jinlun_fawang'
+  | 'huo_du'
   | 'ren_woxing'
   | 'ding_chunqiu'
   | 'xuedao_laozu'
@@ -137,6 +139,7 @@ export const PORTRAIT_URLS: Record<PortraitKey, string> = {
   murong_fu: murongFuUrl,
   jiumozhi: jiumozhiUrl,
   jinlun_fawang: jinlunFawangUrl,
+  huo_du: huoDuUrl,
   ren_woxing: renWoxingUrl,
   ding_chunqiu: dingChunqiuUrl,
   xuedao_laozu: xuedaoLaozuUrl,
@@ -196,6 +199,7 @@ export function resolvePortraitKey(name: string, portrait?: Partial<PortraitSpec
   if (n.includes('慕容复')) return 'murong_fu';
   if (n.includes('鸠摩智')) return 'jiumozhi';
   if (n.includes('金轮')) return 'jinlun_fawang';
+  if (n.includes('霍都')) return 'huo_du';
   if (n.includes('任我行')) return 'ren_woxing';
   if (n.includes('丁春秋')) return 'ding_chunqiu';
   if (n.includes('血刀')) return 'xuedao_laozu';
