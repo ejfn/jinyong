@@ -2207,12 +2207,17 @@ html, body {
   }
 
   .battle-side-left {
-    width: min(216px, 56vw);
+    width: min(172px, 42vw);
     gap: 6px;
   }
 
   .battle-unit-card {
-    padding: 7px 9px;
+    padding: 6px 8px;
+  }
+
+  .battle-unit-card .portrait-frame.sm {
+    width: 30px;
+    height: 30px;
   }
 
   .turn-order-strip {
