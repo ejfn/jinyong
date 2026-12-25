@@ -402,7 +402,8 @@ function drawWaterCoveRounding(
   tx: number,
   ty: number,
   wave: number,
-  neighbors?: TileNeighbors
+  neighbors?: TileNeighbors,
+  useOverworldFallback = true
 ): void {
   if (!neighbors) return;
   const hw = TILE_W / 2;
@@ -432,7 +433,7 @@ function drawWaterCoveRounding(
     let biome: 'grass' | 'snow' | 'desert' = 'grass';
     if (t1 === TILES.SNOW || t2 === TILES.SNOW) biome = 'snow';
     else if (t1 === TILES.DESERT || t2 === TILES.DESERT) biome = 'desert';
-    else biome = inferSurroundingBiome(tx, ty, neighbors);
+    else biome = inferSurroundingBiome(tx, ty, neighbors, useOverworldFallback);
 
     const ctrlX = sx + (vx - sx) * 0.48;
     const ctrlY = sy + (vy - sy) * 0.48;
@@ -476,8 +477,16 @@ function isWaterConnected(tile: TileId | undefined): boolean {
   );
 }
 
-function isNarrowRiverChannel(neighbors?: TileNeighbors): boolean {
+export function isNarrowRiverChannel(neighbors?: TileNeighbors): boolean {
   if (!neighbors) return false;
+  if (
+    neighbors.n === undefined ||
+    neighbors.s === undefined ||
+    neighbors.e === undefined ||
+    neighbors.w === undefined
+  ) {
+    return false;
+  }
   const hasN = isWaterConnected(neighbors.n);
   const hasS = isWaterConnected(neighbors.s);
   const hasE = isWaterConnected(neighbors.e);
@@ -497,7 +506,8 @@ function isNarrowRiverChannel(neighbors?: TileNeighbors): boolean {
 function inferSurroundingBiome(
   tx: number,
   ty: number,
-  neighbors?: TileNeighbors
+  neighbors?: TileNeighbors,
+  useOverworldFallback = true
 ): 'grass' | 'snow' | 'desert' {
   if (neighbors) {
     let grass = 0;
@@ -525,8 +535,10 @@ function inferSurroundingBiome(
       return 'grass';
     }
   }
-  if (ty < 22) return 'snow';
-  if (tx < 21 && ty <= 48) return 'desert';
+  if (useOverworldFallback) {
+    if (ty < 22) return 'snow';
+    if (tx < 21 && ty <= 48) return 'desert';
+  }
   return 'grass';
 }
 
@@ -537,12 +549,13 @@ function drawOrganicRiverWater(
   tx: number,
   ty: number,
   time: number,
-  neighbors?: TileNeighbors
+  neighbors?: TileNeighbors,
+  useOverworldFallback = true
 ): void {
   const wave = Math.sin(time * 0.0024 + tx * 0.72 + ty * 0.54) * 0.5 + 0.5;
 
   // Infer surrounding land biome by weighted 8-neighbor vote so riverbanks match neighbors seamlessly
-  const baseBiome = inferSurroundingBiome(tx, ty, neighbors);
+  const baseBiome = inferSurroundingBiome(tx, ty, neighbors, useOverworldFallback);
 
   fillGroundDiamond(
     ctx,
@@ -1126,7 +1139,7 @@ export function drawIsoTile(
       const wave2 = Math.cos(time * 0.0018 + tx * 0.45 - ty * 0.65) * 0.5 + 0.5;
 
       if (!deep && isNarrowRiverChannel(options.neighbors)) {
-        drawOrganicRiverWater(ctx, sx, sy, tx, ty, time, options.neighbors);
+        drawOrganicRiverWater(ctx, sx, sy, tx, ty, time, options.neighbors, !options.isIndoor);
       } else {
         const driftX = (time * (deep ? 0.005 : 0.009)) % 160;
         const driftY = Math.sin(time * 0.0009) * 3;
@@ -1257,7 +1270,7 @@ export function drawIsoTile(
             ctx.restore();
           }
           // Round concave inner bay corners smoothly
-          drawWaterCoveRounding(ctx, sx, sy, tx, ty, wave, nb);
+          drawWaterCoveRounding(ctx, sx, sy, tx, ty, wave, nb, !options.isIndoor);
         }
       }
 
@@ -1342,7 +1355,7 @@ export function drawIsoTile(
 
     case TILES.FOREST: {
       const nb = options.neighbors;
-      const isNorthern = inferSurroundingBiome(tx, ty, nb) === 'snow';
+      const isNorthern = inferSurroundingBiome(tx, ty, nb, !options.isIndoor) === 'snow';
       if (layer !== 'props') {
         fillGroundDiamond(ctx, sx, sy, isNorthern ? 'snow' : 'grass', isNorthern ? '#cedbe5' : '#4a6d37');
         drawBiomeTransitions(ctx, isNorthern ? 'snow' : 'grass', sx, sy, tx, ty, nb);
@@ -1438,7 +1451,7 @@ export function drawIsoTile(
 
     case TILES.MOUNTAIN: {
       const nb = options.neighbors;
-      const mountainBiome = inferSurroundingBiome(tx, ty, nb);
+      const mountainBiome = inferSurroundingBiome(tx, ty, nb, !options.isIndoor);
       const isSnow = mountainBiome === 'snow';
       const isDesert = mountainBiome === 'desert';
       if (layer !== 'props') {
