@@ -220,7 +220,6 @@ export class BattleUI {
           ${guardCapLine}
           ${showUnit.poisonLevel > 0 ? `<div style="color:#6ee07e;margin-top:4px">${t('中毒 {n}', { n: showUnit.poisonLevel })}</div>` : ''}
           ${hasZuoyouHubo(showUnit) ? `<div style="color:#ffd166;margin-top:3px">${t('✦ 左右互搏（双连击）')}</div>` : ''}
-          ${eff.wuxueAura ? `<div style="color:#a8e6cf;margin-top:3px">${t('✦ 王语嫣光环 +15%')}</div>` : ''}
         </div>
       `;
 
