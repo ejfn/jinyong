@@ -674,6 +674,11 @@ export class GameRenderer {
         }
       }
     } else {
+      const isSceneOpenSea = (nx: number, ny: number): boolean => {
+        if (nx < 0 || ny < 0 || nx >= w || ny >= h) return false;
+        if (!isWaterTile(grid[ny][nx])) return false;
+        return nx === 0 || ny === 0 || nx === w - 1 || ny === h - 1;
+      };
       for (let sum = sMin; sum <= sMax; sum++) {
         const xStart = Math.max(0, sum - (h - 1), Math.floor((sum + minDiff) * 0.5));
         const xEnd = Math.min(w - 1, sum, Math.ceil((sum + maxDiff) * 0.5));
@@ -695,10 +700,10 @@ export class GameRenderer {
             nw: grid[ty - 1]?.[tx - 1],
             se: grid[ty + 1]?.[tx + 1],
             sw: grid[ty + 1]?.[tx - 1],
-            seaN: isOverworld ? isOverworldOpenSea(tx, ty - 1) : false,
-            seaS: isOverworld ? isOverworldOpenSea(tx, ty + 1) : false,
-            seaE: isOverworld ? isOverworldOpenSea(tx + 1, ty) : false,
-            seaW: isOverworld ? isOverworldOpenSea(tx - 1, ty) : false,
+            seaN: isOverworld ? isOverworldOpenSea(tx, ty - 1) : isSceneOpenSea(tx, ty - 1),
+            seaS: isOverworld ? isOverworldOpenSea(tx, ty + 1) : isSceneOpenSea(tx, ty + 1),
+            seaE: isOverworld ? isOverworldOpenSea(tx + 1, ty) : isSceneOpenSea(tx + 1, ty),
+            seaW: isOverworld ? isOverworldOpenSea(tx - 1, ty) : isSceneOpenSea(tx - 1, ty),
           };
 
           drawIsoTile(ctx, tile, p.sx, p.sy, tx, ty, time, {
