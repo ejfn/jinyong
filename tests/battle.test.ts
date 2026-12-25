@@ -619,10 +619,17 @@ test('resolveSummitEnemies avoids mirror clashes, matches rivals, and promotes T
   assert.equal(rightRival.length, 3);
   assert.equal(rightRival.includes('cheng_kun'), true);
 
-  // Dynamic summit boss count tiers: 1-2 -> 3, 3-4 -> 5, 5-6 -> 6
+  // Dynamic summit boss count tiers: 1-2 -> 3, 3 -> 4, 4 -> 5, 5-6 -> 6
   const twoPartyGs = createNewGameState('双人侠');
   twoPartyGs.party.push(createCharacterInstance(COMPANIONS.hu_fei));
   assert.equal(resolveSummitEnemies(twoPartyGs, 'huashan_summit_righteous').length, 3);
+
+  const threePartyGs = createNewGameState('三人侠');
+  threePartyGs.party.push(
+    createCharacterInstance(COMPANIONS.hu_fei),
+    createCharacterInstance(COMPANIONS.linghu_chong)
+  );
+  assert.equal(resolveSummitEnemies(threePartyGs, 'huashan_summit_righteous').length, 4);
 
   const fourPartyGs = createNewGameState('四人侠');
   fourPartyGs.party.push(

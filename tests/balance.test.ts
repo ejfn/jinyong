@@ -113,7 +113,7 @@ test('summit boss pools, teamSize, and T1 promotion multipliers are valid', () =
   const { summit } = BALANCE.bosses;
   assert.equal(summit.minTeamSize, 3);
   assert.equal(summit.maxTeamSize, 6);
-  assert.deepEqual([1, 2, 3, 4, 5, 6].map(getSummitTeamSize), [3, 3, 5, 5, 6, 6]);
+  assert.deepEqual([1, 2, 3, 4, 5, 6].map(getSummitTeamSize), [3, 3, 4, 5, 6, 6]);
   assert.ok(summit.t1PromotionMultiplier.hp > 1);
   assert.ok(summit.t1PromotionMultiplier.atk > 1);
   assert.ok(summit.t1PromotionMultiplier.def > 1);
