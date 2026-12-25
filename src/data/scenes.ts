@@ -426,7 +426,7 @@ export function buildScenes(): Record<string, SceneDef> {
       exit: { x: 9, y: 15 },
       grid: g,
       chests: [
-        { id: 'chest_bright_peak', x: 2, y: 3, silver: 300, items: [{ id: 'manual_qiankun', qty: 1 }, { id: 'manual_jiuyang', qty: 1 }, { id: 'shenghuo_ling', qty: 1 }], moralityDelta: -3, label: '明教圣匣', owner: 'sect', stealing: true, unlockFlag: 'book_12_done', unlockCompanionId: 'zhang_wuji' },
+        { id: 'chest_bright_peak', x: 2, y: 3, silver: 300, items: [{ id: 'manual_qiankun', qty: 1 }, { id: 'manual_jiuyang', qty: 1 }], moralityDelta: -3, label: '明教圣匣', owner: 'sect', stealing: true, unlockFlag: 'book_12_done', unlockCompanionId: 'zhang_wuji' },
       ],
       npcs: [
         { id: 'npc_cheng_kun', name: '成昆', enemyProfile: 'cheng_kun', x: 9, y: 4, eventId: 'book_12_event' },

@@ -1238,3 +1238,18 @@ test('new named character portraits, sprites, and stele fallback rules are valid
   assert.ok(charSrc.includes("n.includes('石壁')"), 'characterSprites must route 琅嬛石壁 to stele');
   assert.ok(charSrc.includes("n.includes('刻字')"), 'characterSprites must route 石崖刻字 to stele');
 });
+
+test('shenghuo_ling is unique to Spirit Snake Island first clear', () => {
+  const brightChest = SCENES.bright_peak.chests.find((c) => c.id === 'chest_bright_peak');
+  assert.ok(brightChest);
+  assert.equal(
+    brightChest.items.some((i) => i.id === 'shenghuo_ling'),
+    false,
+    'chest_bright_peak should not duplicate shenghuo_ling'
+  );
+  assert.equal(
+    (BATTLES.lingshe_persian_battle.firstClearDrops || []).some((d) => d.id === 'shenghuo_ling'),
+    true,
+    'lingshe_persian_battle should drop shenghuo_ling on first clear'
+  );
+});
