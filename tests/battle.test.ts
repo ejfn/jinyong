@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createNewGameState, createCharacterInstance, serializeState, deserializeState } from '../src/core/state.ts';
-import { COMPANIONS } from '../src/data/characters.ts';
+import { COMPANIONS, ENEMIES } from '../src/data/characters.ts';
 import { BATTLES } from '../src/data/events.ts';
 import { SKILLS, getSkillPowerAtLevel } from '../src/data/skills.ts';
 import {
@@ -21,6 +21,7 @@ import {
   checkBattleOutcome,
   applyBossSingleHitCap,
   computeSparringBossScale,
+  resolveSummitEnemies,
 } from '../src/systems/battle.ts';
 import { BALANCE } from '../src/config/balance.ts';
 import { getEffectiveStats, addItemToInventory, getItemQty, equipGear } from '../src/systems/progression.ts';
@@ -557,4 +558,63 @@ test('xuantie_sword synergizes with xuantie_jian, xixing_dafa drains MP, and she
   const healRes = executeSkill(battle, hero, 'shenzhao_jing', hero.x, hero.y);
   assert.equal(healRes.ok, true);
   assert.equal(hero.hp, 200 + (SKILLS.shenzhao_jing.healPower ?? 0));
+});
+
+test('resolveSummitEnemies avoids mirror clashes, matches rivals, and promotes T1 reserves to T0', () => {
+  const defaultGs = createNewGameState('默认侠');
+  assert.deepEqual(
+    resolveSummitEnemies(defaultGs, 'huashan_summit_righteous'),
+    ['dongfang_bubai', 'ouyang_feng', 'jinlun_fawang']
+  );
+  assert.deepEqual(
+    resolveSummitEnemies(defaultGs, 'huashan_summit_evil'),
+    ['qiao_feng', 'zhang_sanfeng', 'saodi_monk']
+  );
+  assert.deepEqual(
+    resolveSummitEnemies(defaultGs, 'huashan_summit_battle'),
+    ['qiao_feng', 'dongfang_bubai', 'zhang_sanfeng']
+  );
+
+  // Qiao Feng in party -> excluded from evil & neutral routes, replaced cleanly with 3 unique bosses
+  const qiaoPartyGs = createNewGameState('乔帮主盟友');
+  qiaoPartyGs.party.push(createCharacterInstance({ id: 'qiao_feng', name: '乔峰' }));
+  const evilNoQiao = resolveSummitEnemies(qiaoPartyGs, 'huashan_summit_evil');
+  assert.equal(evilNoQiao.length, 3);
+  assert.equal(new Set(evilNoQiao).size, 3);
+  assert.equal(evilNoQiao.includes('qiao_feng'), false);
+  const neutralNoQiao = resolveSummitEnemies(qiaoPartyGs, 'huashan_summit_battle');
+  assert.equal(neutralNoQiao.length, 3);
+  assert.equal(new Set(neutralNoQiao).size, 3);
+  assert.equal(neutralNoQiao.includes('qiao_feng'), false);
+
+  // Qiao Feng in roster (dismissed) -> still excluded (no mirror clash)
+  const qiaoRosterGs = createNewGameState('名册侠');
+  qiaoRosterGs.roster.qiao_feng = createCharacterInstance({ id: 'qiao_feng', name: '乔峰' });
+  assert.equal(resolveSummitEnemies(qiaoRosterGs, 'huashan_summit_evil').includes('qiao_feng'), false);
+  assert.equal(resolveSummitEnemies(qiaoRosterGs, 'huashan_summit_battle').includes('qiao_feng'), false);
+
+  // Rival affinity pulls in Feng Qingyang (T1 reserve) on evil route when Linghu Chong is in party
+  const rivalGs = createNewGameState('宿敌侠');
+  rivalGs.party.push(createCharacterInstance({ id: 'qiao_feng', name: '乔峰' }));
+  rivalGs.party.push(createCharacterInstance(COMPANIONS.linghu_chong));
+  const evilRival = resolveSummitEnemies(rivalGs, 'huashan_summit_evil');
+  assert.equal(evilRival.includes('qiao_feng'), false);
+  assert.equal(evilRival.includes('feng_qingyang'), true);
+
+  // T1 reserve promoted to T0 in summit battle with combined summit + promotion multipliers
+  const summitBattle = createBattleState(rivalGs, BATTLES.huashan_summit_evil);
+  const fengUnit = summitBattle.units.find((u) => u.id === 'feng_qingyang');
+  assert.ok(fengUnit);
+  assert.equal(fengUnit.bossTier, 'T0');
+  const { huashanSummitMultiplier: sm, summit: { t1PromotionMultiplier: pm } } = BALANCE.bosses;
+  assert.equal(fengUnit.maxHp, Math.round(ENEMIES.feng_qingyang.maxHp * sm.hp * pm.hp));
+  assert.equal(fengUnit.atk, Math.round(ENEMIES.feng_qingyang.atk * sm.atk * pm.atk));
+  assert.equal(fengUnit.def, Math.round(ENEMIES.feng_qingyang.def * sm.def * pm.def));
+
+  // Righteous route rival: Zhang Wuji brings Cheng Kun when a core boss is excluded
+  const wujiGs = createNewGameState('明教侠');
+  wujiGs.party.push(createCharacterInstance(COMPANIONS.zhang_wuji));
+  const rightRival = resolveSummitEnemies(wujiGs, 'huashan_summit_righteous');
+  assert.equal(rightRival.length, 3);
+  assert.equal(rightRival.includes('cheng_kun'), true);
 });

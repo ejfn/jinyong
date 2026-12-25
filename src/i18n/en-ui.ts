@@ -347,5 +347,6 @@ export const EN_UI: Record<string, string> = {
   "坐标：{loc} ({x}, {y})": "Coords: {loc} ({x}, {y})",
   "· {name} → 「{scene}」{coord}：{note}": "· {name} → [{scene}]{coord}: {note}",
   "眼下江湖诸位豪杰皆仍在故地未动，待你历练更深、破开天书或门派迷局后，自会有新的去向传闻。": "All major heroes currently remain at their original posts. As you resolve more Heavenly Books and sect crises, word of their new whereabouts will spread.",
-  "人物去向：{name}已迁至「{scene}」": "Whereabouts: {name} has moved to [{scene}]"
+  "人物去向：{name}已迁至「{scene}」": "Whereabouts: {name} has moved to [{scene}]",
+  "、": ", "
 };

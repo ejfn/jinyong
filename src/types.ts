@@ -507,6 +507,13 @@ export type EventStep =
       profile?: string;
     }
   | {
+      type: 'announceSummit';
+      battleId: string;
+      textTemplate: string;
+      speaker?: string;
+      profile?: string;
+    }
+  | {
       type: 'openEnding';
     };
 

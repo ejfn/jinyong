@@ -99,6 +99,56 @@ export function applyBossSingleHitCap(
   return { dmg: rawDmg, capped: false };
 }
 
+export function resolveSummitEnemies(
+  gameState: Pick<GameState, 'party' | 'roster'>,
+  battleId: string,
+  fallbackEnemies: readonly string[] = []
+): string[] {
+  const { pools, rivalAffinity, teamSize, coreBaseScore, reserveBaseScore, rivalAffinityBonus } =
+    BALANCE.bosses.summit;
+  const pool = (pools as Record<string, { core: readonly string[]; reserve: readonly string[] } | undefined>)[battleId];
+  if (!pool) return [...fallbackEnemies];
+
+  const allyIds = new Set<string>();
+  for (const m of gameState.party || []) allyIds.add(m.id);
+  for (const id of Object.keys(gameState.roster || {})) allyIds.add(id);
+
+  const partyRivals = new Set<string>();
+  for (const m of gameState.party || []) {
+    const rivals = rivalAffinity[m.id];
+    if (rivals) {
+      for (const rid of rivals) partyRivals.add(rid);
+    }
+  }
+
+  const seen = new Set<string>();
+  const candidates: { id: string; score: number; order: number }[] = [];
+  let order = 0;
+  for (const [ids, baseScore] of [
+    [pool.core, coreBaseScore],
+    [pool.reserve, reserveBaseScore],
+  ] as const) {
+    for (const id of ids) {
+      if (seen.has(id) || allyIds.has(id) || !ENEMIES_RECORD[id]) continue;
+      seen.add(id);
+      const score = baseScore + (partyRivals.has(id) ? rivalAffinityBonus : 0);
+      candidates.push({ id, score, order: order++ });
+    }
+  }
+
+  candidates.sort((a, b) => (b.score !== a.score ? b.score - a.score : a.order - b.order));
+  const picked = candidates.slice(0, teamSize).map((c) => c.id);
+
+  if (picked.length < teamSize) {
+    for (const [id, tpl] of Object.entries(ENEMIES_RECORD)) {
+      if (picked.length >= teamSize) break;
+      if (!tpl.bossTier || allyIds.has(id) || picked.includes(id)) continue;
+      picked.push(id);
+    }
+  }
+  return picked;
+}
+
 export function createBattleState(gameState: GameState, battleDef: BattleDef): BattleState {
   const grid = buildArenaGrid(battleDef.arena);
   const allies: BattleUnit[] = [];
@@ -160,17 +210,23 @@ export function createBattleState(gameState: GameState, battleDef: BattleDef): B
   const bossScale = battleDef.isSparring ? computeSparringBossScale(gameState) : null;
   const isSummit = battleDef.arena === 'summit';
   const summitMul = BALANCE.bosses.huashanSummitMultiplier;
-  battleDef.enemies.forEach((eid, idx) => {
+  const t1PromoMul = BALANCE.bosses.summit.t1PromotionMultiplier;
+  const enemyIds = isSummit
+    ? resolveSummitEnemies(gameState, battleDef.id, battleDef.enemies)
+    : battleDef.enemies;
+  enemyIds.forEach((eid, idx) => {
     const tpl = ENEMIES_RECORD[eid];
     if (!tpl) return;
     const inst = createCharacterInstance(tpl);
     const shouldScale = Boolean(bossScale && tpl.bossTier);
-    const hpMul = shouldScale && bossScale ? bossScale.hp : isSummit ? summitMul.hp : 1;
-    const atkMul = shouldScale && bossScale ? bossScale.atk : isSummit ? summitMul.atk : 1;
-    const defMul = shouldScale && bossScale ? bossScale.def : isSummit ? summitMul.def : 1;
+    const promoteT1 = isSummit && tpl.bossTier === 'T1';
+    const hpMul = shouldScale && bossScale ? bossScale.hp : isSummit ? summitMul.hp * (promoteT1 ? t1PromoMul.hp : 1) : 1;
+    const atkMul = shouldScale && bossScale ? bossScale.atk : isSummit ? summitMul.atk * (promoteT1 ? t1PromoMul.atk : 1) : 1;
+    const defMul = shouldScale && bossScale ? bossScale.def : isSummit ? summitMul.def * (promoteT1 ? t1PromoMul.def : 1) : 1;
     const maxHp = Math.round(inst.maxHp * hpMul);
     const atk = Math.round(inst.atk * atkMul);
     const def = Math.round(inst.def * defMul);
+    const effectiveBossTier = promoteT1 ? 'T0' : tpl.bossTier;
     const sp = enemySpawns[idx % enemySpawns.length];
     enemies.push({
       uid: `enemy_${eid}_${idx}`,
@@ -181,7 +237,7 @@ export function createBattleState(gameState: GameState, battleDef: BattleDef): B
       sprite: inst.sprite,
       portrait: inst.portrait,
       alignment: inst.alignment,
-      bossTier: tpl.bossTier,
+      bossTier: effectiveBossTier,
       passiveAura: null,
       level: inst.level,
       hp: maxHp,

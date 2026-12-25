@@ -9,7 +9,8 @@ import { BATTLES, EVENTS } from '../src/data/events.ts';
 import { ITEMS, BOOKS } from '../src/data/items.ts';
 import { SKILLS } from '../src/data/skills.ts';
 import { COMPANIONS, ENEMIES } from '../src/data/characters.ts';
-import { createNewGameState, deserializeState, serializeState } from '../src/core/state.ts';
+import { createNewGameState, createCharacterInstance, deserializeState, serializeState } from '../src/core/state.ts';
+import { createBattleState } from '../src/systems/battle.ts';
 import { dismissCompanion, recruitCompanion } from '../src/systems/progression.ts';
 import {
   EventRunner,
@@ -518,6 +519,58 @@ test('morality routes branch Huashan Summit endgame and book rumors follow tier 
   assert.deepEqual(runSummit(75), ['huashan_summit_righteous']);
   assert.deepEqual(runSummit(50), ['huashan_summit_battle']);
   assert.deepEqual(runSummit(25), ['huashan_summit_evil']);
+
+  // Verify stele announcement text matches exact spawned bosses (with Qiao Feng in party)
+  const checkAnnouncement = (morality: number, withQiaoFeng: boolean): void => {
+    const gs = createNewGameState('核验侠');
+    gs.morality = morality;
+    gs.collectedBooks = BOOKS.map((b) => b.id);
+    if (withQiaoFeng) {
+      gs.party.push(createCharacterInstance({ id: 'qiao_feng', name: '乔峰' }));
+    }
+    let steleText = '';
+    let battleId = '';
+    let currentDlg: DialogueShowOptions | null = null;
+    const runner = new EventRunner({
+      showDialogue: (opts) => {
+        currentDlg = opts;
+        if (!opts.choices) {
+          steleText = opts.text;
+        }
+      },
+      showToast: () => {},
+      startBattle: (id) => {
+        battleId = id;
+      },
+      openEnding: () => {},
+      onStateChange: () => {},
+    });
+    runner.run(EVENTS.sacred_hall_event, gs);
+    let guard = 0;
+    while (currentDlg && guard++ < 8) {
+      const dlg: DialogueShowOptions = currentDlg;
+      currentDlg = null;
+      if (dlg.choices && dlg.choices.length > 0) dlg.choices[0].onSelect();
+      else if (dlg.onAdvance) dlg.onAdvance();
+    }
+    const battleState = createBattleState(gs, BATTLES_RECORD[battleId]);
+    const spawnedEnemies = battleState.units.filter((u) => u.team === 'enemy');
+    assert.equal(spawnedEnemies.length, 3);
+    for (const enemy of spawnedEnemies) {
+      assert.ok(
+        steleText.includes(t(enemy.name)),
+        `Stele text "${steleText}" missing spawned boss "${t(enemy.name)}"`
+      );
+    }
+    if (withQiaoFeng) {
+      assert.equal(spawnedEnemies.some((e) => e.id === 'qiao_feng'), false);
+    }
+  };
+  checkAnnouncement(75, false);
+  checkAnnouncement(50, false);
+  checkAnnouncement(25, false);
+  checkAnnouncement(50, true);
+  checkAnnouncement(25, true);
 
   // Rumor ordering prioritizes early -> mid -> late, and showRumor runs cleanly
   const gs = createNewGameState('打听侠');

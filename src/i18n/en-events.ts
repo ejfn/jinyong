@@ -282,15 +282,15 @@ export const EN_EVENTS: Record<string, string> = {
     "The secret of the Mandarin Duck Blades is that the benevolent have no foes! Withstand a few strokes of our Husband-and-Wife Sabre Technique, and Mandarin Duck Blades is yours!",
   "讨教夫妻刀法！": "Test the Husband-and-Wife Sabre!",
   "先作整顿": "Regroup first",
-  "十四天书齐聚，正气贯苍穹！\n东方不败、欧阳锋与金轮法王联袂阻道——请开启「正道除魔」终局之战！":
-    "All fourteen Heavenly Books are united, and righteous qi pierces the heavens!\nDongfang Bubai, Ouyang Feng, and Jinlun Fawang bar your way together—begin the final battle: Righteous Purge of Evil!",
+  "十四天书齐聚，正气贯苍穹！\n{bosses}联袂阻道——请开启「正道除魔」终局之战！":
+    "All fourteen Heavenly Books are united, and righteous qi pierces the heavens!\n{bosses} bar your way together—begin the final battle: Righteous Purge of Evil!",
   "开启华山论剑 · 正道除魔！": "Begin Mount Hua Finale: Purge Evil!",
   "再整顿一下队伍": "Regroup the party first",
-  "十四天书齐聚，煞气冲霄汉！\n乔峰、张三丰与扫地僧齐集绝顶围剿——请开启「群侠围剿」终局之战！":
-    "All fourteen Heavenly Books are united, and a baleful aura shakes the skies!\nQiao Feng, Zhang Sanfeng, and the Sweeping Monk assemble at the summit to stop you—begin the final battle: Siege of the Heroes!",
+  "十四天书齐聚，煞气冲霄汉！\n{bosses}齐集绝顶围剿——请开启「群侠围剿」终局之战！":
+    "All fourteen Heavenly Books are united, and a baleful aura shakes the skies!\n{bosses} assemble at the summit to stop you—begin the final battle: Siege of the Heroes!",
   "开启华山论剑 · 迎战群侠！": "Begin Mount Hua Finale: Face the Heroes!",
-  "光芒万丈！十四部天书已齐聚华山圣堂！\n唯有通过「华山论剑 · 群雄争霸」最终考验，方可开启时空之门返回故乡！":
-    "Blinding light erupts! All fourteen Heavenly Books have converged at Mount Hua Sacred Hall!\nOnly by passing the final trial—Sword Debate on Mount Hua: Clash of Legends—can you open the portal across time and return home!",
+  "光芒万丈！十四部天书已齐聚华山圣堂！\n{bosses}静候绝顶！唯有通过「华山论剑 · 群雄争霸」最终考验，方可开启时空之门返回故乡！":
+    "Blinding light erupts! All fourteen Heavenly Books have converged at Mount Hua Sacred Hall!\n{bosses} await atop the summit! Only by passing the final trial—Sword Debate on Mount Hua: Clash of Legends—can you open the portal across time and return home!",
   "开启华山论剑最终战！": "Begin the Final Sword Debate!",
   "十四部天书尚未集齐，圣堂之门紧闭。\n请继续游历江湖集齐「飞雪连天射白鹿，笑书神侠倚碧鸳」后再登华山绝顶！":
     "The fourteen Heavenly Books are not yet all gathered, and the Sacred Hall's doors remain sealed.\nContinue roaming the jianghu to collect all fourteen Heavenly Books before ascending to the summit of Mount Hua!",

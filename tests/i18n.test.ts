@@ -89,6 +89,9 @@ function collectAllSourceKeys(): Set<string> {
         add(s.text);
       } else if (s.type === 'showRumor') {
         add(s.speaker);
+      } else if (s.type === 'announceSummit') {
+        add(s.speaker);
+        add(s.textTemplate);
       }
       if ('onTrue' in s) walkSteps(s.onTrue);
       if ('onFalse' in s) walkSteps(s.onFalse);

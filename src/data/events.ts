@@ -1427,7 +1427,13 @@ export const EVENTS = {
           op: 'gte',
           value: BALANCE.morality.righteousThreshold,
           onTrue: [
-            { type: 'dialogue', speaker: '圣堂石碑', profile: 'stone_statue', text: '十四天书齐聚，正气贯苍穹！\n东方不败、欧阳锋与金轮法王联袂阻道——请开启「正道除魔」终局之战！' },
+            {
+              type: 'announceSummit',
+              battleId: 'huashan_summit_righteous',
+              speaker: '圣堂石碑',
+              profile: 'stone_statue',
+              textTemplate: '十四天书齐聚，正气贯苍穹！\n{bosses}联袂阻道——请开启「正道除魔」终局之战！',
+            },
             {
               type: 'choice',
               options: [
@@ -1442,7 +1448,13 @@ export const EVENTS = {
               op: 'lt',
               value: BALANCE.morality.evilThreshold,
               onTrue: [
-                { type: 'dialogue', speaker: '圣堂石碑', profile: 'stone_statue', text: '十四天书齐聚，煞气冲霄汉！\n乔峰、张三丰与扫地僧齐集绝顶围剿——请开启「群侠围剿」终局之战！' },
+                {
+                  type: 'announceSummit',
+                  battleId: 'huashan_summit_evil',
+                  speaker: '圣堂石碑',
+                  profile: 'stone_statue',
+                  textTemplate: '十四天书齐聚，煞气冲霄汉！\n{bosses}齐集绝顶围剿——请开启「群侠围剿」终局之战！',
+                },
                 {
                   type: 'choice',
                   options: [
@@ -1452,7 +1464,13 @@ export const EVENTS = {
                 },
               ],
               onFalse: [
-                { type: 'dialogue', speaker: '圣堂石碑', profile: 'stone_statue', text: '光芒万丈！十四部天书已齐聚华山圣堂！\n唯有通过「华山论剑 · 群雄争霸」最终考验，方可开启时空之门返回故乡！' },
+                {
+                  type: 'announceSummit',
+                  battleId: 'huashan_summit_battle',
+                  speaker: '圣堂石碑',
+                  profile: 'stone_statue',
+                  textTemplate: '光芒万丈！十四部天书已齐聚华山圣堂！\n{bosses}静候绝顶！唯有通过「华山论剑 · 群雄争霸」最终考验，方可开启时空之门返回故乡！',
+                },
                 {
                   type: 'choice',
                   options: [
