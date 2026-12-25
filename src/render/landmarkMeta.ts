@@ -27,7 +27,8 @@ export type LandmarkSpriteKey =
   | 'jueqing_valley'
   | 'garden'
   | 'tent'
-  | 'island';
+  | 'island'
+  | 'xueshan_sect';
 
 export interface LandmarkSpriteMetrics {
   /** Target display width in world pixels (height scales proportionally). */
@@ -73,6 +74,7 @@ export const LANDMARK_SPRITE_METRICS: Record<LandmarkSpriteKey, LandmarkSpriteMe
   garden: { drawWidth: 100, baseOffsetY: 18, labelOffsetY: 83 },
   tent: { drawWidth: 104, baseOffsetY: 18, labelOffsetY: 71 },
   island: { drawWidth: 100, baseOffsetY: 20, labelOffsetY: 91 },
+  xueshan_sect: { drawWidth: 106, baseOffsetY: 20, labelOffsetY: 102 },
 };
 
 export function resolveLandmarkSpriteKey(loc: LocationDef | null | undefined): LandmarkSpriteKey {
@@ -95,6 +97,7 @@ export function resolveLandmarkSpriteKey(loc: LocationDef | null | undefined): L
     case 'jueqing_valley':
     case 'pili_hall':
     case 'nanxian_house':
+    case 'xueshan_sect':
       return loc.id;
     case 'chuangwang_cave':
       return 'cave_snow';

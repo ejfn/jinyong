@@ -1085,8 +1085,9 @@ test('overworld connectivity, docks, 2x2 footprints, and exit tiles are all vali
   }
 });
 
-test('all 27 landmark sprites are valid RGBA PNGs with calibrated plaque clearance', () => {
+test('all landmark sprites are valid RGBA PNGs with calibrated plaque clearance', () => {
   const dir = path.resolve('src/assets/landmarks');
+  assert.equal(resolveLandmarkSpriteKey(LOCATION_MAP.xueshan_sect), 'xueshan_sect');
   for (const loc of LOCATIONS) {
     const key = resolveLandmarkSpriteKey(loc);
     assert.ok(key in LANDMARK_SPRITE_METRICS, `${loc.id} resolved to unknown sprite key ${key}`);
@@ -1112,4 +1113,36 @@ test('all 27 landmark sprites are valid RGBA PNGs with calibrated plaque clearan
       `${key} plaque overlaps sprite (labelOffsetY=${metrics.labelOffsetY}, min=${minLabelOffset.toFixed(1)})`
     );
   }
+});
+
+test('new named character portraits, sprites, and stele fallback rules are valid', () => {
+  const portraitsDir = path.resolve('src/assets/portraits');
+  for (const id of ['beichou', 'di_yun', 'shi_potian', 'huang_yaoshi', 'hong_qigong', 'persian_envoy']) {
+    const jpgPath = path.join(portraitsDir, `${id}.jpg`);
+    assert.ok(fs.existsSync(jpgPath), `missing portrait ${jpgPath}`);
+    const buf = fs.readFileSync(jpgPath);
+    assert.deepEqual(Array.from(buf.subarray(0, 3)), [0xff, 0xd8, 0xff], `${id}.jpg invalid JPEG signature`);
+  }
+
+  const charsDir = path.resolve('src/assets/characters');
+  for (const id of ['beichou', 'di_yun', 'shi_potian', 'huang_yaoshi', 'hong_qigong']) {
+    const pngPath = path.join(charsDir, `${id}.png`);
+    assert.ok(fs.existsSync(pngPath), `missing character sprite ${pngPath}`);
+    const buf = fs.readFileSync(pngPath);
+    assert.deepEqual(Array.from(buf.subarray(0, 8)), [137, 80, 78, 71, 13, 10, 26, 10], `${id}.png invalid PNG`);
+    assert.equal(buf[24], 8, `${id}.png expected 8-bit PNG`);
+    assert.equal(buf[25], 6, `${id}.png expected RGBA PNG`);
+  }
+
+  const portraitSrc = fs.readFileSync(path.resolve('src/render/portraitSprites.ts'), 'utf8');
+  const charSrc = fs.readFileSync(path.resolve('src/render/characterSprites.ts'), 'utf8');
+  for (const id of ['beichou', 'di_yun', 'shi_potian', 'huang_yaoshi', 'hong_qigong', 'persian_envoy']) {
+    assert.ok(portraitSrc.includes(`return '${id}';`), `portraitSprites missing route for ${id}`);
+  }
+  for (const id of ['beichou', 'di_yun', 'shi_potian', 'huang_yaoshi', 'hong_qigong']) {
+    assert.ok(charSrc.includes(`return '${id}';`), `characterSprites missing route for ${id}`);
+  }
+  assert.ok(portraitSrc.includes("n.includes('刻字')"), 'portraitSprites must route 石崖刻字 to stele');
+  assert.ok(charSrc.includes("n.includes('石壁')"), 'characterSprites must route 琅嬛石壁 to stele');
+  assert.ok(charSrc.includes("n.includes('刻字')"), 'characterSprites must route 石崖刻字 to stele');
 });

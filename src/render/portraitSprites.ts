@@ -45,6 +45,12 @@ import chengKunUrl from '../assets/portraits/cheng_kun.jpg';
 import tianGuinongUrl from '../assets/portraits/tian_guinong.jpg';
 import yanJiUrl from '../assets/portraits/yan_ji.jpg';
 import zhaohuiUrl from '../assets/portraits/zhaohui.jpg';
+import beichouUrl from '../assets/portraits/beichou.jpg';
+import diYunUrl from '../assets/portraits/di_yun.jpg';
+import shiPotianUrl from '../assets/portraits/shi_potian.jpg';
+import huangYaoshiUrl from '../assets/portraits/huang_yaoshi.jpg';
+import hongQigongUrl from '../assets/portraits/hong_qigong.jpg';
+import persianEnvoyUrl from '../assets/portraits/persian_envoy.jpg';
 import innkeeperUrl from '../assets/portraits/innkeeper.jpg';
 import sectDiscipleUrl from '../assets/portraits/sect_disciple.jpg';
 import shaolinMonkUrl from '../assets/portraits/shaolin_monk.jpg';
@@ -97,6 +103,12 @@ export type PortraitKey =
   | 'tian_guinong'
   | 'yan_ji'
   | 'zhaohui'
+  | 'beichou'
+  | 'di_yun'
+  | 'shi_potian'
+  | 'huang_yaoshi'
+  | 'hong_qigong'
+  | 'persian_envoy'
   | 'innkeeper'
   | 'sect_disciple'
   | 'shaolin_monk'
@@ -149,6 +161,12 @@ export const PORTRAIT_URLS: Record<PortraitKey, string> = {
   tian_guinong: tianGuinongUrl,
   yan_ji: yanJiUrl,
   zhaohui: zhaohuiUrl,
+  beichou: beichouUrl,
+  di_yun: diYunUrl,
+  shi_potian: shiPotianUrl,
+  huang_yaoshi: huangYaoshiUrl,
+  hong_qigong: hongQigongUrl,
+  persian_envoy: persianEnvoyUrl,
   innkeeper: innkeeperUrl,
   sect_disciple: sectDiscipleUrl,
   shaolin_monk: shaolinMonkUrl,
@@ -173,10 +191,15 @@ export function resolvePortraitKey(name: string, portrait?: Partial<PortraitSpec
   if (n.includes('程灵素')) return 'cheng_lingsu';
   if (n.includes('田伯光')) return 'tian_boguang';
   if (n.includes('王语嫣')) return 'wang_yuyan';
+  if (n.includes('狄云')) return 'di_yun';
+  if (n.includes('石破天')) return 'shi_potian';
 
   // Named Sages, Heroes & Neutral Masters (all unique)
   if (n.includes('张三丰')) return 'zhang_sanfeng';
   if (n.includes('南贤')) return 'nanxian';
+  if (n.includes('北丑')) return 'beichou';
+  if (n.includes('黄药师') || n.includes('东邪')) return 'huang_yaoshi';
+  if (n.includes('洪七公') || n.includes('北丐')) return 'hong_qigong';
   if (n.includes('周伯通') || n.includes('老顽童')) return 'zhou_botong';
   if (n.includes('苏星河')) return 'su_xinghe';
   if (n.includes('乔峰') || n.includes('萧峰')) return 'qiao_feng';
@@ -209,12 +232,14 @@ export function resolvePortraitKey(name: string, portrait?: Partial<PortraitSpec
   if (n.includes('田归农')) return 'tian_guinong';
   if (n.includes('阎基')) return 'yan_ji';
   if (n.includes('兆惠')) return 'zhaohui';
+  if (n.includes('波斯')) return 'persian_envoy';
 
   // Monuments, stone steles & wooden plaques
   if (
     n.includes('石碑') ||
     n.includes('木牌') ||
     n.includes('石壁') ||
+    n.includes('刻字') ||
     n.includes('碑') ||
     n === '黑木崖' ||
     n === '光明顶'
