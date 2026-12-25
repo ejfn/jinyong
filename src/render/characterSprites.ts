@@ -54,6 +54,11 @@ import chengKunUrl from '../assets/characters/cheng_kun.png';
 import tianGuinongUrl from '../assets/characters/tian_guinong.png';
 import yanJiUrl from '../assets/characters/yan_ji.png';
 import zhaohuiUrl from '../assets/characters/zhaohui.png';
+import beichouUrl from '../assets/characters/beichou.png';
+import diYunUrl from '../assets/characters/di_yun.png';
+import shiPotianUrl from '../assets/characters/shi_potian.png';
+import huangYaoshiUrl from '../assets/characters/huang_yaoshi.png';
+import hongQigongUrl from '../assets/characters/hong_qigong.png';
 
 // Generic NPCs & props
 import heroFistUrl from '../assets/characters/hero_fist.png';
@@ -120,6 +125,11 @@ export type CharacterSpriteKey =
   | 'tian_guinong'
   | 'yan_ji'
   | 'zhaohui'
+  | 'beichou'
+  | 'di_yun'
+  | 'shi_potian'
+  | 'huang_yaoshi'
+  | 'hong_qigong'
   | 'waiter'
   | 'sect_disciple'
   | 'shaolin_monk'
@@ -184,6 +194,11 @@ export const CHARACTER_SPRITE_URLS: Record<CharacterSpriteKey, string> = {
   tian_guinong: tianGuinongUrl,
   yan_ji: yanJiUrl,
   zhaohui: zhaohuiUrl,
+  beichou: beichouUrl,
+  di_yun: diYunUrl,
+  shi_potian: shiPotianUrl,
+  huang_yaoshi: huangYaoshiUrl,
+  hong_qigong: hongQigongUrl,
   waiter: waiterUrl,
   sect_disciple: sectDiscipleUrl,
   shaolin_monk: shaolinMonkUrl,
@@ -210,7 +225,7 @@ export function resolveCharacterSpriteKey(
   if (n.includes('小虾米')) return 'hero';
 
   // Monuments / plaques
-  if (n.includes('石碑') || n.includes('木牌') || n.includes('碑')) return 'stele';
+  if (n.includes('石碑') || n.includes('木牌') || n.includes('石壁') || n.includes('刻字') || n.includes('碑')) return 'stele';
 
   // 12 Companions (each unique)
   if (n.includes('胡斐')) return 'hero_blade';
@@ -225,10 +240,15 @@ export function resolveCharacterSpriteKey(
   if (n.includes('程灵素')) return 'cheng_lingsu';
   if (n.includes('田伯光')) return 'tian_boguang';
   if (n.includes('王语嫣')) return 'wang_yuyan';
+  if (n.includes('狄云')) return 'di_yun';
+  if (n.includes('石破天')) return 'shi_potian';
 
   // Named Sages, Heroes & Neutral Masters (each unique)
   if (n.includes('张三丰')) return 'taoist';
   if (n.includes('南贤')) return 'sage';
+  if (n.includes('北丑')) return 'beichou';
+  if (n.includes('黄药师') || n.includes('东邪')) return 'huang_yaoshi';
+  if (n.includes('洪七公') || n.includes('北丐')) return 'hong_qigong';
   if (n.includes('周伯通') || n.includes('老顽童')) return 'old_urchin';
   if (n.includes('苏星河')) return 'su_xinghe';
   if (n.includes('乔峰') || n.includes('萧峰')) return 'qiao_feng';

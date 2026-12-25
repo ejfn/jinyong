@@ -34,6 +34,7 @@ import leiguMountainUrl from '../assets/landmarks/leigu_mountain.png';
 import jueqingValleyUrl from '../assets/landmarks/jueqing_valley.png';
 import piliHallUrl from '../assets/landmarks/pili_hall.png';
 import nanxianHouseUrl from '../assets/landmarks/nanxian_house.png';
+import xueshanSectUrl from '../assets/landmarks/xueshan_sect.png';
 
 export {
   LANDMARK_SPRITE_METRICS,
@@ -76,6 +77,7 @@ const LANDMARK_URLS: Record<LandmarkSpriteKey, string> = {
   garden: gardenUrl,
   tent: tentUrl,
   island: islandUrl,
+  xueshan_sect: xueshanSectUrl,
 };
 
 export const LANDMARK_SPRITE_SPECS: Record<LandmarkSpriteKey, LandmarkSpriteSpec> = Object.fromEntries(
