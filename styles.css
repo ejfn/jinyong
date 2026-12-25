@@ -649,7 +649,8 @@ html, body {
   display: inline;
   font-size: 13px;
   color: var(--muted-text);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-serif);
+  font-variant-numeric: tabular-nums;
 }
 
 .hud-badges {
@@ -1761,8 +1762,13 @@ html, body {
 }
 
 .guide-body code {
-  padding: 1px 5px;
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: 0.94em;
+  font-variant-numeric: tabular-nums;
+  padding: 1px 6px;
   background: rgba(224, 179, 84, 0.14);
+  border: 1px solid rgba(224, 179, 84, 0.25);
   border-radius: 3px;
   color: var(--gold-bright);
   white-space: nowrap;
