@@ -1755,101 +1755,71 @@ export const EVENTS = {
           actions: [{ type: 'buyBookIntel', tier: 'late', speaker: '北丑', profile: 'beichou' }],
         },
         {
-          label: '选购北丑限量稀货',
+          label: '选购北丑稀货',
           actions: [
             {
               type: 'choice',
-              prompt: '每样稀货老夫只藏了一份，买定离手！',
+              prompt: '北地奇珍暗器应有尽有，明码标价，童叟无欺！',
+              repeat: true,
+              showSilver: true,
               options: [
                 {
-                  label: '天王保命丹 ×2（260 两 · 限购）',
+                  label: '天王保命丹 ×2（260 两）',
                   actions: [
                     {
-                      type: 'checkFlag',
-                      flag: 'beichou_bought_tianwang',
-                      onTrue: [{ type: 'dialogue', speaker: '北丑', profile: 'beichou', text: '这批天王保命丹已卖给你啦，老夫手里可没多余的了。' }],
-                      onFalse: [
-                        {
-                          type: 'spendSilver',
-                          amount: BALANCE.intel.rareGoods.tianwangPillPrice,
-                          onSuccess: [
-                            { type: 'setFlag', flag: 'beichou_bought_tianwang', value: true },
-                            { type: 'giveItem', itemId: 'tianwang_pill', qty: 2 },
-                            { type: 'dialogue', speaker: '北丑', profile: 'beichou', text: '成交！这两粒保命丹关键时刻能救你一命！' },
-                          ],
-                          onFail: [{ type: 'dialogue', speaker: '北丑', profile: 'beichou', text: '银两不够，老夫可不赊账！' }],
-                        },
+                      type: 'spendSilver',
+                      amount: BALANCE.intel.rareGoods.tianwangPillPrice,
+                      onSuccess: [
+                        { type: 'giveItem', itemId: 'tianwang_pill', qty: 2 },
+                        { type: 'toast', text: '购得天王保命丹 ×2！' },
                       ],
+                      onFail: [{ type: 'toast', text: '银两不够，老夫可不赊账！' }],
                     },
                   ],
                 },
                 {
-                  label: '生生造化丹 ×2（220 两 · 限购）',
+                  label: '生生造化丹 ×2（220 两）',
                   actions: [
                     {
-                      type: 'checkFlag',
-                      flag: 'beichou_bought_shengsheng',
-                      onTrue: [{ type: 'dialogue', speaker: '北丑', profile: 'beichou', text: '生生造化丹已经售罄啦！' }],
-                      onFalse: [
-                        {
-                          type: 'spendSilver',
-                          amount: BALANCE.intel.rareGoods.shengshengPillPrice,
-                          onSuccess: [
-                            { type: 'setFlag', flag: 'beichou_bought_shengsheng', value: true },
-                            { type: 'giveItem', itemId: 'shengsheng_pill', qty: 2 },
-                            { type: 'dialogue', speaker: '北丑', profile: 'beichou', text: '拿好！两粒生生造化丹，气血内力体力皆可大补！' },
-                          ],
-                          onFail: [{ type: 'dialogue', speaker: '北丑', profile: 'beichou', text: '银两不够，老夫可不赊账！' }],
-                        },
+                      type: 'spendSilver',
+                      amount: BALANCE.intel.rareGoods.shengshengPillPrice,
+                      onSuccess: [
+                        { type: 'giveItem', itemId: 'shengsheng_pill', qty: 2 },
+                        { type: 'toast', text: '购得生生造化丹 ×2！' },
                       ],
+                      onFail: [{ type: 'toast', text: '银两不够，老夫可不赊账！' }],
                     },
                   ],
                 },
                 {
-                  label: '霹雳弹 ×6（180 两 · 限购）',
+                  label: '霹雳弹 ×6（180 两）',
                   actions: [
                     {
-                      type: 'checkFlag',
-                      flag: 'beichou_bought_pili',
-                      onTrue: [{ type: 'dialogue', speaker: '北丑', profile: 'beichou', text: '霹雳弹库存早空了，少侠另择他物吧。' }],
-                      onFalse: [
-                        {
-                          type: 'spendSilver',
-                          amount: BALANCE.intel.rareGoods.piliBombPackPrice,
-                          onSuccess: [
-                            { type: 'setFlag', flag: 'beichou_bought_pili', value: true },
-                            { type: 'giveItem', itemId: 'pili_bomb', qty: 6 },
-                            { type: 'dialogue', speaker: '北丑', profile: 'beichou', text: '小心轻放！这六枚霹雳弹够炸翻一片强敌了！' },
-                          ],
-                          onFail: [{ type: 'dialogue', speaker: '北丑', profile: 'beichou', text: '银两不够，老夫可不赊账！' }],
-                        },
+                      type: 'spendSilver',
+                      amount: BALANCE.intel.rareGoods.piliBombPackPrice,
+                      onSuccess: [
+                        { type: 'giveItem', itemId: 'pili_bomb', qty: 6 },
+                        { type: 'toast', text: '购得霹雳弹 ×6！' },
                       ],
+                      onFail: [{ type: 'toast', text: '银两不够，老夫可不赊账！' }],
                     },
                   ],
                 },
                 {
-                  label: '冰魄银针 ×6（140 两 · 限购）',
+                  label: '冰魄银针 ×6（140 两）',
                   actions: [
                     {
-                      type: 'checkFlag',
-                      flag: 'beichou_bought_bingpo',
-                      onTrue: [{ type: 'dialogue', speaker: '北丑', profile: 'beichou', text: '冰魄银针已经卖光啦！' }],
-                      onFalse: [
-                        {
-                          type: 'spendSilver',
-                          amount: BALANCE.intel.rareGoods.bingpoNeedlePackPrice,
-                          onSuccess: [
-                            { type: 'setFlag', flag: 'beichou_bought_bingpo', value: true },
-                            { type: 'giveItem', itemId: 'bingpo_needle', qty: 6 },
-                            { type: 'dialogue', speaker: '北丑', profile: 'beichou', text: '拿去吧！冰魄银针见血封喉，切莫伤了自己！' },
-                          ],
-                          onFail: [{ type: 'dialogue', speaker: '北丑', profile: 'beichou', text: '银两不够，老夫可不赊账！' }],
-                        },
+                      type: 'spendSilver',
+                      amount: BALANCE.intel.rareGoods.bingpoNeedlePackPrice,
+                      onSuccess: [
+                        { type: 'giveItem', itemId: 'bingpo_needle', qty: 6 },
+                        { type: 'toast', text: '购得冰魄银针 ×6！' },
                       ],
+                      onFail: [{ type: 'toast', text: '银两不够，老夫可不赊账！' }],
                     },
                   ],
                 },
-                { label: '返回', actions: [] },
+                { label: '返回', exitLoop: true, actions: [] },
               ],
             },
           ],

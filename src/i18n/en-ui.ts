@@ -375,5 +375,6 @@ export const EN_UI: Record<string, string> = {
   "属性持平": "Same stats",
   "攻": "ATK",
   "防": "DEF",
-  "速": "SPD"
+  "速": "SPD",
+  "{prompt}（当前银两：{n} 两）": "{prompt} (Silver: {n})"
 };

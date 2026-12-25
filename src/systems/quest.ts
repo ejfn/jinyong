@@ -139,15 +139,23 @@ export class EventRunner {
             role: '',
             portrait: NPC_PROFILES.nanxian.portrait,
           };
+          const basePrompt = t(step.prompt || '你将如何应对？');
+          const promptText = step.showSilver
+            ? t('{prompt}（当前银两：{n} 两）', { prompt: basePrompt, n: state.silver })
+            : basePrompt;
           this.handlers.showDialogue({
             speaker: lastSpeaker.speaker,
             role: lastSpeaker.role,
             portrait: lastSpeaker.portrait,
-            text: t(step.prompt || '你将如何应对？'),
+            text: promptText,
             choices: step.options.map((opt) => ({
               label: opt.label,
               onSelect: () => {
-                this.insertFront(opt.actions || []);
+                if (step.repeat && !opt.exitLoop) {
+                  this.insertFront([...(opt.actions || []), step]);
+                } else {
+                  this.insertFront(opt.actions || []);
+                }
                 this.next(state);
               },
             })),

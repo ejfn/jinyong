@@ -389,6 +389,7 @@ export type BattleDef = {
 export type EventChoiceOption = {
   label: string;
   actions: EventStep[];
+  exitLoop?: boolean;
 };
 
 export type EventStep =
@@ -403,6 +404,8 @@ export type EventStep =
   | {
       type: 'choice';
       prompt?: string;
+      repeat?: boolean;
+      showSilver?: boolean;
       options: EventChoiceOption[];
     }
   | {
