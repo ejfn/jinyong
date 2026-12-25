@@ -90,6 +90,56 @@ function isLandTile(tile: TileId | undefined): boolean {
   return tile !== undefined && tile !== TILES.WATER && tile !== TILES.DEEP_WATER;
 }
 
+function isShoreLandTile(tile: TileId | undefined): boolean {
+  return (
+    tile !== undefined &&
+    tile !== TILES.WATER &&
+    tile !== TILES.DEEP_WATER &&
+    tile !== TILES.BRIDGE &&
+    tile !== TILES.DOCK
+  );
+}
+
+function drawStoneFloorEdgeTrim(
+  ctx: CanvasRenderingContext2D,
+  sx: number,
+  sy: number,
+  neighbors?: TileNeighbors
+): void {
+  if (!neighbors) return;
+  const hw = TILE_W / 2;
+  const hh = TILE_H / 2;
+  const shouldTrim = (nb: TileId | undefined): boolean =>
+    nb === TILES.WOOD_FLOOR ||
+    nb === TILES.GRASS ||
+    nb === TILES.FLOWER ||
+    nb === TILES.SNOW ||
+    nb === TILES.DESERT;
+  const edges: [TileId | undefined, number, number, number, number, number, number][] = [
+    [neighbors.n, sx, sy - hh + 0.5, sx + hw - 0.5, sy, -0.5, 0.5],
+    [neighbors.w, sx, sy - hh + 0.5, sx - hw + 0.5, sy, 0.5, 0.5],
+    [neighbors.e, sx + hw - 0.5, sy, sx, sy + hh - 0.5, -0.5, -0.5],
+    [neighbors.s, sx - hw + 0.5, sy, sx, sy + hh - 0.5, 0.5, -0.5],
+  ];
+  for (const [nb, x1, y1, x2, y2, ox, oy] of edges) {
+    if (!shouldTrim(nb)) continue;
+    // Soft outer contact shadow grounding stone terrace onto wood or earth
+    ctx.strokeStyle = 'rgba(24, 18, 12, 0.34)';
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(x1 - ox, y1 - oy);
+    ctx.lineTo(x2 - ox, y2 - oy);
+    ctx.stroke();
+    // Subtle carved stone bevel highlight inside the edge
+    ctx.strokeStyle = 'rgba(220, 212, 196, 0.32)';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(x1 + ox, y1 + oy);
+    ctx.lineTo(x2 + ox, y2 + oy);
+    ctx.stroke();
+  }
+}
+
 function isIndoorFloorTile(tile: TileId | undefined): boolean {
   return (
     tile === TILES.WOOD_FLOOR ||
@@ -426,9 +476,7 @@ function drawWaterCoveRounding(
   ];
 
   for (const [t1, t2, vx, vy, m1x, m1y, m2x, m2y] of corners) {
-    if (!isLandTile(t1) || !isLandTile(t2)) continue;
-    // Skip rounding next to docks/bridges so piers connect cleanly
-    if (t1 === TILES.DOCK || t2 === TILES.DOCK || t1 === TILES.BRIDGE || t2 === TILES.BRIDGE) continue;
+    if (!isShoreLandTile(t1) || !isShoreLandTile(t2)) continue;
 
     let biome: 'grass' | 'snow' | 'desert' = 'grass';
     if (t1 === TILES.SNOW || t2 === TILES.SNOW) biome = 'snow';
@@ -732,7 +780,7 @@ function drawBiomeTransitions(
 
     const mx = (x1 + x2) * 0.5;
     const my = (y1 + y2) * 0.5;
-    const reach = nbBiome === 'snow' ? 0.72 : nbBiome === 'desert' ? 0.68 : 0.52;
+    const reach = nbBiome === 'snow' ? 0.82 : nbBiome === 'desert' ? 0.78 : 0.58;
     const gx = mx + (sx - mx) * reach;
     const gy = my + (sy - my) * reach;
 
@@ -740,7 +788,8 @@ function drawBiomeTransitions(
     const peakAlpha = nbBiome === 'snow' ? 0.74 : nbBiome === 'desert' ? 0.68 : 0.44;
     const grad = ctx.createLinearGradient(mx, my, gx, gy);
     grad.addColorStop(0, `rgba(${rgb}, ${peakAlpha})`);
-    grad.addColorStop(0.5, `rgba(${rgb}, ${peakAlpha * 0.42})`);
+    grad.addColorStop(0.35, `rgba(${rgb}, ${peakAlpha * 0.64})`);
+    grad.addColorStop(0.72, `rgba(${rgb}, ${peakAlpha * 0.22})`);
     grad.addColorStop(1, `rgba(${rgb}, 0)`);
 
     ctx.fillStyle = grad;
@@ -962,8 +1011,8 @@ function drawOrientedBridge(
   const isLongBridge = connA || connB || sideBackBridge || sideFrontBridge;
 
   // Span endpoints along the bridge axis, plus half-width vector perpendicular in iso space
-  const extA = connA ? 16.6 : 18;
-  const extB = connB ? 16.6 : 18;
+  const extA = isLongBridge ? 16.6 : 18;
+  const extB = isLongBridge ? 16.6 : 18;
   const ax = sx - extA;
   const ay = isNS ? sy + extA * 0.5 : sy - extA * 0.5;
   const bx = sx + extB;
@@ -973,8 +1022,20 @@ function drawOrientedBridge(
   const sideBack = sideBackBridge ? -1.66 : -1;
   const sideFront = sideFrontBridge ? 1.66 : 1;
 
-  // Long/multi-tile bridges stay flat for visual continuity; single-tile bridges keep a classic arch
-  const archH = (t: number): number => (isLongBridge ? 5 : 3.5 + Math.sin(t * Math.PI) * 6.5);
+  // Long/multi-tile bridges stay flat over water with smooth ground-flush end ramps; single-tile bridges keep a classic arch
+  const deckH = 4;
+  const archH = (t: number): number => {
+    if (!isLongBridge) return 3.5 + Math.sin(t * Math.PI) * 6.5;
+    let h = deckH;
+    if (!connA && t < 0.35) {
+      const u = t / 0.35;
+      h = 0.4 + (deckH - 0.4) * (u * (2 - u));
+    } else if (!connB && t > 0.65) {
+      const u = (1 - t) / 0.35;
+      h = 0.4 + (deckH - 0.4) * (u * (2 - u));
+    }
+    return h;
+  };
   const pt = (t: number, side: number, lift = 0): [number, number] => [
     ax + (bx - ax) * t + ux * side,
     ay + (by - ay) * t + uy * side - archH(t) - lift,
@@ -986,17 +1047,25 @@ function drawOrientedBridge(
   ctx.ellipse(sx, sy + 4, isLongBridge ? 22 : 21, isLongBridge ? 11 : 9, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // Gentle water foam at land-connected stone abutments only
-  if (!connA || !connB) {
+  // Gentle water foam at outdoor land-connected abutments (drawn inside over water, skipped on indoor floors)
+  const endTileA = isNS ? neighbors?.s : neighbors?.w;
+  const endTileB = isNS ? neighbors?.n : neighbors?.e;
+  const drawFoamA = !connA && endTileA !== TILES.WOOD_FLOOR && endTileA !== TILES.STONE_FLOOR;
+  const drawFoamB = !connB && endTileB !== TILES.WOOD_FLOOR && endTileB !== TILES.STONE_FLOOR;
+  if (drawFoamA || drawFoamB) {
     ctx.strokeStyle = `rgba(224, 246, 255, ${0.28 + wave * 0.2})`;
     ctx.lineWidth = 1.4;
     ctx.beginPath();
-    if (!connA) {
-      ctx.ellipse(ax + ux * 0.2, ay + uy * 0.2 + 2, 7, 3, 0, 0, Math.PI * 2);
+    if (drawFoamA) {
+      const fxA = ax + (bx - ax) * (isLongBridge ? 0.14 : 0) + ux * 0.2;
+      const fyA = ay + (by - ay) * (isLongBridge ? 0.14 : 0) + uy * 0.2 + 2;
+      ctx.ellipse(fxA, fyA, 7, 3, 0, 0, Math.PI * 2);
     }
-    if (!connB) {
-      ctx.moveTo(bx + ux * 0.2 + 7, by + uy * 0.2 + 2);
-      ctx.ellipse(bx + ux * 0.2, by + uy * 0.2 + 2, 7, 3, 0, 0, Math.PI * 2);
+    if (drawFoamB) {
+      const fxB = ax + (bx - ax) * (isLongBridge ? 0.86 : 1) + ux * 0.2;
+      const fyB = ay + (by - ay) * (isLongBridge ? 0.86 : 1) + uy * 0.2 + 2;
+      ctx.moveTo(fxB + 7, fyB);
+      ctx.ellipse(fxB, fyB, 7, 3, 0, 0, Math.PI * 2);
     }
     ctx.stroke();
   }
@@ -1043,19 +1112,26 @@ function drawOrientedBridge(
     const [f0x, f0y] = pt(0, 1);
     const [f1x, f1y] = pt(1, 1);
     if (isLongBridge) {
-      // Wooden pilings / stone piers standing in the water under flat long bridges
+      // Wooden pilings / stone piers standing in the water only (never poking through land/floor ramps)
+      const pilingTs = [...(connA ? [0.25] : []), 0.5, ...(connB ? [0.75] : [])];
       ctx.fillStyle = '#5c5348';
-      for (const t of [0.25, 0.75]) {
+      for (const t of pilingTs) {
         const [px, py] = pt(t, 1);
-        ctx.fillRect(px - 2.2, py + 4, 4.4, 6);
+        ctx.fillRect(px - 2.2, py + 3.5, 4.4, 6);
       }
-      // Continuous flat side beam
+      // Side beam following the flat span and tapering flush into ground ramps
       ctx.fillStyle = '#7c7468';
       ctx.beginPath();
-      ctx.moveTo(f0x, f0y);
-      ctx.lineTo(f1x, f1y);
-      ctx.lineTo(f1x, f1y + 5);
-      ctx.lineTo(f0x, f0y + 5);
+      for (let i = 0; i <= 8; i++) {
+        const [fx, fy] = pt(i / 8, 1);
+        if (i === 0) ctx.moveTo(fx, fy);
+        else ctx.lineTo(fx, fy);
+      }
+      for (let i = 8; i >= 0; i--) {
+        const t = i / 8;
+        const [fx, fy] = pt(t, 1);
+        ctx.lineTo(fx, fy + Math.max(1, archH(t) + 0.8));
+      }
       ctx.closePath();
       ctx.fill();
     } else {
@@ -1079,28 +1155,17 @@ function drawOrientedBridge(
     ctx.stroke();
   }
 
-  // Cedar/stone deck surface
+  // Cedar/stone deck surface (sampled across segments to follow both arches and end ramps smoothly)
   ctx.fillStyle = '#b98d5c';
   ctx.beginPath();
-  if (isLongBridge) {
-    const [b0x, b0y] = pt(0, sideBack);
-    const [b1x, b1y] = pt(1, sideBack);
-    const [e1x, e1y] = pt(1, sideFront);
-    const [e0x, e0y] = pt(0, sideFront);
-    ctx.moveTo(b0x, b0y);
-    ctx.lineTo(b1x, b1y);
-    ctx.lineTo(e1x, e1y);
-    ctx.lineTo(e0x, e0y);
-  } else {
-    for (let i = 0; i <= 8; i++) {
-      const [dx, dy] = pt(i / 8, sideBack);
-      if (i === 0) ctx.moveTo(dx, dy);
-      else ctx.lineTo(dx, dy);
-    }
-    for (let i = 8; i >= 0; i--) {
-      const [dx, dy] = pt(i / 8, sideFront);
-      ctx.lineTo(dx, dy);
-    }
+  for (let i = 0; i <= 8; i++) {
+    const [dx, dy] = pt(i / 8, sideBack);
+    if (i === 0) ctx.moveTo(dx, dy);
+    else ctx.lineTo(dx, dy);
+  }
+  for (let i = 8; i >= 0; i--) {
+    const [dx, dy] = pt(i / 8, sideFront);
+    ctx.lineTo(dx, dy);
   }
   ctx.closePath();
   ctx.fill();
@@ -1228,8 +1293,8 @@ export function drawIsoTile(
               sy - hh + 1,
               sx + hw - 1,
               sy - 0.5,
-              (isPureWater(nb.w) && isPureWater(nb.nw)) || (isLandTile(nb.w) && nb.w !== TILES.DOCK && nb.w !== TILES.BRIDGE),
-              (isPureWater(nb.e) && isPureWater(nb.ne)) || (isLandTile(nb.e) && nb.e !== TILES.DOCK && nb.e !== TILES.BRIDGE),
+              (isPureWater(nb.w) && isPureWater(nb.nw)) || isShoreLandTile(nb.w),
+              (isPureWater(nb.e) && isPureWater(nb.ne)) || isShoreLandTile(nb.e),
             ],
             [
               nb.w,
@@ -1237,8 +1302,8 @@ export function drawIsoTile(
               sy - hh + 1,
               sx - hw + 1,
               sy - 0.5,
-              (isPureWater(nb.n) && isPureWater(nb.nw)) || (isLandTile(nb.n) && nb.n !== TILES.DOCK && nb.n !== TILES.BRIDGE),
-              (isPureWater(nb.s) && isPureWater(nb.sw)) || (isLandTile(nb.s) && nb.s !== TILES.DOCK && nb.s !== TILES.BRIDGE),
+              (isPureWater(nb.n) && isPureWater(nb.nw)) || isShoreLandTile(nb.n),
+              (isPureWater(nb.s) && isPureWater(nb.sw)) || isShoreLandTile(nb.s),
             ],
             [
               nb.e,
@@ -1246,8 +1311,8 @@ export function drawIsoTile(
               sy + 0.5,
               sx,
               sy + hh - 1,
-              (isPureWater(nb.n) && isPureWater(nb.ne)) || (isLandTile(nb.n) && nb.n !== TILES.DOCK && nb.n !== TILES.BRIDGE),
-              (isPureWater(nb.s) && isPureWater(nb.se)) || (isLandTile(nb.s) && nb.s !== TILES.DOCK && nb.s !== TILES.BRIDGE),
+              (isPureWater(nb.n) && isPureWater(nb.ne)) || isShoreLandTile(nb.n),
+              (isPureWater(nb.s) && isPureWater(nb.se)) || isShoreLandTile(nb.s),
             ],
             [
               nb.s,
@@ -1255,12 +1320,31 @@ export function drawIsoTile(
               sy + 0.5,
               sx,
               sy + hh - 1,
-              (isPureWater(nb.w) && isPureWater(nb.sw)) || (isLandTile(nb.w) && nb.w !== TILES.DOCK && nb.w !== TILES.BRIDGE),
-              (isPureWater(nb.e) && isPureWater(nb.se)) || (isLandTile(nb.e) && nb.e !== TILES.DOCK && nb.e !== TILES.BRIDGE),
+              (isPureWater(nb.w) && isPureWater(nb.sw)) || isShoreLandTile(nb.w),
+              (isPureWater(nb.e) && isPureWater(nb.se)) || isShoreLandTile(nb.e),
             ],
           ];
           for (const [nbTile, x1, y1, x2, y2, trimStart, trimEnd] of edges) {
-            if (isLandTile(nbTile)) {
+            if (isShoreLandTile(nbTile)) {
+              const isIndoorCurb =
+                Boolean(options.isIndoor) &&
+                (nbTile === TILES.WOOD_FLOOR || nbTile === TILES.STONE_FLOOR);
+              if (isIndoorCurb) {
+                // Clean architectural pond coping instead of beach surf indoors
+                ctx.strokeStyle = 'rgba(18, 24, 30, 0.45)';
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.moveTo(x1, y1);
+                ctx.lineTo(x2, y2);
+                ctx.stroke();
+                ctx.strokeStyle = 'rgba(138, 128, 112, 0.72)';
+                ctx.lineWidth = 1.6;
+                ctx.beginPath();
+                ctx.moveTo(x1, y1);
+                ctx.lineTo(x2, y2);
+                ctx.stroke();
+                continue;
+              }
               const sx1 = trimStart ? (x1 + x2) * 0.5 : x1;
               const sy1 = trimStart ? (y1 + y2) * 0.5 : y1;
               const sx2 = trimEnd ? (x1 + x2) * 0.5 : x2;
@@ -1603,6 +1687,8 @@ export function drawIsoTile(
 
     case TILES.STONE_FLOOR: {
       fillGroundDiamond(ctx, sx, sy, 'stone_floor', n > 0.5 ? '#8c867c' : '#807a70');
+      drawLandCoastRounding(ctx, sx, sy, tx, ty, time, options.neighbors);
+      drawStoneFloorEdgeTrim(ctx, sx, sy, options.neighbors);
       // Subtle weathered highlight & wall contact shadow
       if (n < 0.32) {
         ctx.fillStyle = 'rgba(20, 18, 16, 0.025)';
