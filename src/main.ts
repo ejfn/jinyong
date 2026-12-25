@@ -788,7 +788,12 @@ function findOverworldLandmarkAtScreenPoint(clickX: number, clickY: number): Loc
   return null;
 }
 
-canvas.addEventListener('mousemove', (e) => {
+canvas.addEventListener('pointermove', (e) => {
+  if (e.pointerType === 'touch') {
+    hoverTile = null;
+    canvas.style.cursor = '';
+    return;
+  }
   hoverTile = renderer.screenPointToTile(e.clientX, e.clientY);
   if (battle) {
     canvas.style.cursor = '';
@@ -828,9 +833,17 @@ canvas.addEventListener('mousemove', (e) => {
   canvas.style.cursor = hoveredNpc || hoveredChest ? 'pointer' : '';
 });
 
+canvas.addEventListener('pointerleave', () => {
+  hoverTile = null;
+  canvas.style.cursor = '';
+});
+
 canvas.addEventListener('click', (e) => {
   audio.unlock();
   if (!gameState || isTransitioning) return;
+  if ('pointerType' in e && (e as PointerEvent).pointerType === 'touch') {
+    hoverTile = null;
+  }
   if (dialogueUI.active) {
     eventRunner.cancel();
     return;
@@ -1256,8 +1269,9 @@ function tick(now: number): void {
   }
 
   const isMovingNow = walkPath.length > 0 || stepFromPos !== null;
+  const walkDestination = walkPath.length > 0 ? walkPath[walkPath.length - 1] : null;
   effects.update(dt);
-  renderer.render(gameState, currentScene(), battle, hoverTile, now, isMovingNow, visualPlayerPos);
+  renderer.render(gameState, currentScene(), battle, hoverTile, now, isMovingNow, visualPlayerPos, walkDestination);
   requestAnimationFrame(tick);
 }
 

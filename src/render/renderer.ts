@@ -14,7 +14,7 @@ import type {
 import { OVERWORLD_SIZE, TILES } from '../core/constants.ts';
 import { hash2D } from '../core/rng.ts';
 import { tileToScreen, screenToTile, tileKey, getAffectedTiles, manhattan } from '../core/iso.ts';
-import { drawIsoTile, drawChest, drawTileOverlay, getLandmarkLabelOffset } from './tiles.ts';
+import { drawIsoTile, drawChest, drawTileOverlay, drawWorldTargetMarker, getLandmarkLabelOffset } from './tiles.ts';
 import { preloadLandmarkSprites, getLandmarkAssetsVersion } from './landmarkSprites.ts';
 import { preloadTerrainSprites, getTerrainAssetsVersion } from './terrainSprites.ts';
 import { preloadCharacterSprites } from './characterSprites.ts';
@@ -473,7 +473,8 @@ export class GameRenderer {
     hoverTile: Coord | null,
     time: number,
     isMoving: boolean,
-    visualPlayerPos: Coord | null = null
+    visualPlayerPos: Coord | null = null,
+    walkDestination: Coord | null = null
   ): void {
     const isOverworld = state.mode === 'overworld' || !scene;
     const grid = isOverworld ? OVERWORLD_GRID : scene.grid;
@@ -569,24 +570,27 @@ export class GameRenderer {
     const usedBakedChunks = isOverworld && this.renderOverworldGroundChunks(ctx);
 
     if (usedBakedChunks) {
-      // Hover tile highlight on top of baked terrain
+      // Destination ripple & polished hover reticle on top of baked terrain
+      const hasDest =
+        walkDestination &&
+        walkDestination.x >= 0 &&
+        walkDestination.y >= 0 &&
+        walkDestination.x < w &&
+        walkDestination.y < h;
+      if (hasDest && walkDestination) {
+        const dp = tileToScreen(walkDestination.x, walkDestination.y);
+        drawWorldTargetMarker(ctx, dp.sx, dp.sy, time, 'destination');
+      }
       if (
         hoverTile &&
         hoverTile.x >= 0 &&
         hoverTile.y >= 0 &&
         hoverTile.x < w &&
-        hoverTile.y < h
+        hoverTile.y < h &&
+        !(hasDest && walkDestination && hoverTile.x === walkDestination.x && hoverTile.y === walkDestination.y)
       ) {
         const hp = tileToScreen(hoverTile.x, hoverTile.y);
-        const pulse = 0.7 + Math.sin(time * 0.008) * 0.25;
-        drawTileOverlay(
-          ctx,
-          hp.sx,
-          hp.sy,
-          'rgba(244, 210, 122, 0.2)',
-          `rgba(244, 210, 122, ${pulse})`,
-          1.8
-        );
+        drawWorldTargetMarker(ctx, hp.sx, hp.sy, time, 'hover');
       }
 
       // Draw player (and boat wake)
@@ -714,16 +718,10 @@ export class GameRenderer {
             }
           }
 
-          if (hoverTile && hoverTile.x === tx && hoverTile.y === ty) {
-            const pulse = 0.7 + Math.sin(time * 0.008) * 0.25;
-            drawTileOverlay(
-              ctx,
-              p.sx,
-              p.sy,
-              'rgba(244, 210, 122, 0.2)',
-              `rgba(244, 210, 122, ${pulse})`,
-              1.8
-            );
+          if (walkDestination && walkDestination.x === tx && walkDestination.y === ty) {
+            drawWorldTargetMarker(ctx, p.sx, p.sy, time, 'destination');
+          } else if (hoverTile && hoverTile.x === tx && hoverTile.y === ty) {
+            drawWorldTargetMarker(ctx, p.sx, p.sy, time, 'hover');
           }
 
           const ents = entitiesByKey.get(tileKey(tx, ty));
@@ -1120,7 +1118,8 @@ export class GameRenderer {
     hoverTile: Coord | null,
     time: number,
     isMoving: boolean,
-    visualPlayerPos: Coord | null = null
+    visualPlayerPos: Coord | null = null,
+    walkDestination: Coord | null = null
   ): void {
     // Adaptive performance guard: on slower devices, skip heavy atmospheric overdraw without lowering resolution
     if (this.lastRenderTime > 0 && time > this.lastRenderTime) {
@@ -1170,7 +1169,7 @@ export class GameRenderer {
     if (battle) {
       this.renderBattle(ctx, battle, hoverTile, time);
     } else if (state) {
-      this.renderWorld(ctx, state, scene, hoverTile, time, isMoving, visualPlayerPos);
+      this.renderWorld(ctx, state, scene, hoverTile, time, isMoving, visualPlayerPos, walkDestination);
     } else {
       this.renderWorld(
         ctx,
@@ -1179,6 +1178,7 @@ export class GameRenderer {
         null,
         time,
         false,
+        null,
         null
       );
     }
