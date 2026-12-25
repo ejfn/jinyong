@@ -270,7 +270,6 @@ function buildOverworldInternal(): { grid: Grid; seaMask: Uint8Array; mainlandMa
     ['nanxian_house', 'wudang_mountain'],
     ['nanxian_house', 'shaolin_temple'],
     ['heluo_inn', 'yuelai_inn'],
-    ['heluo_inn', 'yanziwu'],
     ['yaowang_valley', 'heluo_inn'],
     ['yaowang_valley', 'pili_hall'],
     ['pili_hall', 'yanziwu'],
@@ -307,8 +306,11 @@ function buildOverworldInternal(): { grid: Grid; seaMask: Uint8Array; mainlandMa
   // Three mainland harbors placed directly on the East Sea coastline & wired to road network
   const harborScanStart = Math.round(S * 0.65);
   MAINLAND_HARBORS[0] = placeMainlandDock(grid, seaMask, harborScanStart, 40, 73, 36);
-  MAINLAND_HARBORS[1] = placeMainlandDock(grid, seaMask, harborScanStart, 64, 67, 59);
+  MAINLAND_HARBORS[1] = placeMainlandDock(grid, seaMask, harborScanStart, 63, 67, 63);
   MAINLAND_HARBORS[2] = placeMainlandDock(grid, seaMask, harborScanStart, 84, 73, 86);
+
+  // Connect Yanziwu north bridge cleanly from the y=63 central avenue (avoids upper box loop)
+  carveRoad(grid, LOCATION_MAP.yanziwu.x, 63, LOCATION_MAP.yanziwu.x, LOCATION_MAP.yanziwu.y);
 
   // Enforce clean 2x2 footprints, front sightlines, and valid exit tiles for all landmarks
   const landmarkOwners = new Map<string, string>();
