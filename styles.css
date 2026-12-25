@@ -44,8 +44,8 @@
 }
 
 :root[data-lang="en"] {
-  --font-serif: "EB Garamond", "Georgia", "Times New Roman", "LXGW WenKai TC", serif;
-  --font-display: "Cinzel", "EB Garamond", "Georgia", serif;
+  --font-serif: "Lora", "Georgia", "Times New Roman", "LXGW WenKai TC", serif;
+  --font-display: "Cinzel", "Lora", "Georgia", serif;
 }
 
 * {
@@ -1007,6 +1007,37 @@ html, body {
 .list-item-btn.selected {
   border-color: var(--gold-bright);
   background: rgba(184, 50, 39, 0.22);
+}
+
+.list-item-sub {
+  font-size: 12px;
+  color: var(--muted-text);
+  line-height: 1.35;
+}
+
+.party-meta-line {
+  font-size: 13px;
+  color: var(--muted-text);
+  margin-top: 4px;
+}
+
+.party-gear-line {
+  font-size: 12px;
+  color: var(--paper-soft);
+  margin-top: 4px;
+}
+
+.item-trait {
+  font-size: 12px;
+  color: var(--gold-bright);
+  margin-top: 2px;
+  line-height: 1.45;
+}
+
+.panel-title-meta {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--muted-text);
 }
 
 .panel-card {
@@ -2372,6 +2403,12 @@ html, body {
   flex-wrap: wrap;
 }
 
+.lang-settings-row .panel-title {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
 /* English layout polish */
 :root[data-lang="en"] .game-title {
   letter-spacing: 0.04em;
@@ -2427,7 +2464,61 @@ html, body {
 
 :root[data-lang="en"] .menu-tab {
   padding: 8px 11px;
+  font-size: 15px;
+}
+
+:root[data-lang="en"] .panel-title {
+  font-size: 16.5px;
+  letter-spacing: 0.03em;
+}
+
+:root[data-lang="en"] .item-name {
+  font-size: 15.5px;
+}
+
+:root[data-lang="en"] .item-desc {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+:root[data-lang="en"] .item-tag {
+  font-size: 13px;
+}
+
+:root[data-lang="en"] .item-trait {
+  font-size: 14px;
+}
+
+:root[data-lang="en"] .gear-delta-row,
+:root[data-lang="en"] .hint-text {
+  font-size: 13.5px;
+}
+
+:root[data-lang="en"] .inv-filter-btn {
+  font-size: 13.5px;
+}
+
+:root[data-lang="en"] .list-item-btn {
   font-size: 14.5px;
+}
+
+:root[data-lang="en"] .list-item-sub {
+  font-size: 13.5px;
+}
+
+:root[data-lang="en"] .party-meta-line,
+:root[data-lang="en"] .party-gear-line,
+:root[data-lang="en"] .panel-title-meta {
+  font-size: 14px;
+}
+
+:root[data-lang="en"] .book-card {
+  font-size: 13.5px;
+}
+
+:root[data-lang="en"] .book-source-tag,
+:root[data-lang="en"] .book-tier-pill {
+  font-size: 13px;
 }
 
 :root[data-lang="en"] .menu-body,
@@ -2487,7 +2578,7 @@ html, body {
 }
 
 :root[data-lang="en"] .wuxia-btn.sm {
-  font-size: 14px;
+  font-size: 14.5px;
 }
 
 @media (max-width: 760px) {
@@ -2504,6 +2595,6 @@ html, body {
   }
 
   :root[data-lang="en"] .wuxia-btn.sm {
-    font-size: 13.5px;
+    font-size: 14px;
   }
 }

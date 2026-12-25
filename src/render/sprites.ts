@@ -108,7 +108,7 @@ export function drawCharacterSprite(
 
     if (name) {
       const label = t(name);
-      ctx.font = 'bold 12px "LXGW WenKai TC", "WuxiaKaiti", "EB Garamond", Georgia, serif';
+      ctx.font = 'bold 12px "LXGW WenKai TC", "WuxiaKaiti", "Lora", Georgia, serif';
       ctx.textAlign = 'center';
       ctx.lineWidth = 3;
       ctx.strokeStyle = 'rgba(10, 6, 4, 0.9)';
@@ -234,7 +234,7 @@ export function drawCharacterSprite(
 
   if (name) {
     const label = t(name);
-    ctx.font = 'bold 12px "LXGW WenKai TC", "WuxiaKaiti", "EB Garamond", Georgia, serif';
+    ctx.font = 'bold 12px "LXGW WenKai TC", "WuxiaKaiti", "Lora", Georgia, serif';
     ctx.textAlign = 'center';
     ctx.lineWidth = 3.2;
     ctx.strokeStyle = 'rgba(10, 6, 4, 0.92)';
