@@ -202,13 +202,13 @@ export const BALANCE = {
   bosses: {
     /** T0/T1 宗师单次受击最大掉血占 maxHp 比例（无参战上下文时的默认回退） */
     singleHitCapRatio: {
-      T0: 0.35,
-      T1: 0.42,
+      T0: 0.38,
+      T1: 0.45,
     },
     /** 宗师动态护体区间：单人低级趋近 max 放宽，满编满级趋近 min 收紧（不入存档） */
     singleHitCapDynamic: {
-      T0: { min: 0.24, max: 0.42 },
-      T1: { min: 0.30, max: 0.48 },
+      T0: { min: 0.28, max: 0.48 },
+      T1: { min: 0.35, max: 0.55 },
       partySizeWeight: 0.55,
       avgLevelWeight: 0.45,
       basePartySize: 1,
@@ -218,11 +218,11 @@ export const BALANCE = {
     },
     /** 桃花岛东邪顽童合并切磋解锁天书数门槛 */
     taohuaDuoMinBooks: 6,
-    /** 华山论剑终局战（arena: 'summit'）地狱难度倍率（仅终局大战生效） */
+    /** 华山论剑终局战（arena: 'summit'）属性倍率（已按 3~6 位动态人数调平） */
     huashanSummitMultiplier: {
-      hp: 1.35,
-      atk: 1.20,
-      def: 1.18,
+      hp: 1.08,
+      atk: 1.05,
+      def: 1.05,
     },
     /** 切磋 Boss 随已收集天书数轻微上浮系数 */
     sparringScalePerBook: {
@@ -238,9 +238,9 @@ export const BALANCE = {
     },
     /** 切磋 Boss 动态缩放封顶倍率（防止满级反被惩罚，且始终低于华山论剑倍率） */
     sparringScaleMaxMultiplier: {
-      hp: 1.15,
-      atk: 1.10,
-      def: 1.10,
+      hp: 1.05,
+      atk: 1.03,
+      def: 1.03,
     },
     /** 切磋 Boss 等级上浮起算等级 */
     sparringScaleBaseLevel: 5,
@@ -254,9 +254,9 @@ export const BALANCE = {
       reserveBaseScore: 60,
       rivalAffinityBonus: 50,
       t1PromotionMultiplier: {
-        hp: 1.45,
-        atk: 1.18,
-        def: 1.18,
+        hp: 1.25,
+        atk: 1.12,
+        def: 1.12,
       },
       pools: {
         huashan_summit_righteous: {
