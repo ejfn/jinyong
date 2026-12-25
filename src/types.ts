@@ -601,6 +601,9 @@ export type BattleState = {
   logs: string[];
   vfxQueue: VfxEvent[];
   result: BattleResult | null;
+  /** Runtime-only ally deployment metrics for dynamic boss guard scaling (not persisted). */
+  allyDeployCount?: number;
+  allyAvgLevel?: number;
 };
 
 export type BgmTheme = 'title' | 'overworld' | 'scene' | 'battle' | 'victory';

@@ -1067,6 +1067,25 @@ html, body {
   color: var(--paper-soft);
 }
 
+.item-card.cultivating {
+  border-color: rgba(242, 200, 102, 0.72);
+  background: rgba(224, 179, 84, 0.11);
+  box-shadow: 0 0 0 1px rgba(242, 200, 102, 0.25) inset;
+}
+
+.item-tag.cultivating-badge {
+  font-size: 11px;
+  margin-left: 4px;
+  background: rgba(184, 50, 39, 0.85);
+  color: #fff2d6;
+  font-weight: 600;
+  vertical-align: middle;
+}
+
+.cultivating-progress {
+  color: var(--gold-bright);
+}
+
 .item-desc {
   font-size: 12px;
   color: var(--muted-text);

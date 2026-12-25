@@ -326,8 +326,14 @@ export const EN_EVENTS: Record<string, string> = {
   "返回": "Back",
   "顺道听听免费传闻": "Hear a free rumor",
   "打听江湖人物去向": "Ask about heroes' whereabouts",
-  "此乃西域雪山大轮寺，冰雪严寒。若少侠愿与本寺明王印证密宗武学，胜后可堂堂正正参详经匣。":
-    "This is the Great Wheel Monastery of the snowy peaks. If you wish to test your skill against our Dharma King, victory grants rightful access to our sutra casket.",
+  "此乃西域雪山大轮寺。大轮明王近来南下姑苏燕子坞论武尚未归寺，少侠可先与本寺护法番僧切磋，胜后可堂堂正正参详经匣。":
+    "This is the Great Wheel Monastery of the snowy peaks. Our Dharma King has gone south to Swallow Villa and has not yet returned; you may first spar with our guardian monk, and victory grants rightful access to our sutra casket.",
+  "请护法番僧赐教！": "Seek instruction from the guardian monk!",
+  "大轮明王已自燕子坞归寺闭关。若少侠愿与明王印证密宗武学，胜后可堂堂正正参详经匣。":
+    "Our Dharma King has returned from Swallow Villa to meditate. If you wish to test your skill against him, victory grants rightful access to our sutra casket.",
+  "小友如今声震江湖，若嫌单独切磋不过瘾，老夫可唤来老顽童联手陪你玩玩！":
+    "Your name now rings across the jianghu, young friend. If sparring alone feels too tame, I can call the Old Urchin to team up against you!",
+  "挑战东邪与老顽童联手！": "Challenge Eastern Heretic & Old Urchin together!",
   "请大轮明王赐教！": "Seek instruction from the Dharma King!",
   "暂且告辞": "Take leave for now",
   "没想到重访剑冢之际，兄弟已寻来「断肠草」！情花余毒已解，这份天王保命丹请收下！":

@@ -15,10 +15,9 @@ import {
   SAVE_KEY_PREFIX,
   SAVE_SLOTS,
   WALKABLE_LAND,
-  WALKABLE_WATER,
 } from './constants.ts';
 import { BALANCE } from '../config/balance.ts';
-import { LOCATION_MAP, OVERWORLD_GRID } from '../data/overworld.ts';
+import { LOCATION_MAP, OVERWORLD_GRID, isNavigableSeaWater } from '../data/overworld.ts';
 
 const memoryStorage = new Map<string, string>();
 
@@ -208,7 +207,7 @@ export function migrateOverworldPos(
   const y = clamp(Math.round(pos.y * scale), 0, OVERWORLD_SIZE - 1);
 
   const startTile = OVERWORLD_GRID[y]?.[x];
-  if (WALKABLE_LAND.has(startTile) || (hasBoat && WALKABLE_WATER.has(startTile))) {
+  if (WALKABLE_LAND.has(startTile) || (hasBoat && isNavigableSeaWater(x, y))) {
     return { x, y };
   }
 

@@ -2,9 +2,17 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { tileToScreen, screenToTile, findPath, getReachableTiles, getAffectedTiles } from '../src/core/iso.ts';
 import { BALANCE } from '../src/config/balance.ts';
-import { CURRENT_SAVE_VERSION, OVERWORLD_SIZE, WALKABLE_LAND, WALKABLE_WATER } from '../src/core/constants.ts';
-import { createNewGameState, deserializeState, serializeState } from '../src/core/state.ts';
-import { LOCATIONS, LOCATION_MAP, OVERWORLD_GRID } from '../src/data/overworld.ts';
+import { CURRENT_SAVE_VERSION, OVERWORLD_SIZE, TILES, WALKABLE_LAND, WALKABLE_WATER } from '../src/core/constants.ts';
+import { createNewGameState, deserializeState, migrateOverworldPos, serializeState } from '../src/core/state.ts';
+import {
+  LOCATIONS,
+  LOCATION_MAP,
+  MAINLAND_HARBORS,
+  OVERWORLD_GRID,
+  canOverworldStep,
+  isNavigableSeaWater,
+  isOnMainlandLand,
+} from '../src/data/overworld.ts';
 import { computeOverworldRoute, getFastTravelInfo, getPathfindInfo } from '../src/systems/travel.ts';
 import { t } from '../src/i18n/index.ts';
 
@@ -155,4 +163,82 @@ test('deserializeState migrates v1 80x80 overworldPos to v2 120x120 with safe te
   const seaOk = deserializeState(JSON.stringify(v1SeaWithBoat));
   assert.deepEqual(seaOk.overworldPos, { x: 113, y: 60 });
   assert.ok(WALKABLE_WATER.has(OVERWORLD_GRID[seaOk.overworldPos.y][seaOk.overworldPos.x]));
+});
+
+test('bidirectional island fast-travel guard, inland river exclusion, and strict dock-only boarding/landing', () => {
+  // 1. Bidirectional fast-travel block: leaving an island or open sea cannot use Post-Horse Relay
+  const islandGs = createNewGameState('孤岛侠');
+  islandGs.hasBoat = true;
+  islandGs.silver = 1000;
+  islandGs.discoveredLocations = ['xiaoxiami_home', 'heluo_inn', 'taohua_island'];
+  islandGs.mode = 'scene';
+  islandGs.sceneId = 'taohua_island';
+  assert.equal(getFastTravelInfo(islandGs, LOCATION_MAP.heluo_inn).available, false);
+  assert.equal(
+    getFastTravelInfo(islandGs, LOCATION_MAP.heluo_inn).reason,
+    t('身处海外，需乘船返航中原方可用驿马')
+  );
+  islandGs.mode = 'overworld';
+  islandGs.overworldPos = { x: LOCATION_MAP.taohua_island.x, y: LOCATION_MAP.taohua_island.y };
+  assert.equal(isOnMainlandLand(islandGs.overworldPos.x, islandGs.overworldPos.y), false);
+  assert.equal(getFastTravelInfo(islandGs, LOCATION_MAP.heluo_inn).available, false);
+
+  // Open sea also blocks fast travel
+  islandGs.overworldPos = { x: 113, y: 60 };
+  assert.equal(isNavigableSeaWater(113, 60), true);
+  assert.equal(getFastTravelInfo(islandGs, LOCATION_MAP.heluo_inn).available, false);
+
+  // Mainland (including bridged Yanziwu) still allows fast travel to discovered mainland hubs
+  islandGs.overworldPos = { x: LOCATION_MAP.yanziwu.x, y: LOCATION_MAP.yanziwu.y };
+  assert.equal(isOnMainlandLand(islandGs.overworldPos.x, islandGs.overworldPos.y), true);
+  assert.equal(getFastTravelInfo(islandGs, LOCATION_MAP.heluo_inn).available, true);
+
+  // 2. Inland rivers (Yellow River, Yangtze) and Taihu Lake are NOT navigable by boat
+  assert.equal(isNavigableSeaWater(70, 72), false, 'Taihu Lake must not be navigable sea water');
+  const riverY = Math.round(OVERWORLD_SIZE * 0.375 + Math.sin(50 / (OVERWORLD_SIZE * 0.075)) * (OVERWORLD_SIZE * 0.025));
+  assert.ok(WALKABLE_WATER.has(OVERWORLD_GRID[riverY][50]));
+  assert.equal(isNavigableSeaWater(50, riverY), false, 'Yellow River must not be navigable sea water');
+  const yangtzeY = Math.round(OVERWORLD_SIZE * 0.575 + Math.cos(50 / (OVERWORLD_SIZE * 0.0875)) * (OVERWORLD_SIZE * 0.025));
+  assert.ok(WALKABLE_WATER.has(OVERWORLD_GRID[yangtzeY][50]));
+  assert.equal(isNavigableSeaWater(50, yangtzeY), false, 'Yangtze River must not be navigable sea water');
+
+  // Legacy save stranded on inland river snaps to nearest walkable land even with hasBoat = true
+  const snappedInland = migrateOverworldPos({ x: 50, y: riverY }, true, CURRENT_SAVE_VERSION);
+  assert.ok(WALKABLE_LAND.has(OVERWORLD_GRID[snappedInland.y][snappedInland.x]));
+
+  // 3. Dock-only boarding & disembarking collision
+  let foundNonDockShore = false;
+  for (let y = 20; y < OVERWORLD_SIZE - 20 && !foundNonDockShore; y++) {
+    for (let x = 70; x < OVERWORLD_SIZE - 15 && !foundNonDockShore; x++) {
+      const tile = OVERWORLD_GRID[y][x];
+      if (!WALKABLE_LAND.has(tile) || tile === TILES.DOCK) continue;
+      if (isNavigableSeaWater(x + 1, y)) {
+        assert.equal(canOverworldStep(x, y, x + 1, y, true), false, `non-dock shore (${x},${y}) -> sea must collide`);
+        assert.equal(canOverworldStep(x + 1, y, x, y, true), false, `sea -> non-dock shore (${x},${y}) must collide`);
+        foundNonDockShore = true;
+      }
+    }
+  }
+  assert.ok(foundNonDockShore, 'expected to find a non-dock coastal shoreline tile');
+
+  // All 3 mainland docks allow boarding and disembarking onto their east sea tile
+  for (const [dx, dy] of MAINLAND_HARBORS) {
+    assert.equal(OVERWORLD_GRID[dy][dx], TILES.DOCK);
+    assert.equal(isNavigableSeaWater(dx + 1, dy), true);
+    assert.equal(canOverworldStep(dx, dy, dx + 1, dy, true), true, `dock (${dx},${dy}) must allow boarding`);
+    assert.equal(canOverworldStep(dx + 1, dy, dx, dy, true), true, `dock (${dx},${dy}) must allow landing`);
+    assert.equal(canOverworldStep(dx, dy, dx + 1, dy, false), false, `cannot board without boat`);
+  }
+
+  // With a boat, dock-only routing still reaches all 6 East Sea islands
+  const mainlandStart = { x: LOCATION_MAP.heluo_inn.x, y: LOCATION_MAP.heluo_inn.y };
+  for (const loc of LOCATIONS.filter((l) => l.requiresBoat)) {
+    const route = computeOverworldRoute(mainlandStart, loc, true);
+    assert.ok(route.length > 0, `island ${loc.id} must remain reachable via docks`);
+    let prev = mainlandStart;
+    for (const step of route) {
+      assert.equal(canOverworldStep(prev.x, prev.y, step.x, step.y, true), true, `illegal step to (${step.x},${step.y})`);
+      prev = step;
+    }
+  }
 });

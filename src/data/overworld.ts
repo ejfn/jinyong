@@ -60,6 +60,7 @@ export const LOCATION_MAP: Record<string, LocationDef> = Object.fromEntries(LOCA
 
 function createIsland(
   grid: Grid,
+  seaMask: Uint8Array,
   cx: number,
   cy: number,
   rx: number,
@@ -74,16 +75,20 @@ function createIsland(
       const dist = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2;
       if (dist <= 1.0) {
         grid[y][x] = biome;
+        seaMask[y * OVERWORLD_SIZE + x] = 0;
       } else if (dist <= 1.55) {
         grid[y][x] = TILES.WATER;
+        seaMask[y * OVERWORLD_SIZE + x] = 1;
       }
     }
   }
   if (dockY >= 0 && dockY < OVERWORLD_SIZE && dockX >= 0 && dockX < OVERWORLD_SIZE) {
     carveRoad(grid, dockX, dockY, cx, cy);
     grid[dockY][dockX] = TILES.DOCK;
+    seaMask[dockY * OVERWORLD_SIZE + dockX] = 0;
     if (dockX - 1 >= 0 && grid[dockY][dockX - 1] !== TILES.DOCK && grid[dockY][dockX - 1] !== TILES.LANDMARK) {
       grid[dockY][dockX - 1] = TILES.WATER;
+      seaMask[dockY * OVERWORLD_SIZE + (dockX - 1)] = 1;
     }
   }
 }
@@ -94,6 +99,7 @@ function isWater(tile: TileId | undefined): boolean {
 
 function placeMainlandDock(
   grid: Grid,
+  seaMask: Uint8Array,
   startX: number,
   y: number,
   connectToX: number,
@@ -113,8 +119,10 @@ function placeMainlandDock(
   if (!isWater(grid[y][dockX + 1])) {
     grid[y][dockX + 1] = TILES.WATER;
   }
+  seaMask[y * OVERWORLD_SIZE + (dockX + 1)] = 1;
   carveRoad(grid, dockX, y, connectToX, connectToY);
   grid[y][dockX] = TILES.DOCK;
+  seaMask[y * OVERWORLD_SIZE + dockX] = 0;
   return [dockX, y];
 }
 
@@ -146,9 +154,10 @@ function carveRoad(grid: Grid, x1: number, y1: number, x2: number, y2: number): 
   }
 }
 
-export function buildOverworldGrid(): Grid {
+function buildOverworldInternal(): { grid: Grid; seaMask: Uint8Array; mainlandMask: Uint8Array } {
   const S = OVERWORLD_SIZE;
   const grid = Array.from({ length: S }, () => new Uint8Array(S));
+  const seaMask = new Uint8Array(S * S);
 
   const snowYMin = Math.round(S * 0.26);
   const desertYMax = Math.round(S * 0.64);
@@ -167,6 +176,7 @@ export function buildOverworldGrid(): Grid {
       const coastX = S * 0.70 + Math.sin(y / (S * 0.1125)) * (S * 0.04) + (n - 0.5) * (S * 0.05);
       if (x > coastX) {
         grid[y][x] = x > coastX + deepWaterOffset ? TILES.DEEP_WATER : TILES.WATER;
+        seaMask[y * S + x] = 1;
         continue;
       }
 
@@ -246,12 +256,12 @@ export function buildOverworldGrid(): Grid {
   grid[74][73] = TILES.GRASS;
 
   // East Sea Islands (each with shoals, open dock, and carved approach path)
-  createIsland(grid, 100, 64, 4, 4, 95, 64, TILES.FLOWER); // 桃花岛
-  createIsland(grid, 102, 40, 4, 4, 97, 40, TILES.BAMBOO); // 神龙岛
-  createIsland(grid, 106, 52, 4, 4, 101, 52, TILES.GRASS); // 灵蛇岛
-  createIsland(grid, 106, 94, 4, 4, 101, 94, TILES.GRASS); // 侠客岛
-  createIsland(grid, 104, 20, 4, 4, 99, 20, TILES.SNOW); // 冰火岛
-  createIsland(grid, 96, 82, 4, 4, 91, 82, TILES.GRASS); // 鸳鸯岛
+  createIsland(grid, seaMask, 100, 64, 4, 4, 95, 64, TILES.FLOWER); // 桃花岛
+  createIsland(grid, seaMask, 102, 40, 4, 4, 97, 40, TILES.BAMBOO); // 神龙岛
+  createIsland(grid, seaMask, 106, 52, 4, 4, 101, 52, TILES.GRASS); // 灵蛇岛
+  createIsland(grid, seaMask, 106, 94, 4, 4, 101, 94, TILES.GRASS); // 侠客岛
+  createIsland(grid, seaMask, 104, 20, 4, 4, 99, 20, TILES.SNOW); // 冰火岛
+  createIsland(grid, seaMask, 96, 82, 4, 4, 91, 82, TILES.GRASS); // 鸳鸯岛
 
   // Major roads connecting landmarks & bridges over rivers
   const roadPairs = [
@@ -294,9 +304,9 @@ export function buildOverworldGrid(): Grid {
 
   // Three mainland harbors placed directly on the East Sea coastline & wired to road network
   const harborScanStart = Math.round(S * 0.65);
-  MAINLAND_HARBORS[0] = placeMainlandDock(grid, harborScanStart, 40, 73, 36);
-  MAINLAND_HARBORS[1] = placeMainlandDock(grid, harborScanStart, 64, 67, 68);
-  MAINLAND_HARBORS[2] = placeMainlandDock(grid, harborScanStart, 84, 73, 86);
+  MAINLAND_HARBORS[0] = placeMainlandDock(grid, seaMask, harborScanStart, 40, 73, 36);
+  MAINLAND_HARBORS[1] = placeMainlandDock(grid, seaMask, harborScanStart, 64, 67, 68);
+  MAINLAND_HARBORS[2] = placeMainlandDock(grid, seaMask, harborScanStart, 84, 73, 86);
 
   // Enforce clean 2x2 footprints, front sightlines, and valid exit tiles for all landmarks
   const landmarkOwners = new Map<string, string>();
@@ -354,10 +364,85 @@ export function buildOverworldGrid(): Grid {
     grid[loc.y][loc.x] = TILES.LANDMARK;
   }
 
-  return grid;
+  // Flood-fill mainland land connectivity from xiaoxiami_home (includes bridged Yanziwu, excludes East Sea & islands)
+  const mainlandMask = new Uint8Array(S * S);
+  const home = LOCATION_MAP.xiaoxiami_home;
+  const queue: number[] = [home.y * S + home.x];
+  mainlandMask[home.y * S + home.x] = 1;
+  let head = 0;
+  while (head < queue.length) {
+    const idx = queue[head++];
+    const cx = idx % S;
+    const cy = (idx - cx) / S;
+    for (const [dx, dy] of [
+      [0, 1],
+      [0, -1],
+      [1, 0],
+      [-1, 0],
+    ]) {
+      const nx = cx + dx;
+      const ny = cy + dy;
+      if (nx < 0 || ny < 0 || nx >= S || ny >= S) continue;
+      const nIdx = ny * S + nx;
+      if (mainlandMask[nIdx]) continue;
+      if (!WALKABLE_LAND.has(grid[ny][nx])) continue;
+      mainlandMask[nIdx] = 1;
+      queue.push(nIdx);
+    }
+  }
+
+  return { grid, seaMask, mainlandMask };
 }
 
-export const OVERWORLD_GRID: Grid = buildOverworldGrid();
+export function buildOverworldGrid(): Grid {
+  return buildOverworldInternal().grid;
+}
+
+const BUILT_OVERWORLD = buildOverworldInternal();
+export const OVERWORLD_GRID: Grid = BUILT_OVERWORLD.grid;
+const SEA_WATER_MASK = BUILT_OVERWORLD.seaMask;
+const MAINLAND_LAND_MASK = BUILT_OVERWORLD.mainlandMask;
+
+/** True only for East Sea waters, island shoals, and harbor outlets (excludes inland rivers/Taihu Lake). */
+export function isNavigableSeaWater(x: number, y: number): boolean {
+  if (x < 0 || y < 0 || x >= OVERWORLD_SIZE || y >= OVERWORLD_SIZE) return false;
+  return SEA_WATER_MASK[y * OVERWORLD_SIZE + x] === 1 && isWater(OVERWORLD_GRID[y][x]);
+}
+
+/** True when tile is walkable land connected to the mainland road/bridge network (excludes sea & islands). */
+export function isOnMainlandLand(x: number, y: number): boolean {
+  if (x < 0 || y < 0 || x >= OVERWORLD_SIZE || y >= OVERWORLD_SIZE) return false;
+  return MAINLAND_LAND_MASK[y * OVERWORLD_SIZE + x] === 1;
+}
+
+/**
+ * Overworld step collision with strict dock-only boarding and disembarking:
+ * - Sea water is only traversable with a boat (inland rivers/Taihu Lake require bridges).
+ * - Land -> sea requires departing from a TILES.DOCK tile.
+ * - Sea -> land requires landing on a TILES.DOCK tile.
+ */
+export function canOverworldStep(
+  fromX: number,
+  fromY: number,
+  toX: number,
+  toY: number,
+  hasBoat: boolean
+): boolean {
+  if (toX < 0 || toY < 0 || toX >= OVERWORLD_SIZE || toY >= OVERWORLD_SIZE) return false;
+  const toTile = OVERWORLD_GRID[toY][toX];
+  const toIsLand = WALKABLE_LAND.has(toTile);
+  const toIsSea = hasBoat && isNavigableSeaWater(toX, toY);
+  if (!toIsLand && !toIsSea) return false;
+
+  if (fromX < 0 || fromY < 0 || fromX >= OVERWORLD_SIZE || fromY >= OVERWORLD_SIZE) return false;
+  const fromTile = OVERWORLD_GRID[fromY][fromX];
+  const fromIsLand = WALKABLE_LAND.has(fromTile);
+  const fromIsSea = hasBoat && isNavigableSeaWater(fromX, fromY);
+
+  if (fromIsLand && toIsSea) return fromTile === TILES.DOCK;
+  if (fromIsSea && toIsLand) return toTile === TILES.DOCK;
+  return true;
+}
 
 export function getLocationAt(x: number, y: number): LocationDef | null {
   return LOCATIONS.find((l) => l.x === x && l.y === y) || null;

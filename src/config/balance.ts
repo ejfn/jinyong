@@ -159,11 +159,24 @@ export const BALANCE = {
   },
 
   bosses: {
-    /** T0/T1 宗师单次受击最大掉血占 maxHp 比例（防一拳秒杀，同时保留满级神功压制力） */
+    /** T0/T1 宗师单次受击最大掉血占 maxHp 比例（无参战上下文时的默认回退） */
     singleHitCapRatio: {
       T0: 0.35,
       T1: 0.42,
     },
+    /** 宗师动态护体区间：单人低级趋近 max 放宽，满编满级趋近 min 收紧（不入存档） */
+    singleHitCapDynamic: {
+      T0: { min: 0.24, max: 0.42 },
+      T1: { min: 0.30, max: 0.48 },
+      partySizeWeight: 0.55,
+      avgLevelWeight: 0.45,
+      basePartySize: 1,
+      maxPartySize: 6,
+      baseAvgLevel: 8,
+      maxAvgLevel: 30,
+    },
+    /** 桃花岛东邪顽童合并切磋解锁天书数门槛 */
+    taohuaDuoMinBooks: 6,
     /** 华山论剑终局战（arena: 'summit'）地狱难度倍率（仅终局大战生效） */
     huashanSummitMultiplier: {
       hp: 1.35,
@@ -268,6 +281,25 @@ export function getSparringDecayMultiplier(
   if (tiers.length === 0) return 1.0;
   const idx = clamp(Math.floor(Math.max(0, priorWins)), 0, tiers.length - 1);
   return tiers[idx];
+}
+
+/**
+ * 根据参战队伍人数与平均等级动态计算 T0/T1 宗师护体单次掉血比例（严格钳制在 [min, max]）。
+ * 单人低级趋近 max 适度放宽，满编满级趋近 min 收紧。
+ */
+export function calculateBossSingleHitCapRatio(
+  tier: BossTier,
+  partySize: number,
+  avgLevel: number
+): number {
+  const cfg = BALANCE.bosses.singleHitCapDynamic;
+  const range = cfg[tier];
+  const sizeSpan = Math.max(1, cfg.maxPartySize - cfg.basePartySize);
+  const levelSpan = Math.max(1, cfg.maxAvgLevel - cfg.baseAvgLevel);
+  const sizeFactor = clamp((partySize - cfg.basePartySize) / sizeSpan, 0, 1);
+  const levelFactor = clamp((avgLevel - cfg.baseAvgLevel) / levelSpan, 0, 1);
+  const tightness = clamp(sizeFactor * cfg.partySizeWeight + levelFactor * cfg.avgLevelWeight, 0, 1);
+  return range.max - tightness * (range.max - range.min);
 }
 
 /**

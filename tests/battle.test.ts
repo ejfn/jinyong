@@ -23,7 +23,7 @@ import {
   computeSparringBossScale,
   resolveSummitEnemies,
 } from '../src/systems/battle.ts';
-import { BALANCE } from '../src/config/balance.ts';
+import { BALANCE, calculateBossSingleHitCapRatio } from '../src/config/balance.ts';
 import { getEffectiveStats, addItemToInventory, getItemQty, equipGear } from '../src/systems/progression.ts';
 
 test('baseball fist spikes dramatically from Lv.9 to Lv.10', () => {
@@ -203,7 +203,8 @@ test('T0/T1 bosses enforce single-hit damage caps against skills and throwing it
   const saodi = battle.units.find((u) => u.id === 'saodi_monk');
   assert.ok(hero && saodi);
   assert.equal(saodi.bossTier, 'T0');
-  const expectedCap = Math.floor(saodi.maxHp * BALANCE.bosses.singleHitCapRatio.T0);
+  const expectedRatio = calculateBossSingleHitCapRatio('T0', battle.allyDeployCount ?? 1, battle.allyAvgLevel ?? 1);
+  const expectedCap = Math.floor(saodi.maxHp * expectedRatio);
 
   hero.x = saodi.x - 1;
   hero.y = saodi.y;
@@ -225,7 +226,7 @@ test('T0/T1 bosses enforce single-hit damage caps against skills and throwing it
   saodi.hp = 500;
   const bombRes = executeBattleItem(battle, hero, 'pili_bomb', saodi.x, saodi.y);
   assert.equal(bombRes.ok, true);
-  assert.equal(500 - saodi.hp, Math.floor(500 * BALANCE.bosses.singleHitCapRatio.T0));
+  assert.equal(500 - saodi.hp, Math.floor(500 * expectedRatio));
 });
 
 test('sparring boss scales upward with collected books and average party level', () => {
@@ -617,4 +618,22 @@ test('resolveSummitEnemies avoids mirror clashes, matches rivals, and promotes T
   const rightRival = resolveSummitEnemies(wujiGs, 'huashan_summit_righteous');
   assert.equal(rightRival.length, 3);
   assert.equal(rightRival.includes('cheng_kun'), true);
+});
+
+test('dynamic boss guard scales cap strictly between solo relaxed and full-party tightened bounds', () => {
+  const boss = { maxHp: 1000, bossTier: 'T0' as const };
+  const soloRes = applyBossSingleHitCap(boss, 9999, { allyDeployCount: 1, allyAvgLevel: 8 });
+  const fullRes = applyBossSingleHitCap(boss, 9999, { allyDeployCount: 6, allyAvgLevel: 30 });
+  assert.equal(soloRes.capped, true);
+  assert.equal(fullRes.capped, true);
+  assert.ok(soloRes.dmg > fullRes.dmg, 'solo low-level hit cap should be more generous than full max-level party');
+  assert.equal(soloRes.dmg, Math.floor(1000 * BALANCE.bosses.singleHitCapDynamic.T0.max));
+  assert.equal(fullRes.dmg, Math.floor(1000 * BALANCE.bosses.singleHitCapDynamic.T0.min));
+
+  // BattleState carries runtime-only deployment metrics
+  const gs = createNewGameState('护体侠');
+  gs.party[0].level = 20;
+  const b = createBattleState(gs, BATTLES.huang_yaoshi_trial);
+  assert.equal(b.allyDeployCount, 1);
+  assert.equal(b.allyAvgLevel, 20);
 });

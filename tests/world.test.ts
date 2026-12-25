@@ -643,6 +643,64 @@ test('defeated bosses leave scenes, legacy cleared saves receive backfilled gear
   assert.ok(getItemQty(cureGs, 'tianwang_pill') >= 1);
 });
 
+test('Jiumozhi does not overlap between Yanziwu and Xueshan Sect, and Taohua duo trial unlocks mid-late game', () => {
+  const runChoices = (steps: EventStep[], gs: ReturnType<typeof createNewGameState>) => {
+    const battles: string[] = [];
+    const labels: string[] = [];
+    let currentDlg: DialogueShowOptions | null = null;
+    const runner = new EventRunner({
+      showDialogue: (opts) => {
+        currentDlg = opts;
+      },
+      showToast: () => {},
+      startBattle: (bid) => battles.push(bid),
+      openEnding: () => {},
+      onStateChange: () => {},
+    });
+    runner.run(steps, gs);
+    let guard = 0;
+    while (currentDlg && guard++ < 8) {
+      const dlg: DialogueShowOptions = currentDlg;
+      currentDlg = null;
+      if (dlg.choices && dlg.choices.length > 0) {
+        for (const c of dlg.choices) labels.push(c.label);
+        const preferred = dlg.choices.find((c) => c.label.includes('联手')) || dlg.choices[0];
+        preferred.onSelect();
+      } else if (dlg.onAdvance) {
+        dlg.onAdvance();
+      }
+    }
+    return { battles, labels };
+  };
+
+  // Before book_04_done: Xueshan spars guardian monk (no Jiumozhi)
+  const beforeGs = createNewGameState('雪山侠');
+  const beforeRes = runChoices(EVENTS.xueshan_sect_event, beforeGs);
+  assert.deepEqual(beforeRes.battles, ['xueshan_monk_spar']);
+  assert.equal(BATTLES.xueshan_monk_spar.enemies.includes('jiumozhi'), false);
+
+  // After book_04_done: Jiumozhi has returned to Xueshan Sect
+  const afterGs = createNewGameState('雪山侠');
+  afterGs.flags.book_04_done = true;
+  const afterRes = runChoices(EVENTS.xueshan_sect_event, afterGs);
+  assert.deepEqual(afterRes.battles, ['xueshan_spar']);
+  assert.equal(BATTLES.xueshan_spar.enemies.includes('jiumozhi'), true);
+
+  // Taohua Island solo trials remain available; duo trial unlocks mid-late game
+  const earlyTaohua = createNewGameState('桃花侠');
+  const earlyRes = runChoices(EVENTS.huang_yaoshi_trial, earlyTaohua);
+  assert.deepEqual(earlyRes.battles, ['huang_yaoshi_trial']);
+
+  const lateTaohua = createNewGameState('绝顶侠');
+  lateTaohua.flags.book_05_done = true;
+  lateTaohua.flags.huang_yaoshi_trial_won = true;
+  lateTaohua.collectedBooks = BOOKS.slice(0, 6).map((b) => b.id);
+  const lateRes = runChoices(EVENTS.huang_yaoshi_trial, lateTaohua);
+  assert.deepEqual(lateRes.battles, ['taohua_duo_trial']);
+  assert.ok(lateRes.labels.some((l) => l.includes('东邪') && l.includes('赐教')));
+  assert.deepEqual(BATTLES.taohua_duo_trial.enemies, ['huang_yaoshi', 'zhou_botong']);
+});
+
 test('morality routes branch Huashan Summit endgame and book rumors follow tier order', () => {
   assert.equal(getMoralityRoute(75), 'righteous');
   assert.equal(getMoralityRoute(50), 'neutral');

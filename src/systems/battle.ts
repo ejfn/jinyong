@@ -26,7 +26,7 @@ import {
   removeItemFromInventory,
   changeMorality,
 } from './progression.ts';
-import { BALANCE, getSparringDecayMultiplier } from '../config/balance.ts';
+import { BALANCE, calculateBossSingleHitCapRatio, getSparringDecayMultiplier } from '../config/balance.ts';
 import { clamp } from '../core/rng.ts';
 import { t } from '../i18n/index.ts';
 
@@ -86,12 +86,27 @@ export function computeSparringBossScale(gameState: GameState): { hp: number; at
   };
 }
 
+export type BossCapContext = {
+  allyDeployCount?: number;
+  allyAvgLevel?: number;
+};
+
 export function applyBossSingleHitCap(
   target: Pick<BattleUnit, 'maxHp' | 'bossTier'>,
-  rawDmg: number
+  rawDmg: number,
+  context?: BossCapContext
 ): { dmg: number; capped: boolean } {
   if (!target.bossTier) return { dmg: rawDmg, capped: false };
-  const ratio = BALANCE.bosses.singleHitCapRatio[target.bossTier];
+  const hasContext =
+    context &&
+    typeof context.allyDeployCount === 'number' &&
+    Number.isFinite(context.allyDeployCount) &&
+    context.allyDeployCount > 0 &&
+    typeof context.allyAvgLevel === 'number' &&
+    Number.isFinite(context.allyAvgLevel);
+  const ratio = hasContext
+    ? calculateBossSingleHitCapRatio(target.bossTier, context.allyDeployCount!, context.allyAvgLevel!)
+    : BALANCE.bosses.singleHitCapRatio[target.bossTier];
   const maxDmg = Math.max(BALANCE.combat.minDamage, Math.floor(target.maxHp * ratio));
   if (rawDmg > maxDmg) {
     return { dmg: maxDmg, capped: true };
@@ -271,6 +286,10 @@ export function createBattleState(gameState: GameState, battleDef: BattleDef): B
     });
   });
 
+  const allyDeployCount = allies.length;
+  const allyAvgLevel =
+    allyDeployCount > 0 ? allies.reduce((sum, u) => sum + (u.level || 1), 0) / allyDeployCount : 1;
+
   const battle: BattleState = {
     def: battleDef,
     gameState,
@@ -288,6 +307,8 @@ export function createBattleState(gameState: GameState, battleDef: BattleDef): B
     logs: [t('战斗开始：{name}', { name: t(battleDef.name) })],
     vfxQueue: [],
     result: null,
+    allyDeployCount,
+    allyAvgLevel,
   };
 
   rebuildTurnQueue(battle);
@@ -537,7 +558,8 @@ export function calculateSkillDamage(
   skill: SkillDef,
   skillLevel: number,
   attackerTeamUnits: BattleUnit[],
-  defenderTeamUnits: BattleUnit[]
+  defenderTeamUnits: BattleUnit[],
+  bossCapContext?: BossCapContext
 ): { dmg: number; isCrit: boolean; capped: boolean; weaponSynergy: boolean; coupleSynergy: boolean } {
   const aStats = getEffectiveStats(attacker, attackerTeamUnits);
   const dStats = getEffectiveStats(defender, defenderTeamUnits);
@@ -568,7 +590,7 @@ export function calculateSkillDamage(
     BALANCE.combat.minDamage,
     Math.round(base * alignMatch * weaponSyn.multiplier * coupleSyn.multiplier * staminaMod * variance * critMod)
   );
-  const { dmg, capped } = applyBossSingleHitCap(defender, uncappedDmg);
+  const { dmg, capped } = applyBossSingleHitCap(defender, uncappedDmg, bossCapContext);
   return {
     dmg,
     isCrit,
@@ -661,7 +683,8 @@ export function executeSkill(
         skill,
         level,
         attackerTeam,
-        enemyTeam
+        enemyTeam,
+        battle
       );
       if (weaponSynergy && !loggedWeaponSynergy && weaponSynInfo.weaponName) {
         loggedWeaponSynergy = true;
@@ -699,7 +722,7 @@ export function executeSkill(
       let appliedReflect = 0;
       const { reflectDmg: rawReflect, armorName } = getArmorReflectDamage(target, dmg);
       if (rawReflect > 0 && attacker.hp > 0 && armorName) {
-        const { dmg: reflectDmg } = applyBossSingleHitCap(attacker, rawReflect);
+        const { dmg: reflectDmg } = applyBossSingleHitCap(attacker, rawReflect, battle);
         attacker.hp = Math.max(0, attacker.hp - reflectDmg);
         appliedReflect = reflectDmg;
         battle.logs.unshift(
@@ -807,7 +830,7 @@ export function executeBattleItem(
     for (const tile of affected) {
       const victim = getUnitAt(battle, tile.x, tile.y);
       if (victim && victim.team !== user.team && victim.hp > 0) {
-        const { dmg, capped } = applyBossSingleHitCap(victim, item.damage);
+        const { dmg, capped } = applyBossSingleHitCap(victim, item.damage, battle);
         victim.hp = Math.max(0, victim.hp - dmg);
         if (capped) {
           battle.logs.unshift(t('{name}宗师护体，将暗器伤害压制在 {dmg}！', { name: t(victim.name), dmg }));

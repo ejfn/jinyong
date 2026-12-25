@@ -41,7 +41,8 @@ export function findPath(
   start: Coord,
   goal: Coord,
   isWalkable: (x: number, y: number) => boolean,
-  maxSteps = 120
+  maxSteps = 120,
+  canStep?: (fromX: number, fromY: number, toX: number, toY: number) => boolean
 ): Coord[] {
   if (!start || !goal) return [];
   if (goal.x < 0 || goal.y < 0 || goal.x >= width || goal.y >= height) return [];
@@ -60,7 +61,7 @@ export function findPath(
   const closed = new Set<string>();
 
   let iterations = 0;
-  const maxIter = Math.min(8000, width * height * 2);
+  const maxIter = Math.min(20000, width * height * 2);
 
   while (open.length > 0 && iterations++ < maxIter) {
     let bestIdx = 0;
@@ -94,6 +95,7 @@ export function findPath(
       const nk = tileKey(nx, ny);
       if (closed.has(nk)) continue;
       if (nk !== goalKey && !isWalkable(nx, ny)) continue;
+      if (canStep && !canStep(current.x, current.y, nx, ny)) continue;
 
       const tentativeG = current.g + 1;
       if (tentativeG > maxSteps) continue;
