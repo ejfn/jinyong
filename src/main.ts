@@ -1256,7 +1256,8 @@ function tick(now: number): void {
     // Lock camera directly to continuous visualPlayerPos for zero-judder constant-velocity scrolling
     renderer.snapCamera(visualPlayerPos.x, visualPlayerPos.y);
   } else {
-    renderer.updateCamera(40 + Math.sin(now * 0.0002) * 3, 40 + Math.cos(now * 0.00018) * 3, dt);
+    const cx = OVERWORLD_SIZE / 2;
+    renderer.updateCamera(cx + Math.sin(now * 0.0002) * 3, cx + Math.cos(now * 0.00018) * 3, dt);
   }
 
   const isMovingNow = walkPath.length > 0 || stepFromPos !== null;
