@@ -270,7 +270,7 @@ function buildOverworldInternal(): { grid: Grid; seaMask: Uint8Array; mainlandMa
     ['nanxian_house', 'wudang_mountain'],
     ['nanxian_house', 'shaolin_temple'],
     ['heluo_inn', 'yuelai_inn'],
-    ['heluo_inn', 'yaowang_valley'],
+    ['yaowang_valley', 'heluo_inn'],
     ['yaowang_valley', 'pili_hall'],
     ['pili_hall', 'yanziwu'],
     ['pili_hall', 'fuwei_agency'],
@@ -305,7 +305,7 @@ function buildOverworldInternal(): { grid: Grid; seaMask: Uint8Array; mainlandMa
   // Three mainland harbors placed directly on the East Sea coastline & wired to road network
   const harborScanStart = Math.round(S * 0.65);
   MAINLAND_HARBORS[0] = placeMainlandDock(grid, seaMask, harborScanStart, 40, 73, 36);
-  MAINLAND_HARBORS[1] = placeMainlandDock(grid, seaMask, harborScanStart, 64, 67, 68);
+  MAINLAND_HARBORS[1] = placeMainlandDock(grid, seaMask, harborScanStart, 64, 67, 59);
   MAINLAND_HARBORS[2] = placeMainlandDock(grid, seaMask, harborScanStart, 84, 73, 86);
 
   // Enforce clean 2x2 footprints, front sightlines, and valid exit tiles for all landmarks
