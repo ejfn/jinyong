@@ -2267,41 +2267,20 @@ html, body {
   .battle-top-bar {
     flex-direction: row;
     align-items: flex-start;
-    gap: 6px;
+    gap: 0;
   }
 
   .battle-title-block {
-    flex: 0 1 112px;
-    min-width: 84px;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 1px;
-    padding: 3px 7px;
-  }
-
-  .battle-name {
-    font-size: 12px;
-    line-height: 1.25;
-    white-space: normal;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-
-  .battle-turn-info {
-    flex: 0 0 auto;
-    font-size: 10px;
-    line-height: 1.2;
+    display: none;
   }
 
   .turn-order-strip {
     flex: 1 1 auto;
+    width: 100%;
     min-width: 0;
     max-width: none;
     flex-wrap: wrap;
-    justify-content: flex-end;
+    justify-content: flex-start;
     align-content: flex-start;
     max-height: 66px;
     overflow-x: hidden;
@@ -2405,10 +2384,21 @@ html, body {
   }
 
   .battle-log {
-    max-height: 26px;
+    max-height: none;
+    overflow: hidden;
     padding: 3px 7px;
     font-size: 10px;
-    line-height: 1.3;
+    line-height: 1.35;
+  }
+
+  .battle-log div {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .battle-log div + div {
+    display: none;
   }
 
   .battle-popover {
@@ -2444,6 +2434,8 @@ html, body {
   }
 
   .battle-title-block {
+    display: flex;
+    flex-direction: column;
     flex: 0 0 auto;
     max-width: 180px;
     padding: 4px 9px;
@@ -2490,8 +2482,19 @@ html, body {
 
   .battle-log {
     max-height: 56px;
+    overflow-y: auto;
     font-size: 10px;
     padding: 4px 7px;
+  }
+
+  .battle-log div {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+  }
+
+  .battle-log div + div {
+    display: block;
   }
 
   .battle-bottom-bar {
