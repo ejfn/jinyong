@@ -92,6 +92,9 @@ export const BALANCE = {
     /** 资质对经验与修炼的修正：base + aptitude / divisor */
     aptitudeExpBase: 0.75,
     aptitudeExpDivisor: 110,
+    /** 资质对武学秘籍修炼的专属修正：拉开低资质与高资质的练功速度差距 */
+    manualAptitudeBase: 0.45,
+    manualAptitudeDivisor: 75,
     /** 单场最低经验保底 */
     minExpGain: 10,
     /** 升级所需经验：base + level * perLevel */
@@ -109,7 +112,7 @@ export const BALANCE = {
     manualDefaultExpPerBattle: 24,
     manualBattleExpScale: 0.12,
     /** 武功升级基础经验表（Lv.1→2 至 Lv.9→10）：1–5 平滑，6–10 陡增 */
-    skillLevelExpTable: [45, 60, 80, 105, 135, 175, 225, 285, 350] as readonly number[],
+    skillLevelExpTable: [45, 60, 80, 105, 145, 195, 255, 335, 430] as readonly number[],
     /** 不同品阶武学修炼经验倍率（神功难练，满级回报更高） */
     skillTierExpMultiplier: {
       common: 1.0,

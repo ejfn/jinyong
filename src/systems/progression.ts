@@ -209,11 +209,12 @@ export function calculateManualExpGain(
   multiplier: number = BALANCE.progression.manualExpMultiplier,
   decayMultiplier = 1.0
 ): number {
-  const aptBonus =
-    BALANCE.progression.aptitudeExpBase + (aptitude || 50) / BALANCE.progression.aptitudeExpDivisor;
+  const manualAptBonus =
+    BALANCE.progression.manualAptitudeBase + (aptitude || 50) / BALANCE.progression.manualAptitudeDivisor;
   const base =
-    (expPerBattle || BALANCE.progression.manualDefaultExpPerBattle) * aptBonus +
-    battleExpGain * BALANCE.progression.manualBattleExpScale;
+    ((expPerBattle || BALANCE.progression.manualDefaultExpPerBattle) +
+      battleExpGain * BALANCE.progression.manualBattleExpScale) *
+    manualAptBonus;
   return Math.max(0, Math.round(base * multiplier * decayMultiplier));
 }
 

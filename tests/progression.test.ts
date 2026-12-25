@@ -418,11 +418,18 @@ test('low-level enemies decay skill exp, tiered exp curve scales steeply, and le
   // Tiered exp curve: supreme requires more than elite, elite more than common
   assert.ok(getSkillExpForNextLevel(5, 'common') < getSkillExpForNextLevel(5, 'elite'));
   assert.ok(getSkillExpForNextLevel(5, 'elite') < getSkillExpForNextLevel(5, 'supreme'));
-  // Even worst-case supreme (low aptitude=35, expPerBattle=18, repeated Zhang Sanfeng) finishes Lv.9->10 in <= 9 fights
-  const worstCaseFights = Math.ceil(
-    getSkillExpForNextLevel(9, 'supreme') / calculateManualExpGain(18, 285, 35)
+  // Average aptitude (60) finishes Lv.9->10 supreme in 8-9 fights; low aptitude (30) takes longer but <= 15
+  const avgAptFights = Math.ceil(
+    getSkillExpForNextLevel(9, 'supreme') / calculateManualExpGain(20, 285, 60)
   );
-  assert.ok(worstCaseFights <= 9, `expected Lv.9->10 <= 9 fights, got ${worstCaseFights}`);
+  const lowAptFights = Math.ceil(
+    getSkillExpForNextLevel(9, 'supreme') / calculateManualExpGain(18, 285, 30)
+  );
+  assert.ok(avgAptFights >= 8 && avgAptFights <= 9, `expected avg apt Lv.9->10 in [8, 9], got ${avgAptFights}`);
+  assert.ok(
+    lowAptFights > avgAptFights && lowAptFights <= 15,
+    `expected low apt Lv.9->10 in (${avgAptFights}, 15], got ${lowAptFights}`
+  );
 
   // Legacy save with existing skill level/exp preserves them cleanly
   const legacyGs = createNewGameState('旧档传承侠');
