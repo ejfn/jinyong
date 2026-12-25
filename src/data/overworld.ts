@@ -11,7 +11,7 @@ export const LOCATIONS: LocationDef[] = [
   { id: 'shaolin_temple', name: '少林寺', region: '中原', x: 54, y: 49, sceneId: 'shaolin_temple', roofColor: '#b8762c', icon: 'temple', fastTravelHub: true },
   { id: 'wudang_mountain', name: '武当山', region: '中原', x: 47, y: 65, sceneId: 'wudang_mountain', roofColor: '#48607a', icon: 'temple', fastTravelHub: true },
   { id: 'huashan_sect', name: '华山派', region: '关中', x: 39, y: 50, sceneId: 'huashan_sect', roofColor: '#4f6d7a', icon: 'mountain', fastTravelHub: true },
-  { id: 'siguo_cliff', name: '思过崖', region: '关中', x: 34, y: 44, sceneId: 'siguo_cliff', roofColor: '#69727a', icon: 'cave' },
+  { id: 'siguo_cliff', name: '思过崖', region: '关中', x: 34, y: 45, sceneId: 'siguo_cliff', roofColor: '#69727a', icon: 'cave' },
   { id: 'motian_cliff', name: '摩天崖', region: '关中', x: 27, y: 50, sceneId: 'motian_cliff', roofColor: '#665a4e', icon: 'mountain' },
   { id: 'yuelai_inn', name: '悦来客栈', region: '中原', x: 69, y: 50, sceneId: 'yuelai_inn', roofColor: '#9e5d33', icon: 'inn', fastTravelHub: true },
   { id: 'yanziwu', name: '燕子坞', region: '江南', x: 75, y: 74, sceneId: 'yanziwu', roofColor: '#4c6e8a', icon: 'palace', fastTravelHub: true, bookId: 'book_04' },

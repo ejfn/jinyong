@@ -718,6 +718,16 @@ test('overworld connectivity, docks, 2x2 footprints, and exit tiles are all vali
       }
     }
   }
+
+  // Ensure Yellow River and Yangtze River are never broken by landmark footprints
+  const isRiverTile = (tile: number): boolean =>
+    tile === TILES.WATER || tile === TILES.DEEP_WATER || tile === TILES.BRIDGE || tile === TILES.DOCK;
+  for (let x = Math.round(OVERWORLD_SIZE * 0.275); x < Math.round(OVERWORLD_SIZE * 0.75); x++) {
+    const ry = Math.round(OVERWORLD_SIZE * 0.375 + Math.sin(x / (OVERWORLD_SIZE * 0.075)) * (OVERWORLD_SIZE * 0.025));
+    assert.ok(isRiverTile(OVERWORLD_GRID[ry][x]), `Yellow River broken at (${x},${ry})`);
+    const yz = Math.round(OVERWORLD_SIZE * 0.575 + Math.cos(x / (OVERWORLD_SIZE * 0.0875)) * (OVERWORLD_SIZE * 0.025));
+    assert.ok(isRiverTile(OVERWORLD_GRID[yz][x]), `Yangtze River broken at (${x},${yz})`);
+  }
 });
 
 test('all 27 landmark sprites are valid RGBA PNGs with calibrated plaque clearance', () => {
