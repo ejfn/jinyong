@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { BALANCE, getSparringDecayMultiplier, calculateFastTravelFee } from '../src/config/balance.ts';
 import { ITEMS } from '../src/data/items.ts';
 import { SKILLS } from '../src/data/skills.ts';
+import { ENEMIES } from '../src/data/characters.ts';
 import type { ItemDef, SkillDef } from '../src/types.ts';
 
 const ITEMS_RECORD: Record<string, ItemDef> = ITEMS;
@@ -98,5 +99,19 @@ test('intel prices scale strictly by tier and rare goods prices are positive', (
   );
   for (const [k, v] of Object.entries(rareGoods)) {
     assert.ok(v > 0, `rareGoods.${k} must be > 0`);
+  }
+});
+
+test('summit boss pools, teamSize, and T1 promotion multipliers are valid', () => {
+  const { summit } = BALANCE.bosses;
+  assert.equal(summit.teamSize, 3);
+  assert.ok(summit.t1PromotionMultiplier.hp > 1);
+  assert.ok(summit.t1PromotionMultiplier.atk > 1);
+  assert.ok(summit.t1PromotionMultiplier.def > 1);
+  for (const [battleId, pool] of Object.entries(summit.pools)) {
+    for (const id of [...pool.core, ...pool.reserve]) {
+      assert.ok(id in ENEMIES, `summit pool ${battleId} references unknown enemy ${id}`);
+    }
+    assert.ok(pool.core.length >= summit.teamSize);
   }
 });

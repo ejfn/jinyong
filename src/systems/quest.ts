@@ -26,6 +26,7 @@ import {
 } from './progression.ts';
 import { t } from '../i18n/index.ts';
 import { getMigratedWhereaboutsSummary, getNpcCurrentLocation } from './npcMigration.ts';
+import { resolveSummitEnemies } from './battle.ts';
 
 const ITEMS_RECORD: Record<string, ItemDef> = ITEMS;
 const COMPANIONS_RECORD: Record<string, { name: string; title?: string; portrait?: PortraitSpec }> = COMPANIONS;
@@ -369,6 +370,28 @@ export class EventRunner {
           this.handlers.showDialogue({
             ...this.lastSpeakerInfo,
             text,
+            choices: null,
+            onAdvance: () => this.next(state),
+          });
+          return;
+        }
+        case 'announceSummit': {
+          const enemyIds = resolveSummitEnemies(state, step.battleId);
+          const bosses = enemyIds.map((id) => t(ENEMIES_RECORD[id]?.name || id)).join(t('、'));
+          const visual = resolveSpeakerVisual({
+            type: 'dialogue',
+            speaker: step.speaker,
+            profile: step.profile,
+            text: '',
+          });
+          this.lastSpeakerInfo = {
+            speaker: step.speaker || visual.name,
+            role: visual.title || '',
+            portrait: visual.portrait,
+          };
+          this.handlers.showDialogue({
+            ...this.lastSpeakerInfo,
+            text: t(step.textTemplate, { bosses }),
             choices: null,
             onAdvance: () => this.next(state),
           });

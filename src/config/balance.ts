@@ -186,6 +186,43 @@ export const BALANCE = {
     },
     /** 切磋 Boss 等级上浮起算等级 */
     sparringScaleBaseLevel: 5,
+    /** 华山论剑终局动态编队、宿敌亲和度与替补 T1 晋升补正（#56） */
+    summit: {
+      teamSize: 3,
+      coreBaseScore: 100,
+      reserveBaseScore: 60,
+      rivalAffinityBonus: 50,
+      t1PromotionMultiplier: {
+        hp: 1.45,
+        atk: 1.18,
+        def: 1.18,
+      },
+      pools: {
+        huashan_summit_righteous: {
+          core: ['dongfang_bubai', 'ouyang_feng', 'jinlun_fawang'] as readonly string[],
+          reserve: ['ren_woxing', 'jiumozhi', 'hong_antong', 'cheng_kun'] as readonly string[],
+        },
+        huashan_summit_evil: {
+          core: ['qiao_feng', 'zhang_sanfeng', 'saodi_monk'] as readonly string[],
+          reserve: ['feng_qingyang', 'longmu_master', 'zhou_botong', 'mu_master'] as readonly string[],
+        },
+        huashan_summit_battle: {
+          core: ['qiao_feng', 'dongfang_bubai', 'zhang_sanfeng'] as readonly string[],
+          reserve: ['saodi_monk', 'jinlun_fawang', 'ouyang_feng', 'longmu_master', 'feng_qingyang'] as readonly string[],
+        },
+      },
+      rivalAffinity: {
+        linghu_chong: ['dongfang_bubai', 'feng_qingyang', 'ren_woxing'],
+        guo_jing: ['ouyang_feng', 'jinlun_fawang', 'zhou_botong'],
+        huang_rong: ['ouyang_feng', 'jinlun_fawang'],
+        yang_guo: ['jinlun_fawang', 'ouyang_feng'],
+        xiao_longnv: ['jinlun_fawang'],
+        zhang_wuji: ['cheng_kun', 'zhang_sanfeng'],
+        qiao_feng: ['jiumozhi', 'saodi_monk'],
+        duan_yu: ['jiumozhi', 'saodi_monk'],
+        xu_zhu: ['jiumozhi', 'saodi_monk'],
+      } as Record<string, readonly string[]>,
+    },
   },
 
   morality: {
