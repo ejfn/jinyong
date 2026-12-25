@@ -43,6 +43,12 @@
   --font-display: "Ma Shan Zheng", "Yuji Boku", "WuxiaBrush", "LXGW WenKai TC", "Kaiti TC", "BiauKai", "DFKai-SB", "Noto Serif TC", "Noto Serif CJK TC", "Georgia", serif;
 }
 
+:root[data-lang="zh-Hant"] body,
+:root[data-lang="zh-Hant"] button,
+:root[data-lang="zh-Hant"] input {
+  font-weight: 700;
+}
+
 :root[data-lang="en"] {
   --font-serif: "Lora", "Georgia", "Times New Roman", "LXGW WenKai TC", serif;
   --font-display: "Cinzel", "Lora", "Georgia", serif;
@@ -275,7 +281,6 @@ html, body {
 }
 
 .title-tribute {
-  font-size: 11px;
   line-height: 1.5;
   opacity: 0.82;
   text-wrap: balance;
@@ -546,7 +551,7 @@ html, body {
 }
 
 .hint-text {
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.55;
   color: var(--muted-text);
   text-align: center;
@@ -569,7 +574,7 @@ html, body {
 }
 
 .stat-chip .k {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted-text);
 }
 
@@ -642,7 +647,7 @@ html, body {
 
 .hud-coords {
   display: inline;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted-text);
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
@@ -656,7 +661,7 @@ html, body {
 
 .mini-pill {
   padding: 2px 7px;
-  font-size: 12px;
+  font-size: 13px;
   border-radius: 3px;
   background: rgba(255, 255, 255, 0.07);
   border: 1px solid rgba(224, 179, 84, 0.28);
@@ -683,7 +688,7 @@ html, body {
 
 .hud-btn {
   font-family: var(--font-serif);
-  font-size: 13px;
+  font-size: 14px;
   padding: 7px 11px;
   background: var(--lacquer-dark);
   color: var(--paper);
@@ -723,7 +728,7 @@ html, body {
 
 .minimap-caption {
   text-align: center;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted-text);
   margin-top: 2px;
   letter-spacing: 0.1em;
@@ -839,7 +844,7 @@ html, body {
 }
 
 .dialogue-role {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted-text);
 }
 
@@ -860,7 +865,7 @@ html, body {
 
 .dialogue-next-hint {
   align-self: flex-end;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--gold);
   opacity: 0.85;
 }
@@ -891,7 +896,7 @@ html, body {
 
 .menu-tab {
   font-family: var(--font-serif);
-  font-size: 14px;
+  font-size: 15px;
   padding: 7px 13px;
   white-space: nowrap;
   background: transparent;
@@ -1010,7 +1015,7 @@ html, body {
 }
 
 .list-item-sub {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted-text);
   line-height: 1.35;
 }
@@ -1022,13 +1027,13 @@ html, body {
 }
 
 .party-gear-line {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--paper-soft);
   margin-top: 4px;
 }
 
 .item-trait {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--gold-bright);
   margin-top: 2px;
   line-height: 1.45;
@@ -1036,7 +1041,6 @@ html, body {
 
 .panel-title-meta {
   font-size: 13px;
-  font-weight: 400;
   color: var(--muted-text);
 }
 
@@ -1052,7 +1056,7 @@ html, body {
 }
 
 .panel-title {
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
   color: var(--gold-bright);
   margin-bottom: 10px;
@@ -1094,7 +1098,7 @@ html, body {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  font-size: 12px;
+  font-size: 13px;
   margin-top: 2px;
 }
 
@@ -1126,7 +1130,7 @@ html, body {
 }
 
 .item-tag {
-  font-size: 12px;
+  font-size: 13px;
   padding: 1px 6px;
   border-radius: 3px;
   background: rgba(224, 179, 84, 0.14);
@@ -1140,7 +1144,7 @@ html, body {
 }
 
 .item-tag.cultivating-badge {
-  font-size: 11px;
+  font-size: 12px;
   margin-left: 4px;
   background: rgba(184, 50, 39, 0.85);
   color: #fff2d6;
@@ -1149,7 +1153,7 @@ html, body {
 }
 
 .item-tag.synergy-match-badge {
-  font-size: 11px;
+  font-size: 12px;
   margin-left: 4px;
   background: rgba(46, 125, 84, 0.85);
   color: #eefbe8;
@@ -1162,7 +1166,7 @@ html, body {
 }
 
 .item-desc {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted-text);
   line-height: 1.5;
 }
@@ -1250,7 +1254,7 @@ html, body {
 
 .book-tier-pill {
   flex-shrink: 0;
-  font-size: 11px;
+  font-size: 12px;
   padding: 1px 6px;
   border-radius: 3px;
   border: 1px solid var(--border-soft);
@@ -1276,7 +1280,7 @@ html, body {
 
 .book-source-tag {
   margin-top: 5px;
-  font-size: 11px;
+  font-size: 12px;
   color: rgba(224, 198, 148, 0.72);
 }
 
@@ -1312,7 +1316,7 @@ html, body {
   justify-content: center;
   gap: 8px;
   margin-top: 7px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted-text);
 }
 
@@ -1344,7 +1348,7 @@ html, body {
 
 .map-filter-pill {
   font-family: var(--font-serif);
-  font-size: 12px;
+  font-size: 13px;
   padding: 4px 10px;
   border-radius: 999px;
   border: 1px solid var(--border-soft);
@@ -1406,7 +1410,7 @@ html, body {
 
 .map-loc-actions .wuxia-btn.sm {
   padding: 4px 6px;
-  font-size: 11px;
+  font-size: 12px;
   white-space: nowrap;
 }
 
@@ -1577,7 +1581,7 @@ html, body {
 }
 
 .battle-unit-sub {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted-text);
   margin-top: 1px;
 }
@@ -1602,13 +1606,13 @@ html, body {
 
 .battle-unit-cap {
   margin-top: 5px;
-  font-size: 11px;
+  font-size: 12px;
   color: #f6c96e;
   font-weight: 600;
 }
 
 .team-badge {
-  font-size: 10px;
+  font-size: 11px;
   padding: 1px 5px;
   border-radius: 3px;
   border: 1px solid transparent;
@@ -1637,7 +1641,7 @@ html, body {
 .battle-bar-row {
   display: flex;
   justify-content: space-between;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--paper-soft);
 }
 
@@ -1668,7 +1672,7 @@ html, body {
   border-radius: 4px;
   color: var(--paper);
   font-family: var(--font-serif);
-  font-size: 12px;
+  font-size: 13px;
   cursor: pointer;
 }
 
@@ -1688,7 +1692,7 @@ html, body {
 }
 
 .pop-opt .t {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   color: var(--gold-bright);
 }
@@ -1707,7 +1711,7 @@ html, body {
 }
 
 .battle-phase-hint {
-  font-size: 12px;
+  font-size: 13px;
   padding: 3px 12px;
   border-radius: 999px;
   background: rgba(16, 11, 7, 0.86);
@@ -1725,6 +1729,10 @@ html, body {
   border: 1px solid var(--border-gold);
   border-radius: 6px;
   box-shadow: var(--shadow-deep);
+}
+
+.battle-actions .wuxia-btn.sm {
+  font-size: 14px;
 }
 
 /* Guide & Ending */
@@ -1814,7 +1822,7 @@ html, body {
 }
 
 .ending-moral-pill {
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.3;
   padding: 2px 8px;
   border-radius: 999px;
@@ -1861,7 +1869,7 @@ html, body {
 }
 
 .ending-stat-cell .k {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted-text);
   white-space: nowrap;
 }
@@ -2009,7 +2017,6 @@ html, body {
 
   .ending-summary {
     gap: 10px;
-    font-size: 13.5px;
     line-height: 1.65;
   }
 
@@ -2034,7 +2041,6 @@ html, body {
   .ending-actions .wuxia-btn {
     flex: 1 1 132px;
     padding: 9px 12px;
-    font-size: 14px;
   }
 
   .compact-modal .modal-header {
@@ -2085,7 +2091,6 @@ html, body {
     grid-column: 1 / -1;
     grid-row: 3;
     text-align: left;
-    font-size: 11px;
     line-height: 1.45;
   }
 
@@ -2113,7 +2118,6 @@ html, body {
   .char-create-modal .aptitude-note {
     margin-top: 8px;
     padding: 8px 10px;
-    font-size: 12px;
     line-height: 1.45;
   }
 
@@ -2126,7 +2130,6 @@ html, body {
   .char-create-footer .wuxia-btn {
     flex: 1 1 auto;
     padding: 8px 10px;
-    font-size: 14px;
     letter-spacing: 0.08em;
     white-space: nowrap;
   }
@@ -2142,17 +2145,12 @@ html, body {
     padding: 6px 9px;
   }
 
-  .hud-loc-name {
-    font-size: 14px;
-  }
-
   .hud-quick-actions {
     justify-content: flex-start;
   }
 
   .hud-btn {
     padding: 5px 9px;
-    font-size: 12px;
   }
 
   .minimap-wrap {
@@ -2200,7 +2198,6 @@ html, body {
 
   .menu-tab {
     padding: 6px 4px;
-    font-size: 13px;
     text-align: center;
     background: rgba(255, 255, 255, 0.03);
     border-color: var(--border-soft);
@@ -2231,7 +2228,6 @@ html, body {
   .list-item-btn {
     padding: 6px 8px;
     gap: 7px;
-    font-size: 13px;
   }
 
   .list-item-btn > div {
@@ -2270,7 +2266,6 @@ html, body {
   }
 
   .dialogue-text {
-    font-size: 14px;
     min-height: 38px;
   }
 
@@ -2305,7 +2300,6 @@ html, body {
 
   .turn-pill {
     padding: 3px 7px 4px;
-    font-size: 11px;
   }
 
   .battle-popover {
@@ -2321,7 +2315,6 @@ html, body {
 
   .wuxia-btn.sm {
     padding: 5px 8px;
-    font-size: 12px;
   }
 }
 
@@ -2412,7 +2405,9 @@ html, body {
 /* English layout polish */
 :root[data-lang="en"] .game-title {
   letter-spacing: 0.04em;
-  font-size: clamp(32px, 5vw, 52px);
+  font-size: clamp(26px, 4.2vw, 40px);
+  line-height: 1.2;
+  text-wrap: balance;
 }
 
 :root[data-lang="en"] .game-title.sm {
@@ -2450,12 +2445,17 @@ html, body {
   text-wrap: balance;
 }
 
-:root[data-lang="en"] .game-subtitle,
 :root[data-lang="en"] .title-footer,
 :root[data-lang="en"] .seal-badge,
-:root[data-lang="en"] .wuxia-btn,
-:root[data-lang="en"] .menu-tab {
+:root[data-lang="en"] .wuxia-btn {
   letter-spacing: 0.02em;
+}
+
+:root[data-lang="en"] .game-subtitle {
+  font-size: 14px;
+  line-height: 1.55;
+  letter-spacing: 0.02em;
+  text-wrap: balance;
 }
 
 :root[data-lang="en"] body {
@@ -2463,12 +2463,16 @@ html, body {
 }
 
 :root[data-lang="en"] .menu-tab {
-  padding: 7px 10px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 7px 11px;
   font-size: 13.5px;
 }
 
 :root[data-lang="en"] .panel-title {
-  font-size: 15px;
+  font-size: 16px;
   letter-spacing: 0.02em;
 }
 
@@ -2492,7 +2496,15 @@ html, body {
 :root[data-lang="en"] .party-meta-line,
 :root[data-lang="en"] .party-gear-line,
 :root[data-lang="en"] .panel-title-meta,
-:root[data-lang="en"] .book-card {
+:root[data-lang="en"] .book-card,
+:root[data-lang="en"] .list-item-sub,
+:root[data-lang="en"] .mini-pill,
+:root[data-lang="en"] .ending-moral-pill,
+:root[data-lang="en"] .dialogue-role,
+:root[data-lang="en"] .dialogue-next-hint,
+:root[data-lang="en"] .pop-opt,
+:root[data-lang="en"] .map-filter-pill,
+:root[data-lang="en"] .stat-chip .k {
   font-size: 12.5px;
 }
 
@@ -2500,13 +2512,11 @@ html, body {
   font-size: 13px;
 }
 
-:root[data-lang="en"] .list-item-sub {
-  font-size: 11.5px;
-}
-
 :root[data-lang="en"] .book-source-tag,
-:root[data-lang="en"] .book-tier-pill {
-  font-size: 12px;
+:root[data-lang="en"] .book-tier-pill,
+:root[data-lang="en"] .world-map-legend,
+:root[data-lang="en"] .ending-stat-cell .k {
+  font-size: 11.5px;
 }
 
 :root[data-lang="en"] .menu-body,
@@ -2517,7 +2527,18 @@ html, body {
 }
 
 :root[data-lang="en"] .hud-loc-name {
+  font-family: var(--font-display);
+  font-weight: 600;
   font-size: 15px;
+  letter-spacing: 0.04em;
+}
+
+:root[data-lang="en"] .minimap-caption {
+  font-family: var(--font-display);
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 11px;
+  letter-spacing: 0.08em;
 }
 
 :root[data-lang="en"] .hud-coords,
@@ -2526,6 +2547,10 @@ html, body {
 }
 
 :root[data-lang="en"] .hud-btn {
+  font-family: var(--font-display);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
   font-size: 12.5px;
   padding: 6px 9px;
 }
@@ -2539,11 +2564,6 @@ html, body {
   line-height: 1.55;
 }
 
-:root[data-lang="en"] .dialogue-role,
-:root[data-lang="en"] .dialogue-next-hint {
-  font-size: 13px;
-}
-
 :root[data-lang="en"] .battle-unit-card {
   font-size: 12.5px;
 }
@@ -2553,12 +2573,10 @@ html, body {
 }
 
 :root[data-lang="en"] .battle-unit-sub,
-:root[data-lang="en"] .battle-bar-row {
-  font-size: 12px;
-}
-
+:root[data-lang="en"] .battle-unit-cap,
+:root[data-lang="en"] .battle-bar-row,
 :root[data-lang="en"] .turn-pill {
-  font-size: 12px;
+  font-size: 11.5px;
 }
 
 :root[data-lang="en"] .battle-phase-hint {
@@ -2569,24 +2587,10 @@ html, body {
   font-size: 13px;
 }
 
-@media (max-width: 760px) {
-  :root[data-lang="en"] .menu-tab {
-    font-size: 13px;
-  }
-
-  :root[data-lang="en"] .dialogue-text {
-    font-size: 15px;
-  }
-
-  :root[data-lang="en"] .turn-pill {
-    font-size: 11.5px;
-  }
-
-  :root[data-lang="en"] .hud-btn {
-    font-size: 12px;
-  }
-
-  :root[data-lang="en"] .wuxia-btn.sm {
-    font-size: 12.5px;
-  }
+:root[data-lang="en"] .battle-actions .wuxia-btn.sm {
+  font-family: var(--font-display);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  font-size: 12.5px;
 }
