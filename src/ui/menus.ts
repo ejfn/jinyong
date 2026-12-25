@@ -66,7 +66,6 @@ const RELAY_ROUTES: [string, string][] = [
   ['heluo_inn', 'yuelai_inn'],
   ['heluo_inn', 'yaowang_valley'],
   ['yaowang_valley', 'pili_hall'],
-  ['pili_hall', 'yanziwu'],
   ['pili_hall', 'fuwei_agency'],
   ['yaowang_valley', 'jueqing_valley'],
   ['wudang_mountain', 'huashan_sect'],
@@ -87,6 +86,7 @@ const SEA_LANES: [[number, number], string][] = [
   [MAINLAND_HARBORS[1], 'taohua_island'],
   [MAINLAND_HARBORS[2], 'yuanyang_island'],
   [MAINLAND_HARBORS[2], 'xiake_island'],
+  [[73, 78], 'yanziwu'],
 ];
 
 type InventoryFilter = 'all' | 'consumable' | 'gear' | 'throwing' | 'key';
@@ -811,7 +811,7 @@ export class MenuUI {
         ? t('驿马速达（{fee}两）', { fee: selFt.fee })
         : selFt.shortfall > 0
           ? t('驿马（缺{n}两）', { n: selFt.shortfall })
-          : selectedLoc.requiresBoat || !selectedLoc.fastTravelHub
+          : !selectedLoc.fastTravelHub
             ? t('未通驿马')
             : t('尚未探访');
     const selDesc = !selPf.available
@@ -847,7 +847,7 @@ export class MenuUI {
             ? t('驿马 {fee}两', { fee: ft.fee })
             : ft.shortfall > 0
               ? t('差{n}两', { n: ft.shortfall })
-              : loc.requiresBoat || !loc.fastTravelHub
+              : !loc.fastTravelHub
                 ? t('无驿站')
                 : t('未探访');
         const isSel = loc.id === selectedLoc.id;
@@ -889,7 +889,7 @@ export class MenuUI {
             <div class="item-desc" style="margin-bottom:6px">
               ${t('状态：{status} ｜ {kind} ｜ 持有银两：{silver} 两', {
                 status: selDiscovered ? t('已探访') : t('未探访'),
-                kind: selectedLoc.requiresBoat ? t('东海海岛') : selectedLoc.fastTravelHub ? t('驿马据点') : t('秘境险地'),
+                kind: selectedLoc.fastTravelHub ? t('驿马据点') : selectedLoc.requiresBoat ? t('东海海岛') : t('秘境险地'),
                 silver: state.silver,
               })}
             </div>

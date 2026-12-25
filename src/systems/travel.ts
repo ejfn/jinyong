@@ -37,7 +37,13 @@ export function isPlayerAtLocation(state: GameState, loc: LocationDef): boolean 
 export function isPlayerOnIslandOrSea(state: GameState): boolean {
   if (state.mode === 'scene') {
     const loc = LOCATIONS.find((l) => l.sceneId === state.sceneId);
-    return Boolean(loc?.requiresBoat);
+    return Boolean(loc?.requiresBoat && !loc?.fastTravelHub);
+  }
+  if (getLocationInFootprint(state.overworldPos.x, state.overworldPos.y)?.fastTravelHub) {
+    return false;
+  }
+  if (state.overworldPos.x === 73 && state.overworldPos.y === 75) {
+    return false;
   }
   return !isOnMainlandLand(state.overworldPos.x, state.overworldPos.y);
 }
@@ -52,7 +58,7 @@ export function getFastTravelInfo(state: GameState, loc: LocationDef): FastTrave
       reason: t('身处海外，需乘船返航中原方可用驿马'),
     };
   }
-  if (loc.requiresBoat) {
+  if (loc.requiresBoat && !loc.fastTravelHub) {
     return {
       available: false,
       atCurrentLocation: false,

@@ -6,15 +6,15 @@ export const LOCATIONS: LocationDef[] = [
   // Central Plains & Starting Hub (decongested for 120x120)
   { id: 'xiaoxiami_home', name: '小虾米居', region: '中原', x: 60, y: 63, sceneId: 'xiaoxiami_home', roofColor: '#8c3b2c', icon: 'home', fastTravelHub: true },
   { id: 'nanxian_house', name: '南贤居', region: '中原', x: 52, y: 59, sceneId: 'nanxian_house', roofColor: '#5c4b3b', icon: 'sage', fastTravelHub: true },
-  { id: 'heluo_inn', name: '河洛客栈', region: '中原', x: 67, y: 59, sceneId: 'heluo_inn', roofColor: '#a6622b', icon: 'inn', fastTravelHub: true },
+  { id: 'heluo_inn', name: '河洛客栈', region: '中原', x: 67, y: 63, sceneId: 'heluo_inn', roofColor: '#a6622b', icon: 'inn', fastTravelHub: true },
   { id: 'fuwei_agency', name: '福威镖局', region: '江南', x: 69, y: 97, sceneId: 'fuwei_agency', roofColor: '#3f5a75', icon: 'hall', fastTravelHub: true },
   { id: 'shaolin_temple', name: '少林寺', region: '中原', x: 54, y: 49, sceneId: 'shaolin_temple', roofColor: '#b8762c', icon: 'temple', fastTravelHub: true },
   { id: 'wudang_mountain', name: '武当山', region: '中原', x: 47, y: 65, sceneId: 'wudang_mountain', roofColor: '#48607a', icon: 'temple', fastTravelHub: true },
   { id: 'huashan_sect', name: '华山派', region: '关中', x: 39, y: 50, sceneId: 'huashan_sect', roofColor: '#4f6d7a', icon: 'mountain', fastTravelHub: true },
   { id: 'siguo_cliff', name: '思过崖', region: '关中', x: 34, y: 45, sceneId: 'siguo_cliff', roofColor: '#69727a', icon: 'cave' },
   { id: 'motian_cliff', name: '摩天崖', region: '关中', x: 27, y: 50, sceneId: 'motian_cliff', roofColor: '#665a4e', icon: 'mountain' },
-  { id: 'yuelai_inn', name: '悦来客栈', region: '中原', x: 69, y: 50, sceneId: 'yuelai_inn', roofColor: '#9e5d33', icon: 'inn', fastTravelHub: true },
-  { id: 'yanziwu', name: '燕子坞', region: '江南', x: 73, y: 74, sceneId: 'yanziwu', roofColor: '#4c6e8a', icon: 'palace', fastTravelHub: true, bookId: 'book_04' },
+  { id: 'yuelai_inn', name: '悦来客栈', region: '中原', x: 67, y: 50, sceneId: 'yuelai_inn', roofColor: '#9e5d33', icon: 'inn', fastTravelHub: true },
+  { id: 'yanziwu', name: '燕子坞', region: '江南', x: 73, y: 74, sceneId: 'yanziwu', roofColor: '#4c6e8a', icon: 'palace', fastTravelHub: true, requiresBoat: true, bookId: 'book_04' },
   { id: 'leigu_mountain', name: '擂鼓山', region: '中原', x: 45, y: 53, sceneId: 'leigu_mountain', roofColor: '#5e6b54', icon: 'mountain', fastTravelHub: true },
   { id: 'yaowang_valley', name: '药王庄', region: '江南', x: 62, y: 79, sceneId: 'yaowang_valley', roofColor: '#3d7a5e', icon: 'garden', fastTravelHub: true },
 
@@ -238,22 +238,34 @@ function buildOverworldInternal(): { grid: Grid; seaMask: Uint8Array; mainlandMa
     if (prevYz !== null && prevYz !== yz && grid[prevYz][x] !== TILES.DEEP_WATER) {
       grid[prevYz][x] = TILES.WATER;
     }
-    if (grid[yz][x] !== TILES.DEEP_WATER) grid[yz][x] = TILES.WATER;
+    if (grid[yz][x] !== TILES.DEEP_WATER) {
+      grid[yz][x] = TILES.WATER;
+    }
     prevYz = yz;
   }
 
-  // Taihu Lake (太湖) surrounding Gusu Yanziwu (燕子坞) as a scenic Jiangnan lake-island
-  for (let ly = 71; ly <= 76; ly++) {
-    for (let lx = 69; lx <= 75; lx++) {
-      if (lx === 69 && (ly === 71 || ly === 76)) continue;
-      if (grid[ly][lx] !== TILES.DEEP_WATER) grid[ly][lx] = TILES.WATER;
+  // Enlarged organic Taihu Lake (太湖) surrounding Gusu Yanziwu (燕子坞), navigable via Yangtze estuary
+  for (let ly = 68; ly <= 78; ly++) {
+    for (let lx = 68; lx <= 78; lx++) {
+      const dist = ((lx - 73) / 4.3) ** 2 + ((ly - 73) / 4.2) ** 2;
+      if (dist <= 1.0 && grid[ly][lx] !== TILES.DEEP_WATER) {
+        grid[ly][lx] = TILES.WATER;
+        seaMask[ly * S + lx] = 1;
+      }
     }
   }
   // Lush garden isle at the heart of Taihu Lake for Yanziwu (2x2 footprint: 72..73, 73..74)
   grid[73][72] = TILES.FLOWER;
+  seaMask[73 * S + 72] = 0;
   grid[73][73] = TILES.GRASS;
+  seaMask[73 * S + 73] = 0;
   grid[74][72] = TILES.FLOWER;
+  seaMask[74 * S + 72] = 0;
   grid[74][73] = TILES.GRASS;
+  seaMask[74 * S + 73] = 0;
+  // Natural flower shoreline landing on Yanziwu south shore (no bulky dock sprite)
+  grid[75][73] = TILES.FLOWER;
+  seaMask[75 * S + 73] = 0;
 
   // East Sea Islands (each with shoals, open dock, and carved approach path)
   createIsland(grid, seaMask, 100, 64, 4, 4, 95, 64, TILES.FLOWER); // 桃花岛
@@ -272,7 +284,6 @@ function buildOverworldInternal(): { grid: Grid; seaMask: Uint8Array; mainlandMa
     ['heluo_inn', 'yuelai_inn'],
     ['yaowang_valley', 'heluo_inn'],
     ['yaowang_valley', 'pili_hall'],
-    ['pili_hall', 'yanziwu'],
     ['pili_hall', 'fuwei_agency'],
     ['yaowang_valley', 'jinshe_cave'],
     ['wudang_mountain', 'jinshe_cave'],
@@ -309,8 +320,9 @@ function buildOverworldInternal(): { grid: Grid; seaMask: Uint8Array; mainlandMa
   MAINLAND_HARBORS[1] = placeMainlandDock(grid, seaMask, harborScanStart, 63, 67, 63);
   MAINLAND_HARBORS[2] = placeMainlandDock(grid, seaMask, harborScanStart, 84, 73, 86);
 
-  // Connect Yanziwu north bridge cleanly from the y=63 central avenue (avoids upper box loop)
-  carveRoad(grid, LOCATION_MAP.yanziwu.x, 63, LOCATION_MAP.yanziwu.x, LOCATION_MAP.yanziwu.y);
+  // Single mainland Taihu Lake ferry dock on the south shore (adjacent to the y=79 Jiangnan avenue)
+  grid[78][73] = TILES.DOCK;
+  seaMask[78 * S + 73] = 0;
 
   // Enforce clean 2x2 footprints, front sightlines, and valid exit tiles for all landmarks
   const landmarkOwners = new Map<string, string>();
@@ -413,6 +425,10 @@ export function isNavigableSeaWater(x: number, y: number): boolean {
   return SEA_WATER_MASK[y * OVERWORLD_SIZE + x] === 1 && isWater(OVERWORLD_GRID[y][x]);
 }
 
+function isYanziwuIslandShore(x: number, y: number): boolean {
+  return (x >= 72 && x <= 73 && y >= 73 && y <= 74) || (x === 73 && y === 75);
+}
+
 /** True when tile is walkable land connected to the mainland road/bridge network (excludes sea & islands). */
 export function isOnMainlandLand(x: number, y: number): boolean {
   if (x < 0 || y < 0 || x >= OVERWORLD_SIZE || y >= OVERWORLD_SIZE) return false;
@@ -420,10 +436,10 @@ export function isOnMainlandLand(x: number, y: number): boolean {
 }
 
 /**
- * Overworld step collision with strict dock-only boarding and disembarking:
- * - Sea water is only traversable with a boat (inland rivers/Taihu Lake require bridges).
- * - Land -> sea requires departing from a TILES.DOCK tile.
- * - Sea -> land requires landing on a TILES.DOCK tile.
+ * Overworld step collision with strict dock-only boarding on mainland coasts and seamless landing on Yanziwu:
+ * - Sea/lake water is only traversable with a boat (inland rivers require bridges).
+ * - Mainland <-> water requires a TILES.DOCK tile (only the south Taihu dock (73, 78) accesses Taihu Lake).
+ * - Yanziwu's garden island allows boarding/landing directly from its shoreline without a bulky dock sprite.
  */
 export function canOverworldStep(
   fromX: number,
@@ -443,8 +459,8 @@ export function canOverworldStep(
   const fromIsLand = WALKABLE_LAND.has(fromTile);
   const fromIsSea = hasBoat && isNavigableSeaWater(fromX, fromY);
 
-  if (fromIsLand && toIsSea) return fromTile === TILES.DOCK;
-  if (fromIsSea && toIsLand) return toTile === TILES.DOCK;
+  if (fromIsLand && toIsSea) return fromTile === TILES.DOCK || isYanziwuIslandShore(fromX, fromY);
+  if (fromIsSea && toIsLand) return toTile === TILES.DOCK || isYanziwuIslandShore(toX, toY);
   return true;
 }
 

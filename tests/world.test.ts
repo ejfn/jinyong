@@ -1006,8 +1006,8 @@ test('overworld connectivity, docks, 2x2 footprints, and exit tiles are all vali
     }
   }
   const mainlandDocks = docks.filter((d) => landReach.has(`${d.x},${d.y}`));
-  assert.equal(mainlandDocks.length, 3, 'expected 3 land-reachable mainland docks');
-  assert.equal(docks.length, 9, 'expected 9 total docks (3 mainland + 6 islands)');
+  assert.equal(mainlandDocks.length, 4, 'expected 4 land-reachable mainland docks (3 East Sea + 1 Taihu Lake)');
+  assert.equal(docks.length, 10, 'expected 10 total docks (4 mainland + 6 East Sea islands)');
 
   for (const d of docks) {
     assert.ok(boatReach.has(`${d.x},${d.y}`), `dock (${d.x},${d.y}) unreachable by boat`);
