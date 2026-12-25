@@ -1176,6 +1176,20 @@ test('overworld connectivity, docks, 2x2 footprints, and exit tiles are all vali
     }
   }
 
+  // Prevent unintended dead-end road stubs (every ROAD tile must connect to >= 2 road-like neighbors)
+  for (let y = 1; y < OVERWORLD_SIZE - 1; y++) {
+    for (let x = 1; x < OVERWORLD_SIZE - 1; x++) {
+      if (OVERWORLD_GRID[y][x] !== TILES.ROAD) continue;
+      const deg = [
+        [0, -1],
+        [0, 1],
+        [-1, 0],
+        [1, 0],
+      ].filter(([dx, dy]) => isRoadLike(OVERWORLD_GRID[y + dy][x + dx])).length;
+      assert.ok(deg >= 2, `Dead-end road stub at (${x},${y})`);
+    }
+  }
+
   // Ensure landmarks have generous isometric screen-space separation (no overlapping buildings/plaques)
   for (let i = 0; i < LOCATIONS.length; i++) {
     for (let j = i + 1; j < LOCATIONS.length; j++) {
