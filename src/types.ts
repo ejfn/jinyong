@@ -93,6 +93,7 @@ export type BookMeta = {
   hint: string;
   rumor: string;
   rumorSource: string;
+  intel: string;
 };
 
 export type ConsumableItem = {
@@ -285,6 +286,7 @@ export type GameState = {
   silver: number;
   hasBoat: boolean;
   collectedBooks: string[];
+  unlockedIntel: string[];
   discoveredLocations: string[];
   openedChests: string[];
   flags: Record<string, boolean>;
@@ -493,6 +495,12 @@ export type EventStep =
       profile?: string;
     }
   | {
+      type: 'buyBookIntel';
+      tier?: BookTier;
+      speaker?: string;
+      profile?: string;
+    }
+  | {
       type: 'openEnding';
     };
 
@@ -630,7 +638,9 @@ export type DialogueShowOptions = {
 
 export type BookJournalEntry = BookMeta & {
   collected: boolean;
+  intelUnlocked: boolean;
   locationName: string;
+  locationCoord: Coord | null;
 };
 
 export type MenuTab = 'party' | 'inventory' | 'martial' | 'books' | 'map' | 'save';

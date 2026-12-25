@@ -97,6 +97,34 @@ export const EN_DATA_B: Record<string, string> = {
   '河洛客栈 · 船夫口讯': 'Heluo Inn · Boatman\'s Word',
   '东海「鸳鸯岛」参悟仁者无敌的夫妻刀法。':
     'Visit Mandarin Duck Island in the East Sea to fathom the benevolent Husband-and-Wife Sabre Technique.',
+  '前往「苗人凤居」击退恶医阎基即可获《飞狐外传》与「闯王军刀」，解锁雪狐箱可得胡家刀谱与苗家剑谱。':
+    "Go to Miao Renfeng's Residence and defeat the wicked doctor Yan Ji to obtain The Young Flying Fox and Dashing Prince's Sabre; unlocking the Snow Fox Chest yields the Hu Family Sabre and Miao Family Sword manuals.",
+  '先在「苗人凤居」取得「闯王军刀」，再北上雪山「闯王宝藏」破田归农伏击即可入手。':
+    "Obtain Dashing Prince's Sabre at Miao Renfeng's Residence first, then head north to Dashing Prince's Treasure and break Tian Guinong's ambush.",
+  '深入北地雪山「唐诗山洞」击败血刀老祖可得天书与《血刀经》，佛像暗格还藏有血刀与《神照经》。':
+    'Venture into Tang Poetry Cave in the northern snow mountains and defeat Blood Blade Old Ancestor for the book and Blood Sabre Sutra; the Buddha compartment also hides the Blood Sabre and Divine Illumination Sutra.',
+  '赴江南太湖「燕子坞」力克慕容复与鸠摩智即可夺书；带段誉或破局后可招王语嫣，玉匣藏《北冥神功》。':
+    'Head to Swallow Villa on Lake Tai and defeat Murong Fu and Jiumozhi for the book; bring Duan Yu or clear the fight to recruit Wang Yuyan. The jade casket holds the Beiming Divine Skill.',
+  '持船契东渡「桃花岛」击退欧阳锋父子可得天书；战后道德与天书达标可招郭靖，郭靖在队可招黄蓉。':
+    'Sail east to Peach Blossom Island with the Boat Deed and drive off Ouyang Feng and his son for the book; afterward, meeting morality and book requirements recruits Guo Jing, who unlocks Huang Rong.',
+  '西入大漠「高昌迷宫」击败大漠守卫即可获书，石室古匣另藏高昌残卷与鳄皮护甲。':
+    'Enter Gaochang Labyrinth in the western desert and defeat the Desert Guardians for the book; the stone casket also holds the Gaochang Fragment and Crocodile-Hide Armour.',
+  '乘船驶往东海「神龙岛」连战洪安通与丁春秋（善用解毒术）即可夺书，五龙匣藏毒经与冰魄银针。':
+    'Sail to Divine Dragon Island in the East Sea and fight Hong Antong and Ding Chunqiu (bring Antidote Art); the Five Dragons Casket holds the Classic of Poisons and Ice-Soul Silver Needles.',
+  '登北地「黑木崖」迎战东方不败与任我行（建议先练高阶绝学），胜后可得天书与《吸星大法》。':
+    'Ascend Black Wood Cliff in the Northlands to face Dongfang Bubai and Ren Woxing (high-tier arts recommended). Victory yields the book and Star-Absorbing Great Art.',
+  '赴西域「回族部落」助香香公主击退清军先锋即可得书，胜利后可无损开启大漠宝箱。':
+    'Travel to the Hui Tribe in the Western Regions and help the Fragrant Princess repel the Qing vanguard for the book; victory lets you open the desert chest without morality loss.',
+  '往西南「绝情谷」助杨过、小龙女击退金轮法王与霍都，可得天书与《玄铁剑谱》，集满四书可邀二人入队。':
+    'Head southwest to Heartless Valley to help Yang Guo and Xiaolongnü defeat Jinlun Fawang and Huo Du for the book and Dark Iron Swordplay Manual. With 4+ books, both may join your party.',
+  '持南贤所赠「赏善罚恶令」乘船远赴东南「侠客岛」，击败龙木二岛主即得天书，石壁秘匣藏《太玄经石刻》。':
+    "Sail far southeast to Xiake Island with the Southern Sage's Reward-Good-Punish-Evil Tokens and defeat Masters Long and Mu for the book; the stone casket holds the Taixuan Sutra Stone Rubbing.",
+  '西上「光明顶」击败成昆与灭绝师太可得天书与倚天剑；道德与天书达标后可邀张无忌入队。':
+    'Climb Bright Peak in the west and defeat Cheng Kun and Abbess Miejue for the book and Heaven Sword; meeting morality and book requirements lets Zhang Wuji join.',
+  '往西南「金蛇山洞」与袁承志切磋胜出即可获书，洞内金蛇秘匣藏有金蛇剑与《金蛇秘笈》。':
+    'Visit Golden Snake Cave in the southwest and best Yuan Chengzhi for the book; the Golden Snake Casket holds the Golden Snake Sword and Secret Manual.',
+  '持船契东渡近海「鸳鸯岛」胜过萧中慧夫妻刀法即可入手，适合前期作为首座出海试炼之岛。':
+    'Sail to nearby Mandarin Duck Island with the Boat Deed and best Xiao Zhonghui to earn the book—an ideal first island trial early on.',
 
   // Martial Arts — names and descriptions
   '野球拳': 'Baseball Fist',

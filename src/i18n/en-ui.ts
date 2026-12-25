@@ -337,5 +337,12 @@ export const EN_UI: Record<string, string> = {
   "东海群岛": "East Sea Archipelago",
   "北地雪域": "Northern Snowlands",
   "江南西南": "Jiangnan & Southwest",
-  "中原武林": "Central Plains Wulin"
+  "中原武林": "Central Plains Wulin",
+  "已购得《{book}》精准情报，已同步至天书图鉴！": "Purchased exact intel for {book} — synced to the Book Journal!",
+  "【{book} · {loc} {coord}】\n{intel}": "[{book} · {loc} {coord}]\n{intel}",
+  "该档位天书的精准情报你已尽数入手或收集，无需再破费银两啦！": "You've already unlocked intel or collected every book in this tier — save your silver!",
+  "十四部天书的精准情报你已尽数入手或收集，无需再破费银两啦！": "You've already unlocked intel or collected all fourteen Heavenly Books — save your silver!",
+  "这份情报作价 {price} 两银子，少侠囊中还差 {n} 两，攒够了再来吧。": "That intel costs {price} silver. You're short {n} — come back when your purse is fuller.",
+  "✓ 北丑精准情报": "✓ Northern Fool Intel",
+  "坐标：{loc} ({x}, {y})": "Coords: {loc} ({x}, {y})"
 };

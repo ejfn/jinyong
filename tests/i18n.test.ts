@@ -47,6 +47,7 @@ function collectAllSourceKeys(): Set<string> {
     add(b.rumor);
     add(b.rumorSource);
     add(b.hint);
+    add(b.intel);
   }
   for (const sk of Object.values(SKILLS)) {
     add(sk.name);

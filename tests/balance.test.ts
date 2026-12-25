@@ -87,3 +87,16 @@ test('calculateFastTravelFee is free at zero distance and clamped between base a
 
   assert.equal(calculateFastTravelFee(1000), BALANCE.travel.fastTravelMaxFee);
 });
+
+test('intel prices scale strictly by tier and rare goods prices are positive', () => {
+  const { bookIntelPrice, rareGoods } = BALANCE.intel;
+  assert.ok(
+    bookIntelPrice.early > 0 &&
+      bookIntelPrice.early < bookIntelPrice.mid &&
+      bookIntelPrice.mid < bookIntelPrice.late,
+    'bookIntelPrice must be strictly increasing from early -> mid -> late'
+  );
+  for (const [k, v] of Object.entries(rareGoods)) {
+    assert.ok(v > 0, `rareGoods.${k} must be > 0`);
+  }
+});

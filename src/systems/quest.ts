@@ -3,6 +3,7 @@ import type {
   BookMeta,
   BookTier,
   ChestDef,
+  Coord,
   DialogueShowOptions,
   EventStep,
   GameState,
@@ -292,6 +293,51 @@ export class EventRunner {
           });
           return;
         }
+        case 'buyBookIntel': {
+          const res = purchaseBookIntel(state, step.tier);
+          const visual = resolveSpeakerVisual({
+            type: 'dialogue',
+            speaker: step.speaker,
+            profile: step.profile,
+            text: '',
+          });
+          this.lastSpeakerInfo = {
+            speaker: step.speaker || visual.name,
+            role: visual.title || '',
+            portrait: visual.portrait,
+          };
+          let text: string;
+          if (res.ok) {
+            this.handlers.playSfx?.('chest');
+            this.handlers.showToast(
+              t('已购得《{book}》精准情报，已同步至天书图鉴！', { book: t(res.book.name) })
+            );
+            this.handlers.onStateChange();
+            const coordStr = res.coord ? `(${res.coord.x}, ${res.coord.y})` : '';
+            text = t('【{book} · {loc} {coord}】\n{intel}', {
+              book: t(res.book.name),
+              loc: t(res.locationName),
+              coord: coordStr,
+              intel: t(res.book.intel),
+            });
+          } else if (res.reason === 'all_unlocked') {
+            text = step.tier
+              ? t('该档位天书的精准情报你已尽数入手或收集，无需再破费银两啦！')
+              : t('十四部天书的精准情报你已尽数入手或收集，无需再破费银两啦！');
+          } else {
+            text = t('这份情报作价 {price} 两银子，少侠囊中还差 {n} 两，攒够了再来吧。', {
+              price: res.price || 0,
+              n: res.shortfall || 0,
+            });
+          }
+          this.handlers.showDialogue({
+            ...this.lastSpeakerInfo,
+            text,
+            choices: null,
+            onAdvance: () => this.next(state),
+          });
+          return;
+        }
         case 'openEnding': {
           this.running = false;
           this.stack = [];
@@ -383,11 +429,58 @@ export function getNextBookRumor(
   };
 }
 
+export function getBookIntelPrice(tier: BookTier): number {
+  return BALANCE.intel.bookIntelPrice[tier];
+}
+
+export function getNextLockedIntelBook(state: GameState, tier?: BookTier): BookMeta | null {
+  const collected = new Set(state.collectedBooks || []);
+  const unlocked = new Set(state.unlockedIntel || []);
+  const pending = BOOKS.filter(
+    (b) => !collected.has(b.id) && !unlocked.has(b.id) && (!tier || b.tier === tier)
+  ).sort((a, b) => BOOK_TIER_ORDER[a.tier] - BOOK_TIER_ORDER[b.tier]);
+  return pending[0] || null;
+}
+
+export type IntelPurchaseResult =
+  | { ok: true; book: BookMeta; price: number; locationName: string; coord: Coord | null }
+  | { ok: false; reason: 'all_unlocked' | 'insufficient_silver'; price?: number; shortfall?: number; book?: BookMeta };
+
+export function purchaseBookIntel(state: GameState, tier?: BookTier): IntelPurchaseResult {
+  if (!Array.isArray(state.unlockedIntel)) state.unlockedIntel = [];
+  const book = getNextLockedIntelBook(state, tier);
+  if (!book) {
+    return { ok: false, reason: 'all_unlocked' };
+  }
+  const price = getBookIntelPrice(book.tier);
+  if (state.silver < price) {
+    return { ok: false, reason: 'insufficient_silver', price, shortfall: price - state.silver, book };
+  }
+  state.silver -= price;
+  if (!state.unlockedIntel.includes(book.id)) {
+    state.unlockedIntel.push(book.id);
+  }
+  const loc = LOCATION_MAP[book.locationId];
+  return {
+    ok: true,
+    book,
+    price,
+    locationName: loc?.name || book.locationId,
+    coord: loc ? { x: loc.x, y: loc.y } : null,
+  };
+}
+
 export function getBookJournalEntries(state: GameState): BookJournalEntry[] {
   const collected = new Set(state.collectedBooks || []);
-  return BOOKS.map((b) => ({
-    ...b,
-    collected: collected.has(b.id),
-    locationName: LOCATION_MAP[b.locationId]?.name || b.locationId,
-  }));
+  const unlocked = new Set(state.unlockedIntel || []);
+  return BOOKS.map((b) => {
+    const loc = LOCATION_MAP[b.locationId];
+    return {
+      ...b,
+      collected: collected.has(b.id),
+      intelUnlocked: unlocked.has(b.id),
+      locationName: loc?.name || b.locationId,
+      locationCoord: loc ? { x: loc.x, y: loc.y } : null,
+    };
+  });
 }

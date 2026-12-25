@@ -296,6 +296,35 @@ export const EN_EVENTS: Record<string, string> = {
     "The fourteen Heavenly Books are not yet all gathered, and the Sacred Hall's doors remain sealed.\nContinue roaming the jianghu to collect all fourteen Heavenly Books before ascending to the summit of Mount Hua!",
   "嘿嘿，南贤居那老头子管中原，北地冰天雪地的江湖秘闻，自然归我北丑管！":
     "Heh heh! That old coot at Southern Sage's Abode watches the Central Plains, while the frozen secrets of the Northlands belong to me—the Northern Fool!",
+  "请教正邪路线指引": "Ask about the righteous vs. evil path",
+  "少侠正气凛然，当前已踏入「正道」之路。华山论剑之时，东方不败等魔头必联手阻道；若想买精准情报，可北上「北丑居」相询。":
+    "Your righteous qi shines bright—you now walk the Righteous path. At the Mount Hua Duel, villains like Dongfang Bubai will unite against you. For exact intel, visit the Northern Fool's Abode to the north.",
+  "少侠行事凌厉，当前已入「邪道」之途。届时华山绝顶必遭正道群侠围剿；若有银两富余，不妨北上「北丑居」购些精准情报与秘药。":
+    "Your deeds are ruthless—you now tread the Evil path. At the summit of Mount Hua, righteous heroes will besiege you. If you have silver to spare, visit the Northern Fool's Abode for exact intel and rare elixirs.",
+  "少侠亦正亦邪，当前处于「中立」之境。道德 ≥60 为正道、<40 为邪道；若需精准天书坐标与线索，可北上「北丑居」花银购买。":
+    "You stand between good and evil on the Neutral path (Morality ≥60 is Righteous, <40 is Evil). For exact Heavenly Book coordinates and clues, buy intel at the Northern Fool's Abode in the north.",
+  "嘿嘿，南贤居那老头子管中原，北地冰天雪地的江湖秘闻，自然归我北丑管！明码标价，童叟无欺！":
+    "Heh heh! That old coot at Southern Sage's Abode watches the Central Plains, while the frozen secrets of the Northlands belong to me—the Northern Fool! Fair prices, no haggling!",
+  "购买前期天书精准情报（80 两）": "Buy Early-Tier Book Intel (80 silver)",
+  "购买中期天书精准情报（140 两）": "Buy Mid-Tier Book Intel (140 silver)",
+  "购买后期天书精准情报（220 两）": "Buy Late-Tier Book Intel (220 silver)",
+  "选购北丑限量稀货": "Browse Limited Rare Goods",
+  "每样稀货老夫只藏了一份，买定离手！": "I only stashed one pack of each rare good—all sales final!",
+  "天王保命丹 ×2（260 两 · 限购）": "Heavenly King Life-Saving Pill ×2 (260 silver · Limited)",
+  "这批天王保命丹已卖给你啦，老夫手里可没多余的了。": "I already sold you my Heavenly King Life-Saving Pills—none left!",
+  "成交！这两粒保命丹关键时刻能救你一命！": "Deal! These two life-saving pills will pull you back from the brink!",
+  "银两不够，老夫可不赊账！": "Not enough silver—I don't sell on credit!",
+  "生生造化丹 ×2（220 两 · 限购）": "Life-Renewing Creation Pill ×2 (220 silver · Limited)",
+  "生生造化丹已经售罄啦！": "The Life-Renewing Creation Pills are already sold out!",
+  "拿好！两粒生生造化丹，气血内力体力皆可大补！": "Take them! Two Creation Pills restore Vitality, Internal Energy, and Stamina in spades!",
+  "霹雳弹 ×6（180 两 · 限购）": "Thunderclap Bomb ×6 (180 silver · Limited)",
+  "霹雳弹库存早空了，少侠另择他物吧。": "My Thunderclap Bomb stash is empty—pick something else!",
+  "小心轻放！这六枚霹雳弹够炸翻一片强敌了！": "Handle with care! These six Thunderclap Bombs can flatten a whole pack of foes!",
+  "冰魄银针 ×6（140 两 · 限购）": "Ice-Soul Silver Needle ×6 (140 silver · Limited)",
+  "冰魄银针已经卖光啦！": "The Ice-Soul Silver Needles are all sold out!",
+  "拿去吧！冰魄银针见血封喉，切莫伤了自己！": "Here you go! Ice-Soul Needles kill on contact—don't prick yourself!",
+  "返回": "Back",
+  "顺道听听免费传闻": "Hear a free rumor",
   "此乃西域雪山大轮寺，冰雪严寒，少侠若要参禅悟武，且待日后机缘。":
     "This is the Great Wheel Monastery of the snowy peaks. Bitter cold grips these halls—if you seek enlightenment or martial insight, await future fate.",
   "峭壁云深，崖顶隐约留有「玄铁令」旧痕，江湖奇遇正待有缘之人。":

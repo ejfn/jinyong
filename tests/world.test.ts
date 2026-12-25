@@ -9,9 +9,17 @@ import { BATTLES, EVENTS } from '../src/data/events.ts';
 import { ITEMS, BOOKS } from '../src/data/items.ts';
 import { SKILLS } from '../src/data/skills.ts';
 import { COMPANIONS, ENEMIES } from '../src/data/characters.ts';
-import { createNewGameState } from '../src/core/state.ts';
+import { createNewGameState, deserializeState, serializeState } from '../src/core/state.ts';
 import { dismissCompanion, recruitCompanion } from '../src/systems/progression.ts';
-import { EventRunner, evaluateChestMorality, getMoralityRoute, getNextBookRumor } from '../src/systems/quest.ts';
+import {
+  EventRunner,
+  evaluateChestMorality,
+  getBookIntelPrice,
+  getBookJournalEntries,
+  getMoralityRoute,
+  getNextBookRumor,
+  purchaseBookIntel,
+} from '../src/systems/quest.ts';
 import { LANDMARK_SPRITE_METRICS, resolveLandmarkSpriteKey } from '../src/render/landmarkMeta.ts';
 import { t } from '../src/i18n/index.ts';
 import type { BattleDef, BookTier, CharacterTemplate, ChestOwner, DialogueShowOptions, EventStep, ItemDef, SkillDef } from '../src/types.ts';
@@ -302,8 +310,91 @@ test('all 14 books have valid tier, rumor, and rumorSource across early/mid/late
     seenTiers.add(book.tier);
     assert.ok(book.rumor.trim().length > 0, `Book ${book.id} missing rumor`);
     assert.ok(book.rumorSource.trim().length > 0, `Book ${book.id} missing rumorSource`);
+    assert.ok(book.intel.trim().length > 0, `Book ${book.id} missing intel`);
   }
   assert.deepEqual(Array.from(seenTiers).sort(), ['early', 'late', 'mid']);
+});
+
+test('Beichou paid intel links to Book Journal, blocks duplicates, and migrates legacy saves', () => {
+  const gs = createNewGameState('买报侠');
+  gs.silver = 50;
+  const earlyPrice = getBookIntelPrice('early');
+
+  // Insufficient silver does not deduct or unlock
+  const poorRes = purchaseBookIntel(gs, 'early');
+  assert.equal(poorRes.ok, false);
+  if (!poorRes.ok) {
+    assert.equal(poorRes.reason, 'insufficient_silver');
+    assert.equal(poorRes.shortfall, earlyPrice - 50);
+  }
+  assert.equal(gs.silver, 50);
+  assert.deepEqual(gs.unlockedIntel, []);
+
+  // Purchase unlocks next early book and syncs to getBookJournalEntries
+  gs.silver = earlyPrice * 2;
+  const buy1 = purchaseBookIntel(gs, 'early');
+  assert.equal(buy1.ok, true);
+  assert.ok(buy1.ok && buy1.coord);
+  assert.equal(gs.silver, earlyPrice);
+  assert.equal(gs.unlockedIntel.length, 1);
+  const journal1 = getBookJournalEntries(gs).find((b) => b.id === buy1.book.id);
+  assert.ok(journal1 && journal1.intelUnlocked && journal1.locationCoord);
+
+  // Buying remaining early books works; once exhausted returns all_unlocked without charging
+  const earlyCount = BOOKS.filter((b) => b.tier === 'early').length;
+  gs.silver = earlyPrice * (earlyCount + 2);
+  for (let i = 1; i < earlyCount; i++) {
+    assert.equal(purchaseBookIntel(gs, 'early').ok, true);
+  }
+  const silverBeforeExtra = gs.silver;
+  const exhausted = purchaseBookIntel(gs, 'early');
+  assert.equal(exhausted.ok, false);
+  if (!exhausted.ok) assert.equal(exhausted.reason, 'all_unlocked');
+  assert.equal(gs.silver, silverBeforeExtra);
+
+  // Legacy save without unlockedIntel defaults safely to []
+  const legacyObj = JSON.parse(serializeState(gs)) as Record<string, unknown>;
+  delete legacyObj.unlockedIntel;
+  const migrated = deserializeState(JSON.stringify(legacyObj));
+  assert.deepEqual(migrated.unlockedIntel, []);
+
+  // Beichou limited rare goods cannot be bought twice
+  const shopGs = createNewGameState('采办侠');
+  shopGs.silver = 1000;
+  const runShop = (labelMatch: string): void => {
+    let currentDlg: DialogueShowOptions | null = null;
+    const runner = new EventRunner({
+      showDialogue: (opts) => {
+        currentDlg = opts;
+      },
+      showToast: () => {},
+      startBattle: () => {},
+      openEnding: () => {},
+      onStateChange: () => {},
+    });
+    runner.run(EVENTS.beichou_talk, shopGs);
+    let guard = 0;
+    while (currentDlg && guard++ < 10) {
+      const dlg: DialogueShowOptions = currentDlg;
+      currentDlg = null;
+      if (dlg.choices && dlg.choices.length > 0) {
+        const picked =
+          dlg.choices.find((c) => c.label.includes('限量稀货')) && !dlg.choices.some((c) => c.label.includes(labelMatch))
+            ? dlg.choices.find((c) => c.label.includes('限量稀货'))!
+            : dlg.choices.find((c) => c.label.includes(labelMatch)) || dlg.choices[dlg.choices.length - 1];
+        picked.onSelect();
+      } else if (dlg.onAdvance) {
+        dlg.onAdvance();
+      }
+    }
+  };
+  runShop('天王保命丹');
+  const silverAfterBuy = shopGs.silver;
+  assert.equal(shopGs.flags.beichou_bought_tianwang, true);
+  assert.ok(shopGs.inventory.some((i) => i.id === 'tianwang_pill' && i.qty === 2));
+  runShop('天王保命丹');
+  assert.equal(shopGs.silver, silverAfterBuy);
+  assert.ok(shopGs.inventory.some((i) => i.id === 'tianwang_pill' && i.qty === 2));
 });
 
 test('morality routes branch Huashan Summit endgame and book rumors follow tier order', () => {
