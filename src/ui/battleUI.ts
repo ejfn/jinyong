@@ -1,7 +1,8 @@
 import type { BattlePhase, BattleResult, BattleState, BattleUnit, ItemDef, SkillDef } from '../types.ts';
+import { ALIGNMENTS } from '../core/constants.ts';
 import { SKILLS, getSkillPowerAtLevel, getSkillHealAtLevel } from '../data/skills.ts';
 import { ITEMS } from '../data/items.ts';
-import { getActiveUnit, getDefaultBattleSkillId, getLivingUnits } from '../systems/battle.ts';
+import { applyBossSingleHitCap, getActiveUnit, getDefaultBattleSkillId, getLivingUnits } from '../systems/battle.ts';
 import { getEffectiveStats, hasZuoyouHubo } from '../systems/progression.ts';
 import { generatePortraitSvg } from '../render/sprites.ts';
 import { byId } from './dom.ts';
@@ -18,6 +19,7 @@ export type BattleUIHandlers = {
   onToggleAuto: () => void;
   onRetreat: () => void;
   onRequestRender: () => void;
+  onFocusUnit?: (unit: BattleUnit | null) => void;
 };
 
 export class BattleUI {
@@ -37,6 +39,8 @@ export class BattleUI {
   btnAuto: HTMLButtonElement;
   btnRetreat: HTMLButtonElement;
   popoverMode: 'skills' | 'items' | null;
+  inspectedUnitUid: string | null;
+  mobileExpanded: boolean;
 
   constructor(handlers: BattleUIHandlers) {
     this.handlers = handlers;
@@ -57,6 +61,8 @@ export class BattleUI {
     this.btnRetreat = byId<HTMLButtonElement>('b-btn-retreat');
 
     this.popoverMode = null;
+    this.inspectedUnitUid = null;
+    this.mobileExpanded = false;
 
     this.btnMove.addEventListener('click', () => {
       this.closePopover();
@@ -98,6 +104,7 @@ export class BattleUI {
 
   hide(): void {
     this.closePopover();
+    this.clearInspection();
     this.hud.classList.add('hidden');
   }
 
@@ -107,21 +114,75 @@ export class BattleUI {
     this.popoverEl.innerHTML = '';
   }
 
+  clearInspection(): void {
+    this.inspectedUnitUid = null;
+    this.mobileExpanded = false;
+  }
+
+  inspectUnit(uid: string | null, battle: BattleState): void {
+    if (!uid) {
+      this.clearInspection();
+      this.handlers.onFocusUnit?.(null);
+      this.render(battle);
+      return;
+    }
+    const unit = battle.units.find((u) => u.uid === uid && u.hp > 0) || null;
+    if (!unit) {
+      this.clearInspection();
+      this.handlers.onFocusUnit?.(null);
+      this.render(battle);
+      return;
+    }
+    this.inspectedUnitUid = unit.uid;
+    this.mobileExpanded = true;
+    this.handlers.onFocusUnit?.(unit);
+    this.render(battle);
+  }
+
   render(battle: BattleState | null, hoveredUnit: BattleUnit | null = null): void {
     if (!battle) return;
     this.nameEl.textContent = t(battle.def.name);
     this.turnInfoEl.textContent = t('第 {n} 回合', { n: battle.round });
 
+    const inspectedUnit = this.inspectedUnitUid
+      ? battle.units.find((u) => u.uid === this.inspectedUnitUid && u.hp > 0) || null
+      : null;
+    if (this.inspectedUnitUid && !inspectedUnit) {
+      this.inspectedUnitUid = null;
+      this.mobileExpanded = false;
+    }
+
     this.orderEl.innerHTML = battle.turnQueue
       .map((uid, idx) => {
         const u = battle.units.find((x) => x.uid === uid && x.hp > 0);
         if (!u) return '';
-        return `<span class="turn-pill ${u.team} ${idx === 0 ? 'active' : ''}">${t(u.name)}</span>`;
+        const hpRatio = Math.max(0, Math.min(100, Math.round((u.hp / Math.max(1, u.maxHp)) * 100)));
+        const isInspected = this.inspectedUnitUid === u.uid;
+        return `<button type="button" class="turn-pill ${u.team} ${idx === 0 ? 'active' : ''} ${isInspected ? 'inspected' : ''}" data-turn-uid="${u.uid}" aria-pressed="${isInspected}">
+          <span class="turn-pill-name">${t(u.name)}</span>
+          <span class="turn-pill-hp"><span class="turn-pill-hp-fill ${u.team}" style="width:${hpRatio}%"></span></span>
+        </button>`;
       })
       .join('');
 
+    this.orderEl.querySelectorAll<HTMLButtonElement>('[data-turn-uid]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const uid = btn.dataset.turnUid;
+        if (!uid) return;
+        if (this.inspectedUnitUid === uid) {
+          this.inspectUnit(null, battle);
+        } else {
+          this.inspectUnit(uid, battle);
+        }
+      });
+    });
+
     const active = getActiveUnit(battle);
-    const showUnit = hoveredUnit || active;
+    const showUnit = inspectedUnit || hoveredUnit || active;
+    const isExpanded = Boolean(inspectedUnit || this.mobileExpanded);
+    this.unitCardEl.classList.toggle('expanded', isExpanded);
+    this.unitCardEl.classList.toggle('inspecting', Boolean(inspectedUnit));
+
     if (showUnit) {
       const teamUnits = getLivingUnits(battle, showUnit.team);
       const eff = getEffectiveStats(showUnit, teamUnits);
@@ -131,27 +192,84 @@ export class BattleUI {
         showUnit.team === 'enemy'
           ? `<span class="team-badge enemy">${t('敌方')}</span>`
           : `<span class="team-badge ally">${t('我方')}</span>`;
+      const closeBtn = inspectedUnit
+        ? `<button type="button" class="battle-unit-close" id="btn-battle-close-inspect" title="${t('返回当前')}">✕</button>`
+        : `<button type="button" class="battle-unit-toggle" id="btn-battle-toggle-card" aria-expanded="${isExpanded}">${isExpanded ? '▴' : '▾'}</button>`;
+      const alignLabel = t(ALIGNMENTS[showUnit.alignment]?.label || '调和');
+      const guardCapLine = showUnit.bossTier
+        ? `<div class="battle-unit-cap">${t('宗师护体 · 单次上限 {n}（{tier}）', {
+            n: applyBossSingleHitCap(showUnit, 999999, battle).dmg,
+            tier: showUnit.bossTier,
+          })}</div>`
+        : '';
+      const weaponName =
+        showUnit.equippedWeapon && ITEMS_RECORD[showUnit.equippedWeapon]
+          ? t(ITEMS_RECORD[showUnit.equippedWeapon].name)
+          : '';
+      const armorName =
+        showUnit.equippedArmor && ITEMS_RECORD[showUnit.equippedArmor]
+          ? t(ITEMS_RECORD[showUnit.equippedArmor].name)
+          : '';
+      const gearLine =
+        weaponName || armorName
+          ? `<div class="battle-unit-meta">${t('装备：{gear}', {
+              gear: [weaponName, armorName].filter(Boolean).join(' · '),
+            })}</div>`
+          : '';
+      const skillChips = (showUnit.skills || [])
+        .map((entry) => {
+          const sk = SKILLS_RECORD[entry.id];
+          if (!sk) return '';
+          if (sk.passive) {
+            return `<span class="battle-skill-chip passive">${t(sk.name)}</span>`;
+          }
+          return `<span class="battle-skill-chip">${t(sk.name)} Lv.${entry.level} · ${t('射{r}', { r: sk.range })}</span>`;
+        })
+        .filter(Boolean)
+        .join('');
+      const skillsHtml = skillChips
+        ? `<div class="battle-unit-skills">${skillChips}</div>`
+        : '';
+
       this.unitCardEl.innerHTML = `
         <div class="battle-unit-head">
           <div class="portrait-frame sm">${generatePortraitSvg(showUnit.portrait, showUnit.name)}</div>
-          <div style="flex:1;min-width:0">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:4px">
-              <span style="font-size:14px;font-weight:700;color:var(--gold-bright)">${t(showUnit.name)}</span>
+          <div class="battle-unit-head-info">
+            <div class="battle-unit-title-row">
+              <span class="battle-unit-name">${t(showUnit.name)}</span>
               ${teamBadge}
+              ${closeBtn}
             </div>
-            <div style="font-size:11px;color:var(--muted-text)">${t('Lv.{lv} · 攻{atk} 防{def} 速{spd}', { lv: showUnit.level, atk: eff.atk, def: eff.def, spd: eff.spd })}</div>
+            <div class="battle-unit-sub">${t('Lv.{lv} · {align} · 攻{atk} 防{def} 速{spd}', { lv: showUnit.level, align: alignLabel, atk: eff.atk, def: eff.def, spd: eff.spd })}</div>
           </div>
         </div>
         <div class="battle-unit-bars">
           <div class="battle-bar-row"><span>${t('气血')}</span><span>${showUnit.hp}/${showUnit.maxHp}</span></div>
           <div class="bar-track"><div class="bar-fill hp" style="width:${hpPct}%"></div></div>
-          <div class="battle-bar-row" style="margin-top:4px"><span>${t('内力')}</span><span>${showUnit.mp}/${showUnit.maxMp}</span></div>
-          <div class="bar-track"><div class="bar-fill mp" style="width:${mpPct}%"></div></div>
+          <div class="battle-bar-row battle-unit-mp-row" style="margin-top:4px"><span>${t('内力')}</span><span>${showUnit.mp}/${showUnit.maxMp}</span></div>
+          <div class="bar-track battle-unit-mp-bar"><div class="bar-fill mp" style="width:${mpPct}%"></div></div>
         </div>
-        ${showUnit.poisonLevel > 0 ? `<div style="color:#6ee07e;margin-top:4px">${t('中毒 {n}', { n: showUnit.poisonLevel })}</div>` : ''}
-        ${hasZuoyouHubo(showUnit) ? `<div style="color:#ffd166;margin-top:3px">${t('✦ 左右互搏（双连击）')}</div>` : ''}
-        ${eff.wuxueAura ? `<div style="color:#a8e6cf;margin-top:3px">${t('✦ 王语嫣光环 +15%')}</div>` : ''}
+        <div class="battle-unit-details">
+          ${guardCapLine}
+          ${gearLine}
+          ${skillsHtml}
+          ${showUnit.poisonLevel > 0 ? `<div style="color:#6ee07e;margin-top:4px">${t('中毒 {n}', { n: showUnit.poisonLevel })}</div>` : ''}
+          ${hasZuoyouHubo(showUnit) ? `<div style="color:#ffd166;margin-top:3px">${t('✦ 左右互搏（双连击）')}</div>` : ''}
+          ${eff.wuxueAura ? `<div style="color:#a8e6cf;margin-top:3px">${t('✦ 王语嫣光环 +15%')}</div>` : ''}
+        </div>
       `;
+
+      const closeEl = this.unitCardEl.querySelector<HTMLButtonElement>('#btn-battle-close-inspect');
+      closeEl?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.inspectUnit(null, battle);
+      });
+      const toggleEl = this.unitCardEl.querySelector<HTMLButtonElement>('#btn-battle-toggle-card');
+      toggleEl?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.mobileExpanded = !this.mobileExpanded;
+        this.render(battle, hoveredUnit);
+      });
     }
 
     this.logEl.innerHTML = battle.logs

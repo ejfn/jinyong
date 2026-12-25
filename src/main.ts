@@ -79,6 +79,7 @@ const SKILLS_RECORD: Record<string, SkillDef> = SKILLS;
 // === App State ===
 let gameState: GameState | null = null;
 let battle: BattleState | null = null;
+let battleFocusUid: string | null = null;
 let starterStats: StarterStats = rollStarterStats();
 let hoverTile: Coord | null = null;
 let walkPath: Coord[] = [];
@@ -255,6 +256,9 @@ const battleUI = new BattleUI({
   },
   onRequestRender: () => {
     if (battle) battleUI.render(battle);
+  },
+  onFocusUnit: (unit) => {
+    battleFocusUid = unit ? unit.uid : null;
   },
 });
 
@@ -645,6 +649,8 @@ function beginBattle(battleId: string): void {
   const def = BATTLES_RECORD[battleId];
   if (!def || !gameState) return;
   walkPath = [];
+  battleFocusUid = null;
+  battleUI.clearInspection();
   battle = createBattleState(gameState, def);
   hudLayer.classList.add('hidden');
   battleUI.show();
@@ -675,6 +681,8 @@ function endActiveBattleTurn(): void {
     });
     return;
   }
+  battleFocusUid = null;
+  battleUI.clearInspection();
   battleUI.render(battle);
   maybeScheduleAiTurn();
 }
@@ -702,15 +710,26 @@ function handleBattleClick(tile: Coord): void {
 
   if (battle.phase === 'move') {
     const clickedUnit = getUnitAt(battle, tile.x, tile.y);
-    if (clickedUnit && clickedUnit.team === 'enemy') {
-      const quickSkillId = getDefaultBattleSkillId(active, { attackOnly: true });
-      const quickDef = quickSkillId ? SKILLS_RECORD[quickSkillId] : null;
-      const quickRange = quickDef ? (quickDef.pattern === 'self_aoe' ? quickDef.radius : quickDef.range) || 1 : 0;
-      if (quickSkillId && quickDef && manhattan(active, clickedUnit) <= quickRange) {
-        executeSkill(battle, active, quickSkillId, clickedUnit.x, clickedUnit.y);
-        flushBattleVfx();
-        audio.sfx(quickDef.vfxType === 'slash' ? 'slash' : 'palm');
-        endActiveBattleTurn();
+    if (clickedUnit && clickedUnit.hp > 0) {
+      if (clickedUnit.team === 'enemy') {
+        const quickSkillId = getDefaultBattleSkillId(active, { attackOnly: true });
+        const quickDef = quickSkillId ? SKILLS_RECORD[quickSkillId] : null;
+        const quickRange = quickDef ? (quickDef.pattern === 'self_aoe' ? quickDef.radius : quickDef.range) || 1 : 0;
+        if (quickSkillId && quickDef && manhattan(active, clickedUnit) <= quickRange) {
+          executeSkill(battle, active, quickSkillId, clickedUnit.x, clickedUnit.y);
+          flushBattleVfx();
+          audio.sfx(quickDef.vfxType === 'slash' ? 'slash' : 'palm');
+          endActiveBattleTurn();
+          return;
+        }
+        // Out of range enemy: focus camera and inspect full stats
+        battleFocusUid = clickedUnit.uid;
+        battleUI.inspectUnit(clickedUnit.uid, battle);
+        return;
+      }
+      if (clickedUnit.uid !== active.uid) {
+        battleFocusUid = clickedUnit.uid;
+        battleUI.inspectUnit(clickedUnit.uid, battle);
         return;
       }
     }
@@ -1260,7 +1279,17 @@ function tick(now: number): void {
       if (u.lunge > 0) u.lunge = Math.max(0, u.lunge - dt * 0.006);
     }
     const active = getActiveUnit(battle);
-    if (active) renderer.updateCamera(active.x, active.y, dt * 0.7);
+    const focusUnit = battleFocusUid
+      ? battle.units.find((u) => u.uid === battleFocusUid && u.hp > 0) || null
+      : null;
+    if (battleFocusUid && !focusUnit) battleFocusUid = null;
+    if (focusUnit) {
+      renderer.updateCamera(focusUnit.x, focusUnit.y, dt);
+    } else if (renderer.width < 820 && active) {
+      renderer.updateCamera(active.x, active.y, dt * 0.85);
+    } else {
+      renderer.updateCamera(7.5, 7.5, dt * 0.7);
+    }
   } else if (gameState) {
     const p = gameState.mode === 'overworld' ? gameState.overworldPos : gameState.scenePos;
     if (stepFromPos && stepAnimMs < stepDuration) {
