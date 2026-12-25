@@ -26,7 +26,12 @@ import {
   removeItemFromInventory,
   changeMorality,
 } from './progression.ts';
-import { BALANCE, calculateBossSingleHitCapRatio, getSparringDecayMultiplier } from '../config/balance.ts';
+import {
+  BALANCE,
+  calculateBossSingleHitCapRatio,
+  getSparringDecayMultiplier,
+  getSummitTeamSize,
+} from '../config/balance.ts';
 import { clamp } from '../core/rng.ts';
 import { t } from '../i18n/index.ts';
 
@@ -119,12 +124,11 @@ export function resolveSummitEnemies(
   battleId: string,
   fallbackEnemies: readonly string[] = []
 ): string[] {
-  const { pools, rivalAffinity, minTeamSize, maxTeamSize, coreBaseScore, reserveBaseScore, rivalAffinityBonus } =
+  const { pools, rivalAffinity, coreBaseScore, reserveBaseScore, rivalAffinityBonus } =
     BALANCE.bosses.summit;
   const pool = (pools as Record<string, { core: readonly string[]; reserve: readonly string[] } | undefined>)[battleId];
   if (!pool) return [...fallbackEnemies];
-  const partySize = gameState.party?.length || 1;
-  const teamSize = Math.max(minTeamSize, Math.min(maxTeamSize, partySize));
+  const teamSize = getSummitTeamSize(gameState.party?.length || 1);
 
   const allyIds = new Set<string>();
   for (const m of gameState.party || []) allyIds.add(m.id);

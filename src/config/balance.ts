@@ -248,6 +248,8 @@ export const BALANCE = {
     summit: {
       minTeamSize: 3,
       maxTeamSize: 6,
+      /** 按我方人数（1..6）映射华山论剑 Boss 数量：1-2 人打 3、3-4 人打 5、5-6 人打 6 */
+      teamSizeByPartySize: [3, 3, 5, 5, 6, 6] as readonly number[],
       coreBaseScore: 100,
       reserveBaseScore: 60,
       rivalAffinityBonus: 50,
@@ -406,4 +408,13 @@ export function calculateFastTravelFee(distanceTiles: number): number {
     BALANCE.travel.fastTravelBaseFee + distanceTiles * BALANCE.travel.fastTravelFeePerTile
   );
   return clamp(raw, BALANCE.travel.fastTravelBaseFee, BALANCE.travel.fastTravelMaxFee);
+}
+
+/**
+ * 按我方参战人数返回华山论剑 Boss 数量（1-2 人打 3、3-4 人打 5、5-6 人打 6）。
+ */
+export function getSummitTeamSize(partySize: number): number {
+  const table = BALANCE.bosses.summit.teamSizeByPartySize;
+  const idx = clamp(Math.floor(partySize || 1), 1, table.length) - 1;
+  return table[idx];
 }

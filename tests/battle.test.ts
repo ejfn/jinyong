@@ -619,7 +619,11 @@ test('resolveSummitEnemies avoids mirror clashes, matches rivals, and promotes T
   assert.equal(rightRival.length, 3);
   assert.equal(rightRival.includes('cheng_kun'), true);
 
-  // Dynamic summit boss count scales with party size (clamped to [3, 6])
+  // Dynamic summit boss count tiers: 1-2 -> 3, 3-4 -> 5, 5-6 -> 6
+  const twoPartyGs = createNewGameState('双人侠');
+  twoPartyGs.party.push(createCharacterInstance(COMPANIONS.hu_fei));
+  assert.equal(resolveSummitEnemies(twoPartyGs, 'huashan_summit_righteous').length, 3);
+
   const fourPartyGs = createNewGameState('四人侠');
   fourPartyGs.party.push(
     createCharacterInstance(COMPANIONS.hu_fei),
@@ -627,8 +631,17 @@ test('resolveSummitEnemies avoids mirror clashes, matches rivals, and promotes T
     createCharacterInstance(COMPANIONS.guo_jing)
   );
   const fourBosses = resolveSummitEnemies(fourPartyGs, 'huashan_summit_righteous');
-  assert.equal(fourBosses.length, 4);
-  assert.equal(new Set(fourBosses).size, 4);
+  assert.equal(fourBosses.length, 5);
+  assert.equal(new Set(fourBosses).size, 5);
+
+  const fivePartyGs = createNewGameState('五人侠');
+  fivePartyGs.party.push(
+    createCharacterInstance(COMPANIONS.hu_fei),
+    createCharacterInstance(COMPANIONS.linghu_chong),
+    createCharacterInstance(COMPANIONS.guo_jing),
+    createCharacterInstance(COMPANIONS.huang_rong)
+  );
+  assert.equal(resolveSummitEnemies(fivePartyGs, 'huashan_summit_evil').length, 6);
 
   const sixPartyGs = createNewGameState('满编侠');
   sixPartyGs.party.push(
