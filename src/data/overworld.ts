@@ -7,7 +7,7 @@ export const LOCATIONS: LocationDef[] = [
   { id: 'xiaoxiami_home', name: '小虾米居', region: '中原', x: 60, y: 63, sceneId: 'xiaoxiami_home', roofColor: '#8c3b2c', icon: 'home', fastTravelHub: true },
   { id: 'nanxian_house', name: '南贤居', region: '中原', x: 52, y: 59, sceneId: 'nanxian_house', roofColor: '#5c4b3b', icon: 'sage', fastTravelHub: true },
   { id: 'heluo_inn', name: '河洛客栈', region: '中原', x: 67, y: 59, sceneId: 'heluo_inn', roofColor: '#a6622b', icon: 'inn', fastTravelHub: true },
-  { id: 'fuwei_agency', name: '福威镖局', region: '江南', x: 67, y: 70, sceneId: 'fuwei_agency', roofColor: '#3f5a75', icon: 'hall', fastTravelHub: true },
+  { id: 'fuwei_agency', name: '福威镖局', region: '江南', x: 67, y: 68, sceneId: 'fuwei_agency', roofColor: '#3f5a75', icon: 'hall', fastTravelHub: true },
   { id: 'shaolin_temple', name: '少林寺', region: '中原', x: 54, y: 49, sceneId: 'shaolin_temple', roofColor: '#b8762c', icon: 'temple', fastTravelHub: true },
   { id: 'wudang_mountain', name: '武当山', region: '中原', x: 47, y: 65, sceneId: 'wudang_mountain', roofColor: '#48607a', icon: 'temple', fastTravelHub: true },
   { id: 'huashan_sect', name: '华山派', region: '关中', x: 39, y: 50, sceneId: 'huashan_sect', roofColor: '#4f6d7a', icon: 'mountain', fastTravelHub: true },
@@ -295,7 +295,7 @@ export function buildOverworldGrid(): Grid {
   // Three mainland harbors placed directly on the East Sea coastline & wired to road network
   const harborScanStart = Math.round(S * 0.65);
   MAINLAND_HARBORS[0] = placeMainlandDock(grid, harborScanStart, 40, 73, 36);
-  MAINLAND_HARBORS[1] = placeMainlandDock(grid, harborScanStart, 64, 67, 70);
+  MAINLAND_HARBORS[1] = placeMainlandDock(grid, harborScanStart, 64, 67, 68);
   MAINLAND_HARBORS[2] = placeMainlandDock(grid, harborScanStart, 84, 73, 86);
 
   // Enforce clean 2x2 footprints, front sightlines, and valid exit tiles for all landmarks
