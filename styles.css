@@ -774,6 +774,8 @@ html, body {
 .party-mini-card .name-row {
   display: flex;
   justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
   font-size: 13px;
   color: var(--gold-bright);
   margin-bottom: 3px;
@@ -2498,7 +2500,6 @@ html, body {
 :root[data-lang="en"] .panel-title-meta,
 :root[data-lang="en"] .book-card,
 :root[data-lang="en"] .list-item-sub,
-:root[data-lang="en"] .mini-pill,
 :root[data-lang="en"] .ending-moral-pill,
 :root[data-lang="en"] .dialogue-role,
 :root[data-lang="en"] .dialogue-next-hint,
@@ -2529,8 +2530,17 @@ html, body {
 :root[data-lang="en"] .hud-loc-name {
   font-family: var(--font-display);
   font-weight: 600;
+  text-transform: uppercase;
   font-size: 15px;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.06em;
+}
+
+:root[data-lang="en"] .mini-pill {
+  font-family: var(--font-display);
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 11.5px;
+  letter-spacing: 0.05em;
 }
 
 :root[data-lang="en"] .minimap-caption {
