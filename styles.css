@@ -1465,10 +1465,9 @@ html, body {
   gap: 5px;
   flex: 0 1 auto;
   max-width: 62%;
-  padding: 4px;
-  background: rgba(18, 12, 8, 0.82);
-  border: 1px solid var(--border-soft);
-  border-radius: 4px;
+  padding: 0;
+  background: transparent;
+  border: none;
 }
 
 .turn-pill {
@@ -1484,13 +1483,13 @@ html, body {
   line-height: 1.25;
   border-radius: 3px;
   border: 1px solid transparent;
-  background: rgba(255, 255, 255, 0.06);
+  background: rgba(18, 12, 8, 0.84);
   cursor: pointer;
   transition: background 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
 }
 
 .turn-pill:hover {
-  background: rgba(255, 255, 255, 0.13);
+  background: rgba(38, 26, 18, 0.92);
 }
 
 .turn-pill:active {
@@ -1703,17 +1702,17 @@ html, body {
 .battle-bottom-bar {
   position: absolute;
   bottom: 10px;
-  left: 50%;
-  transform: translateX(-50%);
-  max-width: calc(100% - 20px);
+  left: 10px;
+  right: 10px;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 6px;
-  pointer-events: auto;
+  pointer-events: none;
 }
 
 .battle-phase-hint {
+  pointer-events: auto;
   font-size: 13px;
   padding: 3px 12px;
   border-radius: 999px;
@@ -1723,6 +1722,7 @@ html, body {
 }
 
 .battle-actions {
+  pointer-events: auto;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -2285,7 +2285,7 @@ html, body {
   }
 
   .battle-side-left {
-    width: min(172px, 42vw);
+    width: min(192px, 48vw);
     gap: 6px;
   }
 
@@ -2303,7 +2303,7 @@ html, body {
     min-width: 0;
     max-width: none;
     gap: 4px;
-    padding: 3px;
+    padding: 0;
   }
 
   .turn-pill {
@@ -2317,8 +2317,11 @@ html, body {
   }
 
   .battle-actions {
-    gap: 4px;
-    padding: 5px 6px;
+    gap: 5px;
+    padding: 0;
+    background: transparent;
+    border: none;
+    box-shadow: none;
   }
 
   .wuxia-btn.sm {
