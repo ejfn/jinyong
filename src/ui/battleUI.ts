@@ -193,34 +193,6 @@ export class BattleUI {
             tier: showUnit.bossTier,
           })}</div>`
         : '';
-      const weaponName =
-        showUnit.equippedWeapon && ITEMS_RECORD[showUnit.equippedWeapon]
-          ? t(ITEMS_RECORD[showUnit.equippedWeapon].name)
-          : '';
-      const armorName =
-        showUnit.equippedArmor && ITEMS_RECORD[showUnit.equippedArmor]
-          ? t(ITEMS_RECORD[showUnit.equippedArmor].name)
-          : '';
-      const gearLine =
-        weaponName || armorName
-          ? `<div class="battle-unit-meta">${t('装备：{gear}', {
-              gear: [weaponName, armorName].filter(Boolean).join(' · '),
-            })}</div>`
-          : '';
-      const skillChips = (showUnit.skills || [])
-        .map((entry) => {
-          const sk = SKILLS_RECORD[entry.id];
-          if (!sk) return '';
-          if (sk.passive) {
-            return `<span class="battle-skill-chip passive">${t(sk.name)}</span>`;
-          }
-          return `<span class="battle-skill-chip">${t(sk.name)} Lv.${entry.level} · ${t('射{r}', { r: sk.range })}</span>`;
-        })
-        .filter(Boolean)
-        .join('');
-      const skillsHtml = skillChips
-        ? `<div class="battle-unit-skills">${skillChips}</div>`
-        : '';
 
       this.unitCardEl.innerHTML = `
         <div class="battle-unit-head">
@@ -246,8 +218,6 @@ export class BattleUI {
         </div>
         <div class="battle-unit-details">
           ${guardCapLine}
-          ${gearLine}
-          ${skillsHtml}
           ${showUnit.poisonLevel > 0 ? `<div style="color:#6ee07e;margin-top:4px">${t('中毒 {n}', { n: showUnit.poisonLevel })}</div>` : ''}
           ${hasZuoyouHubo(showUnit) ? `<div style="color:#ffd166;margin-top:3px">${t('✦ 左右互搏（双连击）')}</div>` : ''}
           ${eff.wuxueAura ? `<div style="color:#a8e6cf;margin-top:3px">${t('✦ 王语嫣光环 +15%')}</div>` : ''}
