@@ -1727,11 +1727,6 @@ html, body {
   flex-wrap: wrap;
   justify-content: center;
   gap: 6px;
-  padding: 7px 10px;
-  background: var(--lacquer-dark);
-  border: 1px solid var(--border-gold);
-  border-radius: 6px;
-  box-shadow: var(--shadow-deep);
 }
 
 .battle-actions .wuxia-btn.sm {
@@ -2318,10 +2313,6 @@ html, body {
 
   .battle-actions {
     gap: 5px;
-    padding: 0;
-    background: transparent;
-    border: none;
-    box-shadow: none;
   }
 
   .wuxia-btn.sm {
