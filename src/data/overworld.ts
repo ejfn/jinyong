@@ -317,7 +317,7 @@ function buildOverworldInternal(): { grid: Grid; seaMask: Uint8Array; mainlandMa
     ['miaorenfeng_home', 'chuangwang_cave'],
     ['miaorenfeng_home', 'tangshi_cave'],
     ['tangshi_cave', 'xueshan_sect'],
-    ['gaochang_maze', 'hui_tribe'],
+    ['motian_cliff', 'gaochang_maze'],
     ['hui_tribe', 'bright_peak'],
     ['bright_peak', 'jueqing_valley'],
   ];
