@@ -145,6 +145,12 @@ export const EN_DATA_B: Record<string, string> = {
     'Defeated at Black Wood Cliff and retired from the jianghu.',
   '阴谋败露后逃离光明顶，下落不明。':
     'Fled Bright Peak after his scheme was exposed; whereabouts unknown.',
+  '见少侠声名鹊起，已功成离去不再摆新手擂台。':
+    'Seeing your rising renown, he has retired from hosting novice spars.',
+  '深居藏经阁参禅未现，待根基深厚或虚竹同行方可得见。':
+    'Meditating deep in the Sutra Library; appears once your foundation is ready or with Xuzhu.',
+  '隐居思过崖深处不见外客，待火候成熟或令狐冲引荐方可相见。':
+    'In seclusion upon Sin-Contemplation Cliff; appears once you are ready or introduced by Linghu Chong.',
 
   // Martial Arts — names and descriptions
   '野球拳': 'Baseball Fist',

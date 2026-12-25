@@ -53,6 +53,7 @@ export const BATTLES = {
     silverReward: 250,
     expReward: 340,
     isSparring: true,
+    onVictoryFlags: ['feng_qingyang_won'],
     firstClearDrops: [{ id: 'manual_dugu', qty: 1 }],
   },
   zhou_botong_spar: {
@@ -74,6 +75,7 @@ export const BATTLES = {
     silverReward: 360,
     expReward: 480,
     isSparring: true,
+    onVictoryFlags: ['saodi_spar_won'],
     firstClearDrops: [{ id: 'tianwang_pill', qty: 1 }],
     drops: [{ id: 'jiuhua_pill', qty: 1 }],
   },
@@ -512,12 +514,26 @@ export const EVENTS = {
   ],
 
   sparring_heluo: [
-    { type: 'dialogue', speaker: '江湖豪客', profile: 'inn_sparrer', text: '少侠好身手！可愿与在下切磋一番？既能练拳，又有赏银！' },
     {
-      type: 'choice',
-      options: [
-        { label: '痛快一战！', actions: [{ type: 'startBattle', battleId: 'sparring_heluo' }] },
-        { label: '改日再战', actions: [] },
+      type: 'checkSparringGate',
+      gateId: 'sparring_heluo',
+      onTooStrong: [
+        {
+          type: 'dialogue',
+          speaker: '江湖豪客',
+          profile: 'inn_sparrer',
+          text: '哈哈！少侠如今声震武林，我这点三脚猫功夫哪敢再献丑？还是留着筋骨去请教天下宗师吧！',
+        },
+      ],
+      onAllowed: [
+        { type: 'dialogue', speaker: '江湖豪客', profile: 'inn_sparrer', text: '少侠好身手！可愿与在下切磋一番？既能练拳，又有赏银！' },
+        {
+          type: 'choice',
+          options: [
+            { label: '痛快一战！', actions: [{ type: 'startBattle', battleId: 'sparring_heluo' }] },
+            { label: '改日再战', actions: [] },
+          ],
+        },
       ],
     },
   ],
@@ -990,37 +1006,87 @@ export const EVENTS = {
       ],
     },
     {
-      type: 'choice',
-      options: [
-        { label: '闯关切磋', actions: [{ type: 'startBattle', battleId: 'shaolin_spar' }] },
+      type: 'checkSparringGate',
+      gateId: 'shaolin_spar',
+      onTooStrong: [
         {
-          label: '添香油布施行善（50 两，道德+3）',
-          actions: [
+          type: 'dialogue',
+          speaker: '知客僧',
+          profile: 'monk_guide',
+          text: '阿弥陀佛，施主已臻绝顶之境，罗汉阵难再相助进益；若有意以武证禅，不妨往藏经阁请教扫地神僧。',
+        },
+        {
+          type: 'choice',
+          options: [
             {
-              type: 'spendSilver',
-              amount: 50,
-              onSuccess: [
-                { type: 'changeMorality', delta: 3 },
-                { type: 'dialogue', speaker: '知客僧', profile: 'monk_guide', text: '阿弥陀佛，善哉善哉！施主功德无量，少林定当铭记。' },
-              ],
-              onFail: [
-                { type: 'dialogue', speaker: '知客僧', profile: 'monk_guide', text: '心诚则灵，待施主手头宽裕再来布施亦不迟。' },
+              label: '添香油布施行善（50 两，道德+3）',
+              actions: [
+                {
+                  type: 'spendSilver',
+                  amount: 50,
+                  onSuccess: [
+                    { type: 'changeMorality', delta: 3 },
+                    { type: 'dialogue', speaker: '知客僧', profile: 'monk_guide', text: '阿弥陀佛，善哉善哉！施主功德无量，少林定当铭记。' },
+                  ],
+                  onFail: [
+                    { type: 'dialogue', speaker: '知客僧', profile: 'monk_guide', text: '心诚则灵，待施主手头宽裕再来布施亦不迟。' },
+                  ],
+                },
               ],
             },
+            { label: '礼佛离开', actions: [] },
           ],
         },
-        { label: '礼佛离开', actions: [] },
+      ],
+      onAllowed: [
+        {
+          type: 'choice',
+          options: [
+            { label: '闯关切磋', actions: [{ type: 'startBattle', battleId: 'shaolin_spar' }] },
+            {
+              label: '添香油布施行善（50 两，道德+3）',
+              actions: [
+                {
+                  type: 'spendSilver',
+                  amount: 50,
+                  onSuccess: [
+                    { type: 'changeMorality', delta: 3 },
+                    { type: 'dialogue', speaker: '知客僧', profile: 'monk_guide', text: '阿弥陀佛，善哉善哉！施主功德无量，少林定当铭记。' },
+                  ],
+                  onFail: [
+                    { type: 'dialogue', speaker: '知客僧', profile: 'monk_guide', text: '心诚则灵，待施主手头宽裕再来布施亦不迟。' },
+                  ],
+                },
+              ],
+            },
+            { label: '礼佛离开', actions: [] },
+          ],
+        },
       ],
     },
   ],
 
   wudang_event: [
-    { type: 'dialogue', speaker: '张三丰', enemyProfile: 'zhang_sanfeng', text: '少侠远道而来，可愿与老道试一试太极拳意？武林宗师皆有真气护体，寻常一招难以立克，切莫轻敌。若能领悟一二，定有所得。' },
     {
-      type: 'choice',
-      options: [
-        { label: '向张真人讨教！', actions: [{ type: 'startBattle', battleId: 'wudang_spar' }] },
-        { label: '改日再来请教', actions: [] },
+      type: 'checkSparringGate',
+      gateId: 'wudang_spar',
+      onTooWeak: [
+        {
+          type: 'dialogue',
+          speaker: '张三丰',
+          enemyProfile: 'zhang_sanfeng',
+          text: '无量天尊，少侠根基尚浅，老道太极拳意恐伤着你。待队伍平均 Lv.12 或集齐 4 部天书再来切磋吧。',
+        },
+      ],
+      onAllowed: [
+        { type: 'dialogue', speaker: '张三丰', enemyProfile: 'zhang_sanfeng', text: '少侠远道而来，可愿与老道试一试太极拳意？武林宗师皆有真气护体，寻常一招难以立克，切莫轻敌。若能领悟一二，定有所得。' },
+        {
+          type: 'choice',
+          options: [
+            { label: '向张真人讨教！', actions: [{ type: 'startBattle', battleId: 'wudang_spar' }] },
+            { label: '改日再来请教', actions: [] },
+          ],
+        },
       ],
     },
   ],
@@ -1030,29 +1096,43 @@ export const EVENTS = {
   ],
 
   feng_qingyang_event: [
-    { type: 'dialogue', speaker: '风清扬', enemyProfile: 'feng_qingyang', text: '想学「独孤九剑」？先接老夫几招再说！' },
     {
-      type: 'choice',
-      options: [
-        { label: '请前辈赐招！', actions: [{ type: 'startBattle', battleId: 'feng_qingyang_spar' }] },
+      type: 'checkSparringGate',
+      gateId: 'feng_qingyang_spar',
+      onTooWeak: [
         {
-          label: '请教修炼之道',
-          actions: [
+          type: 'dialogue',
+          speaker: '风清扬',
+          enemyProfile: 'feng_qingyang',
+          text: '娃娃火候未到，接不住老夫剑招。待平均 Lv.10、集齐 3 部天书，或邀令狐冲同行再来思过崖！',
+        },
+      ],
+      onAllowed: [
+        { type: 'dialogue', speaker: '风清扬', enemyProfile: 'feng_qingyang', text: '想学「独孤九剑」？先接老夫几招再说！' },
+        {
+          type: 'choice',
+          options: [
+            { label: '请前辈赐招！', actions: [{ type: 'startBattle', battleId: 'feng_qingyang_spar' }] },
             {
-              type: 'dialogue',
-              speaker: '风清扬',
-              enemyProfile: 'feng_qingyang',
-              text: '练武须懂变通：秘籍修炼进度只在战后结算，不拘泥于战中使哪一招。你大可挂着想练的秘籍，实战照旧用最顺手的绝学速战速决！',
+              label: '请教修炼之道',
+              actions: [
+                {
+                  type: 'dialogue',
+                  speaker: '风清扬',
+                  enemyProfile: 'feng_qingyang',
+                  text: '练武须懂变通：秘籍修炼进度只在战后结算，不拘泥于战中使哪一招。你大可挂着想练的秘籍，实战照旧用最顺手的绝学速战速决！',
+                },
+                {
+                  type: 'dialogue',
+                  speaker: '风清扬',
+                  enemyProfile: 'feng_qingyang',
+                  text: '此外，修炼《凌波微步》等轻功秘籍能永久提升轻功，既抢先手又增战阵移动格数（最高 6 格）。人物满级后仍可继续修习各门秘籍，河洛客栈、少林寺、桃花岛、思过崖与武当山皆可反复切磋练功。',
+                },
+              ],
             },
-            {
-              type: 'dialogue',
-              speaker: '风清扬',
-              enemyProfile: 'feng_qingyang',
-              text: '此外，修炼《凌波微步》等轻功秘籍能永久提升轻功，既抢先手又增战阵移动格数（最高 6 格）。人物满级后仍可继续修习各门秘籍，河洛客栈、少林寺、桃花岛、思过崖与武当山皆可反复切磋练功。',
-            },
+            { label: '暂且告退', actions: [] },
           ],
         },
-        { label: '暂且告退', actions: [] },
       ],
     },
   ],
@@ -1113,16 +1193,30 @@ export const EVENTS = {
 
   saodi_spar_event: [
     {
-      type: 'dialogue',
-      speaker: '扫地僧',
-      enemyProfile: 'saodi_monk',
-      text: '阿弥陀佛。施主武学已有小成，若愿以武证禅、切磋印证，老衲随时奉陪。',
-    },
-    {
-      type: 'choice',
-      options: [
-        { label: '向扫地神僧请教！', actions: [{ type: 'startBattle', battleId: 'saodi_spar' }] },
-        { label: '阿弥陀佛，暂不打扰', actions: [] },
+      type: 'checkSparringGate',
+      gateId: 'saodi_spar',
+      onTooWeak: [
+        {
+          type: 'dialogue',
+          speaker: '扫地僧',
+          enemyProfile: 'saodi_monk',
+          text: '阿弥陀佛。施主佛缘未熟、内力尚薄，待平均 Lv.12、集齐 4 部天书，或与虚竹小师傅同来，再以武证禅不迟。',
+        },
+      ],
+      onAllowed: [
+        {
+          type: 'dialogue',
+          speaker: '扫地僧',
+          enemyProfile: 'saodi_monk',
+          text: '阿弥陀佛。施主武学已有小成，若愿以武证禅、切磋印证，老衲随时奉陪。',
+        },
+        {
+          type: 'choice',
+          options: [
+            { label: '向扫地神僧请教！', actions: [{ type: 'startBattle', battleId: 'saodi_spar' }] },
+            { label: '阿弥陀佛，暂不打扰', actions: [] },
+          ],
+        },
       ],
     },
   ],
@@ -1841,19 +1935,17 @@ export const EVENTS = {
   // === 核心主角入队与五绝轻量试炼（#57） ===
   huang_yaoshi_trial: [
     {
-      type: 'checkFlag',
-      flag: 'book_05_done',
-      onFalse: [
-        { type: 'dialogue', speaker: '黄药师', enemyProfile: 'huang_yaoshi', text: '哼，桃花岛岂是寻常人来去自如之地？既到了这里，便接黄某几招弹指神通！' },
+      type: 'checkSparringGate',
+      gateId: 'huang_yaoshi_trial',
+      onTooWeak: [
         {
-          type: 'choice',
-          options: [
-            { label: '请东邪前辈赐教！', actions: [{ type: 'startBattle', battleId: 'huang_yaoshi_trial' }] },
-            { label: '晚辈暂不打扰', actions: [] },
-          ],
+          type: 'dialogue',
+          speaker: '黄药师',
+          enemyProfile: 'huang_yaoshi',
+          text: '哼，桃花岛岂是寻常人来去自如之地？待击退西毒、平均 Lv.10 或集齐 4 部天书（或携靖儿蓉儿前来），老夫再指点你几招。',
         },
       ],
-      onTrue: [
+      onAllowed: [
         {
           type: 'checkFlag',
           flag: 'huang_yaoshi_trial_won',
@@ -1900,12 +1992,26 @@ export const EVENTS = {
   ],
 
   hong_qigong_trial: [
-    { type: 'dialogue', speaker: '洪七公', enemyProfile: 'hong_qigong', text: '嘿嘿，这客栈酒菜不错！小娃娃，陪老叫化过几招，首胜便传你打狗棒法秘籍！' },
     {
-      type: 'choice',
-      options: [
-        { label: '向北丐前辈讨教！', actions: [{ type: 'startBattle', battleId: 'hong_qigong_trial' }] },
-        { label: '改日再请前辈吃酒', actions: [] },
+      type: 'checkSparringGate',
+      gateId: 'hong_qigong_trial',
+      onTooWeak: [
+        {
+          type: 'dialogue',
+          speaker: '洪七公',
+          enemyProfile: 'hong_qigong',
+          text: '嘿嘿，小娃娃火候还嫩着呢！待平均 Lv.10、集齐 3 部天书，或带郭靖黄蓉来请老叫化吃酒，再过招不迟！',
+        },
+      ],
+      onAllowed: [
+        { type: 'dialogue', speaker: '洪七公', enemyProfile: 'hong_qigong', text: '嘿嘿，这客栈酒菜不错！小娃娃，陪老叫化过几招，首胜便传你打狗棒法秘籍！' },
+        {
+          type: 'choice',
+          options: [
+            { label: '向北丐前辈讨教！', actions: [{ type: 'startBattle', battleId: 'hong_qigong_trial' }] },
+            { label: '改日再请前辈吃酒', actions: [] },
+          ],
+        },
       ],
     },
   ],

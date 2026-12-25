@@ -97,6 +97,9 @@ function collectAllSourceKeys(): Set<string> {
       if ('onFalse' in s) walkSteps(s.onFalse);
       if ('onSuccess' in s) walkSteps(s.onSuccess);
       if ('onFail' in s) walkSteps(s.onFail);
+      if ('onAllowed' in s) walkSteps(s.onAllowed);
+      if ('onTooWeak' in s) walkSteps(s.onTooWeak);
+      if ('onTooStrong' in s) walkSteps(s.onTooStrong);
     }
   };
   for (const ev of Object.values(EVENTS)) walkSteps(ev);

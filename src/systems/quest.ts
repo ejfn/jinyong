@@ -12,7 +12,13 @@ import type {
   PortraitSpec,
   SfxName,
 } from '../types.ts';
-import { BALANCE } from '../config/balance.ts';
+import {
+  BALANCE,
+  evaluateSparringGate,
+  type SparringGateVerdict,
+} from '../config/balance.ts';
+
+export { evaluateSparringGate, type SparringGateVerdict };
 import { BOOKS, ITEMS } from '../data/items.ts';
 import { LOCATION_MAP } from '../data/overworld.ts';
 import { COMPANIONS, ENEMIES, NPC_PROFILES } from '../data/characters.ts';
@@ -172,6 +178,17 @@ export class EventRunner {
         case 'checkParty': {
           const ok = state.party.some((m) => m.id === step.companionId);
           this.insertFront((ok ? step.onTrue : step.onFalse) || []);
+          break;
+        }
+        case 'checkSparringGate': {
+          const verdict = evaluateSparringGate(state, step.gateId);
+          const branch =
+            verdict === 'too_strong'
+              ? step.onTooStrong
+              : verdict === 'too_weak'
+                ? step.onTooWeak
+                : step.onAllowed;
+          this.insertFront(branch || []);
           break;
         }
         case 'spendSilver': {

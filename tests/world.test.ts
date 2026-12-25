@@ -16,6 +16,7 @@ import { dismissCompanion, recruitCompanion } from '../src/systems/progression.t
 import {
   EventRunner,
   evaluateChestMorality,
+  evaluateSparringGate,
   getBookIntelPrice,
   getBookJournalEntries,
   getMoralityRoute,
@@ -60,6 +61,11 @@ function collectProducedFlags(): Set<string> {
         case 'checkParty':
           visit(step.onTrue);
           visit(step.onFalse);
+          break;
+        case 'checkSparringGate':
+          visit(step.onAllowed);
+          visit(step.onTooWeak);
+          visit(step.onTooStrong);
           break;
         case 'spendSilver':
         case 'recruit':
@@ -262,6 +268,9 @@ test('all weapons and armors have valid synergy/reflect specs and obtainable sou
       if ('onFalse' in s) visitEvent(s.onFalse);
       if ('onSuccess' in s) visitEvent(s.onSuccess);
       if ('onFail' in s) visitEvent(s.onFail);
+      if ('onAllowed' in s) visitEvent(s.onAllowed);
+      if ('onTooWeak' in s) visitEvent(s.onTooWeak);
+      if ('onTooStrong' in s) visitEvent(s.onTooStrong);
     }
   };
   for (const steps of Object.values(EVENTS_RECORD)) visitEvent(steps);
@@ -686,8 +695,14 @@ test('Jiumozhi does not overlap between Yanziwu and Xueshan Sect, and Taohua duo
   assert.deepEqual(afterRes.battles, ['xueshan_spar']);
   assert.equal(BATTLES.xueshan_spar.enemies.includes('jiumozhi'), true);
 
-  // Taohua Island solo trials remain available; duo trial unlocks mid-late game
+  // Taohua Island solo trials remain available (once matched); too weak politely declines; duo trial unlocks mid-late game
+  const weakTaohua = createNewGameState('初入侠');
+  const weakRes = runChoices(EVENTS.huang_yaoshi_trial, weakTaohua);
+  assert.deepEqual(weakRes.battles, []);
+
   const earlyTaohua = createNewGameState('桃花侠');
+  earlyTaohua.flags.book_05_done = true;
+  earlyTaohua.party[0].level = 10;
   const earlyRes = runChoices(EVENTS.huang_yaoshi_trial, earlyTaohua);
   assert.deepEqual(earlyRes.battles, ['huang_yaoshi_trial']);
 
@@ -699,6 +714,83 @@ test('Jiumozhi does not overlap between Yanziwu and Xueshan Sect, and Taohua duo
   assert.deepEqual(lateRes.battles, ['taohua_duo_trial']);
   assert.ok(lateRes.labels.some((l) => l.includes('东邪') && l.includes('赐教')));
   assert.deepEqual(BATTLES.taohua_duo_trial.enemies, ['huang_yaoshi', 'zhou_botong']);
+});
+
+test('sparring tier gates politely decline mismatched levels and allow bond companion bypasses', () => {
+  const fresh = createNewGameState('新丁侠');
+  assert.equal(evaluateSparringGate(fresh, 'sparring_heluo'), 'allowed');
+  assert.equal(evaluateSparringGate(fresh, 'shaolin_spar'), 'allowed');
+  assert.equal(evaluateSparringGate(fresh, 'hong_qigong_trial'), 'too_weak');
+  assert.equal(evaluateSparringGate(fresh, 'feng_qingyang_spar'), 'too_weak');
+  assert.equal(evaluateSparringGate(fresh, 'huang_yaoshi_trial'), 'too_weak');
+  assert.equal(evaluateSparringGate(fresh, 'wudang_spar'), 'too_weak');
+  assert.equal(evaluateSparringGate(fresh, 'saodi_spar'), 'too_weak');
+
+  // Mixed visibility: reclusive masters hide until ready, novice sparrer retires later,
+  // while inn/sect hosts & island master stay visible and politely decline.
+  assert.equal(getSceneNpcs('heluo_inn', fresh).some((n) => n.id === 'npc_heluo_sparrer'), true);
+  assert.equal(getSceneNpcs('heluo_inn', fresh).some((n) => n.id === 'npc_hong_qigong'), true);
+  assert.equal(getSceneNpcs('taohua_island', fresh).some((n) => n.id === 'npc_huang_yaoshi'), true);
+  assert.equal(getSceneNpcs('wudang_mountain', fresh).some((n) => n.id === 'npc_zhang_sanfeng'), true);
+  assert.equal(getSceneNpcs('shaolin_temple', fresh).some((n) => n.id === 'npc_saodi_monk'), false);
+  assert.equal(getSceneNpcs('siguo_cliff', fresh).some((n) => n.id === 'npc_feng_qingyang'), false);
+
+  // Bond companions unlock grandmaster spars early & reveal reclusive masters
+  const bondGs = createNewGameState('羁绊侠');
+  bondGs.flags.book_05_done = true;
+  bondGs.party.push(
+    createCharacterInstance(COMPANIONS.guo_jing),
+    createCharacterInstance(COMPANIONS.linghu_chong),
+    createCharacterInstance(COMPANIONS.xu_zhu)
+  );
+  assert.equal(evaluateSparringGate(bondGs, 'hong_qigong_trial'), 'allowed');
+  assert.equal(evaluateSparringGate(bondGs, 'feng_qingyang_spar'), 'allowed');
+  assert.equal(evaluateSparringGate(bondGs, 'huang_yaoshi_trial'), 'allowed');
+  assert.equal(evaluateSparringGate(bondGs, 'saodi_spar'), 'allowed');
+  assert.equal(getSceneNpcs('shaolin_temple', bondGs).some((n) => n.id === 'npc_saodi_monk'), true);
+  assert.equal(getSceneNpcs('siguo_cliff', bondGs).some((n) => n.id === 'npc_feng_qingyang'), true);
+
+  // High-level cleared save: low-tier spars return too_strong & novice sparrer retires, all grandmasters visible & allowed
+  const masterGs = createNewGameState('绝顶宗师');
+  masterGs.party[0].level = 30;
+  masterGs.collectedBooks = BOOKS.map((b) => b.id);
+  masterGs.flags = { shaolin_spar_won: true, book_05_done: true };
+  assert.equal(evaluateSparringGate(masterGs, 'sparring_heluo'), 'too_strong');
+  assert.equal(evaluateSparringGate(masterGs, 'shaolin_spar'), 'too_strong');
+  assert.equal(getSceneNpcs('heluo_inn', masterGs).some((n) => n.id === 'npc_heluo_sparrer'), false);
+  assert.equal(getSceneNpcs('shaolin_temple', masterGs).some((n) => n.id === 'npc_saodi_monk'), true);
+  assert.equal(getSceneNpcs('siguo_cliff', masterGs).some((n) => n.id === 'npc_feng_qingyang'), true);
+  assert.equal(evaluateSparringGate(masterGs, 'hong_qigong_trial'), 'allowed');
+  assert.equal(evaluateSparringGate(masterGs, 'feng_qingyang_spar'), 'allowed');
+  assert.equal(evaluateSparringGate(masterGs, 'huang_yaoshi_trial'), 'allowed');
+  assert.equal(evaluateSparringGate(masterGs, 'wudang_spar'), 'allowed');
+  assert.equal(evaluateSparringGate(masterGs, 'saodi_spar'), 'allowed');
+
+  // Shaolin donation still works when Arhat Formation is gated as too_strong
+  masterGs.silver = 200;
+  const moralBefore = masterGs.morality;
+  let currentDlg: DialogueShowOptions | null = null;
+  const runner = new EventRunner({
+    showDialogue: (opts) => {
+      currentDlg = opts;
+    },
+    showToast: () => {},
+    startBattle: () => {
+      assert.fail('too_strong shaolin_spar must not offer Arhat battle');
+    },
+    openEnding: () => {},
+    onStateChange: () => {},
+  });
+  runner.run(EVENTS.shaolin_event, masterGs);
+  let guard = 0;
+  while (currentDlg && guard++ < 8) {
+    const dlg: DialogueShowOptions = currentDlg;
+    currentDlg = null;
+    if (dlg.choices && dlg.choices.length > 0) dlg.choices[0].onSelect();
+    else if (dlg.onAdvance) dlg.onAdvance();
+  }
+  assert.equal(masterGs.morality, moralBefore + 3);
+  assert.equal(masterGs.silver, 150);
 });
 
 test('morality routes branch Huashan Summit endgame and book rumors follow tier order', () => {
