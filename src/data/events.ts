@@ -124,6 +124,29 @@ export const BATTLES = {
     firstClearDrops: [{ id: 'tianwang_pill', qty: 1 }],
     onVictoryFlags: ['xueshan_spar_won'],
   },
+  xueshan_monk_spar: {
+    id: 'xueshan_monk_spar',
+    name: '大轮寺 · 番僧试招',
+    arena: 'snow',
+    enemies: ['huo_du'],
+    silverReward: 220,
+    expReward: 220,
+    isSparring: true,
+    firstClearDrops: [{ id: 'tianwang_pill', qty: 1 }],
+    onVictoryFlags: ['xueshan_spar_won'],
+  },
+  taohua_duo_trial: {
+    id: 'taohua_duo_trial',
+    name: '桃花岛 · 东邪顽童合璧',
+    arena: 'island',
+    enemies: ['huang_yaoshi', 'zhou_botong'],
+    silverReward: 460,
+    expReward: 560,
+    isSparring: true,
+    firstClearDrops: [{ id: 'tianwang_pill', qty: 2 }, { id: 'jiuhua_pill', qty: 3 }],
+    drops: [{ id: 'jiuhua_pill', qty: 2 }],
+    onVictoryFlags: ['taohua_duo_trial_won'],
+  },
   book_01_battle: {
     id: 'book_01_battle',
     name: '苗人凤居 · 恶医阎基',
@@ -1742,12 +1765,28 @@ export const EVENTS = {
   ],
 
   xueshan_sect_event: [
-    { type: 'dialogue', speaker: '知客僧', profile: 'monk_guide', text: '此乃西域雪山大轮寺，冰雪严寒。若少侠愿与本寺明王印证密宗武学，胜后可堂堂正正参详经匣。' },
     {
-      type: 'choice',
-      options: [
-        { label: '请大轮明王赐教！', actions: [{ type: 'startBattle', battleId: 'xueshan_spar' }] },
-        { label: '暂且告辞', actions: [] },
+      type: 'checkFlag',
+      flag: 'book_04_done',
+      onFalse: [
+        { type: 'dialogue', speaker: '知客僧', profile: 'monk_guide', text: '此乃西域雪山大轮寺。大轮明王近来南下姑苏燕子坞论武尚未归寺，少侠可先与本寺护法番僧切磋，胜后可堂堂正正参详经匣。' },
+        {
+          type: 'choice',
+          options: [
+            { label: '请护法番僧赐教！', actions: [{ type: 'startBattle', battleId: 'xueshan_monk_spar' }] },
+            { label: '暂且告辞', actions: [] },
+          ],
+        },
+      ],
+      onTrue: [
+        { type: 'dialogue', speaker: '知客僧', profile: 'monk_guide', text: '大轮明王已自燕子坞归寺闭关。若少侠愿与明王印证密宗武学，胜后可堂堂正正参详经匣。' },
+        {
+          type: 'choice',
+          options: [
+            { label: '请大轮明王赐教！', actions: [{ type: 'startBattle', battleId: 'xueshan_spar' }] },
+            { label: '暂且告辞', actions: [] },
+          ],
+        },
       ],
     },
   ],
@@ -1801,12 +1840,61 @@ export const EVENTS = {
 
   // === 核心主角入队与五绝轻量试炼（#57） ===
   huang_yaoshi_trial: [
-    { type: 'dialogue', speaker: '黄药师', enemyProfile: 'huang_yaoshi', text: '哼，桃花岛岂是寻常人来去自如之地？既到了这里，便接黄某几招弹指神通！' },
     {
-      type: 'choice',
-      options: [
-        { label: '请东邪前辈赐教！', actions: [{ type: 'startBattle', battleId: 'huang_yaoshi_trial' }] },
-        { label: '晚辈暂不打扰', actions: [] },
+      type: 'checkFlag',
+      flag: 'book_05_done',
+      onFalse: [
+        { type: 'dialogue', speaker: '黄药师', enemyProfile: 'huang_yaoshi', text: '哼，桃花岛岂是寻常人来去自如之地？既到了这里，便接黄某几招弹指神通！' },
+        {
+          type: 'choice',
+          options: [
+            { label: '请东邪前辈赐教！', actions: [{ type: 'startBattle', battleId: 'huang_yaoshi_trial' }] },
+            { label: '晚辈暂不打扰', actions: [] },
+          ],
+        },
+      ],
+      onTrue: [
+        {
+          type: 'checkFlag',
+          flag: 'huang_yaoshi_trial_won',
+          onFalse: [
+            { type: 'dialogue', speaker: '黄药师', enemyProfile: 'huang_yaoshi', text: '哼，桃花岛岂是寻常人来去自如之地？既到了这里，便接黄某几招弹指神通！' },
+            {
+              type: 'choice',
+              options: [
+                { label: '请东邪前辈赐教！', actions: [{ type: 'startBattle', battleId: 'huang_yaoshi_trial' }] },
+                { label: '晚辈暂不打扰', actions: [] },
+              ],
+            },
+          ],
+          onTrue: [
+            {
+              type: 'checkBooks',
+              count: BALANCE.bosses.taohuaDuoMinBooks,
+              onFalse: [
+                { type: 'dialogue', speaker: '黄药师', enemyProfile: 'huang_yaoshi', text: '哼，桃花岛岂是寻常人来去自如之地？既到了这里，便接黄某几招弹指神通！' },
+                {
+                  type: 'choice',
+                  options: [
+                    { label: '请东邪前辈赐教！', actions: [{ type: 'startBattle', battleId: 'huang_yaoshi_trial' }] },
+                    { label: '晚辈暂不打扰', actions: [] },
+                  ],
+                },
+              ],
+              onTrue: [
+                { type: 'dialogue', speaker: '黄药师', enemyProfile: 'huang_yaoshi', text: '小友如今声震江湖，若嫌单独切磋不过瘾，老夫可唤来老顽童联手陪你玩玩！' },
+                {
+                  type: 'choice',
+                  options: [
+                    { label: '请东邪前辈赐教！', actions: [{ type: 'startBattle', battleId: 'huang_yaoshi_trial' }] },
+                    { label: '挑战东邪与老顽童联手！', actions: [{ type: 'startBattle', battleId: 'taohua_duo_trial' }] },
+                    { label: '晚辈暂不打扰', actions: [] },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
       ],
     },
   ],

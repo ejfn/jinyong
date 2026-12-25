@@ -361,6 +361,8 @@ export const EN_DATA_B: Record<string, string> = {
   '客栈 · 北丐试招': 'Inn · Northern Beggar Trial',
   '灵蛇岛 · 波斯风云使': 'Spirit Snake Island · Persian Envoys',
   '大轮寺 · 密宗试招': 'Great Wheel Monastery · Esoteric Martial Trial',
+  '大轮寺 · 番僧试招': 'Great Wheel Monastery · Tibetan Monk Trial',
+  '桃花岛 · 东邪顽童合璧': 'Peach Blossom Island · Eastern Heretic & Old Urchin Duo',
   '苗人凤居 · 恶医阎基': 'Miao Renfeng\'s Residence · Quack Doctor Yan Ji',
   '闯王宝藏 · 天龙门伏击': 'Dashing Prince\'s Treasure · Heavenly Dragon Ambush',
   '唐诗山洞 · 血刀老祖': 'Tang Poetry Cave · Blood Blade Old Ancestor',

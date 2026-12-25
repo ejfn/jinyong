@@ -10,12 +10,13 @@ import type {
 import { ITEMS } from '../data/items.ts';
 import { SKILLS, getSkillPowerAtLevel, getSkillHealAtLevel } from '../data/skills.ts';
 import { LOCATIONS, LOCATION_MAP, MAINLAND_HARBORS, OVERWORLD_GRID } from '../data/overworld.ts';
-import { OVERWORLD_SIZE, TILES, SKILL_CATEGORIES, ALIGNMENTS, MAX_LEVEL, ZUOYOU_HUBO_MAX_APTITUDE } from '../core/constants.ts';
+import { OVERWORLD_SIZE, TILES, SKILL_CATEGORIES, ALIGNMENTS, MAX_LEVEL, MAX_SKILL_LEVEL, ZUOYOU_HUBO_MAX_APTITUDE } from '../core/constants.ts';
 import { BALANCE } from '../config/balance.ts';
 import { hash2D } from '../core/rng.ts';
 import { generatePortraitSvg } from '../render/sprites.ts';
 import {
   getEffectiveStats,
+  getCultivatingSkillId,
   equipManual,
   equipGear,
   useConsumableOutsideBattle,
@@ -490,6 +491,12 @@ export class MenuUI {
       )
       .join('');
 
+    const cultivatingSkillId = getCultivatingSkillId(member);
+    const activeManualDef =
+      member.equippedManual && ITEMS_RECORD[member.equippedManual]?.type === 'manual'
+        ? ITEMS_RECORD[member.equippedManual]
+        : null;
+
     const learnedHtml = (member.skills || [])
       .map((entry) => {
         const sk = SKILLS_RECORD[entry.id];
@@ -500,12 +507,31 @@ export class MenuUI {
             : sk.passive
               ? t('被动双连击')
               : t('威力 {n}', { n: getSkillPowerAtLevel(sk, entry.level) });
-        return `<div class="item-card">
+        const isCultivating = cultivatingSkillId === entry.id;
+        const badgeHtml = isCultivating
+          ? `<span class="item-tag cultivating-badge">${t('修炼中')}</span>`
+          : '';
+        const needExp =
+          BALANCE.progression.skillLevelExpBase + entry.level * BALANCE.progression.skillLevelExpPerLevel;
+        const progressHtml =
+          isCultivating && activeManualDef && activeManualDef.type === 'manual'
+            ? `<div class="item-desc cultivating-progress">${
+                entry.level >= MAX_SKILL_LEVEL
+                  ? t('已臻化境（满级）')
+                  : t('当前秘籍：{manual} · 熟练 {exp}/{need}', {
+                      manual: t(activeManualDef.name),
+                      exp: entry.exp || 0,
+                      need: needExp,
+                    })
+              }</div>`
+            : '';
+        return `<div class="item-card${isCultivating ? ' cultivating' : ''}">
           <div class="item-card-top">
-            <span class="item-name">${t(sk.name)}</span>
+            <span class="item-name">${t(sk.name)}${badgeHtml ? ` ${badgeHtml}` : ''}</span>
             <span class="item-tag">Lv.${entry.level}/10 · ${t(SKILL_CATEGORIES[sk.category]?.label || '')}</span>
           </div>
           <div class="item-desc">${t('{pwr} ｜ 内力 {mp} ｜ {align}', { pwr, mp: sk.mpCost, align: t(ALIGNMENTS[sk.alignment]?.label || '调和') })}</div>
+          ${progressHtml}
           <div class="item-desc">${t(sk.description)}</div>
         </div>`;
       })

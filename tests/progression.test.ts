@@ -9,6 +9,7 @@ import {
 } from '../src/core/state.ts';
 import {
   equipManual,
+  getCultivatingSkillId,
   equipGear,
   calculateManualExpGain,
   applyExpAndCultivation,
@@ -353,4 +354,7 @@ test('calculateManualExpGain respects manualExpMultiplier and new manuals cultiv
   const legacy = JSON.parse(serializeState(createNewGameState('旧档侠'))) as Record<string, unknown>;
   const legacyRestored = deserializeState(JSON.stringify(legacy));
   assert.equal(legacyRestored.party[0].skills.some((s) => s.id === 'xuantie_sword'), false);
+  assert.equal(getCultivatingSkillId(legacyRestored.party[0]), null);
+  assert.equal(getCultivatingSkillId({ equippedManual: 'manual_shenzhao' }), 'shenzhao_jing');
+  assert.equal(getCultivatingSkillId({ equippedManual: 'manual_jiuyin' }), 'jiuyin_zhenjing');
 });

@@ -110,6 +110,15 @@ export function canEquipManual(char: CharacterInstance, manualId: string): Actio
   return { ok: true };
 }
 
+export function getCultivatingSkillId(
+  char: Pick<CharacterInstance, 'equippedManual'> | null | undefined
+): string | null {
+  if (!char?.equippedManual) return null;
+  const item = ITEMS_RECORD[char.equippedManual];
+  if (!item || item.type !== 'manual') return null;
+  return item.skillId || null;
+}
+
 export function equipManual(char: CharacterInstance, manualId: string | null): ActionResult {
   if (!manualId) {
     char.equippedManual = null;

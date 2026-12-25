@@ -1,6 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { BALANCE, getSparringDecayMultiplier, calculateFastTravelFee } from '../src/config/balance.ts';
+import {
+  BALANCE,
+  calculateBossSingleHitCapRatio,
+  getSparringDecayMultiplier,
+  calculateFastTravelFee,
+} from '../src/config/balance.ts';
 import { ITEMS } from '../src/data/items.ts';
 import { SKILLS } from '../src/data/skills.ts';
 import { ENEMIES } from '../src/data/characters.ts';
@@ -116,4 +121,15 @@ test('summit boss pools, teamSize, and T1 promotion multipliers are valid', () =
   }
   const { yuanChengzhiMinBooks, diYunMinMorality, shiPotianMinBooks } = BALANCE.recruitment;
   assert.ok(yuanChengzhiMinBooks > 0 && diYunMinMorality > 0 && shiPotianMinBooks > 0);
+
+  // Dynamic boss guard ratio bounds & monotonicity (solo low-lv relaxed -> full high-lv tightened)
+  const { singleHitCapDynamic: dyn } = BALANCE.bosses;
+  for (const tier of ['T0', 'T1'] as const) {
+    const soloLow = calculateBossSingleHitCapRatio(tier, 1, 5);
+    const mid = calculateBossSingleHitCapRatio(tier, 3, 18);
+    const fullMax = calculateBossSingleHitCapRatio(tier, 6, 30);
+    assert.ok(soloLow <= dyn[tier].max && soloLow >= dyn[tier].min);
+    assert.ok(fullMax <= dyn[tier].max && fullMax >= dyn[tier].min);
+    assert.ok(soloLow > mid && mid > fullMax, `${tier} ratio must tighten as party size/level grows`);
+  }
 });

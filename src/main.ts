@@ -14,7 +14,7 @@ import type {
   SkillDef,
   StarterStats,
 } from './types.ts';
-import { OVERWORLD_SIZE, WALKABLE_LAND, WALKABLE_WATER, DIRS } from './core/constants.ts';
+import { OVERWORLD_SIZE, WALKABLE_LAND, DIRS } from './core/constants.ts';
 import { BALANCE } from './config/balance.ts';
 import { findPath, manhattan } from './core/iso.ts';
 import {
@@ -26,7 +26,14 @@ import {
   getSaveSlotSummaries,
 } from './core/state.ts';
 import { audio } from './core/audio.ts';
-import { OVERWORLD_GRID, LOCATIONS, LOCATION_MAP, getLocationInFootprint } from './data/overworld.ts';
+import {
+  OVERWORLD_GRID,
+  LOCATIONS,
+  LOCATION_MAP,
+  canOverworldStep,
+  getLocationInFootprint,
+  isNavigableSeaWater,
+} from './data/overworld.ts';
 import { SCENES } from './data/scenes.ts';
 import { BATTLES, EVENTS } from './data/events.ts';
 import { ITEMS } from './data/items.ts';
@@ -273,7 +280,7 @@ function isTileWalkableForPlayer(x: number, y: number): boolean {
     if (x < 0 || y < 0 || x >= OVERWORLD_SIZE || y >= OVERWORLD_SIZE) return false;
     const t = OVERWORLD_GRID[y][x];
     if (WALKABLE_LAND.has(t)) return true;
-    if (gameState.hasBoat && WALKABLE_WATER.has(t)) return true;
+    if (gameState.hasBoat && isNavigableSeaWater(x, y)) return true;
     return false;
   }
   const sc = currentScene();
@@ -386,7 +393,7 @@ function exitToOverworld(instant = false): void {
           c.x < OVERWORLD_SIZE &&
           c.y < OVERWORLD_SIZE &&
           (WALKABLE_LAND.has(OVERWORLD_GRID[c.y][c.x]) ||
-            (gameState!.hasBoat && WALKABLE_WATER.has(OVERWORLD_GRID[c.y][c.x])))
+            (gameState!.hasBoat && isNavigableSeaWater(c.x, c.y)))
       ) || { x: ox, y: oy };
     gameState.overworldPos = exitTile;
     walkPath = [];
@@ -570,7 +577,11 @@ function tryStep(dx: number, dy: number, facingName: Facing): boolean {
   const pos = gameState.mode === 'overworld' ? gameState.overworldPos : gameState.scenePos;
   const nx = pos.x + dx;
   const ny = pos.y + dy;
-  if (!isTileWalkableForPlayer(nx, ny)) {
+  const blocked =
+    gameState.mode === 'overworld'
+      ? !canOverworldStep(pos.x, pos.y, nx, ny, gameState.hasBoat)
+      : !isTileWalkableForPlayer(nx, ny);
+  if (blocked) {
     if (gameState.mode === 'scene') {
       const sc = currentScene();
       const npc = sc ? getSceneNpcs(sc.id, gameState).find((n) => n.x === nx && n.y === ny) : undefined;
@@ -869,7 +880,15 @@ canvas.addEventListener('click', (e) => {
       if (stepLoc && stepLoc.id !== loc?.id) return false;
       return true;
     };
-    walkPath = findPath(OVERWORLD_SIZE, OVERWORLD_SIZE, gameState.overworldPos, targetTile, isPathTileAllowed, 180);
+    walkPath = findPath(
+      OVERWORLD_SIZE,
+      OVERWORLD_SIZE,
+      gameState.overworldPos,
+      targetTile,
+      isPathTileAllowed,
+      260,
+      (fx, fy, tx, ty) => canOverworldStep(fx, fy, tx, ty, gameState!.hasBoat)
+    );
     if (loc) pendingInteract = { kind: 'landmark', loc };
     return;
   }

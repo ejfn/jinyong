@@ -1,8 +1,15 @@
 import type { Coord, GameState, LocationDef } from '../types.ts';
-import { OVERWORLD_SIZE, WALKABLE_LAND, WALKABLE_WATER } from '../core/constants.ts';
+import { OVERWORLD_SIZE, WALKABLE_LAND } from '../core/constants.ts';
 import { findPath, manhattan } from '../core/iso.ts';
 import { calculateFastTravelFee } from '../config/balance.ts';
-import { OVERWORLD_GRID, getLocationInFootprint } from '../data/overworld.ts';
+import {
+  LOCATIONS,
+  OVERWORLD_GRID,
+  canOverworldStep,
+  getLocationInFootprint,
+  isNavigableSeaWater,
+  isOnMainlandLand,
+} from '../data/overworld.ts';
 import { t } from '../i18n/index.ts';
 
 export type FastTravelInfo = {
@@ -26,7 +33,25 @@ export function isPlayerAtLocation(state: GameState, loc: LocationDef): boolean 
   return getLocationInFootprint(state.overworldPos.x, state.overworldPos.y)?.id === loc.id;
 }
 
+/** True when player is currently on an East Sea island or at sea (no post-horse relay stations). */
+export function isPlayerOnIslandOrSea(state: GameState): boolean {
+  if (state.mode === 'scene') {
+    const loc = LOCATIONS.find((l) => l.sceneId === state.sceneId);
+    return Boolean(loc?.requiresBoat);
+  }
+  return !isOnMainlandLand(state.overworldPos.x, state.overworldPos.y);
+}
+
 export function getFastTravelInfo(state: GameState, loc: LocationDef): FastTravelInfo {
+  if (isPlayerOnIslandOrSea(state)) {
+    return {
+      available: false,
+      atCurrentLocation: false,
+      fee: 0,
+      shortfall: 0,
+      reason: t('身处海外，需乘船返航中原方可用驿马'),
+    };
+  }
   if (loc.requiresBoat) {
     return {
       available: false,
@@ -106,11 +131,19 @@ export function computeOverworldRoute(start: Coord, targetLoc: LocationDef, hasB
   const isAllowed = (x: number, y: number): boolean => {
     if (x < 0 || y < 0 || x >= OVERWORLD_SIZE || y >= OVERWORLD_SIZE) return false;
     const tile = OVERWORLD_GRID[y][x];
-    const walkable = WALKABLE_LAND.has(tile) || (hasBoat && WALKABLE_WATER.has(tile));
+    const walkable = WALKABLE_LAND.has(tile) || (hasBoat && isNavigableSeaWater(x, y));
     if (!walkable) return false;
     const stepLoc = getLocationInFootprint(x, y);
     if (stepLoc && stepLoc.id !== targetLoc.id) return false;
     return true;
   };
-  return findPath(OVERWORLD_SIZE, OVERWORLD_SIZE, start, { x: targetLoc.x, y: targetLoc.y }, isAllowed, 400);
+  return findPath(
+    OVERWORLD_SIZE,
+    OVERWORLD_SIZE,
+    start,
+    { x: targetLoc.x, y: targetLoc.y },
+    isAllowed,
+    400,
+    (fx, fy, tx, ty) => canOverworldStep(fx, fy, tx, ty, hasBoat)
+  );
 }
