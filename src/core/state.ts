@@ -165,6 +165,7 @@ export function createNewGameState(playerName?: string, starterStats?: Partial<S
     silver: 220,
     hasBoat: false,
     collectedBooks: [],
+    unlockedIntel: [],
     discoveredLocations: ['xiaoxiami_home', 'nanxian_house', 'heluo_inn'],
     openedChests: [],
     flags: {},
@@ -264,10 +265,15 @@ export function deserializeState(json: string): GameState {
       }
     }
   }
+  const rawIntel = (parsed as { unlockedIntel?: unknown }).unlockedIntel;
+  const unlockedIntel: string[] = Array.isArray(rawIntel)
+    ? Array.from(new Set(rawIntel.filter((x): x is string => typeof x === 'string' && x.length > 0)))
+    : [];
   return {
     ...(parsed as GameState),
     version: CURRENT_SAVE_VERSION,
     overworldPos,
+    unlockedIntel,
     sparringWins,
   };
 }

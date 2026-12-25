@@ -197,6 +197,22 @@ export const BALANCE = {
     /** 邪派线门槛（<） */
     evilThreshold: 40,
   },
+
+  intel: {
+    /** 北丑居付费精准天书情报价格（按前/中/后期档位） */
+    bookIntelPrice: {
+      early: 80,
+      mid: 140,
+      late: 220,
+    },
+    /** 北丑居限量稀货价格（两） */
+    rareGoods: {
+      tianwangPillPrice: 260,
+      shengshengPillPrice: 220,
+      piliBombPackPrice: 180,
+      bingpoNeedlePackPrice: 140,
+    },
+  },
 } as const;
 
 export type BossTier = keyof typeof BALANCE.bosses.singleHitCapRatio;

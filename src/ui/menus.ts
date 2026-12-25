@@ -590,8 +590,14 @@ export class MenuUI {
             </div>
             <span class="book-tier-pill ${b.tier}">${t(BOOK_TIER_LABELS[b.tier])}</span>
           </div>
-          <div class="item-desc">${b.collected ? t('✓ 已入手，铭刻于圣堂之卷') : t(b.rumor)}</div>
-          ${b.collected ? '' : `<div class="book-source-tag">${t('传闻：{source}', { source: t(b.rumorSource) })}</div>`}
+          <div class="item-desc">${
+            b.collected
+              ? t('✓ 已入手，铭刻于圣堂之卷')
+              : b.intelUnlocked
+                ? `${t('✓ 北丑精准情报')}${b.locationCoord ? ` · ${t('坐标：{loc} ({x}, {y})', { loc: t(b.locationName), x: b.locationCoord.x, y: b.locationCoord.y })}` : ''}<br>${t(b.intel)}`
+                : t(b.rumor)
+          }</div>
+          ${b.collected || b.intelUnlocked ? '' : `<div class="book-source-tag">${t('传闻：{source}', { source: t(b.rumorSource) })}</div>`}
         </div>`
       )
       .join('');

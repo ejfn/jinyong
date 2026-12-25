@@ -332,6 +332,47 @@ export const EVENTS = {
                 },
               ],
             },
+            {
+              label: '请教正邪路线指引',
+              actions: [
+                {
+                  type: 'checkMorality',
+                  op: 'gte',
+                  value: BALANCE.morality.righteousThreshold,
+                  onTrue: [
+                    {
+                      type: 'dialogue',
+                      speaker: '南贤',
+                      profile: 'nanxian',
+                      text: '少侠正气凛然，当前已踏入「正道」之路。华山论剑之时，东方不败等魔头必联手阻道；若想买精准情报，可北上「北丑居」相询。',
+                    },
+                  ],
+                  onFalse: [
+                    {
+                      type: 'checkMorality',
+                      op: 'lt',
+                      value: BALANCE.morality.evilThreshold,
+                      onTrue: [
+                        {
+                          type: 'dialogue',
+                          speaker: '南贤',
+                          profile: 'nanxian',
+                          text: '少侠行事凌厉，当前已入「邪道」之途。届时华山绝顶必遭正道群侠围剿；若有银两富余，不妨北上「北丑居」购些精准情报与秘药。',
+                        },
+                      ],
+                      onFalse: [
+                        {
+                          type: 'dialogue',
+                          speaker: '南贤',
+                          profile: 'nanxian',
+                          text: '少侠亦正亦邪，当前处于「中立」之境。道德 ≥60 为正道、<40 为邪道；若需精准天书坐标与线索，可北上「北丑居」花银购买。',
+                        },
+                      ],
+                    },
+                  ],
+                },
+              ],
+            },
             { label: '告辞', actions: [] },
           ],
         },
@@ -1424,12 +1465,124 @@ export const EVENTS = {
   ],
   // === 新增核心地标（#53） ===
   beichou_talk: [
-    { type: 'dialogue', speaker: '北丑', profile: 'beichou', text: '嘿嘿，南贤居那老头子管中原，北地冰天雪地的江湖秘闻，自然归我北丑管！' },
+    { type: 'dialogue', speaker: '北丑', profile: 'beichou', text: '嘿嘿，南贤居那老头子管中原，北地冰天雪地的江湖秘闻，自然归我北丑管！明码标价，童叟无欺！' },
     {
       type: 'choice',
       options: [
         {
-          label: '请教天书传闻',
+          label: '购买前期天书精准情报（80 两）',
+          actions: [{ type: 'buyBookIntel', tier: 'early', speaker: '北丑', profile: 'beichou' }],
+        },
+        {
+          label: '购买中期天书精准情报（140 两）',
+          actions: [{ type: 'buyBookIntel', tier: 'mid', speaker: '北丑', profile: 'beichou' }],
+        },
+        {
+          label: '购买后期天书精准情报（220 两）',
+          actions: [{ type: 'buyBookIntel', tier: 'late', speaker: '北丑', profile: 'beichou' }],
+        },
+        {
+          label: '选购北丑限量稀货',
+          actions: [
+            {
+              type: 'choice',
+              prompt: '每样稀货老夫只藏了一份，买定离手！',
+              options: [
+                {
+                  label: '天王保命丹 ×2（260 两 · 限购）',
+                  actions: [
+                    {
+                      type: 'checkFlag',
+                      flag: 'beichou_bought_tianwang',
+                      onTrue: [{ type: 'dialogue', speaker: '北丑', profile: 'beichou', text: '这批天王保命丹已卖给你啦，老夫手里可没多余的了。' }],
+                      onFalse: [
+                        {
+                          type: 'spendSilver',
+                          amount: BALANCE.intel.rareGoods.tianwangPillPrice,
+                          onSuccess: [
+                            { type: 'setFlag', flag: 'beichou_bought_tianwang', value: true },
+                            { type: 'giveItem', itemId: 'tianwang_pill', qty: 2 },
+                            { type: 'dialogue', speaker: '北丑', profile: 'beichou', text: '成交！这两粒保命丹关键时刻能救你一命！' },
+                          ],
+                          onFail: [{ type: 'dialogue', speaker: '北丑', profile: 'beichou', text: '银两不够，老夫可不赊账！' }],
+                        },
+                      ],
+                    },
+                  ],
+                },
+                {
+                  label: '生生造化丹 ×2（220 两 · 限购）',
+                  actions: [
+                    {
+                      type: 'checkFlag',
+                      flag: 'beichou_bought_shengsheng',
+                      onTrue: [{ type: 'dialogue', speaker: '北丑', profile: 'beichou', text: '生生造化丹已经售罄啦！' }],
+                      onFalse: [
+                        {
+                          type: 'spendSilver',
+                          amount: BALANCE.intel.rareGoods.shengshengPillPrice,
+                          onSuccess: [
+                            { type: 'setFlag', flag: 'beichou_bought_shengsheng', value: true },
+                            { type: 'giveItem', itemId: 'shengsheng_pill', qty: 2 },
+                            { type: 'dialogue', speaker: '北丑', profile: 'beichou', text: '拿好！两粒生生造化丹，气血内力体力皆可大补！' },
+                          ],
+                          onFail: [{ type: 'dialogue', speaker: '北丑', profile: 'beichou', text: '银两不够，老夫可不赊账！' }],
+                        },
+                      ],
+                    },
+                  ],
+                },
+                {
+                  label: '霹雳弹 ×6（180 两 · 限购）',
+                  actions: [
+                    {
+                      type: 'checkFlag',
+                      flag: 'beichou_bought_pili',
+                      onTrue: [{ type: 'dialogue', speaker: '北丑', profile: 'beichou', text: '霹雳弹库存早空了，少侠另择他物吧。' }],
+                      onFalse: [
+                        {
+                          type: 'spendSilver',
+                          amount: BALANCE.intel.rareGoods.piliBombPackPrice,
+                          onSuccess: [
+                            { type: 'setFlag', flag: 'beichou_bought_pili', value: true },
+                            { type: 'giveItem', itemId: 'pili_bomb', qty: 6 },
+                            { type: 'dialogue', speaker: '北丑', profile: 'beichou', text: '小心轻放！这六枚霹雳弹够炸翻一片强敌了！' },
+                          ],
+                          onFail: [{ type: 'dialogue', speaker: '北丑', profile: 'beichou', text: '银两不够，老夫可不赊账！' }],
+                        },
+                      ],
+                    },
+                  ],
+                },
+                {
+                  label: '冰魄银针 ×6（140 两 · 限购）',
+                  actions: [
+                    {
+                      type: 'checkFlag',
+                      flag: 'beichou_bought_bingpo',
+                      onTrue: [{ type: 'dialogue', speaker: '北丑', profile: 'beichou', text: '冰魄银针已经卖光啦！' }],
+                      onFalse: [
+                        {
+                          type: 'spendSilver',
+                          amount: BALANCE.intel.rareGoods.bingpoNeedlePackPrice,
+                          onSuccess: [
+                            { type: 'setFlag', flag: 'beichou_bought_bingpo', value: true },
+                            { type: 'giveItem', itemId: 'bingpo_needle', qty: 6 },
+                            { type: 'dialogue', speaker: '北丑', profile: 'beichou', text: '拿去吧！冰魄银针见血封喉，切莫伤了自己！' },
+                          ],
+                          onFail: [{ type: 'dialogue', speaker: '北丑', profile: 'beichou', text: '银两不够，老夫可不赊账！' }],
+                        },
+                      ],
+                    },
+                  ],
+                },
+                { label: '返回', actions: [] },
+              ],
+            },
+          ],
+        },
+        {
+          label: '顺道听听免费传闻',
           actions: [{ type: 'showRumor', speaker: '北丑', profile: 'beichou' }],
         },
         {
