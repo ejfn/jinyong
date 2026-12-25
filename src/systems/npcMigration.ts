@@ -110,6 +110,21 @@ export const NPC_MIGRATION_RULES: readonly NpcMigrationRule[] = [
       },
     ],
   },
+  {
+    npcId: 'npc_hong_qigong',
+    name: '洪七公',
+    homeSceneId: 'heluo_inn',
+    stages: [
+      {
+        when: { flagTrue: 'hong_qigong_trial_won' },
+        sceneId: 'yuelai_inn',
+        x: 12,
+        y: 9,
+        eventId: 'hong_qigong_trial',
+        whereaboutsNote: '在河洛客栈指点完后辈，已闻香移步「悦来客栈」大快朵颐，仍可前往切磋。',
+      },
+    ],
+  },
 ];
 
 function matchesCondition(when: NpcMigrationCondition, state: NpcQueryState): boolean {

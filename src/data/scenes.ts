@@ -106,6 +106,7 @@ export function buildScenes(): Record<string, SceneDef> {
         { id: 'npc_heluo_innkeeper', name: '店小二', profile: 'innkeeper', x: 8, y: 3, eventId: 'inn_rest_heluo' },
         { id: 'npc_heluo_hufei', name: '胡斐', companionId: 'hu_fei', x: 4, y: 6, eventId: 'recruit_hu_fei' },
         { id: 'npc_heluo_sparrer', name: '切磋豪客', enemyProfile: 'inn_sparrer', x: 12, y: 6, eventId: 'sparring_heluo' },
+        { id: 'npc_hong_qigong', name: '洪七公', enemyProfile: 'hong_qigong', x: 13, y: 9, eventId: 'hong_qigong_trial' },
       ],
     };
   }
@@ -248,6 +249,7 @@ export function buildScenes(): Record<string, SceneDef> {
       npcs: [
         { id: 'npc_murong_fu', name: '慕容复', enemyProfile: 'murong_fu', x: 9, y: 3, eventId: 'book_04_event' },
         { id: 'npc_wang_yuyan', name: '王语嫣', companionId: 'wang_yuyan', x: 4, y: 10, eventId: 'recruit_wang_yuyan' },
+        { id: 'npc_qiao_feng', name: '乔峰', companionId: 'qiao_feng', x: 12, y: 10, eventId: 'recruit_qiao_feng' },
       ],
     };
   }
@@ -346,6 +348,7 @@ export function buildScenes(): Record<string, SceneDef> {
       ],
       npcs: [
         { id: 'npc_xuedao', name: '血刀老祖', enemyProfile: 'xuedao_laozu', x: 8, y: 4, eventId: 'book_03_event' },
+        { id: 'npc_di_yun', name: '狄云', companionId: 'di_yun', x: 5, y: 6, eventId: 'recruit_di_yun' },
       ],
     };
   }
@@ -468,7 +471,7 @@ export function buildScenes(): Record<string, SceneDef> {
         { id: 'chest_jinshe', x: 11, y: 3, silver: 280, items: [{ id: 'jinshe_jian', qty: 1 }, { id: 'manual_jinshe', qty: 1 }], moralityDelta: 0, label: '金蛇秘匣', owner: 'cave', stealing: false },
       ],
       npcs: [
-        { id: 'npc_yuan_chengzhi', name: '袁承志', enemyProfile: 'yuan_chengzhi', x: 7, y: 4, eventId: 'book_13_event' },
+        { id: 'npc_yuan_chengzhi', name: '袁承志', companionId: 'yuan_chengzhi', enemyProfile: 'yuan_chengzhi', x: 7, y: 4, eventId: 'book_13_event' },
       ],
     };
   }
@@ -511,6 +514,7 @@ export function buildScenes(): Record<string, SceneDef> {
         { id: 'npc_guo_jing', name: '郭靖', companionId: 'guo_jing', x: 6, y: 5, eventId: 'book_05_event' },
         { id: 'npc_huang_rong', name: '黄蓉', companionId: 'huang_rong', x: 10, y: 5, eventId: 'recruit_huang_rong' },
         { id: 'npc_zhou_botong', name: '周伯通', profile: 'zhou_botong', x: 13, y: 8, eventId: 'zuoyou_event' },
+        { id: 'npc_huang_yaoshi', name: '黄药师', enemyProfile: 'huang_yaoshi', x: 12, y: 4, eventId: 'huang_yaoshi_trial' },
       ],
     };
   }
@@ -666,6 +670,7 @@ export function buildScenes(): Record<string, SceneDef> {
       chests: [],
       npcs: [
         { id: 'npc_motian_stele', name: '石崖刻字', profile: 'stone_statue', x: 7, y: 4, eventId: 'motian_cliff_event' },
+        { id: 'npc_shi_potian', name: '石破天', companionId: 'shi_potian', x: 5, y: 6, eventId: 'recruit_shi_potian' },
       ],
     };
   }
@@ -719,6 +724,7 @@ export function buildScenes(): Record<string, SceneDef> {
       chests: [],
       npcs: [
         { id: 'npc_lingshe_stele', name: '灵蛇古碑', profile: 'stone_statue', x: 8, y: 4, eventId: 'lingshe_island_event' },
+        { id: 'npc_persian_envoy', name: '波斯风云使', enemyProfile: 'persian_envoy', x: 6, y: 6, eventId: 'lingshe_persian_event' },
       ],
     };
   }

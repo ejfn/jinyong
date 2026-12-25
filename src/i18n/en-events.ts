@@ -336,4 +336,64 @@ export const EN_EVENTS: Record<string, string> = {
     "A clear spring murmurs beside a dust-veiled jade statue; faint traces of the Carefree Sect's footwork still grace the stone floor.",
   "东海孤岛海风凛冽，草木森然，相传曾有西域奇人在此隐居。":
     "Fierce sea winds sweep this lonely East Sea isle of dense groves; legend says an eccentric master from the Western Regions once lived here in seclusion.",
+  "竟是高昌残卷！暗室机关已为你开启，这批大漠秘药请收下吧！":
+    "It really is the Gaochang Fragment! The hidden chamber opens for you—take these rare desert elixirs!",
+  "《白马啸西风》已归少侠。若在石室古匣找到「高昌残卷」，还可开启秘库暗格。":
+    "White Horse Neighs in the Western Wind is yours. If you find the Gaochang Fragment in the stone casket, you can unlock the secret vault.",
+  "高昌秘库已尽数相赠，愿少侠一路顺风！":
+    "The entire Gaochang vault has been gifted to you—fair winds on your journey!",
+  "多谢兄弟寻来「断肠草」！情花余毒已解，这份天王保命丹请收下！":
+    "Thank you for finding Heartbreak Grass, brother! The Passion Flower poison is purged—accept this Heavenly King Life-Saving Pill!",
+  "少侠剑意凌厉，佩服！待集齐至少 3 部天书，袁某便随你同行！":
+    "Your sword intent is razor-sharp—you have my admiration! Once you gather at least 3 Heavenly Books, I will join your journey!",
+  "少侠豪气干云，袁某愿执金蛇剑并肩同行！":
+    "Your heroic spirit soars! I will take up the Golden Snake Sword and fight beside you!",
+  "邀袁兄入队！": "Invite Brother Yuan to join!",
+  "金蛇剑在手，随时准备出发！": "Golden Snake Sword in hand—ready to depart anytime!",
+  "哼，桃花岛岂是寻常人来去自如之地？既到了这里，便接黄某几招弹指神通！":
+    "Hmph! Peach Blossom Island is no place for wanderers to stroll in and out! Since you're here, try parrying a few flicks of my Finger-Flicking Art!",
+  "请东邪前辈赐教！": "Please instruct me, Senior Eastern Heretic!",
+  "晚辈暂不打扰": "I won't disturb you for now",
+  "嘿嘿，这客栈酒菜不错！小娃娃，陪老叫化过几招，首胜便传你打狗棒法秘籍！":
+    "Heh heh, this inn serves fine wine and food! Kid, spar a few rounds with this old beggar and I'll hand you the Dog-Beating Staff Manual on your first win!",
+  "向北丐前辈讨教！": "Spar with Senior Northern Beggar!",
+  "改日再请前辈吃酒": "Treat you to wine another day",
+  "奉总教之命收回圣火令与屠龙刀！中原武林之人，速速束手就擒！":
+    "By order of the Persian Main Altar, surrender the Sacred Flame Tablets and Dragon Sabre! Yield at once, Central Plains fool!",
+  "迎战波斯使者！": "Battle the Persian Envoys!",
+  "暂避锋芒": "Fall back for now",
+  "中土豪杰果真名不虚传，圣火令归你保管便是。":
+    "The heroes of the Central Plains truly live up to their fame. Keep the Sacred Flame Tablets in your care.",
+  "有酒同饮，有难同当！乔某愿随兄弟走遍天涯！":
+    "Share wine in peace, share peril in battle! I will walk to the ends of the earth with you, brother!",
+  "燕子坞风波未平，待击退慕容复与鸠摩智后，乔某再与兄弟畅饮同行！":
+    "The crisis at Swallow Villa isn't settled yet. Drive off Murong Fu and Jiumozhi first, then we'll drink and travel together!",
+  "乔某行事但求问心无愧，少侠还需多行侠义（需道德 ≥ 70）。":
+    "I act only with a clear conscience. Walk the righteous path a little further first (requires Morality ≥ 70).",
+  "兄弟武功不俗，待集齐至少 6 部天书，乔某必亲来助阵！":
+    "Your martial skill is impressive! Gather at least 6 Heavenly Books and I'll gladly lend my strength!",
+  "哈哈！兄弟仁义豪迈，乔峰愿与你并肩闯荡江湖！":
+    "Haha! You're both righteous and bold—Qiao Feng will gladly roam the jianghu at your side!",
+  "请乔大哥入队！": "Invite Brother Qiao to join!",
+  "改日再叙": "Let's talk another day",
+  "有神照经护身，我会竭尽全力相助少侠！":
+    "With the Divine Illumination Sutra guarding me, I'll do everything I can to help you!",
+  "血刀老祖凶狠无比，还请少侠先替雪山众人除掉这魔头！":
+    "The Blood Blade Old Ancestor is merciless—please rid the snow mountains of that fiend first!",
+  "我平生最恨阴险狡诈之徒，待少侠行得端正些再来叫我吧（需道德 ≥ 55）。":
+    "I despise schemers and cheats. Walk a straighter path before calling on me (requires Morality ≥ 55).",
+  "多谢少侠铲除血刀老祖！狄云愿随你下山报恩！":
+    "Thank you for slaying the Blood Blade Old Ancestor! Di Yun will follow you down the mountain to repay this debt!",
+  "邀狄兄弟入队！": "Invite Brother Di to join!",
+  "暂且分别": "Part ways for now",
+  "大哥去哪里，狗杂种就陪你去哪里！":
+    "Wherever you go, Big Brother, I'll follow right behind you!",
+  "我不太懂江湖规矩……听说侠客岛两位岛主武功可厉害啦，你若见着他们再叫我吧！":
+    "I don't really know jianghu rules... I hear the two Masters of Xiake Island are super strong—call me after you've met them!",
+  "等你再多历练些、收齐 5 部天书，我就跟你一起闯江湖！":
+    "Once you've had a few more adventures and gathered 5 Heavenly Books, I'll roam the jianghu with you!",
+  "你连龙木两位岛主都胜过了，真了不起！我和你一块儿走吧！":
+    "You even beat Masters Long and Mu! Amazing! Let me travel with you!",
+  "邀石兄弟入队！": "Invite Brother Shi to join!",
+  "改日再约": "Let's meet another day",
 };

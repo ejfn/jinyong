@@ -133,6 +133,8 @@ export const EN_DATA_B: Record<string, string> = {
     'After solving the Zhenlong Go puzzle, he moved to Mount Leigu to lead the Carefree Sect—you may still recruit him there.',
   '黑木崖大战后已返「华山派」饮酒论剑，仍可前往相邀。':
     'After the Black Wood Cliff battle, he returned to Mount Hua Sect to drink and discuss swordplay—you may still recruit him there.',
+  '在河洛客栈指点完后辈，已闻香移步「悦来客栈」大快朵颐，仍可前往切磋。':
+    'After sparring at Heluo Inn, he followed the aroma of good food over to Yuelai Inn—you may still test your skills with him there.',
 
   // Martial Arts — names and descriptions
   '野球拳': 'Baseball Fist',
@@ -330,6 +332,13 @@ export const EN_DATA_B: Record<string, string> = {
   '武当派': 'Wudang Sect',
   '霹雳堂主': 'Master of Thunderclap Hall',
   '北地百晓生': 'Know-It-All of the Northlands',
+  '北乔峰': 'Northern Qiao Feng',
+  '金蛇传人': 'Heir of the Golden Snake',
+  '连城剑客': 'Swordsman of the Deadly Secret',
+  '侠客岛传人': 'Heir of Xiake Island',
+  '东邪': 'Eastern Heretic',
+  '北丐': 'Northern Beggar',
+  '明教总坛使者': 'Envoy of the Ming Cult Main Altar',
 
   // Battle encounter titles
   '河洛客栈 · 切磋比试': 'Heluo Inn · Friendly Spar',
@@ -339,6 +348,9 @@ export const EN_DATA_B: Record<string, string> = {
   '思过崖 · 剑宗试招': 'Sin-Contemplation Cliff · Sword Faction Test',
   '桃花岛 · 老顽童试招': 'Peach Blossom Island · Spar with the Old Urchin',
   '少林寺 · 请教扫地僧': 'Shaolin Temple · Seek Guidance from the Sweeping Monk',
+  '桃花岛 · 东邪试招': 'Peach Blossom Island · Eastern Heretic Trial',
+  '客栈 · 北丐试招': 'Inn · Northern Beggar Trial',
+  '灵蛇岛 · 波斯风云使': 'Spirit Snake Island · Persian Envoys',
   '苗人凤居 · 恶医阎基': 'Miao Renfeng\'s Residence · Quack Doctor Yan Ji',
   '闯王宝藏 · 天龙门伏击': 'Dashing Prince\'s Treasure · Heavenly Dragon Ambush',
   '唐诗山洞 · 血刀老祖': 'Tang Poetry Cave · Blood Blade Old Ancestor',

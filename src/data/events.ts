@@ -77,6 +77,42 @@ export const BATTLES = {
     firstClearDrops: [{ id: 'tianwang_pill', qty: 1 }],
     drops: [{ id: 'jiuhua_pill', qty: 1 }],
   },
+  huang_yaoshi_trial: {
+    id: 'huang_yaoshi_trial',
+    name: '桃花岛 · 东邪试招',
+    arena: 'island',
+    enemies: ['huang_yaoshi'],
+    silverReward: 280,
+    expReward: 360,
+    isSparring: true,
+    firstClearDrops: [{ id: 'jiuhua_pill', qty: 3 }],
+    drops: [{ id: 'jiuhua_pill', qty: 1 }],
+    onVictoryFlags: ['huang_yaoshi_trial_won'],
+  },
+  hong_qigong_trial: {
+    id: 'hong_qigong_trial',
+    name: '客栈 · 北丐试招',
+    arena: 'inn',
+    enemies: ['hong_qigong'],
+    silverReward: 280,
+    expReward: 360,
+    isSparring: true,
+    firstClearDrops: [{ id: 'manual_dog_beating', qty: 1 }, { id: 'shengsheng_pill', qty: 1 }],
+    drops: [{ id: 'yuzhen_san', qty: 2 }],
+    onVictoryFlags: ['hong_qigong_trial_won'],
+  },
+  lingshe_persian_battle: {
+    id: 'lingshe_persian_battle',
+    name: '灵蛇岛 · 波斯风云使',
+    arena: 'island',
+    enemies: ['persian_envoy', 'persian_envoy'],
+    silverReward: 480,
+    expReward: 420,
+    firstClearDrops: [{ id: 'shenghuo_ling', qty: 1 }],
+    drops: [{ id: 'shengsheng_pill', qty: 1 }],
+    onVictoryFlags: ['lingshe_done'],
+    moralityDelta: 4,
+  },
   book_01_battle: {
     id: 'book_01_battle',
     name: '苗人凤居 · 恶医阎基',
@@ -1231,7 +1267,31 @@ export const EVENTS = {
           ],
         },
       ],
-      onTrue: [{ type: 'dialogue', speaker: '高昌守卫', enemyProfile: 'gaochang_guardian', text: '《白马啸西风》已归少侠。' }],
+      onTrue: [
+        {
+          type: 'checkFlag',
+          flag: 'gaochang_secret_opened',
+          onFalse: [
+            {
+              type: 'checkItem',
+              itemId: 'goat_scroll',
+              onTrue: [
+                { type: 'removeItem', itemId: 'goat_scroll', qty: 1 },
+                { type: 'setFlag', flag: 'gaochang_secret_opened', value: true },
+                { type: 'giveItem', itemId: 'heiyu_ointment', qty: 2 },
+                { type: 'giveItem', itemId: 'tianwang_pill', qty: 1 },
+                { type: 'dialogue', speaker: '高昌守卫', enemyProfile: 'gaochang_guardian', text: '竟是高昌残卷！暗室机关已为你开启，这批大漠秘药请收下吧！' },
+              ],
+              onFalse: [
+                { type: 'dialogue', speaker: '高昌守卫', enemyProfile: 'gaochang_guardian', text: '《白马啸西风》已归少侠。若在石室古匣找到「高昌残卷」，还可开启秘库暗格。' },
+              ],
+            },
+          ],
+          onTrue: [
+            { type: 'dialogue', speaker: '高昌守卫', enemyProfile: 'gaochang_guardian', text: '高昌秘库已尽数相赠，愿少侠一路顺风！' },
+          ],
+        },
+      ],
     },
   ],
 
@@ -1304,6 +1364,23 @@ export const EVENTS = {
         },
       ],
       onTrue: [
+        {
+          type: 'checkFlag',
+          flag: 'yang_guo_cured',
+          onFalse: [
+            {
+              type: 'checkItem',
+              itemId: 'duanchang_herb',
+              onTrue: [
+                { type: 'removeItem', itemId: 'duanchang_herb', qty: 1 },
+                { type: 'setFlag', flag: 'yang_guo_cured', value: true },
+                { type: 'changeMorality', delta: 4 },
+                { type: 'giveItem', itemId: 'tianwang_pill', qty: 1 },
+                { type: 'dialogue', speaker: '杨过', companionId: 'yang_guo', text: '多谢兄弟寻来「断肠草」！情花余毒已解，这份天王保命丹请收下！' },
+              ],
+            },
+          ],
+        },
         {
           type: 'checkParty',
           companionId: 'yang_guo',
@@ -1391,7 +1468,41 @@ export const EVENTS = {
           ],
         },
       ],
-      onTrue: [{ type: 'dialogue', speaker: '袁承志', enemyProfile: 'yuan_chengzhi', text: '少侠剑意凌厉，佩服！' }],
+      onTrue: [
+        {
+          type: 'checkParty',
+          companionId: 'yuan_chengzhi',
+          onFalse: [
+            {
+              type: 'checkBooks',
+              count: BALANCE.recruitment.yuanChengzhiMinBooks,
+              onFalse: [
+                { type: 'dialogue', speaker: '袁承志', companionId: 'yuan_chengzhi', text: `少侠剑意凌厉，佩服！待集齐至少 ${BALANCE.recruitment.yuanChengzhiMinBooks} 部天书，袁某便随你同行！` },
+              ],
+              onTrue: [
+                { type: 'dialogue', speaker: '袁承志', companionId: 'yuan_chengzhi', text: '少侠豪气干云，袁某愿执金蛇剑并肩同行！' },
+                {
+                  type: 'choice',
+                  options: [
+                    {
+                      label: '邀袁兄入队！',
+                      actions: [
+                        {
+                          type: 'recruit',
+                          companionId: 'yuan_chengzhi',
+                          onSuccess: [{ type: 'setFlag', flag: 'recruited_yuan_chengzhi', value: true }],
+                        },
+                      ],
+                    },
+                    { label: '改日再聚', actions: [] },
+                  ],
+                },
+              ],
+            },
+          ],
+          onTrue: [{ type: 'dialogue', speaker: '袁承志', companionId: 'yuan_chengzhi', text: '金蛇剑在手，随时准备出发！' }],
+        },
+      ],
     },
   ],
 
@@ -1637,6 +1748,179 @@ export const EVENTS = {
 
   lingshe_island_event: [
     { type: 'dialogue', speaker: '灵蛇古碑', profile: 'stone_statue', text: '东海孤岛海风凛冽，草木森然，相传曾有西域奇人在此隐居。' },
+  ],
+
+  // === 核心主角入队与五绝轻量试炼（#57） ===
+  huang_yaoshi_trial: [
+    { type: 'dialogue', speaker: '黄药师', enemyProfile: 'huang_yaoshi', text: '哼，桃花岛岂是寻常人来去自如之地？既到了这里，便接黄某几招弹指神通！' },
+    {
+      type: 'choice',
+      options: [
+        { label: '请东邪前辈赐教！', actions: [{ type: 'startBattle', battleId: 'huang_yaoshi_trial' }] },
+        { label: '晚辈暂不打扰', actions: [] },
+      ],
+    },
+  ],
+
+  hong_qigong_trial: [
+    { type: 'dialogue', speaker: '洪七公', enemyProfile: 'hong_qigong', text: '嘿嘿，这客栈酒菜不错！小娃娃，陪老叫化过几招，首胜便传你打狗棒法秘籍！' },
+    {
+      type: 'choice',
+      options: [
+        { label: '向北丐前辈讨教！', actions: [{ type: 'startBattle', battleId: 'hong_qigong_trial' }] },
+        { label: '改日再请前辈吃酒', actions: [] },
+      ],
+    },
+  ],
+
+  lingshe_persian_event: [
+    {
+      type: 'checkFlag',
+      flag: 'lingshe_done',
+      onFalse: [
+        { type: 'dialogue', speaker: '波斯风云使', enemyProfile: 'persian_envoy', text: '奉总教之命收回圣火令与屠龙刀！中原武林之人，速速束手就擒！' },
+        {
+          type: 'choice',
+          options: [
+            { label: '迎战波斯使者！', actions: [{ type: 'startBattle', battleId: 'lingshe_persian_battle' }] },
+            { label: '暂避锋芒', actions: [] },
+          ],
+        },
+      ],
+      onTrue: [{ type: 'dialogue', speaker: '波斯风云使', enemyProfile: 'persian_envoy', text: '中土豪杰果真名不虚传，圣火令归你保管便是。' }],
+    },
+  ],
+
+  recruit_qiao_feng: [
+    {
+      type: 'checkParty',
+      companionId: 'qiao_feng',
+      onTrue: [{ type: 'dialogue', speaker: '乔峰', companionId: 'qiao_feng', text: '有酒同饮，有难同当！乔某愿随兄弟走遍天涯！' }],
+      onFalse: [
+        {
+          type: 'checkFlag',
+          flag: 'book_04_done',
+          onFalse: [{ type: 'dialogue', speaker: '乔峰', companionId: 'qiao_feng', text: '燕子坞风波未平，待击退慕容复与鸠摩智后，乔某再与兄弟畅饮同行！' }],
+          onTrue: [
+            {
+              type: 'checkMorality',
+              op: 'gte',
+              value: BALANCE.recruitment.qiaoFengMinMorality,
+              onFalse: [{ type: 'dialogue', speaker: '乔峰', companionId: 'qiao_feng', text: `乔某行事但求问心无愧，少侠还需多行侠义（需道德 ≥ ${BALANCE.recruitment.qiaoFengMinMorality}）。` }],
+              onTrue: [
+                {
+                  type: 'checkBooks',
+                  count: BALANCE.recruitment.qiaoFengMinBooks,
+                  onFalse: [{ type: 'dialogue', speaker: '乔峰', companionId: 'qiao_feng', text: `兄弟武功不俗，待集齐至少 ${BALANCE.recruitment.qiaoFengMinBooks} 部天书，乔某必亲来助阵！` }],
+                  onTrue: [
+                    { type: 'dialogue', speaker: '乔峰', companionId: 'qiao_feng', text: '哈哈！兄弟仁义豪迈，乔峰愿与你并肩闯荡江湖！' },
+                    {
+                      type: 'choice',
+                      options: [
+                        {
+                          label: '请乔大哥入队！',
+                          actions: [
+                            {
+                              type: 'recruit',
+                              companionId: 'qiao_feng',
+                              onSuccess: [{ type: 'setFlag', flag: 'recruited_qiao_feng', value: true }],
+                            },
+                          ],
+                        },
+                        { label: '改日再叙', actions: [] },
+                      ],
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+  ],
+
+  recruit_di_yun: [
+    {
+      type: 'checkParty',
+      companionId: 'di_yun',
+      onTrue: [{ type: 'dialogue', speaker: '狄云', companionId: 'di_yun', text: '有神照经护身，我会竭尽全力相助少侠！' }],
+      onFalse: [
+        {
+          type: 'checkFlag',
+          flag: 'book_03_done',
+          onFalse: [{ type: 'dialogue', speaker: '狄云', companionId: 'di_yun', text: '血刀老祖凶狠无比，还请少侠先替雪山众人除掉这魔头！' }],
+          onTrue: [
+            {
+              type: 'checkMorality',
+              op: 'gte',
+              value: BALANCE.recruitment.diYunMinMorality,
+              onFalse: [{ type: 'dialogue', speaker: '狄云', companionId: 'di_yun', text: `我平生最恨阴险狡诈之徒，待少侠行得端正些再来叫我吧（需道德 ≥ ${BALANCE.recruitment.diYunMinMorality}）。` }],
+              onTrue: [
+                { type: 'dialogue', speaker: '狄云', companionId: 'di_yun', text: '多谢少侠铲除血刀老祖！狄云愿随你下山报恩！' },
+                {
+                  type: 'choice',
+                  options: [
+                    {
+                      label: '邀狄兄弟入队！',
+                      actions: [
+                        {
+                          type: 'recruit',
+                          companionId: 'di_yun',
+                          onSuccess: [{ type: 'setFlag', flag: 'recruited_di_yun', value: true }],
+                        },
+                      ],
+                    },
+                    { label: '暂且分别', actions: [] },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+  ],
+
+  recruit_shi_potian: [
+    {
+      type: 'checkParty',
+      companionId: 'shi_potian',
+      onTrue: [{ type: 'dialogue', speaker: '石破天', companionId: 'shi_potian', text: '大哥去哪里，狗杂种就陪你去哪里！' }],
+      onFalse: [
+        {
+          type: 'checkFlag',
+          flag: 'book_11_done',
+          onFalse: [{ type: 'dialogue', speaker: '石破天', companionId: 'shi_potian', text: '我不太懂江湖规矩……听说侠客岛两位岛主武功可厉害啦，你若见着他们再叫我吧！' }],
+          onTrue: [
+            {
+              type: 'checkBooks',
+              count: BALANCE.recruitment.shiPotianMinBooks,
+              onFalse: [{ type: 'dialogue', speaker: '石破天', companionId: 'shi_potian', text: `等你再多历练些、收齐 ${BALANCE.recruitment.shiPotianMinBooks} 部天书，我就跟你一起闯江湖！` }],
+              onTrue: [
+                { type: 'dialogue', speaker: '石破天', companionId: 'shi_potian', text: '你连龙木两位岛主都胜过了，真了不起！我和你一块儿走吧！' },
+                {
+                  type: 'choice',
+                  options: [
+                    {
+                      label: '邀石兄弟入队！',
+                      actions: [
+                        {
+                          type: 'recruit',
+                          companionId: 'shi_potian',
+                          onSuccess: [{ type: 'setFlag', flag: 'recruited_shi_potian', value: true }],
+                        },
+                      ],
+                    },
+                    { label: '改日再约', actions: [] },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    },
   ],
 } satisfies Record<string, EventStep[]>;
 
