@@ -618,6 +618,53 @@ test('resolveSummitEnemies avoids mirror clashes, matches rivals, and promotes T
   const rightRival = resolveSummitEnemies(wujiGs, 'huashan_summit_righteous');
   assert.equal(rightRival.length, 3);
   assert.equal(rightRival.includes('cheng_kun'), true);
+
+  // Dynamic summit boss count tiers: 1-2 -> 3, 3 -> 4, 4 -> 5, 5-6 -> 6
+  const twoPartyGs = createNewGameState('双人侠');
+  twoPartyGs.party.push(createCharacterInstance(COMPANIONS.hu_fei));
+  assert.equal(resolveSummitEnemies(twoPartyGs, 'huashan_summit_righteous').length, 3);
+
+  const threePartyGs = createNewGameState('三人侠');
+  threePartyGs.party.push(
+    createCharacterInstance(COMPANIONS.hu_fei),
+    createCharacterInstance(COMPANIONS.linghu_chong)
+  );
+  assert.equal(resolveSummitEnemies(threePartyGs, 'huashan_summit_righteous').length, 4);
+
+  const fourPartyGs = createNewGameState('四人侠');
+  fourPartyGs.party.push(
+    createCharacterInstance(COMPANIONS.hu_fei),
+    createCharacterInstance(COMPANIONS.linghu_chong),
+    createCharacterInstance(COMPANIONS.guo_jing)
+  );
+  const fourBosses = resolveSummitEnemies(fourPartyGs, 'huashan_summit_righteous');
+  assert.equal(fourBosses.length, 5);
+  assert.equal(new Set(fourBosses).size, 5);
+
+  const fivePartyGs = createNewGameState('五人侠');
+  fivePartyGs.party.push(
+    createCharacterInstance(COMPANIONS.hu_fei),
+    createCharacterInstance(COMPANIONS.linghu_chong),
+    createCharacterInstance(COMPANIONS.guo_jing),
+    createCharacterInstance(COMPANIONS.huang_rong)
+  );
+  assert.equal(resolveSummitEnemies(fivePartyGs, 'huashan_summit_evil').length, 6);
+
+  const sixPartyGs = createNewGameState('满编侠');
+  sixPartyGs.party.push(
+    createCharacterInstance(COMPANIONS.hu_fei),
+    createCharacterInstance(COMPANIONS.linghu_chong),
+    createCharacterInstance(COMPANIONS.guo_jing),
+    createCharacterInstance(COMPANIONS.huang_rong),
+    createCharacterInstance(COMPANIONS.duan_yu)
+  );
+  const sixBosses = resolveSummitEnemies(sixPartyGs, 'huashan_summit_evil');
+  assert.equal(sixBosses.length, 6);
+  assert.equal(new Set(sixBosses).size, 6);
+  const sixBattle = createBattleState(sixPartyGs, BATTLES.huashan_summit_evil);
+  const sixEnemies = sixBattle.units.filter((u) => u.team === 'enemy');
+  assert.equal(sixEnemies.length, 6);
+  assert.equal(new Set(sixEnemies.map((u) => `${u.x},${u.y}`)).size, 6);
 });
 
 test('dynamic boss guard scales cap strictly between solo relaxed and full-party tightened bounds', () => {

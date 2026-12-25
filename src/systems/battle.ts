@@ -26,7 +26,12 @@ import {
   removeItemFromInventory,
   changeMorality,
 } from './progression.ts';
-import { BALANCE, calculateBossSingleHitCapRatio, getSparringDecayMultiplier } from '../config/balance.ts';
+import {
+  BALANCE,
+  calculateBossSingleHitCapRatio,
+  getSparringDecayMultiplier,
+  getSummitTeamSize,
+} from '../config/balance.ts';
 import { clamp } from '../core/rng.ts';
 import { t } from '../i18n/index.ts';
 
@@ -119,10 +124,11 @@ export function resolveSummitEnemies(
   battleId: string,
   fallbackEnemies: readonly string[] = []
 ): string[] {
-  const { pools, rivalAffinity, teamSize, coreBaseScore, reserveBaseScore, rivalAffinityBonus } =
+  const { pools, rivalAffinity, coreBaseScore, reserveBaseScore, rivalAffinityBonus } =
     BALANCE.bosses.summit;
   const pool = (pools as Record<string, { core: readonly string[]; reserve: readonly string[] } | undefined>)[battleId];
   if (!pool) return [...fallbackEnemies];
+  const teamSize = getSummitTeamSize(gameState.party?.length || 1);
 
   const allyIds = new Set<string>();
   for (const m of gameState.party || []) allyIds.add(m.id);
@@ -220,7 +226,7 @@ export function createBattleState(gameState: GameState, battleDef: BattleDef): B
   const enemies: BattleUnit[] = [];
   const enemySpawns: Coord[] = [
     { x: 12, y: 8 }, { x: 13, y: 6 }, { x: 13, y: 10 },
-    { x: 11, y: 5 }, { x: 11, y: 11 },
+    { x: 11, y: 5 }, { x: 11, y: 11 }, { x: 14, y: 8 },
   ];
   const bossScale = battleDef.isSparring ? computeSparringBossScale(gameState) : null;
   const isSummit = battleDef.arena === 'summit';
