@@ -1532,34 +1532,6 @@ html, body {
   font-weight: 600;
 }
 
-.battle-unit-meta {
-  margin-top: 4px;
-  font-size: 11px;
-  color: var(--paper-soft);
-}
-
-.battle-unit-skills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  margin-top: 5px;
-}
-
-.battle-skill-chip {
-  font-size: 10px;
-  padding: 1px 5px;
-  border-radius: 3px;
-  background: rgba(224, 179, 84, 0.14);
-  border: 1px solid rgba(224, 179, 84, 0.28);
-  color: var(--paper-soft);
-  white-space: nowrap;
-}
-
-.battle-skill-chip.passive {
-  color: #ffd166;
-  border-color: rgba(255, 209, 102, 0.45);
-}
-
 .team-badge {
   font-size: 10px;
   padding: 1px 5px;
@@ -2235,12 +2207,17 @@ html, body {
   }
 
   .battle-side-left {
-    width: min(216px, 56vw);
+    width: min(172px, 42vw);
     gap: 6px;
   }
 
   .battle-unit-card {
-    padding: 7px 9px;
+    padding: 6px 8px;
+  }
+
+  .battle-unit-card .portrait-frame.sm {
+    width: 30px;
+    height: 30px;
   }
 
   .turn-order-strip {
