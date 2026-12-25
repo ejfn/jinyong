@@ -13,7 +13,7 @@ import { ITEMS } from '../data/items.ts';
 import { SKILLS, getSkillPowerAtLevel, getSkillHealAtLevel } from '../data/skills.ts';
 import { LOCATIONS, LOCATION_MAP, MAINLAND_HARBORS, OVERWORLD_GRID } from '../data/overworld.ts';
 import { OVERWORLD_SIZE, TILES, SKILL_CATEGORIES, ALIGNMENTS, MAX_LEVEL, MAX_SKILL_LEVEL, ZUOYOU_HUBO_MAX_APTITUDE } from '../core/constants.ts';
-import { BALANCE } from '../config/balance.ts';
+import { BALANCE, getSkillExpForNextLevel } from '../config/balance.ts';
 import { hash2D } from '../core/rng.ts';
 import { generatePortraitSvg } from '../render/sprites.ts';
 import {
@@ -646,8 +646,7 @@ export class MenuUI {
         const badgeHtml = isCultivating
           ? `<span class="item-tag cultivating-badge">${t('修炼中')}</span>`
           : '';
-        const needExp =
-          BALANCE.progression.skillLevelExpBase + entry.level * BALANCE.progression.skillLevelExpPerLevel;
+        const needExp = getSkillExpForNextLevel(entry.level, sk.tier ?? 'common');
         const progressHtml =
           isCultivating && activeManualDef && activeManualDef.type === 'manual'
             ? `<div class="item-desc cultivating-progress">${

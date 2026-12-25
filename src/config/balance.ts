@@ -10,7 +10,7 @@ import { clamp } from '../core/rng.ts';
  * - 宝箱道德扣除规则（#10）
  * - 队友招募门禁阈值（#11）
  * - 驿马速达费用参数（#12）
- * - 宗师 Boss 护体与动态缩放（#13）
+ * - 宗师 Boss 档位与动态缩放（#13）
  * - 正邪双线道德分界阈值（#14）
  */
 export const BALANCE = {
@@ -76,6 +76,12 @@ export const BALANCE = {
     yangLongSynergyMultiplier: 1.18,
     /** 触发杨过/小龙女「双剑合璧」协同加成的武学 ID（仅引用当前已存在技能） */
     yangLongSynergySkillIds: ['yunv_sword', 'yunv_heart', 'anran_palm'] as readonly string[],
+    /** 不同品阶武学 Lv.1–10 阶梯式伤害倍率（非线性跃升，满级质变） */
+    skillLevelDamageMultiplier: {
+      common: [1.0, 1.02, 1.04, 1.06, 1.08, 1.11, 1.14, 1.18, 1.22, 1.28] as readonly number[],
+      elite: [1.0, 1.02, 1.04, 1.07, 1.10, 1.14, 1.19, 1.25, 1.32, 1.42] as readonly number[],
+      supreme: [1.0, 1.02, 1.05, 1.08, 1.12, 1.18, 1.25, 1.34, 1.44, 1.60] as readonly number[],
+    },
   },
 
   progression: {
@@ -102,9 +108,28 @@ export const BALANCE = {
     /** 秘籍修炼默认每战经验与战斗经验折算系数 */
     manualDefaultExpPerBattle: 24,
     manualBattleExpScale: 0.12,
-    /** 武功升级所需经验：base + skillLevel * perLevel */
-    skillLevelExpBase: 55,
-    skillLevelExpPerLevel: 12,
+    /** 武功升级基础经验表（Lv.1→2 至 Lv.9→10）：1–5 平滑，6–10 陡增 */
+    skillLevelExpTable: [55, 75, 100, 135, 200, 290, 410, 560, 760] as readonly number[],
+    /** 不同品阶武学修炼经验倍率（神功难练，满级回报更高） */
+    skillTierExpMultiplier: {
+      common: 1.0,
+      elite: 1.25,
+      supreme: 1.55,
+    },
+    /** 武学威力非线性成长曲线（Lv.1–10），10 级提供显著质变 */
+    skillPowerCurve: [0.0, 0.08, 0.16, 0.25, 0.36, 0.49, 0.63, 0.78, 0.92, 1.10] as readonly number[],
+    /** 不同品阶武学满级威力上限倍率 */
+    skillTierMaxPowerMultiplier: {
+      common: 1.0,
+      elite: 1.06,
+      supreme: 1.15,
+    },
+    /** 低级敌人武学经验衰减规则：levelGap = charLevel - enemyLevel */
+    lowLevelSkillExpDecay: {
+      safeGap: 3,
+      decayPerLevel: 0.15,
+      minMultiplier: 0.15,
+    },
     /** BattleDef 未指定 expReward 时的默认胜利经验 */
     defaultVictoryExp: 100,
   },
@@ -200,29 +225,13 @@ export const BALANCE = {
   },
 
   bosses: {
-    /** T0/T1 宗师单次受击最大掉血占 maxHp 比例（无参战上下文时的默认回退） */
-    singleHitCapRatio: {
-      T0: 0.38,
-      T1: 0.45,
-    },
-    /** 宗师动态护体区间：单人低级趋近 max 放宽，满编满级趋近 min 收紧（不入存档） */
-    singleHitCapDynamic: {
-      T0: { min: 0.28, max: 0.48 },
-      T1: { min: 0.35, max: 0.55 },
-      partySizeWeight: 0.55,
-      avgLevelWeight: 0.45,
-      basePartySize: 1,
-      maxPartySize: 6,
-      baseAvgLevel: 8,
-      maxAvgLevel: 30,
-    },
     /** 桃花岛东邪顽童合并切磋解锁天书数门槛 */
     taohuaDuoMinBooks: 6,
     /** 华山论剑终局战（arena: 'summit'）属性倍率（已按 3~6 位动态人数调平） */
     huashanSummitMultiplier: {
-      hp: 1.08,
-      atk: 1.05,
-      def: 1.05,
+      hp: 1.18,
+      atk: 1.06,
+      def: 1.08,
     },
     /** 切磋 Boss 随已收集天书数轻微上浮系数 */
     sparringScalePerBook: {
@@ -238,9 +247,9 @@ export const BALANCE = {
     },
     /** 切磋 Boss 动态缩放封顶倍率（防止满级反被惩罚，且始终低于华山论剑倍率） */
     sparringScaleMaxMultiplier: {
-      hp: 1.05,
-      atk: 1.03,
-      def: 1.03,
+      hp: 1.12,
+      atk: 1.04,
+      def: 1.04,
     },
     /** 切磋 Boss 等级上浮起算等级 */
     sparringScaleBaseLevel: 5,
@@ -254,9 +263,9 @@ export const BALANCE = {
       reserveBaseScore: 60,
       rivalAffinityBonus: 50,
       t1PromotionMultiplier: {
-        hp: 1.25,
-        atk: 1.12,
-        def: 1.12,
+        hp: 1.35,
+        atk: 1.08,
+        def: 1.10,
       },
       pools: {
         huashan_summit_righteous: {
@@ -311,9 +320,18 @@ export const BALANCE = {
       bingpoNeedlePackPrice: 140,
     },
   },
+
+  /** NPC 数值档位参考区间（供单测校验普通 / 一流 / 宗师 / 五绝梯度分层） */
+  npcTiers: {
+    common: { minLevel: 2, maxLevel: 7, minHp: 75, maxHp: 300 },
+    firstRate: { minLevel: 8, maxLevel: 12, minHp: 320, maxHp: 720 },
+    grandmasterT1: { minLevel: 13, maxLevel: 16, minHp: 1000, maxHp: 1650 },
+    apexT0: { minLevel: 17, maxLevel: 20, minHp: 1900, maxHp: 2700 },
+  },
 } as const;
 
-export type BossTier = keyof typeof BALANCE.bosses.singleHitCapRatio;
+export type BossTier = 'T0' | 'T1';
+export type SkillTier = 'common' | 'elite' | 'supreme';
 export type SparringGateId = keyof typeof BALANCE.sparring.gates;
 export type SparringGateVerdict = 'allowed' | 'too_weak' | 'too_strong';
 
@@ -381,22 +399,34 @@ export function getSparringDecayMultiplier(
 }
 
 /**
- * 根据参战队伍人数与平均等级动态计算 T0/T1 宗师护体单次掉血比例（严格钳制在 [min, max]）。
- * 单人低级趋近 max 适度放宽，满编满级趋近 min 收紧。
+ * 按武学等级与品阶返回升至下一级所需修炼经验。
  */
-export function calculateBossSingleHitCapRatio(
-  tier: BossTier,
-  partySize: number,
-  avgLevel: number
-): number {
-  const cfg = BALANCE.bosses.singleHitCapDynamic;
-  const range = cfg[tier];
-  const sizeSpan = Math.max(1, cfg.maxPartySize - cfg.basePartySize);
-  const levelSpan = Math.max(1, cfg.maxAvgLevel - cfg.baseAvgLevel);
-  const sizeFactor = clamp((partySize - cfg.basePartySize) / sizeSpan, 0, 1);
-  const levelFactor = clamp((avgLevel - cfg.baseAvgLevel) / levelSpan, 0, 1);
-  const tightness = clamp(sizeFactor * cfg.partySizeWeight + levelFactor * cfg.avgLevelWeight, 0, 1);
-  return range.max - tightness * (range.max - range.min);
+export function getSkillExpForNextLevel(level: number, tier: SkillTier = 'common'): number {
+  const table = BALANCE.progression.skillLevelExpTable;
+  const idx = clamp(Math.floor(level || 1), 1, table.length) - 1;
+  return Math.round(table[idx] * BALANCE.progression.skillTierExpMultiplier[tier]);
+}
+
+/**
+ * 按武学等级与品阶返回阶梯式伤害倍率。
+ */
+export function getSkillLevelDamageMultiplier(level: number, tier: SkillTier = 'common'): number {
+  const table = BALANCE.combat.skillLevelDamageMultiplier[tier];
+  const idx = clamp(Math.floor(level || 1), 1, table.length) - 1;
+  return table[idx];
+}
+
+/**
+ * 计算低级敌人对武学修炼经验的衰减倍率。
+ * 未传入 enemyLevel 时返回 1.0（保持向后兼容）。
+ */
+export function calculateLowLevelSkillExpMultiplier(charLevel: number, enemyLevel?: number): number {
+  if (enemyLevel === undefined || !Number.isFinite(enemyLevel)) return 1.0;
+  const cfg = BALANCE.progression.lowLevelSkillExpDecay;
+  const gap = Math.max(0, (charLevel || 1) - enemyLevel);
+  if (gap <= cfg.safeGap) return 1.0;
+  const raw = 1.0 - (gap - cfg.safeGap) * cfg.decayPerLevel;
+  return Math.max(cfg.minMultiplier, Number(raw.toFixed(4)));
 }
 
 /**

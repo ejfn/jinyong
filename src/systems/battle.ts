@@ -28,7 +28,7 @@ import {
 } from './progression.ts';
 import {
   BALANCE,
-  calculateBossSingleHitCapRatio,
+  getSkillLevelDamageMultiplier,
   getSparringDecayMultiplier,
   getSummitTeamSize,
 } from '../config/balance.ts';
@@ -89,34 +89,6 @@ export function computeSparringBossScale(gameState: GameState): { hp: number; at
     atk: Math.min(maxMul.atk, 1 + bookCount * perBook.atk + extraLevel * perLvl.atk),
     def: Math.min(maxMul.def, 1 + bookCount * perBook.def + extraLevel * perLvl.def),
   };
-}
-
-export type BossCapContext = {
-  allyDeployCount?: number;
-  allyAvgLevel?: number;
-};
-
-export function applyBossSingleHitCap(
-  target: Pick<BattleUnit, 'maxHp' | 'bossTier'>,
-  rawDmg: number,
-  context?: BossCapContext
-): { dmg: number; capped: boolean } {
-  if (!target.bossTier) return { dmg: rawDmg, capped: false };
-  const hasContext =
-    context &&
-    typeof context.allyDeployCount === 'number' &&
-    Number.isFinite(context.allyDeployCount) &&
-    context.allyDeployCount > 0 &&
-    typeof context.allyAvgLevel === 'number' &&
-    Number.isFinite(context.allyAvgLevel);
-  const ratio = hasContext
-    ? calculateBossSingleHitCapRatio(target.bossTier, context.allyDeployCount!, context.allyAvgLevel!)
-    : BALANCE.bosses.singleHitCapRatio[target.bossTier];
-  const maxDmg = Math.max(BALANCE.combat.minDamage, Math.floor(target.maxHp * ratio));
-  if (rawDmg > maxDmg) {
-    return { dmg: maxDmg, capped: true };
-  }
-  return { dmg: rawDmg, capped: false };
 }
 
 export function resolveSummitEnemies(
@@ -292,10 +264,6 @@ export function createBattleState(gameState: GameState, battleDef: BattleDef): B
     });
   });
 
-  const allyDeployCount = allies.length;
-  const allyAvgLevel =
-    allyDeployCount > 0 ? allies.reduce((sum, u) => sum + (u.level || 1), 0) / allyDeployCount : 1;
-
   const battle: BattleState = {
     def: battleDef,
     gameState,
@@ -313,8 +281,6 @@ export function createBattleState(gameState: GameState, battleDef: BattleDef): B
     logs: [t('战斗开始：{name}', { name: t(battleDef.name) })],
     vfxQueue: [],
     result: null,
-    allyDeployCount,
-    allyAvgLevel,
   };
 
   rebuildTurnQueue(battle);
@@ -564,12 +530,12 @@ export function calculateSkillDamage(
   skill: SkillDef,
   skillLevel: number,
   attackerTeamUnits: BattleUnit[],
-  defenderTeamUnits: BattleUnit[],
-  bossCapContext?: BossCapContext
-): { dmg: number; isCrit: boolean; capped: boolean; weaponSynergy: boolean; coupleSynergy: boolean } {
+  defenderTeamUnits: BattleUnit[]
+): { dmg: number; isCrit: boolean; weaponSynergy: boolean; coupleSynergy: boolean } {
   const aStats = getEffectiveStats(attacker, attackerTeamUnits);
   const dStats = getEffectiveStats(defender, defenderTeamUnits);
   const rawPower = getSkillPowerAtLevel(skill, skillLevel);
+  const tierMult = getSkillLevelDamageMultiplier(skillLevel, skill.tier ?? 'common');
   const mastery = attacker[skill.category] ?? 20;
   const alignMatch =
     skill.alignment !== 'neutral' && skill.alignment === attacker.alignment
@@ -592,15 +558,13 @@ export function calculateSkillDamage(
     aStats.atk * BALANCE.combat.atkWeight +
     mastery * BALANCE.combat.masteryWeight -
     dStats.def * BALANCE.combat.defWeight;
-  const uncappedDmg = Math.max(
+  const dmg = Math.max(
     BALANCE.combat.minDamage,
-    Math.round(base * alignMatch * weaponSyn.multiplier * coupleSyn.multiplier * staminaMod * variance * critMod)
+    Math.round(base * tierMult * alignMatch * weaponSyn.multiplier * coupleSyn.multiplier * staminaMod * variance * critMod)
   );
-  const { dmg, capped } = applyBossSingleHitCap(defender, uncappedDmg, bossCapContext);
   return {
     dmg,
     isCrit,
-    capped,
     weaponSynergy: weaponSyn.matched,
     coupleSynergy: coupleSyn.active,
   };
@@ -683,14 +647,13 @@ export function executeSkill(
     for (const tile of affected) {
       const target = getUnitAt(battle, tile.x, tile.y);
       if (!target || target.team === attacker.team || target.hp <= 0) continue;
-      const { dmg, isCrit, capped, weaponSynergy, coupleSynergy } = calculateSkillDamage(
+      const { dmg, isCrit, weaponSynergy, coupleSynergy } = calculateSkillDamage(
         attacker,
         target,
         skill,
         level,
         attackerTeam,
-        enemyTeam,
-        battle
+        enemyTeam
       );
       if (weaponSynergy && !loggedWeaponSynergy && weaponSynInfo.weaponName) {
         loggedWeaponSynergy = true;
@@ -710,9 +673,6 @@ export function executeSkill(
         );
       }
       target.hp = Math.max(0, target.hp - dmg);
-      if (capped) {
-        battle.logs.unshift(t('{name}宗师护体，将单次伤害压制在 {dmg}！', { name: t(target.name), dmg }));
-      }
       if (skill.poisonPower) {
         const pwr = Math.max(
           BALANCE.combat.poisonMinApply,
@@ -728,7 +688,7 @@ export function executeSkill(
       let appliedReflect = 0;
       const { reflectDmg: rawReflect, armorName } = getArmorReflectDamage(target, dmg);
       if (rawReflect > 0 && attacker.hp > 0 && armorName) {
-        const { dmg: reflectDmg } = applyBossSingleHitCap(attacker, rawReflect, battle);
+        const reflectDmg = rawReflect;
         attacker.hp = Math.max(0, attacker.hp - reflectDmg);
         appliedReflect = reflectDmg;
         battle.logs.unshift(
@@ -759,7 +719,7 @@ export function executeSkill(
         type: skill.vfxType || 'palm',
         x: target.x,
         y: target.y,
-        text: capped ? t('-{dmg} 护体', { dmg }) : isCrit ? t('暴击 -{dmg}', { dmg }) : `-${dmg}`,
+        text: isCrit ? t('暴击 -{dmg}', { dmg }) : `-${dmg}`,
         color: isCrit ? '#ffd166' : '#ff7b6b',
         shake: isCrit || dmg >= 140 ? 7 : 3,
       });
@@ -836,11 +796,8 @@ export function executeBattleItem(
     for (const tile of affected) {
       const victim = getUnitAt(battle, tile.x, tile.y);
       if (victim && victim.team !== user.team && victim.hp > 0) {
-        const { dmg, capped } = applyBossSingleHitCap(victim, item.damage, battle);
+        const dmg = item.damage;
         victim.hp = Math.max(0, victim.hp - dmg);
-        if (capped) {
-          battle.logs.unshift(t('{name}宗师护体，将暗器伤害压制在 {dmg}！', { name: t(victim.name), dmg }));
-        }
         if (item.poisonPower) {
           victim.poisonLevel = clamp((victim.poisonLevel || 0) + item.poisonPower, 0, 100);
         }
@@ -848,7 +805,7 @@ export function executeBattleItem(
           type: 'fire',
           x: victim.x,
           y: victim.y,
-          text: capped ? t('-{dmg} 护体', { dmg }) : `-${dmg}`,
+          text: `-${dmg}`,
           color: '#ffad5a',
           shake: 4,
         });
@@ -1124,9 +1081,12 @@ function finalizeVictory(battle: BattleState): void {
     }
   }
 
+  const enemyUnits = battle.units.filter((u) => u.team === 'enemy');
+  const maxEnemyLevel =
+    enemyUnits.length > 0 ? Math.max(...enemyUnits.map((u) => u.level || 1)) : undefined;
   const growthLogs: string[] = [];
   for (const member of gs.party) {
-    applyExpAndCultivation(member, victoryExp, growthLogs);
+    applyExpAndCultivation(member, victoryExp, growthLogs, maxEnemyLevel);
   }
 
   battle.logs.unshift(t('战斗胜利！获得经验 {exp}', { exp: victoryExp }));

@@ -148,8 +148,8 @@ export const EN_EVENTS: Record<string, string> = {
   "心诚则灵，待施主手头宽裕再来布施亦不迟。":
     "Sincerity is what matters most; return to make an offering when your purse is fuller.",
   "礼佛离开": "Bow and depart",
-  "少侠远道而来，可愿与老道试一试太极拳意？武林宗师皆有真气护体，寻常一招难以立克，切莫轻敌。若能领悟一二，定有所得。":
-    "You have travelled far, young hero. Care to exchange a few moves of Tai Chi Fist with this old Taoist? Every grandmaster shields themselves with protective qi—no single strike can fell them outright, so do not take this lightly. Even a glimpse of its essence will serve you well.",
+  "少侠远道而来，可愿与老道试一试太极拳意？老道虽年迈，拳意却不弱，切莫轻敌。若能领悟一二，定有所得。":
+    "You have travelled far, young hero. Care to exchange a few moves of Tai Chi Fist with this old Taoist? Though this old man is advanced in years, my fist intent remains sharp—do not take this lightly. Even a glimpse of its essence will serve you well.",
   "向张真人讨教！": "Seek guidance from Master Zhang!",
   "改日再来请教": "Another day",
   "令狐师兄在西边「思过崖」面壁，风老前辈也在那里指点剑法。集齐十四天书后请直登北方「华山圣堂」——然华山论剑宗师联手凶险万分，若失道寡助更如临绝境，切记携得力同伴共赴！":

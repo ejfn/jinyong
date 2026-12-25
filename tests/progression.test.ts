@@ -20,7 +20,11 @@ import {
 } from '../src/systems/progression.ts';
 import { EventRunner } from '../src/systems/quest.ts';
 import { EVENTS } from '../src/data/events.ts';
-import { BALANCE } from '../src/config/balance.ts';
+import {
+  BALANCE,
+  calculateLowLevelSkillExpMultiplier,
+  getSkillExpForNextLevel,
+} from '../src/config/balance.ts';
 import type { DialogueShowOptions, EventStep, GameState } from '../src/types.ts';
 
 function runEvent(
@@ -76,7 +80,7 @@ test('manual cultivation levels baseball fist up to Lv.10 with stat growth', () 
   assert.equal(res.ok, true);
 
   const atkBefore = hero.atk;
-  for (let i = 0; i < 40; i++) {
+  for (let i = 0; i < 80; i++) {
     applyExpAndCultivation(hero, 120);
   }
   const bf = hero.skills.find((s) => s.id === 'baseball_fist');
@@ -385,4 +389,36 @@ test('calculateManualExpGain respects manualExpMultiplier and new manuals cultiv
   assert.equal(getCultivatingSkillId(legacyRestored.party[0]), null);
   assert.equal(getCultivatingSkillId({ equippedManual: 'manual_shenzhao' }), 'shenzhao_jing');
   assert.equal(getCultivatingSkillId({ equippedManual: 'manual_jiuyin' }), 'jiuyin_zhenjing');
+});
+
+test('low-level enemies decay skill exp, tiered exp curve scales steeply, and legacy saves migrate seamlessly', () => {
+  assert.equal(calculateLowLevelSkillExpMultiplier(10, 10), 1.0);
+  assert.equal(calculateLowLevelSkillExpMultiplier(10, 7), 1.0);
+  assert.ok(calculateLowLevelSkillExpMultiplier(10, 4) < 1.0);
+  assert.equal(
+    calculateLowLevelSkillExpMultiplier(30, 2),
+    BALANCE.progression.lowLevelSkillExpDecay.minMultiplier
+  );
+  assert.equal(calculateLowLevelSkillExpMultiplier(20, undefined), 1.0);
+
+  // Equal-level enemy grants more manual exp than much weaker enemy
+  const a = createNewGameState('高战侠', { level: 18, aptitude: 70 }).party[0];
+  const b = createNewGameState('虐菜侠', { level: 18, aptitude: 70 }).party[0];
+  equipManual(a, 'manual_baseball');
+  equipManual(b, 'manual_baseball');
+  applyExpAndCultivation(a, 200, [], 18);
+  applyExpAndCultivation(b, 200, [], 2);
+  const expEqual = a.skills.find((s) => s.id === 'baseball_fist')!.exp;
+  const expWeak = b.skills.find((s) => s.id === 'baseball_fist')!.exp;
+  assert.ok(expEqual > expWeak, `expected equal-level exp (${expEqual}) > low-level exp (${expWeak})`);
+
+  // Tiered exp curve: supreme requires more than elite, elite more than common
+  assert.ok(getSkillExpForNextLevel(5, 'common') < getSkillExpForNextLevel(5, 'elite'));
+  assert.ok(getSkillExpForNextLevel(5, 'elite') < getSkillExpForNextLevel(5, 'supreme'));
+
+  // Legacy save with existing skill level/exp preserves them cleanly
+  const legacyGs = createNewGameState('旧档传承侠');
+  legacyGs.party[0].skills = [{ id: 'dragon_palm', level: 7, exp: 123 }];
+  const restored = deserializeState(serializeState(legacyGs));
+  assert.deepEqual(restored.party[0].skills, [{ id: 'dragon_palm', level: 7, exp: 123 }]);
 });

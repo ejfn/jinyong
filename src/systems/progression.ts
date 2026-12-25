@@ -4,6 +4,7 @@ import type {
   EffectiveStats,
   GameState,
   ItemDef,
+  SkillDef,
   StatKey,
 } from '../types.ts';
 import { ITEMS } from '../data/items.ts';
@@ -11,7 +12,11 @@ import { SKILLS } from '../data/skills.ts';
 import { COMPANIONS } from '../data/characters.ts';
 import { createCharacterInstance } from '../core/state.ts';
 import { MAX_PARTY_SIZE, MAX_LEVEL, MAX_SKILL_LEVEL, ZUOYOU_HUBO_MAX_APTITUDE } from '../core/constants.ts';
-import { BALANCE } from '../config/balance.ts';
+import {
+  BALANCE,
+  calculateLowLevelSkillExpMultiplier,
+  getSkillExpForNextLevel,
+} from '../config/balance.ts';
 import { clamp } from '../core/rng.ts';
 import { t } from '../i18n/index.ts';
 
@@ -201,20 +206,22 @@ export function calculateManualExpGain(
   expPerBattle: number,
   battleExpGain: number,
   aptitude: number,
-  multiplier: number = BALANCE.progression.manualExpMultiplier
+  multiplier: number = BALANCE.progression.manualExpMultiplier,
+  decayMultiplier = 1.0
 ): number {
   const aptBonus =
     BALANCE.progression.aptitudeExpBase + (aptitude || 50) / BALANCE.progression.aptitudeExpDivisor;
   const base =
     (expPerBattle || BALANCE.progression.manualDefaultExpPerBattle) * aptBonus +
     battleExpGain * BALANCE.progression.manualBattleExpScale;
-  return Math.max(0, Math.round(base * multiplier));
+  return Math.max(0, Math.round(base * multiplier * decayMultiplier));
 }
 
 export function applyExpAndCultivation(
   char: CharacterInstance,
   expGain: number,
-  logs: string[] = []
+  logs: string[] = [],
+  enemyLevel?: number
 ): { realExp: number; leveledUp: number } {
   const aptBonus =
     BALANCE.progression.aptitudeExpBase + (char.aptitude || 50) / BALANCE.progression.aptitudeExpDivisor;
@@ -257,18 +264,23 @@ export function applyExpAndCultivation(
     if (manual && manual.type === 'manual') {
       const skillEntry = char.skills.find((s) => s.id === manual.skillId);
       if (skillEntry && skillEntry.level < MAX_SKILL_LEVEL) {
-        const mGain = calculateManualExpGain(manual.expPerBattle, expGain, char.aptitude);
+        const skDef = (SKILLS as Record<string, SkillDef | undefined>)[manual.skillId];
+        const tier = skDef?.tier ?? 'common';
+        const decay = calculateLowLevelSkillExpMultiplier(char.level, enemyLevel);
+        const mGain = calculateManualExpGain(
+          manual.expPerBattle,
+          expGain,
+          char.aptitude,
+          BALANCE.progression.manualExpMultiplier,
+          decay
+        );
         skillEntry.exp = (skillEntry.exp || 0) + mGain;
         let skillLeveled = false;
         while (
           skillEntry.level < MAX_SKILL_LEVEL &&
-          skillEntry.exp >=
-            BALANCE.progression.skillLevelExpBase +
-              skillEntry.level * BALANCE.progression.skillLevelExpPerLevel
+          skillEntry.exp >= getSkillExpForNextLevel(skillEntry.level, tier)
         ) {
-          skillEntry.exp -=
-            BALANCE.progression.skillLevelExpBase +
-            skillEntry.level * BALANCE.progression.skillLevelExpPerLevel;
+          skillEntry.exp -= getSkillExpForNextLevel(skillEntry.level, tier);
           skillEntry.level += 1;
           skillLeveled = true;
           for (const [k, v] of Object.entries(manual.statGrowth) as [StatKey, number][]) {
@@ -279,10 +291,9 @@ export function applyExpAndCultivation(
         }
         char.manualLevel = skillEntry.level;
         if (skillLeveled) {
-          const skDef = (SKILLS as Record<string, { name: string } | undefined>)[manual.skillId];
           const skName = t(skDef?.name || manual.name);
           const extra =
-            manual.skillId === 'baseball_fist' && skillEntry.level === 10
+            skillEntry.level === 10 && (manual.skillId === 'baseball_fist' || tier === 'supreme')
               ? t('（神功大成！威力暴涨！）')
               : '';
           logs.push(
