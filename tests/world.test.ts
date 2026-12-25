@@ -583,6 +583,22 @@ test('overworld connectivity, docks, 2x2 footprints, and exit tiles are all vali
     });
     assert.ok(validExit, `${loc.id} has no valid walkable non-overlapping exit tile`);
   }
+
+  // Prevent adjacent parallel road "ladder" artifacts (2x2 blocks of road/bridge/dock/landmark)
+  const isRoadLike = (tile: number): boolean =>
+    tile === TILES.ROAD || tile === TILES.BRIDGE || tile === TILES.DOCK || tile === TILES.LANDMARK;
+  for (let y = 0; y < OVERWORLD_SIZE - 1; y++) {
+    for (let x = 0; x < OVERWORLD_SIZE - 1; x++) {
+      assert.equal(
+        isRoadLike(OVERWORLD_GRID[y][x]) &&
+          isRoadLike(OVERWORLD_GRID[y][x + 1]) &&
+          isRoadLike(OVERWORLD_GRID[y + 1][x]) &&
+          isRoadLike(OVERWORLD_GRID[y + 1][x + 1]),
+        false,
+        `2x2 road-like block (parallel road ladder) at (${x},${y})`
+      );
+    }
+  }
 });
 
 test('all 27 landmark sprites are valid RGBA PNGs with calibrated plaque clearance', () => {
