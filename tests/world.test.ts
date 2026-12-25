@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { OVERWORLD_SIZE, TILES, WALKABLE_LAND, WALKABLE_WATER } from '../src/core/constants.ts';
+import { BALANCE } from '../src/config/balance.ts';
 import { LOCATIONS, LOCATION_MAP, OVERWORLD_GRID, getLocationInFootprint } from '../src/data/overworld.ts';
 import { SCENES } from '../src/data/scenes.ts';
 import { BATTLES, EVENTS } from '../src/data/events.ts';
@@ -375,43 +376,67 @@ test('Beichou paid intel links to Book Journal, blocks duplicates, and migrates 
   const migrated = deserializeState(JSON.stringify(legacyObj));
   assert.deepEqual(migrated.unlockedIntel, []);
 
-  // Beichou limited rare goods cannot be bought twice
+  // Beichou rare goods have no purchase limit and stay open until Back is selected
   const shopGs = createNewGameState('采办侠');
   shopGs.silver = 1000;
-  const runShop = (labelMatch: string): void => {
-    let currentDlg: DialogueShowOptions | null = null;
-    const runner = new EventRunner({
-      showDialogue: (opts) => {
-        currentDlg = opts;
-      },
-      showToast: () => {},
-      startBattle: () => {},
-      openEnding: () => {},
-      onStateChange: () => {},
-    });
-    runner.run(EVENTS.beichou_talk, shopGs);
+  let currentDlg: DialogueShowOptions | null = null;
+  const shopToasts: string[] = [];
+  const shopRunner = new EventRunner({
+    showDialogue: (opts) => {
+      currentDlg = opts;
+    },
+    showToast: (text) => {
+      shopToasts.push(text);
+    },
+    startBattle: () => {},
+    openEnding: () => {},
+    onStateChange: () => {},
+  });
+  shopRunner.run(EVENTS.beichou_talk, shopGs);
+  const advanceToChoice = (): DialogueShowOptions => {
     let guard = 0;
-    while (currentDlg && guard++ < 10) {
-      const dlg: DialogueShowOptions = currentDlg;
+    while (currentDlg && !currentDlg.choices && currentDlg.onAdvance && guard++ < 5) {
+      const next = currentDlg.onAdvance;
       currentDlg = null;
-      if (dlg.choices && dlg.choices.length > 0) {
-        const picked =
-          dlg.choices.find((c) => c.label.includes('限量稀货')) && !dlg.choices.some((c) => c.label.includes(labelMatch))
-            ? dlg.choices.find((c) => c.label.includes('限量稀货'))!
-            : dlg.choices.find((c) => c.label.includes(labelMatch)) || dlg.choices[dlg.choices.length - 1];
-        picked.onSelect();
-      } else if (dlg.onAdvance) {
-        dlg.onAdvance();
-      }
+      next();
     }
+    assert.ok(currentDlg && currentDlg.choices && currentDlg.choices.length > 0);
+    return currentDlg;
   };
-  runShop('天王保命丹');
-  const silverAfterBuy = shopGs.silver;
-  assert.equal(shopGs.flags.beichou_bought_tianwang, true);
+  const getCurrentDlg = (): DialogueShowOptions | null => currentDlg;
+  let menu = advanceToChoice();
+  const enterShop = menu.choices!.find((c) => c.label.includes('选购北丑稀货'));
+  assert.ok(enterShop);
+  currentDlg = null;
+  enterShop.onSelect();
+  menu = advanceToChoice();
+  assert.ok(menu.text.includes('1000'));
+
+  const unitPrice = BALANCE.intel.rareGoods.tianwangPillPrice;
+  const buyOnce = menu.choices!.find((c) => c.label.includes('天王保命丹'))!;
+  currentDlg = null;
+  buyOnce.onSelect();
+  assert.equal(shopGs.silver, 1000 - unitPrice);
   assert.ok(shopGs.inventory.some((i) => i.id === 'tianwang_pill' && i.qty === 2));
-  runShop('天王保命丹');
-  assert.equal(shopGs.silver, silverAfterBuy);
-  assert.ok(shopGs.inventory.some((i) => i.id === 'tianwang_pill' && i.qty === 2));
+  assert.ok(shopToasts.some((msg) => msg.includes('天王保命丹')));
+  // Still inside shop menu with updated silver
+  const afterFirst = getCurrentDlg();
+  assert.ok(afterFirst && afterFirst.choices && afterFirst.choices.length > 0);
+  assert.ok(afterFirst.text.includes(String(1000 - unitPrice)));
+
+  const buyTwice = afterFirst.choices.find((c) => c.label.includes('天王保命丹'))!;
+  currentDlg = null;
+  buyTwice.onSelect();
+  assert.equal(shopGs.silver, 1000 - unitPrice * 2);
+  assert.ok(shopGs.inventory.some((i) => i.id === 'tianwang_pill' && i.qty === 4));
+  const afterSecond = getCurrentDlg();
+  assert.ok(afterSecond && afterSecond.choices && afterSecond.choices.length > 0);
+  assert.ok(afterSecond.text.includes(String(1000 - unitPrice * 2)));
+
+  const backOpt = afterSecond.choices.find((c) => c.label === '返回')!;
+  currentDlg = null;
+  backOpt.onSelect();
+  assert.equal(getCurrentDlg(), null);
 });
 
 test('NPC dynamic migration rules stay valid, collision-free, and sync with rumors and Book Journal', () => {
