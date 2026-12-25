@@ -141,6 +141,12 @@ export const BALANCE = {
     /** 杨过 / 小龙女入队最低天书数量 */
     yangGuoMinBooks: 4,
     xiaoLongnvMinBooks: 4,
+    /** 乔峰 / 袁承志 / 狄云 / 石破天入队门槛（#57） */
+    qiaoFengMinMorality: 70,
+    qiaoFengMinBooks: 6,
+    yuanChengzhiMinBooks: 3,
+    diYunMinMorality: 55,
+    shiPotianMinBooks: 5,
   },
 
   travel: {
@@ -204,7 +210,7 @@ export const BALANCE = {
         },
         huashan_summit_evil: {
           core: ['qiao_feng', 'zhang_sanfeng', 'saodi_monk'] as readonly string[],
-          reserve: ['feng_qingyang', 'longmu_master', 'zhou_botong', 'mu_master'] as readonly string[],
+          reserve: ['feng_qingyang', 'longmu_master', 'huang_yaoshi', 'hong_qigong', 'zhou_botong', 'mu_master'] as readonly string[],
         },
         huashan_summit_battle: {
           core: ['qiao_feng', 'dongfang_bubai', 'zhang_sanfeng'] as readonly string[],

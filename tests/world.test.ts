@@ -10,7 +10,8 @@ import { ITEMS, BOOKS } from '../src/data/items.ts';
 import { SKILLS } from '../src/data/skills.ts';
 import { COMPANIONS, ENEMIES } from '../src/data/characters.ts';
 import { createNewGameState, createCharacterInstance, deserializeState, serializeState } from '../src/core/state.ts';
-import { createBattleState } from '../src/systems/battle.ts';
+import { createBattleState, resolveSummitEnemies } from '../src/systems/battle.ts';
+import { addItemToInventory, getItemQty } from '../src/systems/progression.ts';
 import { dismissCompanion, recruitCompanion } from '../src/systems/progression.ts';
 import {
   EventRunner,
@@ -483,6 +484,68 @@ test('NPC dynamic migration rules stay valid, collision-free, and sync with rumo
   assert.equal(getSceneNpcs('shendiao_cave', gs).some((n) => n.id === 'npc_yang_guo'), false);
   assert.equal(getNpcCurrentLocation('npc_yang_guo', gs)?.inParty, true);
   assert.equal(getMigratedWhereaboutsSummary(gs).some((info) => info.npcId === 'npc_yang_guo'), false);
+});
+
+test('key items duanchang_herb and goat_scroll close loops, new protagonists recruit cleanly, and Five Greats trials work', () => {
+  const runFirst = (steps: EventStep[], gs: ReturnType<typeof createNewGameState>) => {
+    let currentDlg: DialogueShowOptions | null = null;
+    const runner = new EventRunner({
+      showDialogue: (opts) => {
+        currentDlg = opts;
+      },
+      showToast: () => {},
+      startBattle: () => {},
+      openEnding: () => {},
+      onStateChange: () => {},
+    });
+    runner.run(steps, gs);
+    let guard = 0;
+    while (currentDlg && guard++ < 12) {
+      const dlg: DialogueShowOptions = currentDlg;
+      currentDlg = null;
+      if (dlg.choices && dlg.choices.length > 0) dlg.choices[0].onSelect();
+      else if (dlg.onAdvance) dlg.onAdvance();
+    }
+  };
+
+  // duanchang_herb cure loop on book_10_event
+  const herbGs = createNewGameState('药师侠');
+  herbGs.flags.book_10_done = true;
+  addItemToInventory(herbGs, 'duanchang_herb', 1);
+  const moralBefore = herbGs.morality;
+  runFirst(EVENTS.book_10_event, herbGs);
+  assert.equal(herbGs.flags.yang_guo_cured, true);
+  assert.equal(getItemQty(herbGs, 'duanchang_herb'), 0);
+  assert.equal(herbGs.morality, moralBefore + 4);
+  assert.ok(getItemQty(herbGs, 'tianwang_pill') >= 1);
+
+  // goat_scroll vault loop on book_06_event
+  const scrollGs = createNewGameState('探秘侠');
+  scrollGs.flags.book_06_done = true;
+  addItemToInventory(scrollGs, 'goat_scroll', 1);
+  runFirst(EVENTS.book_06_event, scrollGs);
+  assert.equal(scrollGs.flags.gaochang_secret_opened, true);
+  assert.equal(getItemQty(scrollGs, 'goat_scroll'), 0);
+  assert.ok(getItemQty(scrollGs, 'heiyu_ointment') >= 2);
+
+  // Recruit, dismiss, and re-recruit all 4 new protagonists + summit non-clash with Qiao Feng
+  const crewGs = createNewGameState('群侠盟主');
+  for (const id of ['qiao_feng', 'yuan_chengzhi', 'di_yun', 'shi_potian'] as const) {
+    assert.equal(recruitCompanion(crewGs, id).ok, true, `Failed to recruit ${id}`);
+    assert.equal(crewGs.party.some((m) => m.id === id), true);
+    assert.equal(dismissCompanion(crewGs, id).ok, true, `Failed to dismiss ${id}`);
+    assert.equal(recruitCompanion(crewGs, id).ok, true, `Failed to re-recruit ${id}`);
+  }
+  const evilSummit = resolveSummitEnemies(crewGs, 'huashan_summit_evil');
+  assert.equal(evilSummit.length, 3);
+  assert.equal(evilSummit.includes('qiao_feng'), false);
+
+  // Hong Qigong migrates from heluo_inn to yuelai_inn after trial win
+  const trialGs = createNewGameState('试招侠');
+  assert.ok(getSceneNpcs('heluo_inn', trialGs).some((n) => n.id === 'npc_hong_qigong'));
+  trialGs.flags.hong_qigong_trial_won = true;
+  assert.equal(getSceneNpcs('heluo_inn', trialGs).some((n) => n.id === 'npc_hong_qigong'), false);
+  assert.ok(getSceneNpcs('yuelai_inn', trialGs).some((n) => n.id === 'npc_hong_qigong'));
 });
 
 test('morality routes branch Huashan Summit endgame and book rumors follow tier order', () => {
