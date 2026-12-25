@@ -167,9 +167,9 @@ export function drawCharacterSprite(
   if (charImg) {
     const drawH = baseKey === 'hero' ? (inBattle ? 55 : 53) : 50;
     const drawW = (charImg.naturalWidth / charImg.naturalHeight) * drawH;
-    // All base sprites face screen-right ('e' = down-right for front, 'n' = up-right for back).
-    // Flip horizontally when facing screen-left ('s' = down-left for front, 'w' = up-left for back).
-    const flipX = facing === 's' || facing === 'w';
+    // All base sprites face screen-left ('s' = down-left / South for front, 'w' = up-left for back).
+    // Flip horizontally when facing screen-right ('e' = down-right / East for front, 'n' = up-right for back).
+    const flipX = facing === 'e' || facing === 'n';
     const tilt = isMoving && !hasWalkFrames ? stride * 0.04 : 0;
     const prevSmooth = ctx.imageSmoothingEnabled;
     const prevQuality = ctx.imageSmoothingQuality;

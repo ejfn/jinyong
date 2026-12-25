@@ -356,6 +356,7 @@ export type NpcDef = {
   profile?: string;
   companionId?: string;
   enemyProfile?: string;
+  facing?: Facing;
 };
 
 export type SceneDef = {
