@@ -373,6 +373,10 @@ export const EVENTS = {
                 },
               ],
             },
+            {
+              label: '打听江湖人物去向',
+              actions: [{ type: 'showWhereabouts', speaker: '南贤', profile: 'nanxian' }],
+            },
             { label: '告辞', actions: [] },
           ],
         },
@@ -1584,6 +1588,10 @@ export const EVENTS = {
         {
           label: '顺道听听免费传闻',
           actions: [{ type: 'showRumor', speaker: '北丑', profile: 'beichou' }],
+        },
+        {
+          label: '打听江湖人物去向',
+          actions: [{ type: 'showWhereabouts', speaker: '北丑', profile: 'beichou' }],
         },
         {
           label: '告辞',

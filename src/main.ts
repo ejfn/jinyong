@@ -32,6 +32,7 @@ import { BATTLES, EVENTS } from './data/events.ts';
 import { ITEMS } from './data/items.ts';
 import { SKILLS } from './data/skills.ts';
 import { addItemToInventory, changeMorality } from './systems/progression.ts';
+import { getSceneNpcs } from './systems/npcMigration.ts';
 import {
   createBattleState,
   getActiveUnit,
@@ -280,11 +281,7 @@ function isTileWalkableForPlayer(x: number, y: number): boolean {
   const t = sc.grid[y][x];
   if (!WALKABLE_LAND.has(t)) return false;
   if ((sc.chests || []).some((c) => c.x === x && c.y === y)) return false;
-  if (
-    (sc.npcs || []).some(
-      (n) => n.x === x && n.y === y && !(n.companionId && gameState!.party.some((m) => m.id === n.companionId))
-    )
-  ) {
+  if (getSceneNpcs(sc.id, gameState).some((n) => n.x === x && n.y === y)) {
     return false;
   }
   return true;
@@ -303,8 +300,7 @@ function getNearbyInteractable(): InteractTarget | null {
   if (sc.exit && manhattan(p, sc.exit) === 0) {
     return { kind: 'exit', label: t('离开前往江湖舆图') };
   }
-  for (const npc of sc.npcs || []) {
-    if (npc.companionId && gameState.party.some((m) => m.id === npc.companionId)) continue;
+  for (const npc of getSceneNpcs(sc.id, gameState)) {
     if (manhattan(p, npc) <= 1) {
       return { kind: 'npc', npc, label: t('与「{name}」交谈', { name: t(npc.name) }) };
     }
@@ -577,9 +573,7 @@ function tryStep(dx: number, dy: number, facingName: Facing): boolean {
   if (!isTileWalkableForPlayer(nx, ny)) {
     if (gameState.mode === 'scene') {
       const sc = currentScene();
-      const npc = (sc?.npcs || []).find(
-        (n) => n.x === nx && n.y === ny && !(n.companionId && gameState!.party.some((m) => m.id === n.companionId))
-      );
+      const npc = sc ? getSceneNpcs(sc.id, gameState).find((n) => n.x === nx && n.y === ny) : undefined;
       if (npc) {
         heldDirs = [];
         walkPath = [];
@@ -813,8 +807,7 @@ canvas.addEventListener('mousemove', (e) => {
     canvas.style.cursor = '';
     return;
   }
-  const hoveredNpc = (sc.npcs || []).some((n) => {
-    if (n.companionId && gameState!.party.some((m) => m.id === n.companionId)) return false;
+  const hoveredNpc = getSceneNpcs(sc.id, gameState).some((n) => {
     if (n.x === hoverTile!.x && n.y === hoverTile!.y) return true;
     const pt = renderer.tileToCanvasPoint(n.x, n.y);
     return Math.abs(px - pt.x) <= 22 && py >= pt.y - 54 && py <= pt.y + 8;
@@ -871,9 +864,7 @@ canvas.addEventListener('click', (e) => {
   const sc = currentScene();
   if (!sc) return;
 
-  const visibleNpcs = (sc.npcs || []).filter(
-    (n) => !(n.companionId && gameState!.party.some((m) => m.id === n.companionId))
-  );
+  const visibleNpcs = getSceneNpcs(sc.id, gameState);
   // Check exact tile first, then sprite bounding box (so clicking NPC's head/torso talks immediately)
   const npc =
     visibleNpcs.find((n) => n.x === tile.x && n.y === tile.y) ||

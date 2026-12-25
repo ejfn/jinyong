@@ -25,6 +25,7 @@ import { COMPANIONS, ENEMIES, NPC_PROFILES } from '../data/characters.ts';
 import { SKILLS } from '../data/skills.ts';
 import { ITEMS } from '../data/items.ts';
 import { getActiveUnit, getReachableForActive } from '../systems/battle.ts';
+import { getSceneNpcs } from '../systems/npcMigration.ts';
 import { getLang, t } from '../i18n/index.ts';
 
 const SKILLS_RECORD: Record<string, SkillDef> = SKILLS;
@@ -56,6 +57,8 @@ type RenderWorldState = {
   facing: Facing;
   collectedBooks: string[];
   openedChests?: string[];
+  flags?: Record<string, boolean>;
+  roster?: Record<string, unknown>;
   party: { id: string; name: string; sprite?: SpriteSpec }[];
 };
 
@@ -544,8 +547,7 @@ export class GameRenderer {
         const flipChest = ch.x >= scene.width / 2;
         pushEntity(tileKey(ch.x, ch.y), (sx, sy) => drawChest(ctx, sx, sy, opened, time, flipChest));
       }
-      for (const npc of scene.npcs || []) {
-        if (npc.companionId && state.party.some((m) => m.id === npc.companionId)) continue;
+      for (const npc of getSceneNpcs(scene.id, state)) {
         const prof =
           (npc.companionId && COMPANIONS_RECORD[npc.companionId]) ||
           (npc.enemyProfile && ENEMIES_RECORD[npc.enemyProfile]) ||

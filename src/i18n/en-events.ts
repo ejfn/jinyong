@@ -325,6 +325,7 @@ export const EN_EVENTS: Record<string, string> = {
   "拿去吧！冰魄银针见血封喉，切莫伤了自己！": "Here you go! Ice-Soul Needles kill on contact—don't prick yourself!",
   "返回": "Back",
   "顺道听听免费传闻": "Hear a free rumor",
+  "打听江湖人物去向": "Ask about heroes' whereabouts",
   "此乃西域雪山大轮寺，冰雪严寒，少侠若要参禅悟武，且待日后机缘。":
     "This is the Great Wheel Monastery of the snowy peaks. Bitter cold grips these halls—if you seek enlightenment or martial insight, await future fate.",
   "峭壁云深，崖顶隐约留有「玄铁令」旧痕，江湖奇遇正待有缘之人。":

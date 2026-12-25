@@ -45,6 +45,7 @@ export const BOOKS: BookMeta[] = [
     rumor: '江南水乡有座名园专以「以彼之道，还施彼身」闻名，近来更有吐蕃高僧登门拜访，似在谋划一场武林风波。',
     rumorSource: '悦来客栈 · 段公子随口提起',
     intel: '赴江南太湖「燕子坞」力克慕容复与鸠摩智即可夺书；带段誉或破局后可招王语嫣，玉匣藏《北冥神功》。',
+    relatedNpcId: 'npc_duan_yu',
   },
   {
     id: 'book_05',
@@ -89,6 +90,7 @@ export const BOOKS: BookMeta[] = [
     rumor: '北地险崖之上踞着声震武林的日月魔教，教主身法快如鬼魅，江湖传闻无人能接下其手中一枚绣花针。',
     rumorSource: '华山派 · 门中弟子',
     intel: '登北地「黑木崖」迎战东方不败与任我行（建议先练高阶绝学），胜后可得天书与《吸星大法》。',
+    relatedNpcId: 'npc_linghu',
   },
   {
     id: 'book_09',
@@ -111,6 +113,7 @@ export const BOOKS: BookMeta[] = [
     rumor: '西南群山深处有座花影迷离的幽谷，据说神雕大侠与白衣佳人正在谷中抵御蒙古国师，非绝顶好手莫敢轻援。',
     rumorSource: '南贤居 · 江湖急报',
     intel: '往西南「绝情谷」助杨过、小龙女击退金轮法王与霍都，可得天书与《玄铁剑谱》，集满四书可邀二人入队。',
+    relatedNpcId: 'npc_yang_guo',
   },
   {
     id: 'book_11',
