@@ -334,6 +334,20 @@ export const EN_EVENTS: Record<string, string> = {
   "小友如今声震江湖，若嫌单独切磋不过瘾，老夫可唤来老顽童联手陪你玩玩！":
     "Your name now rings across the jianghu, young friend. If sparring alone feels too tame, I can call the Old Urchin to team up against you!",
   "挑战东邪与老顽童联手！": "Challenge Eastern Heretic & Old Urchin together!",
+  "哈哈！少侠如今声震武林，我这点三脚猫功夫哪敢再献丑？还是留着筋骨去请教天下宗师吧！":
+    "Haha! Your name shakes the martial world now—how could I embarrass myself with my meager skills? Save your strength for the grandmasters!",
+  "阿弥陀佛，施主已臻绝顶之境，罗汉阵难再相助进益；若有意以武证禅，不妨往藏经阁请教扫地神僧。":
+    "Amitabha. You have reached the pinnacle, benefactor, and the Arhat Formation can teach you no more. To test your Zen through combat, seek the Sweeping Monk in the Sutra Library.",
+  "无量天尊，少侠根基尚浅，老道太极拳意恐伤着你。待队伍平均 Lv.12 或集齐 4 部天书再来切磋吧。":
+    "Boundless Heavens! Your foundation is still young, and my Tai Chi might injure you. Return once your party averages Lv.12 or you hold 4 Heavenly Books.",
+  "娃娃火候未到，接不住老夫剑招。待平均 Lv.10、集齐 3 部天书，或邀令狐冲同行再来思过崖！":
+    "You're not seasoned enough yet to withstand my blade, youngster. Return at avg. Lv.10, with 3 Heavenly Books, or bring Linghu Chong along!",
+  "阿弥陀佛。施主佛缘未熟、内力尚薄，待平均 Lv.12、集齐 4 部天书，或与虚竹小师傅同来，再以武证禅不迟。":
+    "Amitabha. Your foundation and affinity are not yet ripe—return at avg. Lv.12, with 4 Heavenly Books, or accompanied by young Master Xuzhu.",
+  "哼，桃花岛岂是寻常人来去自如之地？待击退西毒、平均 Lv.10 或集齐 4 部天书（或携靖儿蓉儿前来），老夫再指点你几招。":
+    "Hmph! Peach Blossom Island is no casual park. Repel Western Venom first and reach avg. Lv.10 or 4 Heavenly Books (or bring Guo Jing or Huang Rong) before asking me for pointers.",
+  "嘿嘿，小娃娃火候还嫩着呢！待平均 Lv.10、集齐 3 部天书，或带郭靖黄蓉来请老叫化吃酒，再过招不迟！":
+    "Heh heh, you're still too green, kid! Reach avg. Lv.10, gather 3 Heavenly Books, or bring Guo Jing or Huang Rong to buy this old beggar a drink first!",
   "请大轮明王赐教！": "Seek instruction from the Dharma King!",
   "暂且告辞": "Take leave for now",
   "没想到重访剑冢之际，兄弟已寻来「断肠草」！情花余毒已解，这份天王保命丹请收下！":

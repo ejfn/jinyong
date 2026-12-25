@@ -118,6 +118,47 @@ export const BALANCE = {
     consumableDecayMultipliers: [1.0, 0.5, 0.25] as readonly number[],
     /** 多次切磋后可回退发放的基础小药 ID */
     repeatFallbackConsumableId: 'zhixue_cao',
+    /** 切磋等级/进度/队伍羁绊门槛（NPC 保持可见，悬殊时礼貌婉拒） */
+    gates: {
+      sparring_heluo: {
+        maxAvgLevel: 12,
+        maxBooks: 3,
+      },
+      shaolin_spar: {
+        maxAvgLevel: 15,
+        requireFlagForTooStrong: 'shaolin_spar_won',
+      },
+      hong_qigong_trial: {
+        minAvgLevel: 10,
+        minBooks: 3,
+        bondCompanions: ['guo_jing', 'huang_rong'] as readonly string[],
+        bypassFlag: 'hong_qigong_trial_won',
+      },
+      feng_qingyang_spar: {
+        minAvgLevel: 10,
+        minBooks: 3,
+        bondCompanions: ['linghu_chong'] as readonly string[],
+        bypassFlag: 'feng_qingyang_won',
+      },
+      huang_yaoshi_trial: {
+        minAvgLevel: 10,
+        minBooks: 4,
+        bondCompanions: ['huang_rong', 'guo_jing'] as readonly string[],
+        requireFlag: 'book_05_done',
+        bypassFlag: 'huang_yaoshi_trial_won',
+      },
+      wudang_spar: {
+        minAvgLevel: 12,
+        minBooks: 4,
+        bypassFlag: 'wudang_spar_won',
+      },
+      saodi_spar: {
+        minAvgLevel: 12,
+        minBooks: 4,
+        bondCompanions: ['xu_zhu'] as readonly string[],
+        bypassFlag: 'saodi_spar_won',
+      },
+    },
   },
 
   chests: {
@@ -270,6 +311,7 @@ export const BALANCE = {
 } as const;
 
 export type BossTier = keyof typeof BALANCE.bosses.singleHitCapRatio;
+export type SparringGateId = keyof typeof BALANCE.sparring.gates;
 
 /**
  * 根据此前切磋胜利次数返回对应递减倍率；超出档位后取最后一档。

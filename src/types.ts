@@ -1,4 +1,4 @@
-import type { BossTier } from './config/balance.ts';
+import type { BossTier, SparringGateId } from './config/balance.ts';
 
 export type TileId = number;
 export type Grid = Uint8Array[];
@@ -436,6 +436,13 @@ export type EventStep =
       companionId: string;
       onTrue?: EventStep[];
       onFalse?: EventStep[];
+    }
+  | {
+      type: 'checkSparringGate';
+      gateId: SparringGateId;
+      onAllowed?: EventStep[];
+      onTooWeak?: EventStep[];
+      onTooStrong?: EventStep[];
     }
   | {
       type: 'spendSilver';
