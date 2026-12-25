@@ -96,19 +96,17 @@
 
     <!-- Battle HUD -->
     <div id="battle-hud" class="hidden">
-      <div class="battle-hud-upper">
-        <div class="battle-top-bar">
-          <div class="battle-title-block">
-            <div id="battle-name" class="battle-name" data-i18n>切磋比试</div>
-            <div id="battle-turn-info" class="battle-turn-info">第 1 回合</div>
-          </div>
-          <div id="battle-turn-order" class="turn-order-strip"></div>
-        </div>
+      <div class="battle-title-block hidden" aria-hidden="true">
+        <div id="battle-name" class="battle-name" data-i18n>切磋比试</div>
+        <div id="battle-turn-info" class="battle-turn-info">第 1 回合</div>
+      </div>
 
+      <div class="battle-hud-upper">
         <div class="battle-side-left">
           <div id="battle-unit-card" class="battle-unit-card"></div>
           <div id="battle-log" class="battle-log"></div>
         </div>
+        <div id="battle-turn-order" class="turn-order-strip"></div>
       </div>
 
       <div id="battle-popover" class="battle-popover hidden"></div>
