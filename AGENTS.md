@@ -61,6 +61,24 @@ When adding or modifying locations, scenes, NPCs, chests, items, skills, compani
 - Ensure all 14 Heavenly Books (`book_01`–`book_14`) remain obtainable.
 - Run `npm test` — `tests/world.test.ts` enforces these invariants automatically.
 
+## Art & Asset Guidelines
+
+When generating, redrawing, or replacing portraits, character sprites, landmarks, or ground tiles:
+
+- **Visual Benchmarks & Contrast**: Match the hand-painted classical wuxia quality and strong figure-ground pop of `jinshe_cave.png` (warm ochre rock + dark cavern) and `jueqing_valley.png` (deep moody ink cliffs + crisp white mist + vivid accents). Avoid both flat cartoon cel-shading and muted low-saturation grey-green drawings that blend into grass. Always separate subject hue/value clearly from its primary ground (grass, snow, or brown inn floorboards).
+- **Focal Features, Compact Proportions & Token Economy**:
+  - Give each sprite **1–3 oversized, unmistakable focal features** that dominate the silhouette at 50–112px mobile scale (avoid burying key props in tiny rocks, twigs, or fabric clutter). Keep image prompts concise to improve clarity and save generation tokens.
+  - Keep landmark silhouettes **compact, grounded, and slightly squat** (`height ≈ 0.75–0.90 × width` with a solid isometric footprint) rather than tall spindly crags or towers.
+- **Building Orientation**:
+  - All houses, sect gates, halls, and caves must **face South (坐北朝南)** — front entrance facing down-left in the isometric grid.
+  - Exception: the two roadside inns (`heluo_inn`, `yuelai_inn`) **face East toward the East Sea (面朝大海)** — front entrance facing down-right.
+- **Resolutions & Formats (2× Retina)**:
+  - Portraits (`src/assets/portraits/*.jpg`): `128×128` JPEG (quality 88).
+  - Character sprites (`src/assets/characters/*.png`): 8-bit RGBA PNG, `height = 136px` (matching `hero.png`), tight-cropped from flat `#FF00FF` magenta background with edge despill.
+  - Landmarks (`src/assets/landmarks/*.png`): 8-bit RGBA PNG, `max_dim = 320px`, tight-cropped from flat `#FF00FF` magenta background with edge despill; keep 100% unique sprite keys across all `LOCATIONS` and calibrate `LANDMARK_SPRITE_METRICS` plaque clearance (`labelOffsetY >= drawH - baseOffsetY + 12`).
+  - Ground tiles (`src/assets/tiles/*.jpg`): `192×192` JPEG (quality 88), flat top-down even lighting, seamless via toroidal cross-fade blending (never 4-way mirror flipping / kaleidoscope patterns).
+- **Verification**: Visually inspect every cutout and 2×2 tile preview before committing, and run `npm test` (`tests/world.test.ts` enforces RGBA PNG format, landmark uniqueness, and plaque clearance).
+
 ## Git Hygiene
 
 - `node_modules/` and `dist/` are gitignored; do not commit generated build artifacts.
