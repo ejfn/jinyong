@@ -1791,55 +1791,6 @@ export const EVENTS = {
     },
   ],
 
-  recruit_qiao_feng: [
-    {
-      type: 'checkParty',
-      companionId: 'qiao_feng',
-      onTrue: [{ type: 'dialogue', speaker: '乔峰', companionId: 'qiao_feng', text: '有酒同饮，有难同当！乔某愿随兄弟走遍天涯！' }],
-      onFalse: [
-        {
-          type: 'checkFlag',
-          flag: 'book_04_done',
-          onFalse: [{ type: 'dialogue', speaker: '乔峰', companionId: 'qiao_feng', text: '燕子坞风波未平，待击退慕容复与鸠摩智后，乔某再与兄弟畅饮同行！' }],
-          onTrue: [
-            {
-              type: 'checkMorality',
-              op: 'gte',
-              value: BALANCE.recruitment.qiaoFengMinMorality,
-              onFalse: [{ type: 'dialogue', speaker: '乔峰', companionId: 'qiao_feng', text: `乔某行事但求问心无愧，少侠还需多行侠义（需道德 ≥ ${BALANCE.recruitment.qiaoFengMinMorality}）。` }],
-              onTrue: [
-                {
-                  type: 'checkBooks',
-                  count: BALANCE.recruitment.qiaoFengMinBooks,
-                  onFalse: [{ type: 'dialogue', speaker: '乔峰', companionId: 'qiao_feng', text: `兄弟武功不俗，待集齐至少 ${BALANCE.recruitment.qiaoFengMinBooks} 部天书，乔某必亲来助阵！` }],
-                  onTrue: [
-                    { type: 'dialogue', speaker: '乔峰', companionId: 'qiao_feng', text: '哈哈！兄弟仁义豪迈，乔峰愿与你并肩闯荡江湖！' },
-                    {
-                      type: 'choice',
-                      options: [
-                        {
-                          label: '请乔大哥入队！',
-                          actions: [
-                            {
-                              type: 'recruit',
-                              companionId: 'qiao_feng',
-                              onSuccess: [{ type: 'setFlag', flag: 'recruited_qiao_feng', value: true }],
-                            },
-                          ],
-                        },
-                        { label: '改日再叙', actions: [] },
-                      ],
-                    },
-                  ],
-                },
-              ],
-            },
-          ],
-        },
-      ],
-    },
-  ],
-
   recruit_di_yun: [
     {
       type: 'checkParty',

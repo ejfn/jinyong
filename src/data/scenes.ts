@@ -249,7 +249,6 @@ export function buildScenes(): Record<string, SceneDef> {
       npcs: [
         { id: 'npc_murong_fu', name: '慕容复', enemyProfile: 'murong_fu', x: 9, y: 3, eventId: 'book_04_event' },
         { id: 'npc_wang_yuyan', name: '王语嫣', companionId: 'wang_yuyan', x: 4, y: 10, eventId: 'recruit_wang_yuyan' },
-        { id: 'npc_qiao_feng', name: '乔峰', companionId: 'qiao_feng', x: 12, y: 10, eventId: 'recruit_qiao_feng' },
       ],
     };
   }

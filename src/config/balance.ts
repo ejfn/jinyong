@@ -141,9 +141,7 @@ export const BALANCE = {
     /** 杨过 / 小龙女入队最低天书数量 */
     yangGuoMinBooks: 4,
     xiaoLongnvMinBooks: 4,
-    /** 乔峰 / 袁承志 / 狄云 / 石破天入队门槛（#57） */
-    qiaoFengMinMorality: 70,
-    qiaoFengMinBooks: 6,
+    /** 袁承志 / 狄云 / 石破天入队门槛（#57） */
     yuanChengzhiMinBooks: 3,
     diYunMinMorality: 55,
     shiPotianMinBooks: 5,

@@ -332,7 +332,6 @@ export const EN_DATA_B: Record<string, string> = {
   '武当派': 'Wudang Sect',
   '霹雳堂主': 'Master of Thunderclap Hall',
   '北地百晓生': 'Know-It-All of the Northlands',
-  '北乔峰': 'Northern Qiao Feng',
   '金蛇传人': 'Heir of the Golden Snake',
   '连城剑客': 'Swordsman of the Deadly Secret',
   '侠客岛传人': 'Heir of Xiake Island',

@@ -114,8 +114,6 @@ test('summit boss pools, teamSize, and T1 promotion multipliers are valid', () =
     }
     assert.ok(pool.core.length >= summit.teamSize);
   }
-  const { qiaoFengMinMorality, qiaoFengMinBooks, yuanChengzhiMinBooks, diYunMinMorality, shiPotianMinBooks } =
-    BALANCE.recruitment;
-  assert.ok(qiaoFengMinMorality > 0 && qiaoFengMinBooks > 0);
+  const { yuanChengzhiMinBooks, diYunMinMorality, shiPotianMinBooks } = BALANCE.recruitment;
   assert.ok(yuanChengzhiMinBooks > 0 && diYunMinMorality > 0 && shiPotianMinBooks > 0);
 });
