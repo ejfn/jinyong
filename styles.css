@@ -50,8 +50,8 @@
 }
 
 :root[data-lang="en"] {
-  --font-serif: "Lora", "Georgia", "Times New Roman", "LXGW WenKai TC", serif;
-  --font-display: "Cinzel", "Lora", "Georgia", serif;
+  --font-serif: "EB Garamond", "Georgia", "Times New Roman", "LXGW WenKai TC", serif;
+  --font-display: "Cinzel", "EB Garamond", "Georgia", serif;
 }
 
 * {
@@ -2454,10 +2454,25 @@ html, body {
 }
 
 :root[data-lang="en"] .game-subtitle {
-  font-size: 14px;
+  font-size: 15.5px;
   line-height: 1.55;
   letter-spacing: 0.02em;
   text-wrap: balance;
+}
+
+:root[data-lang="en"] .title-footer {
+  font-size: 13.5px;
+}
+
+:root[data-lang="en"] .wuxia-btn {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+:root[data-lang="en"] .title-actions .wuxia-btn {
+  font-size: 15px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
 }
 
 :root[data-lang="en"] body {
@@ -2465,30 +2480,30 @@ html, body {
 }
 
 :root[data-lang="en"] .menu-tab {
-  font-family: var(--font-display);
+  font-family: var(--font-serif);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   padding: 7px 11px;
-  font-size: 13.5px;
+  font-size: 14.5px;
 }
 
 :root[data-lang="en"] .panel-title {
-  font-size: 16px;
+  font-size: 17px;
   letter-spacing: 0.02em;
 }
 
 :root[data-lang="en"] .item-name {
-  font-size: 14px;
+  font-size: 15.5px;
 }
 
 :root[data-lang="en"] .item-desc {
-  font-size: 12.5px;
+  font-size: 14px;
   line-height: 1.48;
 }
 
 :root[data-lang="en"] .item-tag {
-  font-size: 12px;
+  font-size: 13px;
 }
 
 :root[data-lang="en"] .item-trait,
@@ -2506,101 +2521,105 @@ html, body {
 :root[data-lang="en"] .pop-opt,
 :root[data-lang="en"] .map-filter-pill,
 :root[data-lang="en"] .stat-chip .k {
-  font-size: 12.5px;
+  font-size: 14px;
 }
 
 :root[data-lang="en"] .list-item-btn {
-  font-size: 13px;
+  font-size: 14.5px;
 }
 
 :root[data-lang="en"] .book-source-tag,
 :root[data-lang="en"] .book-tier-pill,
 :root[data-lang="en"] .world-map-legend,
 :root[data-lang="en"] .ending-stat-cell .k {
-  font-size: 11.5px;
+  font-size: 12.5px;
 }
 
 :root[data-lang="en"] .menu-body,
 :root[data-lang="en"] .guide-body,
 :root[data-lang="en"] .result-body,
 :root[data-lang="en"] .ending-summary {
-  font-size: 14px;
+  font-size: 15px;
 }
 
 :root[data-lang="en"] .hud-loc-name {
-  font-family: var(--font-display);
+  font-family: var(--font-serif);
   font-weight: 600;
   text-transform: uppercase;
-  font-size: 15px;
+  font-size: 16px;
   letter-spacing: 0.06em;
 }
 
 :root[data-lang="en"] .mini-pill {
-  font-family: var(--font-display);
+  font-family: var(--font-serif);
   font-weight: 600;
   text-transform: uppercase;
-  font-size: 11.5px;
+  font-size: 12.5px;
   letter-spacing: 0.05em;
 }
 
 :root[data-lang="en"] .minimap-caption {
-  font-family: var(--font-display);
+  font-family: var(--font-serif);
   font-weight: 600;
   text-transform: uppercase;
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.08em;
 }
 
 :root[data-lang="en"] .hud-coords,
 :root[data-lang="en"] .hud-stat {
-  font-size: 12.5px;
+  font-size: 14px;
 }
 
 :root[data-lang="en"] .hud-btn {
-  font-family: var(--font-display);
+  font-family: var(--font-serif);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.07em;
-  font-size: 12.5px;
+  font-size: 13.5px;
   padding: 6px 9px;
 }
 
 :root[data-lang="en"] .party-mini-card .name-row {
-  font-size: 13px;
+  font-size: 14.5px;
 }
 
 :root[data-lang="en"] .dialogue-text {
-  font-size: 15.5px;
+  font-size: 17px;
   line-height: 1.55;
 }
 
 :root[data-lang="en"] .battle-unit-card {
-  font-size: 12.5px;
+  font-size: 14px;
 }
 
 :root[data-lang="en"] .battle-unit-name {
-  font-size: 14px;
+  font-size: 15.5px;
+}
+
+:root[data-lang="en"] .pop-opt .t {
+  font-size: 15.5px;
 }
 
 :root[data-lang="en"] .battle-unit-sub,
 :root[data-lang="en"] .battle-unit-cap,
 :root[data-lang="en"] .battle-bar-row,
 :root[data-lang="en"] .turn-pill {
-  font-size: 11.5px;
+  font-size: 12.5px;
 }
 
 :root[data-lang="en"] .battle-phase-hint {
-  font-size: 12.5px;
+  font-size: 14px;
 }
 
 :root[data-lang="en"] .wuxia-btn.sm {
-  font-size: 13px;
+  font-size: 14px;
 }
 
 :root[data-lang="en"] .battle-actions .wuxia-btn.sm {
-  font-family: var(--font-display);
+  font-family: var(--font-serif);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.07em;
-  font-size: 12.5px;
+  font-size: 13.5px;
 }

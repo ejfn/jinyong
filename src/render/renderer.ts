@@ -783,7 +783,7 @@ export class GameRenderer {
     // Traditional lacquer landmark plaques
     const isEn = getLang() === 'en';
     ctx.font = isEn
-      ? '600 12px "Cinzel", "Lora", Georgia, serif'
+      ? '600 12px "Cinzel", "EB Garamond", Georgia, serif'
       : '14px "Ma Shan Zheng", "Yuji Boku", "WuxiaBrush", "LXGW WenKai TC", "WuxiaKaiti", serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
