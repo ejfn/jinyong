@@ -29,7 +29,6 @@ export class BattleUI {
   turnInfoEl: HTMLElement;
   orderEl: HTMLElement;
   unitCardEl: HTMLElement;
-  logEl: HTMLElement;
   popoverEl: HTMLElement;
   hintEl: HTMLElement;
   btnMove: HTMLButtonElement;
@@ -48,7 +47,6 @@ export class BattleUI {
     this.turnInfoEl = byId('battle-turn-info');
     this.orderEl = byId('battle-turn-order');
     this.unitCardEl = byId('battle-unit-card');
-    this.logEl = byId('battle-log');
     this.popoverEl = byId('battle-popover');
     this.hintEl = byId('battle-phase-hint');
 
@@ -262,11 +260,6 @@ export class BattleUI {
         this.inspectUnit(null, battle);
       });
     }
-
-    this.logEl.innerHTML = battle.logs
-      .slice(0, 8)
-      .map((line) => `<div>${line}</div>`)
-      .join('');
 
     const isPlayerTurn = Boolean(
       active &&
