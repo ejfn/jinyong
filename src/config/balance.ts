@@ -246,7 +246,8 @@ export const BALANCE = {
     sparringScaleBaseLevel: 5,
     /** 华山论剑终局动态编队、宿敌亲和度与替补 T1 晋升补正（#56） */
     summit: {
-      teamSize: 3,
+      minTeamSize: 3,
+      maxTeamSize: 6,
       coreBaseScore: 100,
       reserveBaseScore: 60,
       rivalAffinityBonus: 50,

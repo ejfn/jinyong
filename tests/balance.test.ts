@@ -110,7 +110,8 @@ test('intel prices scale strictly by tier and rare goods prices are positive', (
 
 test('summit boss pools, teamSize, and T1 promotion multipliers are valid', () => {
   const { summit } = BALANCE.bosses;
-  assert.equal(summit.teamSize, 3);
+  assert.equal(summit.minTeamSize, 3);
+  assert.equal(summit.maxTeamSize, 6);
   assert.ok(summit.t1PromotionMultiplier.hp > 1);
   assert.ok(summit.t1PromotionMultiplier.atk > 1);
   assert.ok(summit.t1PromotionMultiplier.def > 1);
@@ -118,7 +119,8 @@ test('summit boss pools, teamSize, and T1 promotion multipliers are valid', () =
     for (const id of [...pool.core, ...pool.reserve]) {
       assert.ok(id in ENEMIES, `summit pool ${battleId} references unknown enemy ${id}`);
     }
-    assert.ok(pool.core.length >= summit.teamSize);
+    assert.ok(pool.core.length >= summit.minTeamSize);
+    assert.ok(pool.core.length + pool.reserve.length >= summit.maxTeamSize);
   }
   const { yuanChengzhiMinBooks, diYunMinMorality, shiPotianMinBooks } = BALANCE.recruitment;
   assert.ok(yuanChengzhiMinBooks > 0 && diYunMinMorality > 0 && shiPotianMinBooks > 0);
