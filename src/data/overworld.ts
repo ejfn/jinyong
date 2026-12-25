@@ -275,6 +275,20 @@ function buildOverworldInternal(): { grid: Grid; seaMask: Uint8Array; mainlandMa
   createIsland(grid, seaMask, 104, 20, 4, 4, 99, 20, TILES.SNOW); // 冰火岛
   createIsland(grid, seaMask, 96, 82, 4, 4, 91, 82, TILES.GRASS); // 鸳鸯岛
 
+  // Mountain backdrops behind Gaochang Maze & Chuangwang Treasure so cave entrances nestle into cliffs
+  for (const [mx, my] of [
+    // 高昌迷宫 (18, 40)
+    [16, 37], [17, 37], [18, 37],
+    [15, 38], [16, 38], [17, 38], [18, 38], [19, 38],
+    [15, 39], [16, 39], [19, 39],
+    // 闯王宝藏 (52, 16)
+    [51, 13], [52, 13],
+    [50, 14], [51, 14], [52, 14], [53, 14],
+    [50, 15], [53, 15],
+  ]) {
+    grid[my][mx] = TILES.MOUNTAIN;
+  }
+
   // Major roads connecting landmarks & bridges over rivers
   const roadPairs = [
     ['xiaoxiami_home', 'nanxian_house'],
