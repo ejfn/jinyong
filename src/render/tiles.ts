@@ -941,45 +941,71 @@ function drawOrientedBridge(
     fillGroundDiamond(ctx, sx, sy, 'water', '#2a6b90', (time * 0.009) % 160, Math.sin(time * 0.0009) * 3);
   }
 
-  // Determine bridge span axis: N-S (SW↔NE) vs E-W (NW↔SE), prioritizing actual road approaches
+  // Determine bridge span axis: N-S (SW↔NE) vs E-W (NW↔SE), prioritizing road approaches then bridge continuity
   const approachWeight = (nb: TileId | undefined): number =>
-    nb === TILES.ROAD || nb === TILES.LANDMARK || nb === TILES.DOCK ? 3 : nb !== TILES.BRIDGE && isLandTile(nb) ? 1 : 0;
+    nb === TILES.ROAD || nb === TILES.LANDMARK || nb === TILES.DOCK
+      ? 3
+      : nb === TILES.BRIDGE
+        ? 2
+        : isLandTile(nb)
+          ? 1
+          : 0;
   const nsScore = approachWeight(neighbors?.n) + approachWeight(neighbors?.s);
   const ewScore = approachWeight(neighbors?.e) + approachWeight(neighbors?.w);
   const isNS = nsScore >= ewScore;
 
+  // Detect longitudinal and lateral connections so multi-tile bridges join seamlessly
+  const connA = isNS ? neighbors?.s === TILES.BRIDGE : neighbors?.w === TILES.BRIDGE;
+  const connB = isNS ? neighbors?.n === TILES.BRIDGE : neighbors?.e === TILES.BRIDGE;
+  const sideBackBridge = isNS ? neighbors?.w === TILES.BRIDGE : neighbors?.n === TILES.BRIDGE;
+  const sideFrontBridge = isNS ? neighbors?.e === TILES.BRIDGE : neighbors?.s === TILES.BRIDGE;
+  const isLongBridge = connA || connB || sideBackBridge || sideFrontBridge;
+
   // Span endpoints along the bridge axis, plus half-width vector perpendicular in iso space
-  const ax = sx - 18;
-  const ay = isNS ? sy + 9 : sy - 9;
-  const bx = sx + 18;
-  const by = isNS ? sy - 9 : sy + 9;
+  const extA = connA ? 16.6 : 18;
+  const extB = connB ? 16.6 : 18;
+  const ax = sx - extA;
+  const ay = isNS ? sy + extA * 0.5 : sy - extA * 0.5;
+  const bx = sx + extB;
+  const by = isNS ? sy - extB * 0.5 : sy + extB * 0.5;
   const ux = isNS ? 10 : -10;
   const uy = 5;
+  const sideBack = sideBackBridge ? -1.66 : -1;
+  const sideFront = sideFrontBridge ? 1.66 : 1;
 
-  const archH = (t: number): number => 3.5 + Math.sin(t * Math.PI) * 6.5;
+  // Long/multi-tile bridges stay flat for visual continuity; single-tile bridges keep a classic arch
+  const archH = (t: number): number => (isLongBridge ? 5 : 3.5 + Math.sin(t * Math.PI) * 6.5);
   const pt = (t: number, side: number, lift = 0): [number, number] => [
     ax + (bx - ax) * t + ux * side,
     ay + (by - ay) * t + uy * side - archH(t) - lift,
   ];
 
-  // Subtle dark shadow on the water beneath the arch
+  // Subtle dark shadow on the water beneath the bridge
   ctx.fillStyle = 'rgba(10, 22, 34, 0.34)';
   ctx.beginPath();
-  ctx.ellipse(sx, sy + 4, 21, 9, 0, 0, Math.PI * 2);
+  ctx.ellipse(sx, sy + 4, isLongBridge ? 22 : 21, isLongBridge ? 11 : 9, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // Gentle water foam at both stone abutments
-  ctx.strokeStyle = `rgba(224, 246, 255, ${0.28 + wave * 0.2})`;
-  ctx.lineWidth = 1.4;
-  ctx.beginPath();
-  ctx.ellipse(ax + ux * 0.2, ay + uy * 0.2 + 2, 7, 3, 0, 0, Math.PI * 2);
-  ctx.moveTo(bx + ux * 0.2 + 7, by + uy * 0.2 + 2);
-  ctx.ellipse(bx + ux * 0.2, by + uy * 0.2 + 2, 7, 3, 0, 0, Math.PI * 2);
-  ctx.stroke();
+  // Gentle water foam at land-connected stone abutments only
+  if (!connA || !connB) {
+    ctx.strokeStyle = `rgba(224, 246, 255, ${0.28 + wave * 0.2})`;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    if (!connA) {
+      ctx.ellipse(ax + ux * 0.2, ay + uy * 0.2 + 2, 7, 3, 0, 0, Math.PI * 2);
+    }
+    if (!connB) {
+      ctx.moveTo(bx + ux * 0.2 + 7, by + uy * 0.2 + 2);
+      ctx.ellipse(bx + ux * 0.2, by + uy * 0.2 + 2, 7, 3, 0, 0, Math.PI * 2);
+    }
+    ctx.stroke();
+  }
 
-  // Back railing (drawn behind deck for proper depth)
+  // Railing helper (omits boundary posts where connected to avoid doubled posts)
   const drawRailing = (side: number, railColor: string, postColor: string): void => {
-    const postTs = [0.08, 0.36, 0.64, 0.92];
+    const postTs = [0.08, 0.36, 0.64, 0.92].filter(
+      (t) => !(connA && t === 0.08) && !(connB && t === 0.92)
+    );
     ctx.strokeStyle = railColor;
     ctx.lineWidth = 1.6;
     for (const railLift of [3.4, 6.8]) {
@@ -1008,39 +1034,73 @@ function drawOrientedBridge(
     }
   };
 
-  drawRailing(-0.92, '#7d2f24', '#5c2018');
-
-  // Front stone arch side wall with carved arch opening underneath
-  ctx.fillStyle = '#7c7468';
-  ctx.beginPath();
-  const [f0x, f0y] = pt(0, 1);
-  ctx.moveTo(f0x, f0y);
-  for (let i = 1; i <= 8; i++) {
-    const [fx, fy] = pt(i / 8, 1);
-    ctx.lineTo(fx, fy);
+  if (!sideBackBridge) {
+    drawRailing(-0.92, '#7d2f24', '#5c2018');
   }
-  const [f1x, f1y] = pt(1, 1);
-  ctx.lineTo(f1x, f1y + 6);
-  // Arch cutout underside
-  const [archMidX, archMidY] = pt(0.5, 1);
-  ctx.quadraticCurveTo(archMidX, archMidY + 3.5, f0x, f0y + 6);
-  ctx.closePath();
-  ctx.fill();
-  ctx.strokeStyle = 'rgba(42, 36, 28, 0.45)';
-  ctx.lineWidth = 0.9;
-  ctx.stroke();
 
-  // Arched cedar/stone deck surface
+  // Front side wall (only on exposed front edge)
+  if (!sideFrontBridge) {
+    const [f0x, f0y] = pt(0, 1);
+    const [f1x, f1y] = pt(1, 1);
+    if (isLongBridge) {
+      // Wooden pilings / stone piers standing in the water under flat long bridges
+      ctx.fillStyle = '#5c5348';
+      for (const t of [0.25, 0.75]) {
+        const [px, py] = pt(t, 1);
+        ctx.fillRect(px - 2.2, py + 4, 4.4, 6);
+      }
+      // Continuous flat side beam
+      ctx.fillStyle = '#7c7468';
+      ctx.beginPath();
+      ctx.moveTo(f0x, f0y);
+      ctx.lineTo(f1x, f1y);
+      ctx.lineTo(f1x, f1y + 5);
+      ctx.lineTo(f0x, f0y + 5);
+      ctx.closePath();
+      ctx.fill();
+    } else {
+      // Classic curved stone arch side wall for single-tile bridges
+      ctx.fillStyle = '#7c7468';
+      ctx.beginPath();
+      ctx.moveTo(f0x, f0y);
+      for (let i = 1; i <= 8; i++) {
+        const [fx, fy] = pt(i / 8, 1);
+        ctx.lineTo(fx, fy);
+      }
+      ctx.lineTo(f1x, f1y + 6);
+      // Arch cutout underside
+      const [archMidX, archMidY] = pt(0.5, 1);
+      ctx.quadraticCurveTo(archMidX, archMidY + 3.5, f0x, f0y + 6);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.strokeStyle = 'rgba(42, 36, 28, 0.45)';
+    ctx.lineWidth = 0.9;
+    ctx.stroke();
+  }
+
+  // Cedar/stone deck surface
   ctx.fillStyle = '#b98d5c';
   ctx.beginPath();
-  for (let i = 0; i <= 8; i++) {
-    const [dx, dy] = pt(i / 8, -1);
-    if (i === 0) ctx.moveTo(dx, dy);
-    else ctx.lineTo(dx, dy);
-  }
-  for (let i = 8; i >= 0; i--) {
-    const [dx, dy] = pt(i / 8, 1);
-    ctx.lineTo(dx, dy);
+  if (isLongBridge) {
+    const [b0x, b0y] = pt(0, sideBack);
+    const [b1x, b1y] = pt(1, sideBack);
+    const [e1x, e1y] = pt(1, sideFront);
+    const [e0x, e0y] = pt(0, sideFront);
+    ctx.moveTo(b0x, b0y);
+    ctx.lineTo(b1x, b1y);
+    ctx.lineTo(e1x, e1y);
+    ctx.lineTo(e0x, e0y);
+  } else {
+    for (let i = 0; i <= 8; i++) {
+      const [dx, dy] = pt(i / 8, sideBack);
+      if (i === 0) ctx.moveTo(dx, dy);
+      else ctx.lineTo(dx, dy);
+    }
+    for (let i = 8; i >= 0; i--) {
+      const [dx, dy] = pt(i / 8, sideFront);
+      ctx.lineTo(dx, dy);
+    }
   }
   ctx.closePath();
   ctx.fill();
@@ -1056,21 +1116,25 @@ function drawOrientedBridge(
   }
   ctx.stroke();
 
-  // Cross-plank seams following the bridge curve
+  // Cross-plank seams following the bridge deck
+  const seamBack = sideBackBridge ? sideBack : sideBack * 0.95;
+  const seamFront = sideFrontBridge ? sideFront : sideFront * 0.95;
   ctx.strokeStyle = 'rgba(64, 42, 22, 0.36)';
   ctx.lineWidth = 0.85;
   for (let i = 1; i <= 7; i++) {
     const t = i / 8;
-    const [p1x, p1y] = pt(t, -0.95);
-    const [p2x, p2y] = pt(t, 0.95);
+    const [p1x, p1y] = pt(t, seamBack);
+    const [p2x, p2y] = pt(t, seamFront);
     ctx.beginPath();
     ctx.moveTo(p1x, p1y);
     ctx.lineTo(p2x, p2y);
     ctx.stroke();
   }
 
-  // Front vermilion lacquer railing
-  drawRailing(0.92, '#a83a2c', '#7a251c');
+  // Front vermilion lacquer railing (only on exposed front edge)
+  if (!sideFrontBridge) {
+    drawRailing(0.92, '#a83a2c', '#7a251c');
+  }
 }
 
 function fillGroundDiamond(
