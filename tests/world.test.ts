@@ -686,6 +686,105 @@ test('overworld connectivity, docks, 2x2 footprints, and exit tiles are all vali
       );
     }
   }
+
+  // Prevent L-shaped bent bridge corners and overly long contiguous bridge runs (>= 3 tiles)
+  for (let y = 1; y < OVERWORLD_SIZE - 1; y++) {
+    for (let x = 1; x < OVERWORLD_SIZE - 1; x++) {
+      if (OVERWORLD_GRID[y][x] !== TILES.BRIDGE) continue;
+      const hasH = OVERWORLD_GRID[y][x - 1] === TILES.BRIDGE || OVERWORLD_GRID[y][x + 1] === TILES.BRIDGE;
+      const hasV = OVERWORLD_GRID[y - 1][x] === TILES.BRIDGE || OVERWORLD_GRID[y + 1][x] === TILES.BRIDGE;
+      assert.equal(hasH && hasV, false, `Bent L-shaped bridge corner at (${x},${y})`);
+    }
+  }
+  for (let y = 0; y < OVERWORLD_SIZE; y++) {
+    let run = 0;
+    for (let x = 0; x < OVERWORLD_SIZE; x++) {
+      if (OVERWORLD_GRID[y][x] === TILES.BRIDGE) {
+        run++;
+        assert.ok(run < 3, `Horizontal bridge run >= 3 ending at (${x},${y})`);
+      } else {
+        run = 0;
+      }
+    }
+  }
+  for (let x = 0; x < OVERWORLD_SIZE; x++) {
+    let run = 0;
+    for (let y = 0; y < OVERWORLD_SIZE; y++) {
+      if (OVERWORLD_GRID[y][x] === TILES.BRIDGE) {
+        run++;
+        assert.ok(run < 3, `Vertical bridge run >= 3 ending at (${x},${y})`);
+      } else {
+        run = 0;
+      }
+    }
+  }
+
+  // Ensure Yellow River and Yangtze River are never broken by landmark footprints
+  const isRiverTile = (tile: number): boolean =>
+    tile === TILES.WATER || tile === TILES.DEEP_WATER || tile === TILES.BRIDGE || tile === TILES.DOCK;
+  for (let x = Math.round(OVERWORLD_SIZE * 0.275); x < Math.round(OVERWORLD_SIZE * 0.75); x++) {
+    const ry = Math.round(OVERWORLD_SIZE * 0.375 + Math.sin(x / (OVERWORLD_SIZE * 0.075)) * (OVERWORLD_SIZE * 0.025));
+    assert.ok(isRiverTile(OVERWORLD_GRID[ry][x]), `Yellow River broken at (${x},${ry})`);
+    const yz = Math.round(OVERWORLD_SIZE * 0.575 + Math.cos(x / (OVERWORLD_SIZE * 0.0875)) * (OVERWORLD_SIZE * 0.025));
+    assert.ok(isRiverTile(OVERWORLD_GRID[yz][x]), `Yangtze River broken at (${x},${yz})`);
+  }
+
+  // Every bridge tile must connect road-like tiles cleanly on opposite sides (straight N-S or E-W)
+  for (let y = 1; y < OVERWORLD_SIZE - 1; y++) {
+    for (let x = 1; x < OVERWORLD_SIZE - 1; x++) {
+      if (OVERWORLD_GRID[y][x] !== TILES.BRIDGE) continue;
+      const n = isRoadLike(OVERWORLD_GRID[y - 1][x]);
+      const s = isRoadLike(OVERWORLD_GRID[y + 1][x]);
+      const e = isRoadLike(OVERWORLD_GRID[y][x + 1]);
+      const w = isRoadLike(OVERWORLD_GRID[y][x - 1]);
+      assert.ok((n && s && !e && !w) || (e && w && !n && !s), `Malformed non-straight bridge at (${x},${y})`);
+    }
+  }
+
+  // Prevent narrow parallel roads separated by 1 tile running >= 4 tiles
+  for (let x = 0; x < OVERWORLD_SIZE - 2; x++) {
+    let run = 0;
+    for (let y = 0; y < OVERWORLD_SIZE; y++) {
+      if (OVERWORLD_GRID[y][x] === TILES.ROAD && OVERWORLD_GRID[y][x + 1] !== TILES.ROAD && OVERWORLD_GRID[y][x + 2] === TILES.ROAD) {
+        run++;
+        assert.ok(run < 4, `Narrow parallel vertical roads at x=${x},${x + 2} ending y=${y}`);
+      } else run = 0;
+    }
+  }
+  for (let y = 0; y < OVERWORLD_SIZE - 2; y++) {
+    let run = 0;
+    for (let x = 0; x < OVERWORLD_SIZE; x++) {
+      if (OVERWORLD_GRID[y][x] === TILES.ROAD && OVERWORLD_GRID[y + 1][x] !== TILES.ROAD && OVERWORLD_GRID[y + 2][x] === TILES.ROAD) {
+        run++;
+        assert.ok(run < 4, `Narrow parallel horizontal roads at y=${y},${y + 2} ending x=${x}`);
+      } else run = 0;
+    }
+  }
+
+  // Ensure landmarks have generous isometric screen-space separation (no overlapping buildings/plaques)
+  for (let i = 0; i < LOCATIONS.length; i++) {
+    for (let j = i + 1; j < LOCATIONS.length; j++) {
+      const a = LOCATIONS[i];
+      const b = LOCATIONS[j];
+      const dx = Math.abs((a.x - a.y) * 32 - (b.x - b.y) * 32);
+      const dy = Math.abs((a.x + a.y) * 16 - (b.x + b.y) * 16);
+      assert.ok(dx >= 115 || dy >= 115, `Landmarks ${a.id} and ${b.id} too close in screen space (dx=${dx}, dy=${dy})`);
+    }
+  }
+
+  // Ensure no isolated 1-tile land specks sit in the East Sea
+  const isWater = (tile: number): boolean => tile === TILES.WATER || tile === TILES.DEEP_WATER;
+  for (let y = 1; y < OVERWORLD_SIZE - 1; y++) {
+    for (let x = Math.round(OVERWORLD_SIZE * 0.68); x < OVERWORLD_SIZE - 1; x++) {
+      if (isWater(OVERWORLD_GRID[y][x])) continue;
+      const isolated =
+        isWater(OVERWORLD_GRID[y - 1][x]) &&
+        isWater(OVERWORLD_GRID[y + 1][x]) &&
+        isWater(OVERWORLD_GRID[y][x - 1]) &&
+        isWater(OVERWORLD_GRID[y][x + 1]);
+      assert.equal(isolated, false, `Isolated 1-tile land speck in East Sea at (${x},${y})`);
+    }
+  }
 });
 
 test('all 27 landmark sprites are valid RGBA PNGs with calibrated plaque clearance', () => {

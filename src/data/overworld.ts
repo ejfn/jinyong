@@ -7,14 +7,14 @@ export const LOCATIONS: LocationDef[] = [
   { id: 'xiaoxiami_home', name: '小虾米居', region: '中原', x: 60, y: 63, sceneId: 'xiaoxiami_home', roofColor: '#8c3b2c', icon: 'home', fastTravelHub: true },
   { id: 'nanxian_house', name: '南贤居', region: '中原', x: 52, y: 59, sceneId: 'nanxian_house', roofColor: '#5c4b3b', icon: 'sage', fastTravelHub: true },
   { id: 'heluo_inn', name: '河洛客栈', region: '中原', x: 67, y: 59, sceneId: 'heluo_inn', roofColor: '#a6622b', icon: 'inn', fastTravelHub: true },
-  { id: 'fuwei_agency', name: '福威镖局', region: '江南', x: 67, y: 71, sceneId: 'fuwei_agency', roofColor: '#3f5a75', icon: 'hall', fastTravelHub: true },
+  { id: 'fuwei_agency', name: '福威镖局', region: '江南', x: 67, y: 70, sceneId: 'fuwei_agency', roofColor: '#3f5a75', icon: 'hall', fastTravelHub: true },
   { id: 'shaolin_temple', name: '少林寺', region: '中原', x: 54, y: 49, sceneId: 'shaolin_temple', roofColor: '#b8762c', icon: 'temple', fastTravelHub: true },
   { id: 'wudang_mountain', name: '武当山', region: '中原', x: 47, y: 65, sceneId: 'wudang_mountain', roofColor: '#48607a', icon: 'temple', fastTravelHub: true },
   { id: 'huashan_sect', name: '华山派', region: '关中', x: 39, y: 50, sceneId: 'huashan_sect', roofColor: '#4f6d7a', icon: 'mountain', fastTravelHub: true },
-  { id: 'siguo_cliff', name: '思过崖', region: '关中', x: 34, y: 44, sceneId: 'siguo_cliff', roofColor: '#69727a', icon: 'cave' },
+  { id: 'siguo_cliff', name: '思过崖', region: '关中', x: 34, y: 45, sceneId: 'siguo_cliff', roofColor: '#69727a', icon: 'cave' },
   { id: 'motian_cliff', name: '摩天崖', region: '关中', x: 27, y: 50, sceneId: 'motian_cliff', roofColor: '#665a4e', icon: 'mountain' },
   { id: 'yuelai_inn', name: '悦来客栈', region: '中原', x: 69, y: 50, sceneId: 'yuelai_inn', roofColor: '#9e5d33', icon: 'inn', fastTravelHub: true },
-  { id: 'yanziwu', name: '燕子坞', region: '江南', x: 75, y: 74, sceneId: 'yanziwu', roofColor: '#4c6e8a', icon: 'palace', fastTravelHub: true, bookId: 'book_04' },
+  { id: 'yanziwu', name: '燕子坞', region: '江南', x: 73, y: 74, sceneId: 'yanziwu', roofColor: '#4c6e8a', icon: 'palace', fastTravelHub: true, bookId: 'book_04' },
   { id: 'leigu_mountain', name: '擂鼓山', region: '中原', x: 45, y: 53, sceneId: 'leigu_mountain', roofColor: '#5e6b54', icon: 'mountain', fastTravelHub: true },
   { id: 'yaowang_valley', name: '药王庄', region: '江南', x: 62, y: 79, sceneId: 'yaowang_valley', roofColor: '#3d7a5e', icon: 'garden', fastTravelHub: true },
 
@@ -36,7 +36,7 @@ export const LOCATIONS: LocationDef[] = [
   { id: 'shendiao_cave', name: '神雕剑冢', region: '西南', x: 26, y: 89, sceneId: 'shendiao_cave', roofColor: '#545e66', icon: 'cave' },
   { id: 'jinshe_cave', name: '金蛇山洞', region: '西南', x: 49, y: 87, sceneId: 'jinshe_cave', roofColor: '#8c7238', icon: 'cave', bookId: 'book_13' },
   { id: 'wuliang_cave', name: '无量山洞', region: '西南', x: 43, y: 97, sceneId: 'wuliang_cave', roofColor: '#4a6b5d', icon: 'cave' },
-  { id: 'pili_hall', name: '霹雳堂', region: '江南', x: 72, y: 86, sceneId: 'pili_hall', roofColor: '#7a3b2a', icon: 'hall', fastTravelHub: true },
+  { id: 'pili_hall', name: '霹雳堂', region: '江南', x: 73, y: 86, sceneId: 'pili_hall', roofColor: '#7a3b2a', icon: 'hall', fastTravelHub: true },
 
   // East Sea Islands (accessible by boat!)
   { id: 'taohua_island', name: '桃花岛', region: '东海', x: 100, y: 64, sceneId: 'taohua_island', roofColor: '#c46a7d', icon: 'island', requiresBoat: true, bookId: 'book_05' },
@@ -234,16 +234,16 @@ export function buildOverworldGrid(): Grid {
 
   // Taihu Lake (太湖) surrounding Gusu Yanziwu (燕子坞) as a scenic Jiangnan lake-island
   for (let ly = 71; ly <= 76; ly++) {
-    for (let lx = 71; lx <= 77; lx++) {
-      if (lx === 71 && (ly === 71 || ly === 76)) continue;
+    for (let lx = 69; lx <= 75; lx++) {
+      if (lx === 69 && (ly === 71 || ly === 76)) continue;
       if (grid[ly][lx] !== TILES.DEEP_WATER) grid[ly][lx] = TILES.WATER;
     }
   }
-  // Lush garden isle at the heart of Taihu Lake for Yanziwu (2x2 footprint: 74..75, 73..74)
-  grid[73][74] = TILES.FLOWER;
-  grid[73][75] = TILES.GRASS;
-  grid[74][74] = TILES.FLOWER;
-  grid[74][75] = TILES.GRASS;
+  // Lush garden isle at the heart of Taihu Lake for Yanziwu (2x2 footprint: 72..73, 73..74)
+  grid[73][72] = TILES.FLOWER;
+  grid[73][73] = TILES.GRASS;
+  grid[74][72] = TILES.FLOWER;
+  grid[74][73] = TILES.GRASS;
 
   // East Sea Islands (each with shoals, open dock, and carved approach path)
   createIsland(grid, 100, 64, 4, 4, 95, 64, TILES.FLOWER); // 桃花岛
@@ -281,7 +281,6 @@ export function buildOverworldGrid(): Grid {
     ['miaorenfeng_home', 'heimu_cliff'],
     ['miaorenfeng_home', 'tangshi_cave'],
     ['tangshi_cave', 'xueshan_sect'],
-    ['huashan_sect', 'gaochang_maze'],
     ['gaochang_maze', 'hui_tribe'],
     ['hui_tribe', 'bright_peak'],
     ['bright_peak', 'jueqing_valley'],
@@ -296,8 +295,8 @@ export function buildOverworldGrid(): Grid {
   // Three mainland harbors placed directly on the East Sea coastline & wired to road network
   const harborScanStart = Math.round(S * 0.65);
   MAINLAND_HARBORS[0] = placeMainlandDock(grid, harborScanStart, 40, 73, 36);
-  MAINLAND_HARBORS[1] = placeMainlandDock(grid, harborScanStart, 64, 67, 71);
-  MAINLAND_HARBORS[2] = placeMainlandDock(grid, harborScanStart, 84, 72, 86);
+  MAINLAND_HARBORS[1] = placeMainlandDock(grid, harborScanStart, 64, 67, 70);
+  MAINLAND_HARBORS[2] = placeMainlandDock(grid, harborScanStart, 84, 73, 86);
 
   // Enforce clean 2x2 footprints, front sightlines, and valid exit tiles for all landmarks
   const landmarkOwners = new Map<string, string>();
