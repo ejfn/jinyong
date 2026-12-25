@@ -364,17 +364,6 @@ export const EN_EVENTS: Record<string, string> = {
   "暂避锋芒": "Fall back for now",
   "中土豪杰果真名不虚传，圣火令归你保管便是。":
     "The heroes of the Central Plains truly live up to their fame. Keep the Sacred Flame Tablets in your care.",
-  "有酒同饮，有难同当！乔某愿随兄弟走遍天涯！":
-    "Share wine in peace, share peril in battle! I will walk to the ends of the earth with you, brother!",
-  "燕子坞风波未平，待击退慕容复与鸠摩智后，乔某再与兄弟畅饮同行！":
-    "The crisis at Swallow Villa isn't settled yet. Drive off Murong Fu and Jiumozhi first, then we'll drink and travel together!",
-  "乔某行事但求问心无愧，少侠还需多行侠义（需道德 ≥ 70）。":
-    "I act only with a clear conscience. Walk the righteous path a little further first (requires Morality ≥ 70).",
-  "兄弟武功不俗，待集齐至少 6 部天书，乔某必亲来助阵！":
-    "Your martial skill is impressive! Gather at least 6 Heavenly Books and I'll gladly lend my strength!",
-  "哈哈！兄弟仁义豪迈，乔峰愿与你并肩闯荡江湖！":
-    "Haha! You're both righteous and bold—Qiao Feng will gladly roam the jianghu at your side!",
-  "请乔大哥入队！": "Invite Brother Qiao to join!",
   "改日再叙": "Let's talk another day",
   "有神照经护身，我会竭尽全力相助少侠！":
     "With the Divine Illumination Sutra guarding me, I'll do everything I can to help you!",

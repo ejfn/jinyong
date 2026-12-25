@@ -10,7 +10,7 @@ import { ITEMS, BOOKS } from '../src/data/items.ts';
 import { SKILLS } from '../src/data/skills.ts';
 import { COMPANIONS, ENEMIES } from '../src/data/characters.ts';
 import { createNewGameState, createCharacterInstance, deserializeState, serializeState } from '../src/core/state.ts';
-import { createBattleState, resolveSummitEnemies } from '../src/systems/battle.ts';
+import { createBattleState } from '../src/systems/battle.ts';
 import { addItemToInventory, getItemQty } from '../src/systems/progression.ts';
 import { dismissCompanion, recruitCompanion } from '../src/systems/progression.ts';
 import {
@@ -528,17 +528,14 @@ test('key items duanchang_herb and goat_scroll close loops, new protagonists rec
   assert.equal(getItemQty(scrollGs, 'goat_scroll'), 0);
   assert.ok(getItemQty(scrollGs, 'heiyu_ointment') >= 2);
 
-  // Recruit, dismiss, and re-recruit all 4 new protagonists + summit non-clash with Qiao Feng
+  // Recruit, dismiss, and re-recruit all 3 new protagonists
   const crewGs = createNewGameState('群侠盟主');
-  for (const id of ['qiao_feng', 'yuan_chengzhi', 'di_yun', 'shi_potian'] as const) {
+  for (const id of ['yuan_chengzhi', 'di_yun', 'shi_potian'] as const) {
     assert.equal(recruitCompanion(crewGs, id).ok, true, `Failed to recruit ${id}`);
     assert.equal(crewGs.party.some((m) => m.id === id), true);
     assert.equal(dismissCompanion(crewGs, id).ok, true, `Failed to dismiss ${id}`);
     assert.equal(recruitCompanion(crewGs, id).ok, true, `Failed to re-recruit ${id}`);
   }
-  const evilSummit = resolveSummitEnemies(crewGs, 'huashan_summit_evil');
-  assert.equal(evilSummit.length, 3);
-  assert.equal(evilSummit.includes('qiao_feng'), false);
 
   // Hong Qigong migrates from heluo_inn to yuelai_inn after trial win
   const trialGs = createNewGameState('试招侠');
