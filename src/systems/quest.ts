@@ -340,9 +340,25 @@ export class EventRunner {
               intel: t(res.book.intel),
             });
           } else if (res.reason === 'all_unlocked') {
-            text = step.tier
-              ? t('该档位天书的精准情报你已尽数入手或收集，无需再破费银两啦！')
-              : t('十四部天书的精准情报你已尽数入手或收集，无需再破费银两啦！');
+            const collectedSet = new Set(state.collectedBooks || []);
+            const unlockedSet = new Set(state.unlockedIntel || []);
+            const pendingWithIntel = BOOKS.filter(
+              (b) => !collectedSet.has(b.id) && unlockedSet.has(b.id) && (!step.tier || b.tier === step.tier)
+            );
+            if (pendingWithIntel.length > 0) {
+              const names = pendingWithIntel.map((b) => t('《{name}》', { name: t(b.name) })).join(t('、'));
+              text = step.tier
+                ? t('该档位尚未入手的天书情报（{books}）你早已买过啦，打开「天书图鉴」即可重温，不必再破费银两！', {
+                    books: names,
+                  })
+                : t('其余尚未入手的天书情报（{books}）你早已买过啦，打开「天书图鉴」即可重温，不必再破费银两！', {
+                    books: names,
+                  });
+            } else {
+              text = step.tier
+                ? t('该档位天书你已全部集齐，无需再破费银两啦！')
+                : t('十四部天书你已全部集齐，无需再破费银两啦！');
+            }
           } else {
             text = t('这份情报作价 {price} 两银子，少侠囊中还差 {n} 两，攒够了再来吧。', {
               price: res.price || 0,

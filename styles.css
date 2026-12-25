@@ -2377,16 +2377,89 @@ html, body {
   letter-spacing: 0.02em;
 }
 
+:root[data-lang="en"] body {
+  font-weight: 500;
+}
+
 :root[data-lang="en"] .menu-tab {
   padding: 8px 11px;
-  font-size: 13px;
+  font-size: 14.5px;
+}
+
+:root[data-lang="en"] .menu-body,
+:root[data-lang="en"] .guide-body,
+:root[data-lang="en"] .result-body,
+:root[data-lang="en"] .ending-summary {
+  font-size: 15.5px;
+}
+
+:root[data-lang="en"] .hud-loc-name {
+  font-size: 16px;
+}
+
+:root[data-lang="en"] .hud-coords,
+:root[data-lang="en"] .hud-stat {
+  font-size: 13.5px;
 }
 
 :root[data-lang="en"] .hud-btn {
-  font-size: 12px;
-  padding: 6px 9px;
+  font-size: 13.5px;
+  padding: 6px 10px;
+}
+
+:root[data-lang="en"] .party-mini-card .name-row {
+  font-size: 14px;
 }
 
 :root[data-lang="en"] .dialogue-text {
+  font-size: 17px;
   line-height: 1.55;
+}
+
+:root[data-lang="en"] .dialogue-role,
+:root[data-lang="en"] .dialogue-next-hint {
+  font-size: 14px;
+}
+
+:root[data-lang="en"] .battle-unit-card {
+  font-size: 13.5px;
+}
+
+:root[data-lang="en"] .battle-unit-name {
+  font-size: 15px;
+}
+
+:root[data-lang="en"] .battle-unit-sub,
+:root[data-lang="en"] .battle-bar-row {
+  font-size: 12.5px;
+}
+
+:root[data-lang="en"] .turn-pill {
+  font-size: 13px;
+}
+
+:root[data-lang="en"] .battle-phase-hint {
+  font-size: 13.5px;
+}
+
+:root[data-lang="en"] .wuxia-btn.sm {
+  font-size: 14px;
+}
+
+@media (max-width: 760px) {
+  :root[data-lang="en"] .dialogue-text {
+    font-size: 16px;
+  }
+
+  :root[data-lang="en"] .turn-pill {
+    font-size: 12px;
+  }
+
+  :root[data-lang="en"] .hud-btn {
+    font-size: 13px;
+  }
+
+  :root[data-lang="en"] .wuxia-btn.sm {
+    font-size: 13.5px;
+  }
 }
