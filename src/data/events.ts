@@ -21,7 +21,7 @@ export const BATTLES = {
     expReward: 150,
     drops: [{ id: 'yuzhen_san', qty: 2 }],
     onVictoryFlags: ['fuwei_done'],
-    moralityDelta: 4,
+    moralityDelta: 3,
   },
   shaolin_spar: {
     id: 'shaolin_spar',
@@ -113,7 +113,7 @@ export const BATTLES = {
     firstClearDrops: [{ id: 'shenghuo_ling', qty: 1 }],
     drops: [{ id: 'shengsheng_pill', qty: 1 }],
     onVictoryFlags: ['lingshe_done'],
-    moralityDelta: 4,
+    moralityDelta: 2,
   },
   xueshan_spar: {
     id: 'xueshan_spar',
@@ -158,7 +158,7 @@ export const BATTLES = {
     expReward: 220,
     drops: [{ id: 'book_01', qty: 1 }, { id: 'chuangwang_blade', qty: 1 }],
     onVictoryFlags: ['book_01_done'],
-    moralityDelta: 6,
+    moralityDelta: 3,
   },
   book_02_battle: {
     id: 'book_02_battle',
@@ -169,7 +169,6 @@ export const BATTLES = {
     expReward: 280,
     drops: [{ id: 'book_02', qty: 1 }],
     onVictoryFlags: ['book_02_done'],
-    moralityDelta: 4,
   },
   book_03_battle: {
     id: 'book_03_battle',
@@ -180,7 +179,6 @@ export const BATTLES = {
     expReward: 340,
     drops: [{ id: 'book_03', qty: 1 }, { id: 'manual_blood_blade', qty: 1 }],
     onVictoryFlags: ['book_03_done'],
-    moralityDelta: 6,
   },
   book_04_battle: {
     id: 'book_04_battle',
@@ -191,7 +189,6 @@ export const BATTLES = {
     expReward: 420,
     drops: [{ id: 'book_04', qty: 1 }],
     onVictoryFlags: ['book_04_done'],
-    moralityDelta: 4,
   },
   book_05_battle: {
     id: 'book_05_battle',
@@ -202,7 +199,7 @@ export const BATTLES = {
     expReward: 440,
     drops: [{ id: 'book_05', qty: 1 }],
     onVictoryFlags: ['book_05_done'],
-    moralityDelta: 6,
+    moralityDelta: 2,
   },
   book_06_battle: {
     id: 'book_06_battle',
@@ -223,7 +220,6 @@ export const BATTLES = {
     expReward: 440,
     drops: [{ id: 'book_07', qty: 1 }],
     onVictoryFlags: ['book_07_done'],
-    moralityDelta: 6,
   },
   book_08_battle: {
     id: 'book_08_battle',
@@ -234,7 +230,6 @@ export const BATTLES = {
     expReward: 620,
     drops: [{ id: 'book_08', qty: 1 }, { id: 'manual_xixing', qty: 1 }],
     onVictoryFlags: ['book_08_done'],
-    moralityDelta: 6,
   },
   book_09_battle: {
     id: 'book_09_battle',
@@ -245,7 +240,7 @@ export const BATTLES = {
     expReward: 290,
     drops: [{ id: 'book_09', qty: 1 }],
     onVictoryFlags: ['book_09_done'],
-    moralityDelta: 5,
+    moralityDelta: 3,
   },
   book_10_battle: {
     id: 'book_10_battle',
@@ -256,7 +251,7 @@ export const BATTLES = {
     expReward: 540,
     drops: [{ id: 'book_10', qty: 1 }, { id: 'manual_xuantie_sword', qty: 1 }],
     onVictoryFlags: ['book_10_done'],
-    moralityDelta: 5,
+    moralityDelta: 3,
   },
   book_11_battle: {
     id: 'book_11_battle',
@@ -277,7 +272,7 @@ export const BATTLES = {
     expReward: 560,
     drops: [{ id: 'book_12', qty: 1 }, { id: 'yitian_jian', qty: 1 }],
     onVictoryFlags: ['book_12_done'],
-    moralityDelta: 6,
+    moralityDelta: 3,
   },
   book_13_battle: {
     id: 'book_13_battle',
@@ -298,7 +293,6 @@ export const BATTLES = {
     expReward: 270,
     drops: [{ id: 'book_14', qty: 1 }],
     onVictoryFlags: ['book_14_done'],
-    moralityDelta: 3,
   },
   huashan_summit_righteous: {
     id: 'huashan_summit_righteous',
@@ -485,6 +479,15 @@ export const EVENTS = {
           ],
         },
         {
+          label: '吃霸王餐强宿（免费回满，道德-8）',
+          actions: [
+            { type: 'changeMorality', delta: -8 },
+            { type: 'healParty' },
+            { type: 'dialogue', speaker: '店小二', profile: 'innkeeper', text: '大侠饶命！这顿酒菜房钱全算小的孝敬，您千万别砸了小店！' },
+            { type: 'toast', text: '吃饱喝足扬长而去，气血内力尽数恢复（道德 -8）。' },
+          ],
+        },
+        {
           label: '打听江湖传闻',
           actions: [{ type: 'showRumor', speaker: '店小二', profile: 'innkeeper' }],
         },
@@ -502,6 +505,15 @@ export const EVENTS = {
           label: '歇宿一晚（20 两）',
           actions: [
             { type: 'spendSilver', amount: 20, onSuccess: [{ type: 'healParty' }, { type: 'toast', text: '精神饱满！' }], onFail: [{ type: 'dialogue', speaker: '店小二', profile: 'innkeeper', text: '银两不足呀客官。' }] },
+          ],
+        },
+        {
+          label: '吃霸王餐强宿（免费回满，道德-8）',
+          actions: [
+            { type: 'changeMorality', delta: -8 },
+            { type: 'healParty' },
+            { type: 'dialogue', speaker: '店小二', profile: 'innkeeper', text: '大侠饶命！这顿酒菜房钱全算小的孝敬，您千万别砸了小店！' },
+            { type: 'toast', text: '吃饱喝足扬长而去，气血内力尽数恢复（道德 -8）。' },
           ],
         },
         {

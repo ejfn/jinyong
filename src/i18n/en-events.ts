@@ -409,4 +409,9 @@ export const EN_EVENTS: Record<string, string> = {
     "You even beat Masters Long and Mu! Amazing! Let me travel with you!",
   "邀石兄弟入队！": "Invite Brother Shi to join!",
   "改日再约": "Let's meet another day",
+  "吃霸王餐强宿（免费回满，道德-8）": "Dine & Dash for Free Rest (Full Heal, Moral -8)",
+  "大侠饶命！这顿酒菜房钱全算小的孝敬，您千万别砸了小店！":
+    "Mercy, hero! Food and lodging are on the house—please don't wreck the inn!",
+  "吃饱喝足扬长而去，气血内力尽数恢复（道德 -8）。":
+    "Feasted and left without paying. HP & MP fully restored (Morality -8).",
 };
