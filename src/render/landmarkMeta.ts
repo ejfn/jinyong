@@ -28,7 +28,13 @@ export type LandmarkSpriteKey =
   | 'garden'
   | 'tent'
   | 'island'
-  | 'xueshan_sect';
+  | 'xueshan_sect'
+  | 'beichou_house'
+  | 'motian_cliff'
+  | 'shendiao_cave'
+  | 'wuliang_cave'
+  | 'lingshe_island'
+  | 'yuelai_inn';
 
 export interface LandmarkSpriteMetrics {
   /** Target display width in world pixels (height scales proportionally). */
@@ -75,6 +81,12 @@ export const LANDMARK_SPRITE_METRICS: Record<LandmarkSpriteKey, LandmarkSpriteMe
   tent: { drawWidth: 104, baseOffsetY: 18, labelOffsetY: 71 },
   island: { drawWidth: 100, baseOffsetY: 20, labelOffsetY: 91 },
   xueshan_sect: { drawWidth: 106, baseOffsetY: 20, labelOffsetY: 102 },
+  beichou_house: { drawWidth: 100, baseOffsetY: 18, labelOffsetY: 85 },
+  motian_cliff: { drawWidth: 96, baseOffsetY: 20, labelOffsetY: 120 },
+  shendiao_cave: { drawWidth: 108, baseOffsetY: 18, labelOffsetY: 77 },
+  wuliang_cave: { drawWidth: 104, baseOffsetY: 18, labelOffsetY: 96 },
+  lingshe_island: { drawWidth: 110, baseOffsetY: 20, labelOffsetY: 90 },
+  yuelai_inn: { drawWidth: 102, baseOffsetY: 18, labelOffsetY: 88 },
 };
 
 export function resolveLandmarkSpriteKey(loc: LocationDef | null | undefined): LandmarkSpriteKey {
@@ -98,11 +110,16 @@ export function resolveLandmarkSpriteKey(loc: LocationDef | null | undefined): L
     case 'pili_hall':
     case 'nanxian_house':
     case 'xueshan_sect':
+    case 'beichou_house':
+    case 'motian_cliff':
+    case 'shendiao_cave':
+    case 'wuliang_cave':
+    case 'lingshe_island':
+    case 'yuelai_inn':
       return loc.id;
     case 'chuangwang_cave':
       return 'cave_snow';
     case 'miaorenfeng_home':
-    case 'beichou_house':
       return 'home_snow';
     case 'gaochang_maze':
       return 'cave_desert';
