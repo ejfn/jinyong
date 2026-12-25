@@ -9,7 +9,8 @@ import {
 import { ITEMS } from '../src/data/items.ts';
 import { SKILLS } from '../src/data/skills.ts';
 import { ENEMIES } from '../src/data/characters.ts';
-import type { ItemDef, SkillDef } from '../src/types.ts';
+import { BATTLES } from '../src/data/events.ts';
+import type { BattleDef, ItemDef, SkillDef } from '../src/types.ts';
 
 const ITEMS_RECORD: Record<string, ItemDef> = ITEMS;
 const SKILLS_RECORD: Record<string, SkillDef> = SKILLS;
@@ -132,4 +133,16 @@ test('summit boss pools, teamSize, and T1 promotion multipliers are valid', () =
     assert.ok(fullMax <= dyn[tier].max && fullMax >= dyn[tier].min);
     assert.ok(soloLow > mid && mid > fullMax, `${tier} ratio must tighten as party size/level grows`);
   }
+});
+
+test('total forced battle moralityDelta keeps evil route reachable across all 14 books', () => {
+  const battles: Record<string, BattleDef> = BATTLES;
+  const totalBattleMorality = Object.values(battles).reduce(
+    (sum, b) => sum + (b.moralityDelta || 0),
+    0
+  );
+  assert.ok(
+    totalBattleMorality <= 25,
+    `total battle moralityDelta (${totalBattleMorality}) must stay <= 25 so evil route (< ${BALANCE.morality.evilThreshold}) remains reachable`
+  );
 });
