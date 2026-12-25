@@ -40,7 +40,6 @@ export class BattleUI {
   btnRetreat: HTMLButtonElement;
   popoverMode: 'skills' | 'items' | null;
   inspectedUnitUid: string | null;
-  mobileExpanded: boolean;
 
   constructor(handlers: BattleUIHandlers) {
     this.handlers = handlers;
@@ -62,7 +61,6 @@ export class BattleUI {
 
     this.popoverMode = null;
     this.inspectedUnitUid = null;
-    this.mobileExpanded = false;
 
     this.btnMove.addEventListener('click', () => {
       this.closePopover();
@@ -116,7 +114,6 @@ export class BattleUI {
 
   clearInspection(): void {
     this.inspectedUnitUid = null;
-    this.mobileExpanded = false;
   }
 
   inspectUnit(uid: string | null, battle: BattleState): void {
@@ -134,7 +131,6 @@ export class BattleUI {
       return;
     }
     this.inspectedUnitUid = unit.uid;
-    this.mobileExpanded = true;
     this.handlers.onFocusUnit?.(unit);
     this.render(battle);
   }
@@ -149,7 +145,6 @@ export class BattleUI {
       : null;
     if (this.inspectedUnitUid && !inspectedUnit) {
       this.inspectedUnitUid = null;
-      this.mobileExpanded = false;
     }
 
     this.orderEl.innerHTML = battle.turnQueue
@@ -179,8 +174,6 @@ export class BattleUI {
 
     const active = getActiveUnit(battle);
     const showUnit = inspectedUnit || hoveredUnit || active;
-    const isExpanded = Boolean(inspectedUnit || this.mobileExpanded);
-    this.unitCardEl.classList.toggle('expanded', isExpanded);
     this.unitCardEl.classList.toggle('inspecting', Boolean(inspectedUnit));
 
     if (showUnit) {
@@ -194,7 +187,7 @@ export class BattleUI {
           : `<span class="team-badge ally">${t('我方')}</span>`;
       const closeBtn = inspectedUnit
         ? `<button type="button" class="battle-unit-close" id="btn-battle-close-inspect" title="${t('返回当前')}">✕</button>`
-        : `<button type="button" class="battle-unit-toggle" id="btn-battle-toggle-card" aria-expanded="${isExpanded}">${isExpanded ? '▴' : '▾'}</button>`;
+        : '';
       const alignLabel = t(ALIGNMENTS[showUnit.alignment]?.label || '调和');
       const guardCapLine = showUnit.bossTier
         ? `<div class="battle-unit-cap">${t('宗师护体 · 单次上限 {n}（{tier}）', {
@@ -267,12 +260,6 @@ export class BattleUI {
       closeEl?.addEventListener('click', (e) => {
         e.stopPropagation();
         this.inspectUnit(null, battle);
-      });
-      const toggleEl = this.unitCardEl.querySelector<HTMLButtonElement>('#btn-battle-toggle-card');
-      toggleEl?.addEventListener('click', (e) => {
-        e.stopPropagation();
-        this.mobileExpanded = !this.mobileExpanded;
-        this.render(battle, hoveredUnit);
       });
     }
 
