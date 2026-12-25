@@ -686,6 +686,38 @@ test('overworld connectivity, docks, 2x2 footprints, and exit tiles are all vali
       );
     }
   }
+
+  // Prevent L-shaped bent bridge corners and overly long contiguous bridge runs (>= 3 tiles)
+  for (let y = 1; y < OVERWORLD_SIZE - 1; y++) {
+    for (let x = 1; x < OVERWORLD_SIZE - 1; x++) {
+      if (OVERWORLD_GRID[y][x] !== TILES.BRIDGE) continue;
+      const hasH = OVERWORLD_GRID[y][x - 1] === TILES.BRIDGE || OVERWORLD_GRID[y][x + 1] === TILES.BRIDGE;
+      const hasV = OVERWORLD_GRID[y - 1][x] === TILES.BRIDGE || OVERWORLD_GRID[y + 1][x] === TILES.BRIDGE;
+      assert.equal(hasH && hasV, false, `Bent L-shaped bridge corner at (${x},${y})`);
+    }
+  }
+  for (let y = 0; y < OVERWORLD_SIZE; y++) {
+    let run = 0;
+    for (let x = 0; x < OVERWORLD_SIZE; x++) {
+      if (OVERWORLD_GRID[y][x] === TILES.BRIDGE) {
+        run++;
+        assert.ok(run < 3, `Horizontal bridge run >= 3 ending at (${x},${y})`);
+      } else {
+        run = 0;
+      }
+    }
+  }
+  for (let x = 0; x < OVERWORLD_SIZE; x++) {
+    let run = 0;
+    for (let y = 0; y < OVERWORLD_SIZE; y++) {
+      if (OVERWORLD_GRID[y][x] === TILES.BRIDGE) {
+        run++;
+        assert.ok(run < 3, `Vertical bridge run >= 3 ending at (${x},${y})`);
+      } else {
+        run = 0;
+      }
+    }
+  }
 });
 
 test('all 27 landmark sprites are valid RGBA PNGs with calibrated plaque clearance', () => {
