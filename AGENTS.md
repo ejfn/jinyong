@@ -68,7 +68,8 @@ When generating, redrawing, or replacing portraits, character sprites, landmarks
 - **Visual Benchmarks & Contrast**: Match the hand-painted classical wuxia quality and strong figure-ground pop of `jinshe_cave.png` (warm ochre rock + dark cavern) and `jueqing_valley.png` (deep moody ink cliffs + crisp white mist + vivid accents). Avoid both flat cartoon cel-shading and muted low-saturation grey-green drawings that blend into grass. Always separate subject hue/value clearly from its primary ground (grass, snow, or brown inn floorboards).
 - **Focal Features, Compact Proportions & Token Economy**:
   - Give each sprite **1–3 oversized, unmistakable focal features** that dominate the silhouette at 50–112px mobile scale (avoid burying key props in tiny rocks, twigs, or fabric clutter). Keep image prompts concise to improve clarity and save generation tokens.
-  - Keep landmark silhouettes **compact, grounded, and slightly squat** (`height ≈ 0.75–0.90 × width` with a solid isometric footprint) rather than tall spindly crags or towers.
+  - Keep houses and caves **compact and grounded** (`height ≈ 0.75–0.90 × width` with a solid isometric footprint); let dramatic peaks, cliffs, and volcanoes (`heimu_cliff`, `leigu_mountain`, `binghuo_island`, `motian_cliff`, `wudang_mountain`, `huashan_sect`) keep taller imposing silhouettes with soft organic bases.
+  - Character sprites (`src/assets/characters/*.png`) use unified **2.5–3 head cute wuxia chibi** proportions matching their corresponding `src/assets/portraits/*.jpg` portrait and Jin Yong novel attire/weapons.
 - **Building Orientation**:
   - All houses, sect gates, halls, and caves must **face South (坐北朝南)** — front entrance facing down-left in the isometric grid.
   - Exception: the two roadside inns (`heluo_inn`, `yuelai_inn`) **face East toward the East Sea (面朝大海)** — front entrance facing down-right.

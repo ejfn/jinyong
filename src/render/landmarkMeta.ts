@@ -55,7 +55,7 @@ export interface LandmarkHitRect {
 export const LANDMARK_SPRITE_METRICS: Record<LandmarkSpriteKey, LandmarkSpriteMetrics> = {
   shaolin_temple: { drawWidth: 112, baseOffsetY: 20, labelOffsetY: 100 },
   wudang_mountain: { drawWidth: 102, baseOffsetY: 20, labelOffsetY: 110 },
-  huashan_sect: { drawWidth: 98, baseOffsetY: 20, labelOffsetY: 112 },
+  huashan_sect: { drawWidth: 98, baseOffsetY: 20, labelOffsetY: 120 },
   huashan_summit: { drawWidth: 112, baseOffsetY: 20, labelOffsetY: 100 },
   bright_peak: { drawWidth: 108, baseOffsetY: 20, labelOffsetY: 107 },
   heimu_cliff: { drawWidth: 106, baseOffsetY: 20, labelOffsetY: 99 },
@@ -80,7 +80,7 @@ export const LANDMARK_SPRITE_METRICS: Record<LandmarkSpriteKey, LandmarkSpriteMe
   garden: { drawWidth: 100, baseOffsetY: 18, labelOffsetY: 83 },
   tent: { drawWidth: 104, baseOffsetY: 18, labelOffsetY: 71 },
   island: { drawWidth: 100, baseOffsetY: 20, labelOffsetY: 91 },
-  xueshan_sect: { drawWidth: 106, baseOffsetY: 20, labelOffsetY: 102 },
+  xueshan_sect: { drawWidth: 106, baseOffsetY: 20, labelOffsetY: 86 },
   beichou_house: { drawWidth: 100, baseOffsetY: 18, labelOffsetY: 85 },
   motian_cliff: { drawWidth: 96, baseOffsetY: 20, labelOffsetY: 120 },
   shendiao_cave: { drawWidth: 108, baseOffsetY: 18, labelOffsetY: 77 },
