@@ -590,6 +590,10 @@ function inferSurroundingBiome(
   return 'grass';
 }
 
+function isOpenWaterTile(tile?: TileId): boolean {
+  return tile === TILES.WATER || tile === TILES.DEEP_WATER;
+}
+
 function drawOrganicRiverWater(
   ctx: CanvasRenderingContext2D,
   sx: number,
@@ -619,6 +623,52 @@ function drawOrganicRiverWater(
   if (isWaterConnected(neighbors?.s)) dirs.push([-16, 16]);
   if (isWaterConnected(neighbors?.e)) dirs.push([16, 16]);
   if (isWaterConnected(neighbors?.w)) dirs.push([-16, -16]);
+
+  // Detect cardinal edges where this narrow river empties into a wider lake/sea body
+  type FlaredMouth = {
+    c1: [number, number];
+    c2: [number, number];
+    nx: number;
+    ny: number;
+  };
+  const flaredMouths: FlaredMouth[] = [];
+  if (isOpenWaterTile(neighbors?.n) && (isOpenWaterTile(neighbors?.nw) || isOpenWaterTile(neighbors?.ne))) {
+    flaredMouths.push({ c1: [0, -32], c2: [32, 0], nx: 0.7071, ny: -0.7071 });
+  }
+  if (isOpenWaterTile(neighbors?.e) && (isOpenWaterTile(neighbors?.ne) || isOpenWaterTile(neighbors?.se))) {
+    flaredMouths.push({ c1: [32, 0], c2: [0, 32], nx: 0.7071, ny: 0.7071 });
+  }
+  if (isOpenWaterTile(neighbors?.s) && (isOpenWaterTile(neighbors?.se) || isOpenWaterTile(neighbors?.sw))) {
+    flaredMouths.push({ c1: [0, 32], c2: [-32, 0], nx: -0.7071, ny: 0.7071 });
+  }
+  if (isOpenWaterTile(neighbors?.w) && (isOpenWaterTile(neighbors?.sw) || isOpenWaterTile(neighbors?.nw))) {
+    flaredMouths.push({ c1: [-32, 0], c2: [0, -32], nx: -0.7071, ny: -0.7071 });
+  }
+
+  const fillFlaredMouths = (expand: number, ox = 0, oy = 0): void => {
+    if (flaredMouths.length === 0) return;
+    for (const m of flaredMouths) {
+      const [c1x, c1y] = m.c1;
+      const [c2x, c2y] = m.c2;
+      const txDir = (c2x - c1x) / 45.2548;
+      const tyDir = (c2y - c1y) / 45.2548;
+      const p1x = c1x - txDir * expand + m.nx * 2 + ox;
+      const p1y = c1y - tyDir * expand + m.ny * 2 + oy;
+      const p2x = c2x + txDir * expand + m.nx * 2 + ox;
+      const p2y = c2y + tyDir * expand + m.ny * 2 + oy;
+      const ctrl1x = ox + m.nx * 8 - txDir * (12 + expand * 0.6);
+      const ctrl1y = oy + m.ny * 8 - tyDir * (12 + expand * 0.6);
+      const ctrl2x = ox + m.nx * 8 + txDir * (12 + expand * 0.6);
+      const ctrl2y = oy + m.ny * 8 + tyDir * (12 + expand * 0.6);
+      ctx.beginPath();
+      ctx.moveTo(ox, oy);
+      ctx.quadraticCurveTo(ctrl1x, ctrl1y, p1x, p1y);
+      ctx.lineTo(p2x, p2y);
+      ctx.quadraticCurveTo(ctrl2x, ctrl2y, ox, oy);
+      ctx.closePath();
+      ctx.fill();
+    }
+  };
 
   const strokeChannel = (ox = 0, oy = 0): void => {
     ctx.beginPath();
@@ -651,14 +701,20 @@ function drawOrganicRiverWater(
   ctx.lineJoin = 'round';
 
   // Warm sandy/earthy riverbank verge
-  ctx.strokeStyle = baseBiome === 'snow' ? 'rgba(176, 198, 212, 0.62)' : 'rgba(166, 156, 118, 0.62)';
+  const vergeColor = baseBiome === 'snow' ? 'rgba(176, 198, 212, 0.62)' : 'rgba(166, 156, 118, 0.62)';
+  ctx.strokeStyle = vergeColor;
+  ctx.fillStyle = vergeColor;
   ctx.lineWidth = 35;
   strokeChannel();
+  fillFlaredMouths(4.5);
 
   // Animated gentle shoreline foam
-  ctx.strokeStyle = `rgba(226, 246, 255, ${0.34 + wave * 0.22})`;
+  const foamColor = `rgba(226, 246, 255, ${0.34 + wave * 0.22})`;
+  ctx.strokeStyle = foamColor;
+  ctx.fillStyle = foamColor;
   ctx.lineWidth = 30;
   strokeChannel();
+  fillFlaredMouths(2.0);
 
   // Main flowing water body with scrolling water texture
   const waterPat = getTileTexturePattern(ctx, 'water');
@@ -668,13 +724,17 @@ function drawOrganicRiverWater(
     ctx.save();
     ctx.translate(driftX, driftY * 2);
     ctx.strokeStyle = waterPat;
+    ctx.fillStyle = waterPat;
     ctx.lineWidth = 26.5;
     strokeChannel(-driftX, -driftY * 2);
+    fillFlaredMouths(0, -driftX, -driftY * 2);
     ctx.restore();
   } else {
     ctx.strokeStyle = '#30779e';
+    ctx.fillStyle = '#30779e';
     ctx.lineWidth = 26.5;
     strokeChannel();
+    fillFlaredMouths(0);
   }
 
   // Soft sunlit mid-stream current sheen
