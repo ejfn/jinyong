@@ -568,15 +568,17 @@ export class GameRenderer {
         const flipChest = ch.x >= scene.width / 2;
         pushEntity(tileKey(ch.x, ch.y), (sx, sy) => drawChest(ctx, sx, sy, opened, time, flipChest));
       }
+      const centerDiff = (scene.width - scene.height) / 2;
       for (const npc of getSceneNpcs(scene.id, state)) {
         const prof =
           (npc.companionId && COMPANIONS_RECORD[npc.companionId]) ||
           (npc.enemyProfile && ENEMIES_RECORD[npc.enemyProfile]) ||
           (npc.profile && NPC_PROFILES_RECORD[npc.profile]) ||
           undefined;
+        const npcFacing: Facing = npc.facing ?? (npc.x - npc.y < centerDiff ? 'e' : 's');
         pushEntity(tileKey(npc.x, npc.y), (sx, sy) => {
           drawCharacterSprite(ctx, sx, sy, prof?.sprite, {
-            facing: 's',
+            facing: npcFacing,
             time,
             name: npc.name,
           });
