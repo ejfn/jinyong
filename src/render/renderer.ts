@@ -14,7 +14,7 @@ import type {
 import { OVERWORLD_SIZE, TILES } from '../core/constants.ts';
 import { hash2D } from '../core/rng.ts';
 import { tileToScreen, screenToTile, tileKey, getAffectedTiles, manhattan } from '../core/iso.ts';
-import { drawIsoTile, drawChest, drawTileOverlay, drawWorldTargetMarker, getLandmarkLabelOffset } from './tiles.ts';
+import { drawIsoTile, drawChest, drawTileOverlay, drawWorldTargetMarker, getLandmarkLabelOffset, isNarrowRiverChannel } from './tiles.ts';
 import { preloadLandmarkSprites, getLandmarkAssetsVersion } from './landmarkSprites.ts';
 import { preloadTerrainSprites, getTerrainAssetsVersion } from './terrainSprites.ts';
 import { preloadCharacterSprites } from './characterSprites.ts';
@@ -132,6 +132,22 @@ for (let y = 0; y < OVERWORLD_SIZE; y++) {
   for (let x = 0; x < OVERWORLD_SIZE; x++) {
     OVERWORLD_SEA_MAP[y * OVERWORLD_SIZE + x] = isOpenSeaTile(OVERWORLD_GRID, x, y) ? 1 : 0;
   }
+}
+
+function isWideOverworldWater(grid: Grid, tx: number, ty: number): boolean {
+  const tile = grid[ty]?.[tx];
+  if (tile !== TILES.WATER && tile !== TILES.DEEP_WATER) return false;
+  if (tile === TILES.DEEP_WATER) return true;
+  return !isNarrowRiverChannel({
+    n: grid[ty - 1]?.[tx],
+    s: grid[ty + 1]?.[tx],
+    e: grid[ty]?.[tx + 1],
+    w: grid[ty]?.[tx - 1],
+    ne: grid[ty - 1]?.[tx + 1],
+    nw: grid[ty - 1]?.[tx - 1],
+    se: grid[ty + 1]?.[tx + 1],
+    sw: grid[ty + 1]?.[tx - 1],
+  });
 }
 
 function isOverworldOpenSea(x: number, y: number): boolean {
@@ -383,6 +399,10 @@ export class GameRenderer {
             seaS: isOverworldOpenSea(tx, ty + 1),
             seaE: isOverworldOpenSea(tx + 1, ty),
             seaW: isOverworldOpenSea(tx - 1, ty),
+            wideWaterN: isWideOverworldWater(grid, tx, ty - 1),
+            wideWaterS: isWideOverworldWater(grid, tx, ty + 1),
+            wideWaterE: isWideOverworldWater(grid, tx + 1, ty),
+            wideWaterW: isWideOverworldWater(grid, tx - 1, ty),
           },
           isIndoor: false,
           layer: 'all',
@@ -704,6 +724,10 @@ export class GameRenderer {
             seaS: isOverworld ? isOverworldOpenSea(tx, ty + 1) : isSceneOpenSea(tx, ty + 1),
             seaE: isOverworld ? isOverworldOpenSea(tx + 1, ty) : isSceneOpenSea(tx + 1, ty),
             seaW: isOverworld ? isOverworldOpenSea(tx - 1, ty) : isSceneOpenSea(tx - 1, ty),
+            wideWaterN: isOverworld ? isWideOverworldWater(grid, tx, ty - 1) : false,
+            wideWaterS: isOverworld ? isWideOverworldWater(grid, tx, ty + 1) : false,
+            wideWaterE: isOverworld ? isWideOverworldWater(grid, tx + 1, ty) : false,
+            wideWaterW: isOverworld ? isWideOverworldWater(grid, tx - 1, ty) : false,
           };
 
           drawIsoTile(ctx, tile, p.sx, p.sy, tx, ty, time, {

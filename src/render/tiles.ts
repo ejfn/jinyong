@@ -76,6 +76,10 @@ export type TileNeighbors = {
   seaS?: boolean;
   seaE?: boolean;
   seaW?: boolean;
+  wideWaterN?: boolean;
+  wideWaterS?: boolean;
+  wideWaterE?: boolean;
+  wideWaterW?: boolean;
 };
 
 export type TileDrawOptions = {
@@ -590,10 +594,6 @@ function inferSurroundingBiome(
   return 'grass';
 }
 
-function isOpenWaterTile(tile?: TileId): boolean {
-  return tile === TILES.WATER || tile === TILES.DEEP_WATER;
-}
-
 function drawOrganicRiverWater(
   ctx: CanvasRenderingContext2D,
   sx: number,
@@ -624,7 +624,7 @@ function drawOrganicRiverWater(
   if (isWaterConnected(neighbors?.e)) dirs.push([16, 16]);
   if (isWaterConnected(neighbors?.w)) dirs.push([-16, -16]);
 
-  // Detect cardinal edges where this narrow river empties into a wider lake/sea body
+  // Trigger estuary flaring strictly where this narrow river meets a verified wide lake/sea tile
   type FlaredMouth = {
     c1: [number, number];
     c2: [number, number];
@@ -632,39 +632,44 @@ function drawOrganicRiverWater(
     ny: number;
   };
   const flaredMouths: FlaredMouth[] = [];
-  if (isOpenWaterTile(neighbors?.n) && (isOpenWaterTile(neighbors?.nw) || isOpenWaterTile(neighbors?.ne))) {
+  if (neighbors?.wideWaterN) {
     flaredMouths.push({ c1: [0, -32], c2: [32, 0], nx: 0.7071, ny: -0.7071 });
   }
-  if (isOpenWaterTile(neighbors?.e) && (isOpenWaterTile(neighbors?.ne) || isOpenWaterTile(neighbors?.se))) {
+  if (neighbors?.wideWaterE) {
     flaredMouths.push({ c1: [32, 0], c2: [0, 32], nx: 0.7071, ny: 0.7071 });
   }
-  if (isOpenWaterTile(neighbors?.s) && (isOpenWaterTile(neighbors?.se) || isOpenWaterTile(neighbors?.sw))) {
+  if (neighbors?.wideWaterS) {
     flaredMouths.push({ c1: [0, 32], c2: [-32, 0], nx: -0.7071, ny: 0.7071 });
   }
-  if (isOpenWaterTile(neighbors?.w) && (isOpenWaterTile(neighbors?.sw) || isOpenWaterTile(neighbors?.nw))) {
+  if (neighbors?.wideWaterW) {
     flaredMouths.push({ c1: [-32, 0], c2: [0, -32], nx: -0.7071, ny: -0.7071 });
   }
 
   const fillFlaredMouths = (expand: number, ox = 0, oy = 0): void => {
     if (flaredMouths.length === 0) return;
+    const innerHalf = 13.25 + expand;
     for (const m of flaredMouths) {
       const [c1x, c1y] = m.c1;
       const [c2x, c2y] = m.c2;
       const txDir = (c2x - c1x) / 45.2548;
       const tyDir = (c2y - c1y) / 45.2548;
+      const a1x = ox - txDir * innerHalf;
+      const a1y = oy - tyDir * innerHalf;
+      const a2x = ox + txDir * innerHalf;
+      const a2y = oy + tyDir * innerHalf;
       const p1x = c1x - txDir * expand + m.nx * 2 + ox;
       const p1y = c1y - tyDir * expand + m.ny * 2 + oy;
       const p2x = c2x + txDir * expand + m.nx * 2 + ox;
       const p2y = c2y + tyDir * expand + m.ny * 2 + oy;
-      const ctrl1x = ox + m.nx * 8 - txDir * (12 + expand * 0.6);
-      const ctrl1y = oy + m.ny * 8 - tyDir * (12 + expand * 0.6);
-      const ctrl2x = ox + m.nx * 8 + txDir * (12 + expand * 0.6);
-      const ctrl2y = oy + m.ny * 8 + tyDir * (12 + expand * 0.6);
+      const ctrl1x = ox + m.nx * 10 - txDir * (innerHalf + (22.6274 - innerHalf) * 0.4);
+      const ctrl1y = oy + m.ny * 10 - tyDir * (innerHalf + (22.6274 - innerHalf) * 0.4);
+      const ctrl2x = ox + m.nx * 10 + txDir * (innerHalf + (22.6274 - innerHalf) * 0.4);
+      const ctrl2y = oy + m.ny * 10 + tyDir * (innerHalf + (22.6274 - innerHalf) * 0.4);
       ctx.beginPath();
-      ctx.moveTo(ox, oy);
+      ctx.moveTo(a1x, a1y);
       ctx.quadraticCurveTo(ctrl1x, ctrl1y, p1x, p1y);
       ctx.lineTo(p2x, p2y);
-      ctx.quadraticCurveTo(ctrl2x, ctrl2y, ox, oy);
+      ctx.quadraticCurveTo(ctrl2x, ctrl2y, a2x, a2y);
       ctx.closePath();
       ctx.fill();
     }
@@ -676,12 +681,13 @@ function drawOrganicRiverWater(
       ctx.arc(ox, oy, 4, 0, Math.PI * 2);
     } else if (dirs.length === 2) {
       const [p1, p2] = dirs;
+      const ext = 1.15;
       const isStraight = p1[0] === -p2[0] && p1[1] === -p2[1];
-      ctx.moveTo(p1[0] + ox, p1[1] + oy);
+      ctx.moveTo(p1[0] * ext + ox, p1[1] * ext + oy);
       if (isStraight) {
-        ctx.lineTo(p2[0] + ox, p2[1] + oy);
+        ctx.lineTo(p2[0] * ext + ox, p2[1] * ext + oy);
       } else {
-        ctx.quadraticCurveTo(ox, oy, p2[0] + ox, p2[1] + oy);
+        ctx.quadraticCurveTo(ox, oy, p2[0] * ext + ox, p2[1] * ext + oy);
       }
     } else {
       for (const [dx, dy] of dirs) {
