@@ -59,6 +59,7 @@ import diYunUrl from '../assets/characters/di_yun.png';
 import shiPotianUrl from '../assets/characters/shi_potian.png';
 import huangYaoshiUrl from '../assets/characters/huang_yaoshi.png';
 import hongQigongUrl from '../assets/characters/hong_qigong.png';
+import persianEnvoyUrl from '../assets/characters/persian_envoy.png';
 
 // Generic NPCs & props
 import heroFistUrl from '../assets/characters/hero_fist.png';
@@ -130,6 +131,7 @@ export type CharacterSpriteKey =
   | 'shi_potian'
   | 'huang_yaoshi'
   | 'hong_qigong'
+  | 'persian_envoy'
   | 'waiter'
   | 'sect_disciple'
   | 'shaolin_monk'
@@ -199,6 +201,7 @@ export const CHARACTER_SPRITE_URLS: Record<CharacterSpriteKey, string> = {
   shi_potian: shiPotianUrl,
   huang_yaoshi: huangYaoshiUrl,
   hong_qigong: hongQigongUrl,
+  persian_envoy: persianEnvoyUrl,
   waiter: waiterUrl,
   sect_disciple: sectDiscipleUrl,
   shaolin_monk: shaolinMonkUrl,
@@ -281,6 +284,7 @@ export function resolveCharacterSpriteKey(
   if (n.includes('田归农')) return 'tian_guinong';
   if (n.includes('阎基')) return 'yan_ji';
   if (n.includes('兆惠')) return 'zhaohui';
+  if (n.includes('波斯')) return 'persian_envoy';
 
   // Generic inn staff, sect guides, disciples, bandits
   if (n.includes('店小二') || n.includes('掌柜') || n.includes('小二')) return 'waiter';

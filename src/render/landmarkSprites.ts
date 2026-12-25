@@ -35,6 +35,12 @@ import jueqingValleyUrl from '../assets/landmarks/jueqing_valley.png';
 import piliHallUrl from '../assets/landmarks/pili_hall.png';
 import nanxianHouseUrl from '../assets/landmarks/nanxian_house.png';
 import xueshanSectUrl from '../assets/landmarks/xueshan_sect.png';
+import beichouHouseUrl from '../assets/landmarks/beichou_house.png';
+import motianCliffUrl from '../assets/landmarks/motian_cliff.png';
+import shendiaoCaveUrl from '../assets/landmarks/shendiao_cave.png';
+import wuliangCaveUrl from '../assets/landmarks/wuliang_cave.png';
+import lingsheIslandUrl from '../assets/landmarks/lingshe_island.png';
+import yuelaiInnUrl from '../assets/landmarks/yuelai_inn.png';
 
 export {
   LANDMARK_SPRITE_METRICS,
@@ -78,6 +84,12 @@ const LANDMARK_URLS: Record<LandmarkSpriteKey, string> = {
   tent: tentUrl,
   island: islandUrl,
   xueshan_sect: xueshanSectUrl,
+  beichou_house: beichouHouseUrl,
+  motian_cliff: motianCliffUrl,
+  shendiao_cave: shendiaoCaveUrl,
+  wuliang_cave: wuliangCaveUrl,
+  lingshe_island: lingsheIslandUrl,
+  yuelai_inn: yuelaiInnUrl,
 };
 
 export const LANDMARK_SPRITE_SPECS: Record<LandmarkSpriteKey, LandmarkSpriteSpec> = Object.fromEntries(

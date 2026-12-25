@@ -1205,10 +1205,18 @@ test('overworld connectivity, docks, 2x2 footprints, and exit tiles are all vali
 test('all landmark sprites are valid RGBA PNGs with calibrated plaque clearance', () => {
   const dir = path.resolve('src/assets/landmarks');
   assert.equal(resolveLandmarkSpriteKey(LOCATION_MAP.xueshan_sect), 'xueshan_sect');
+  const seenKeys = new Map<string, string>();
   for (const loc of LOCATIONS) {
     const key = resolveLandmarkSpriteKey(loc);
     assert.ok(key in LANDMARK_SPRITE_METRICS, `${loc.id} resolved to unknown sprite key ${key}`);
+    assert.equal(
+      seenKeys.has(key),
+      false,
+      `duplicate landmark sprite key ${key} shared by ${seenKeys.get(key)} and ${loc.id}`
+    );
+    seenKeys.set(key, loc.id);
   }
+  assert.equal(seenKeys.size, LOCATIONS.length);
 
   for (const [key, metrics] of Object.entries(LANDMARK_SPRITE_METRICS)) {
     const pngPath = path.join(dir, `${key}.png`);
@@ -1242,7 +1250,7 @@ test('new named character portraits, sprites, and stele fallback rules are valid
   }
 
   const charsDir = path.resolve('src/assets/characters');
-  for (const id of ['beichou', 'di_yun', 'shi_potian', 'huang_yaoshi', 'hong_qigong']) {
+  for (const id of ['beichou', 'di_yun', 'shi_potian', 'huang_yaoshi', 'hong_qigong', 'persian_envoy']) {
     const pngPath = path.join(charsDir, `${id}.png`);
     assert.ok(fs.existsSync(pngPath), `missing character sprite ${pngPath}`);
     const buf = fs.readFileSync(pngPath);
@@ -1256,7 +1264,7 @@ test('new named character portraits, sprites, and stele fallback rules are valid
   for (const id of ['beichou', 'di_yun', 'shi_potian', 'huang_yaoshi', 'hong_qigong', 'persian_envoy']) {
     assert.ok(portraitSrc.includes(`return '${id}';`), `portraitSprites missing route for ${id}`);
   }
-  for (const id of ['beichou', 'di_yun', 'shi_potian', 'huang_yaoshi', 'hong_qigong']) {
+  for (const id of ['beichou', 'di_yun', 'shi_potian', 'huang_yaoshi', 'hong_qigong', 'persian_envoy']) {
     assert.ok(charSrc.includes(`return '${id}';`), `characterSprites missing route for ${id}`);
   }
   assert.ok(portraitSrc.includes("n.includes('刻字')"), 'portraitSprites must route 石崖刻字 to stele');
