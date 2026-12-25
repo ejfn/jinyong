@@ -244,10 +244,14 @@ export class BattleUI {
           </div>
         </div>
         <div class="battle-unit-bars">
-          <div class="battle-bar-row"><span>${t('气血')}</span><span>${showUnit.hp}/${showUnit.maxHp}</span></div>
-          <div class="bar-track"><div class="bar-fill hp" style="width:${hpPct}%"></div></div>
-          <div class="battle-bar-row battle-unit-mp-row" style="margin-top:4px"><span>${t('内力')}</span><span>${showUnit.mp}/${showUnit.maxMp}</span></div>
-          <div class="bar-track battle-unit-mp-bar"><div class="bar-fill mp" style="width:${mpPct}%"></div></div>
+          <div class="battle-bar-group hp">
+            <div class="battle-bar-row"><span>${t('气血')}</span><span>${showUnit.hp}/${showUnit.maxHp}</span></div>
+            <div class="bar-track"><div class="bar-fill hp" style="width:${hpPct}%"></div></div>
+          </div>
+          <div class="battle-bar-group mp">
+            <div class="battle-bar-row"><span>${t('内力')}</span><span>${showUnit.mp}/${showUnit.maxMp}</span></div>
+            <div class="bar-track"><div class="bar-fill mp" style="width:${mpPct}%"></div></div>
+          </div>
         </div>
         <div class="battle-unit-details">
           ${guardCapLine}
