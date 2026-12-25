@@ -19,11 +19,10 @@ import {
   executeBattleItem,
   runAiTurn,
   checkBattleOutcome,
-  applyBossSingleHitCap,
   computeSparringBossScale,
   resolveSummitEnemies,
 } from '../src/systems/battle.ts';
-import { BALANCE, calculateBossSingleHitCapRatio } from '../src/config/balance.ts';
+import { BALANCE, getSkillLevelDamageMultiplier } from '../src/config/balance.ts';
 import { getEffectiveStats, addItemToInventory, getItemQty, equipGear } from '../src/systems/progression.ts';
 
 test('baseball fist spikes dramatically from Lv.9 to Lv.10', () => {
@@ -179,7 +178,7 @@ test('non-sparring battles keep full rewards and do not record sparringWins', ()
   assert.equal(getItemQty(gs, 'book_01'), 1);
 });
 
-test('T0/T1 bosses enforce single-hit damage caps against skills and throwing items', () => {
+test('T0/T1 bosses take full uncapped damage from skills and throwing items', () => {
   const gs = createNewGameState('破天侠', {
     level: 25,
     maxHp: 500,
@@ -203,30 +202,34 @@ test('T0/T1 bosses enforce single-hit damage caps against skills and throwing it
   const saodi = battle.units.find((u) => u.id === 'saodi_monk');
   assert.ok(hero && saodi);
   assert.equal(saodi.bossTier, 'T0');
-  const expectedRatio = calculateBossSingleHitCapRatio('T0', battle.allyDeployCount ?? 1, battle.allyAvgLevel ?? 1);
-  const expectedCap = Math.floor(saodi.maxHp * expectedRatio);
 
   hero.x = saodi.x - 1;
   hero.y = saodi.y;
-  const res = executeSkill(battle, hero, 'baseball_fist', saodi.x, saodi.y);
-  assert.equal(res.ok, true);
-  assert.equal(res.strikes, 2);
-  for (const h of res.hits) {
-    assert.ok((h.dmg || 0) <= expectedCap, `hit dmg ${h.dmg} exceeded cap ${expectedCap}`);
+  const origRandom = Math.random;
+  Math.random = () => 0.5;
+  try {
+    const calc = calculateSkillDamage(hero, saodi, SKILLS.baseball_fist, 10, [hero], [saodi]);
+    assert.ok(calc.dmg > 1000, `expected high uncapped burst > 1000, got ${calc.dmg}`);
+
+    const hpBefore = saodi.hp;
+    const res = executeSkill(battle, hero, 'baseball_fist', saodi.x, saodi.y);
+    assert.equal(res.ok, true);
+    assert.equal(res.strikes, 2);
+    const totalDealt = res.hits.reduce((sum, h) => sum + (h.dmg || 0), 0);
+    assert.equal(hpBefore - saodi.hp, Math.min(hpBefore, totalDealt));
+    assert.ok((res.hits[0]?.dmg || 0) > 1000, 'first strike must apply full uncapped damage');
+    assert.equal(battle.logs.some((line) => line.includes('宗师护体')), false);
+
+    // Throwing item deals exact full damage to T0 boss
+    saodi.maxHp = 500;
+    saodi.hp = 500;
+    const bombRes = executeBattleItem(battle, hero, 'pili_bomb', saodi.x, saodi.y);
+    assert.equal(bombRes.ok, true);
+    assert.ok(500 - saodi.hp > 0);
+    assert.equal(battle.logs.some((line) => line.includes('宗师护体')), false);
+  } finally {
+    Math.random = origRandom;
   }
-  assert.ok(saodi.hp > 0, 'T0 boss must survive single turn burst');
-
-  // Verify throwing item cap helper & execution
-  const t1Cap = applyBossSingleHitCap({ maxHp: 400, bossTier: 'T1' }, 260);
-  assert.equal(t1Cap.capped, true);
-  assert.equal(t1Cap.dmg, Math.floor(400 * BALANCE.bosses.singleHitCapRatio.T1));
-
-  // Verify pili_bomb uses cap against T0 boss with lower maxHp
-  saodi.maxHp = 500;
-  saodi.hp = 500;
-  const bombRes = executeBattleItem(battle, hero, 'pili_bomb', saodi.x, saodi.y);
-  assert.equal(bombRes.ok, true);
-  assert.equal(500 - saodi.hp, Math.floor(500 * expectedRatio));
 });
 
 test('sparring boss scales upward with collected books and average party level', () => {
@@ -334,7 +337,7 @@ test('rememberUnitBattleSkill persists per-character selection across battles wh
   assert.equal(gs.party[0].lastBattleSkillId, 'healing_art');
 });
 
-test('weapon-skill synergy boosts matching skill damage and respects T0 boss cap', () => {
+test('weapon-skill synergy boosts matching skill damage and applies uncapped to T0 boss', () => {
   const gs = createNewGameState('持棒侠', {
     level: 10,
     maxHp: 300,
@@ -383,15 +386,14 @@ test('weapon-skill synergy boosts matching skill damage and respects T0 boss cap
       `expected ~${BALANCE.combat.weaponSynergyHighMultiplier}x, got ${(synRes.dmg / baseRes.dmg).toFixed(3)}x`
     );
 
-    // Synergy damage still respects T0 single-hit cap
+    // Synergy damage applies uncapped against T0 boss
     const bossBattle = createBattleState(gs, BATTLES.huashan_summit_evil);
     const boss = bossBattle.units.find((u) => u.bossTier === 'T0');
     assert.ok(boss);
     hero.atk = 500;
-    const cappedRes = calculateSkillDamage(hero, boss, SKILLS.dog_beating_staff, 10, [hero], [boss]);
-    assert.equal(cappedRes.weaponSynergy, true);
-    assert.equal(cappedRes.capped, true);
-    assert.equal(cappedRes.dmg, Math.floor(boss.maxHp * BALANCE.bosses.singleHitCapRatio.T0));
+    const bossRes = calculateSkillDamage(hero, boss, SKILLS.dog_beating_staff, 10, [hero], [boss]);
+    assert.equal(bossRes.weaponSynergy, true);
+    assert.ok(bossRes.dmg > 900, `expected uncapped synergy damage > 900, got ${bossRes.dmg}`);
   } finally {
     Math.random = origRandom;
   }
@@ -667,20 +669,46 @@ test('resolveSummitEnemies avoids mirror clashes, matches rivals, and promotes T
   assert.equal(new Set(sixEnemies.map((u) => `${u.x},${u.y}`)).size, 6);
 });
 
-test('dynamic boss guard scales cap strictly between solo relaxed and full-party tightened bounds', () => {
-  const boss = { maxHp: 1000, bossTier: 'T0' as const };
-  const soloRes = applyBossSingleHitCap(boss, 9999, { allyDeployCount: 1, allyAvgLevel: 8 });
-  const fullRes = applyBossSingleHitCap(boss, 9999, { allyDeployCount: 6, allyAvgLevel: 30 });
-  assert.equal(soloRes.capped, true);
-  assert.equal(fullRes.capped, true);
-  assert.ok(soloRes.dmg > fullRes.dmg, 'solo low-level hit cap should be more generous than full max-level party');
-  assert.equal(soloRes.dmg, Math.floor(1000 * BALANCE.bosses.singleHitCapDynamic.T0.max));
-  assert.equal(fullRes.dmg, Math.floor(1000 * BALANCE.bosses.singleHitCapDynamic.T0.min));
+test('skill damage scales steeply by level and tier, and T0 boss hits hard without one-shotting endgame hero', () => {
+  const gs = createNewGameState('宗师侠', {
+    level: 25,
+    maxHp: 550,
+    hp: 550,
+    maxMp: 350,
+    mp: 350,
+    atk: 130,
+    def: 110,
+    spd: 75,
+    fist: 90,
+  });
+  const battle = createBattleState(gs, BATTLES.huashan_summit_evil);
+  const hero = battle.units.find((u) => u.id === 'xiao_xiami');
+  const saodi = battle.units.find((u) => u.id === 'saodi_monk');
+  assert.ok(hero && saodi);
 
-  // BattleState carries runtime-only deployment metrics
-  const gs = createNewGameState('护体侠');
-  gs.party[0].level = 20;
-  const b = createBattleState(gs, BATTLES.huang_yaoshi_trial);
-  assert.equal(b.allyDeployCount, 1);
-  assert.equal(b.allyAvgLevel, 20);
+  const origRandom = Math.random;
+  Math.random = () => 0.5;
+  try {
+    // Non-linear jump: Lv.5→10 gain > Lv.1→5 gain
+    const d1 = calculateSkillDamage(hero, saodi, SKILLS.dragon_palm, 1, [hero], [saodi]).dmg;
+    const d5 = calculateSkillDamage(hero, saodi, SKILLS.dragon_palm, 5, [hero], [saodi]).dmg;
+    const d10 = calculateSkillDamage(hero, saodi, SKILLS.dragon_palm, 10, [hero], [saodi]).dmg;
+    assert.ok(d10 - d5 > d5 - d1, `expected steep late-level jump: ${d1} -> ${d5} -> ${d10}`);
+
+    // Tier multipliers strictly ordered at Lv.10
+    assert.ok(
+      getSkillLevelDamageMultiplier(10, 'common') < getSkillLevelDamageMultiplier(10, 'elite') &&
+        getSkillLevelDamageMultiplier(10, 'elite') < getSkillLevelDamageMultiplier(10, 'supreme')
+    );
+
+    // T0 boss non-crit hit vs endgame hero (def 110, maxHp 550): pressuring but not one-shot
+    const bossHit = calculateSkillDamage(saodi, hero, SKILLS.jiuyang_gong, 6, [saodi], [hero]);
+    assert.equal(bossHit.isCrit, false);
+    assert.ok(
+      bossHit.dmg >= 280 && bossHit.dmg <= 550,
+      `expected T0 boss non-crit dmg in [280, 550], got ${bossHit.dmg}`
+    );
+  } finally {
+    Math.random = origRandom;
+  }
 });

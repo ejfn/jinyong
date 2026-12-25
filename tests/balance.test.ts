@@ -2,7 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   BALANCE,
-  calculateBossSingleHitCapRatio,
+  getSkillExpForNextLevel,
+  getSkillLevelDamageMultiplier,
+  calculateLowLevelSkillExpMultiplier,
   getSparringDecayMultiplier,
   getSummitTeamSize,
   calculateFastTravelFee,
@@ -11,10 +13,11 @@ import { ITEMS } from '../src/data/items.ts';
 import { SKILLS } from '../src/data/skills.ts';
 import { ENEMIES } from '../src/data/characters.ts';
 import { BATTLES } from '../src/data/events.ts';
-import type { BattleDef, ItemDef, SkillDef } from '../src/types.ts';
+import type { BattleDef, CharacterTemplate, ItemDef, SkillDef } from '../src/types.ts';
 
 const ITEMS_RECORD: Record<string, ItemDef> = ITEMS;
 const SKILLS_RECORD: Record<string, SkillDef> = SKILLS;
+const ENEMIES_RECORD: Record<string, CharacterTemplate> = ENEMIES;
 
 test('BALANCE invariants hold across morality, sparring, travel, bosses, and progression', () => {
   const { morality, sparring, travel, bosses, progression, combat } = BALANCE;
@@ -48,12 +51,65 @@ test('BALANCE invariants hold across morality, sparring, travel, bosses, and pro
   assert.ok(travel.fastTravelBaseFee > 0);
   assert.ok(travel.fastTravelBaseFee <= travel.fastTravelMaxFee);
 
-  assert.ok(bosses.singleHitCapRatio.T0 > 0 && bosses.singleHitCapRatio.T0 <= 1);
-  assert.ok(bosses.singleHitCapRatio.T1 > 0 && bosses.singleHitCapRatio.T1 <= 1);
-  assert.ok(bosses.singleHitCapRatio.T0 <= bosses.singleHitCapRatio.T1);
+  assert.ok(bosses.huashanSummitMultiplier.hp > bosses.sparringScaleMaxMultiplier.hp);
+  assert.ok(bosses.huashanSummitMultiplier.atk > bosses.sparringScaleMaxMultiplier.atk);
+  assert.ok(bosses.huashanSummitMultiplier.def > bosses.sparringScaleMaxMultiplier.def);
 
   assert.ok(progression.expMultiplier > 0);
   assert.ok(progression.manualExpMultiplier > 0);
+
+  // Skill exp curve invariants (smooth Lv.1–5, steep Lv.6–10)
+  assert.equal(progression.skillLevelExpTable.length, 9);
+  for (let i = 1; i < progression.skillLevelExpTable.length; i++) {
+    assert.ok(
+      progression.skillLevelExpTable[i] > progression.skillLevelExpTable[i - 1],
+      'skillLevelExpTable must be strictly increasing'
+    );
+  }
+  const earlyStep = progression.skillLevelExpTable[3] - progression.skillLevelExpTable[0];
+  const lateStep = progression.skillLevelExpTable[8] - progression.skillLevelExpTable[4];
+  assert.ok(lateStep > earlyStep * 2, 'Lv.6–10 skill exp curve must be steeper than Lv.1–5');
+
+  // Tier exp & max-power multipliers
+  assert.ok(
+    progression.skillTierExpMultiplier.common < progression.skillTierExpMultiplier.elite &&
+      progression.skillTierExpMultiplier.elite < progression.skillTierExpMultiplier.supreme
+  );
+  assert.ok(
+    progression.skillTierMaxPowerMultiplier.common < progression.skillTierMaxPowerMultiplier.elite &&
+      progression.skillTierMaxPowerMultiplier.elite < progression.skillTierMaxPowerMultiplier.supreme
+  );
+  assert.ok(
+    getSkillExpForNextLevel(5, 'common') < getSkillExpForNextLevel(5, 'elite') &&
+      getSkillExpForNextLevel(5, 'elite') < getSkillExpForNextLevel(5, 'supreme')
+  );
+
+  // Power curve & stepped damage multiplier invariants
+  assert.equal(progression.skillPowerCurve.length, 10);
+  assert.ok(progression.skillPowerCurve[9] > 1.0, 'Lv.10 skill power curve should spike past 1.0');
+  for (let i = 1; i < progression.skillPowerCurve.length; i++) {
+    assert.ok(progression.skillPowerCurve[i] > progression.skillPowerCurve[i - 1]);
+  }
+  for (const tier of ['common', 'elite', 'supreme'] as const) {
+    const table = combat.skillLevelDamageMultiplier[tier];
+    assert.equal(table.length, 10);
+    for (let i = 1; i < table.length; i++) {
+      assert.ok(table[i] > table[i - 1]);
+    }
+  }
+  assert.ok(
+    getSkillLevelDamageMultiplier(10, 'common') < getSkillLevelDamageMultiplier(10, 'elite') &&
+      getSkillLevelDamageMultiplier(10, 'elite') < getSkillLevelDamageMultiplier(10, 'supreme')
+  );
+
+  // Low-level enemy skill exp decay invariants
+  assert.ok(progression.lowLevelSkillExpDecay.safeGap >= 0);
+  assert.ok(progression.lowLevelSkillExpDecay.decayPerLevel > 0);
+  assert.ok(
+    progression.lowLevelSkillExpDecay.minMultiplier > 0 &&
+      progression.lowLevelSkillExpDecay.minMultiplier < 1
+  );
+  assert.equal(calculateLowLevelSkillExpMultiplier(10, undefined), 1.0);
 
   assert.ok(
     combat.weaponSynergyStandardMultiplier >= 1.15 &&
@@ -127,15 +183,32 @@ test('summit boss pools, teamSize, and T1 promotion multipliers are valid', () =
   const { yuanChengzhiMinBooks, diYunMinMorality, shiPotianMinBooks } = BALANCE.recruitment;
   assert.ok(yuanChengzhiMinBooks > 0 && diYunMinMorality > 0 && shiPotianMinBooks > 0);
 
-  // Dynamic boss guard ratio bounds & monotonicity (solo low-lv relaxed -> full high-lv tightened)
-  const { singleHitCapDynamic: dyn } = BALANCE.bosses;
-  for (const tier of ['T0', 'T1'] as const) {
-    const soloLow = calculateBossSingleHitCapRatio(tier, 1, 5);
-    const mid = calculateBossSingleHitCapRatio(tier, 3, 18);
-    const fullMax = calculateBossSingleHitCapRatio(tier, 6, 30);
-    assert.ok(soloLow <= dyn[tier].max && soloLow >= dyn[tier].min);
-    assert.ok(fullMax <= dyn[tier].max && fullMax >= dyn[tier].min);
-    assert.ok(soloLow > mid && mid > fullMax, `${tier} ratio must tighten as party size/level grows`);
+  // Verify NPC tier separation (common < firstRate < grandmasterT1 < apexT0)
+  const { npcTiers } = BALANCE;
+  assert.ok(npcTiers.common.maxHp < npcTiers.firstRate.minHp);
+  assert.ok(npcTiers.firstRate.maxHp < npcTiers.grandmasterT1.minHp);
+  assert.ok(npcTiers.grandmasterT1.maxHp < npcTiers.apexT0.minHp);
+
+  for (const [id, tpl] of Object.entries(ENEMIES_RECORD)) {
+    const lv = tpl.level ?? 1;
+    const hp = tpl.maxHp ?? 0;
+    const tierKey =
+      tpl.bossTier === 'T0'
+        ? 'apexT0'
+        : tpl.bossTier === 'T1'
+          ? 'grandmasterT1'
+          : lv >= npcTiers.firstRate.minLevel
+            ? 'firstRate'
+            : 'common';
+    const band = npcTiers[tierKey];
+    assert.ok(
+      lv >= band.minLevel && lv <= band.maxLevel,
+      `${id} (${tierKey}) level ${lv} outside [${band.minLevel}, ${band.maxLevel}]`
+    );
+    assert.ok(
+      hp >= band.minHp && hp <= band.maxHp,
+      `${id} (${tierKey}) maxHp ${hp} outside [${band.minHp}, ${band.maxHp}]`
+    );
   }
 });
 

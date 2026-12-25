@@ -1091,7 +1091,7 @@ export const EVENTS = {
         },
       ],
       onAllowed: [
-        { type: 'dialogue', speaker: '张三丰', enemyProfile: 'zhang_sanfeng', text: '少侠远道而来，可愿与老道试一试太极拳意？武林宗师皆有真气护体，寻常一招难以立克，切莫轻敌。若能领悟一二，定有所得。' },
+        { type: 'dialogue', speaker: '张三丰', enemyProfile: 'zhang_sanfeng', text: '少侠远道而来，可愿与老道试一试太极拳意？老道虽年迈，拳意却不弱，切莫轻敌。若能领悟一二，定有所得。' },
         {
           type: 'choice',
           options: [

@@ -13,7 +13,7 @@ import { ITEMS } from '../data/items.ts';
 import { SKILLS, getSkillPowerAtLevel, getSkillHealAtLevel } from '../data/skills.ts';
 import { LOCATIONS, LOCATION_MAP, MAINLAND_HARBORS, OVERWORLD_GRID } from '../data/overworld.ts';
 import { OVERWORLD_SIZE, TILES, SKILL_CATEGORIES, ALIGNMENTS, MAX_LEVEL, MAX_SKILL_LEVEL, ZUOYOU_HUBO_MAX_APTITUDE } from '../core/constants.ts';
-import { BALANCE } from '../config/balance.ts';
+import { BALANCE, getSkillExpForNextLevel } from '../config/balance.ts';
 import { hash2D } from '../core/rng.ts';
 import { generatePortraitSvg } from '../render/sprites.ts';
 import {
@@ -646,20 +646,30 @@ export class MenuUI {
         const badgeHtml = isCultivating
           ? `<span class="item-tag cultivating-badge">${t('修炼中')}</span>`
           : '';
-        const needExp =
-          BALANCE.progression.skillLevelExpBase + entry.level * BALANCE.progression.skillLevelExpPerLevel;
+        const curExp = entry.exp || 0;
+        const needExp = getSkillExpForNextLevel(entry.level, sk.tier ?? 'common');
+        const remainExp = Math.max(0, needExp - curExp);
         const progressHtml =
           isCultivating && activeManualDef && activeManualDef.type === 'manual'
             ? `<div class="item-desc cultivating-progress">${
                 entry.level >= MAX_SKILL_LEVEL
                   ? t('已臻化境（满级）')
-                  : t('当前秘籍：{manual} · 熟练 {exp}/{need}', {
+                  : t('当前秘籍：{manual} · 经验 {exp}/{need}（还差 {remain}）', {
                       manual: t(activeManualDef.name),
-                      exp: entry.exp || 0,
+                      exp: curExp,
                       need: needExp,
+                      remain: remainExp,
                     })
               }</div>`
-            : '';
+            : `<div class="item-desc">${
+                entry.level >= MAX_SKILL_LEVEL
+                  ? t('已臻化境（满级）')
+                  : t('升级经验 {exp}/{need}（还差 {remain}）', {
+                      exp: curExp,
+                      need: needExp,
+                      remain: remainExp,
+                    })
+              }</div>`;
         return `<div class="item-card${isCultivating ? ' cultivating' : ''}">
           <div class="item-card-top">
             <span class="item-name">${t(sk.name)}${badgeHtml ? ` ${badgeHtml}` : ''}</span>
@@ -678,11 +688,31 @@ export class MenuUI {
         const m = ITEMS_RECORD[entry.id];
         if (!m || m.type !== 'manual') return '';
         const isCurrent = member.equippedManual === m.id;
+        const sk = SKILLS_RECORD[m.skillId];
+        const learned = (member.skills || []).find((s) => s.id === m.skillId);
+        let manualProgressHtml = '';
+        if (learned && learned.level >= MAX_SKILL_LEVEL) {
+          manualProgressHtml = `<div class="item-desc cultivating-progress">${t('已臻化境（满级）')}</div>`;
+        } else if (learned) {
+          const curExp = learned.exp || 0;
+          const needExp = getSkillExpForNextLevel(learned.level, sk?.tier ?? 'common');
+          const remainExp = Math.max(0, needExp - curExp);
+          manualProgressHtml = `<div class="item-desc${isCurrent ? ' cultivating-progress' : ''}">${t(
+            '当前 Lv.{lv} · 下级经验 {exp}/{need}（还差 {remain}）',
+            { lv: learned.level, exp: curExp, need: needExp, remain: remainExp }
+          )}</div>`;
+        } else {
+          const needExp = getSkillExpForNextLevel(1, sk?.tier ?? 'common');
+          manualProgressHtml = `<div class="item-desc">${t('未习得 · Lv.1→2 需经验 {need}', {
+            need: needExp,
+          })}</div>`;
+        }
         return `<div class="item-card">
           <div class="item-card-top">
             <span class="item-name">${t(m.name)}</span>
             <span class="item-tag">${isCurrent ? t('修炼中') : t('可装备')}</span>
           </div>
+          ${manualProgressHtml}
           <div class="item-desc">${t(m.description)}</div>
           <button type="button" class="wuxia-btn sm ${isCurrent ? 'ghost' : 'primary'}" data-train="${m.id}">
             ${isCurrent ? t('正在修炼') : t('设为修炼秘籍')}

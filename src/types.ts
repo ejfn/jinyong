@@ -1,4 +1,4 @@
-import type { BossTier, SparringGateId } from './config/balance.ts';
+import type { BossTier, SkillTier, SparringGateId } from './config/balance.ts';
 
 export type TileId = number;
 export type Grid = Uint8Array[];
@@ -65,6 +65,7 @@ export type SkillDef = {
   id: string;
   name: string;
   category: SkillCategory;
+  tier?: SkillTier;
   alignment: Alignment;
   mpCost: number;
   staminaCost: number;
@@ -611,9 +612,6 @@ export type BattleState = {
   logs: string[];
   vfxQueue: VfxEvent[];
   result: BattleResult | null;
-  /** Runtime-only ally deployment metrics for dynamic boss guard scaling (not persisted). */
-  allyDeployCount?: number;
-  allyAvgLevel?: number;
 };
 
 export type BgmTheme = 'title' | 'overworld' | 'scene' | 'battle' | 'victory';

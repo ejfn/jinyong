@@ -2,7 +2,7 @@ import type { BattlePhase, BattleResult, BattleState, BattleUnit, ItemDef, Skill
 import { ALIGNMENTS } from '../core/constants.ts';
 import { SKILLS, getSkillPowerAtLevel, getSkillHealAtLevel } from '../data/skills.ts';
 import { ITEMS } from '../data/items.ts';
-import { applyBossSingleHitCap, getActiveUnit, getDefaultBattleSkillId, getLivingUnits } from '../systems/battle.ts';
+import { getActiveUnit, getDefaultBattleSkillId, getLivingUnits } from '../systems/battle.ts';
 import { getEffectiveStats, hasZuoyouHubo } from '../systems/progression.ts';
 import { generatePortraitSvg } from '../render/sprites.ts';
 import { byId } from './dom.ts';
@@ -187,12 +187,6 @@ export class BattleUI {
         ? `<button type="button" class="battle-unit-close" id="btn-battle-close-inspect" title="${t('返回当前')}">✕</button>`
         : '';
       const alignLabel = t(ALIGNMENTS[showUnit.alignment]?.label || '调和');
-      const guardCapLine = showUnit.bossTier
-        ? `<div class="battle-unit-cap">${t('宗师护体 · 单次上限 {n}（{tier}）', {
-            n: applyBossSingleHitCap(showUnit, 999999, battle).dmg,
-            tier: showUnit.bossTier,
-          })}</div>`
-        : '';
 
       this.unitCardEl.innerHTML = `
         <div class="battle-unit-head">
@@ -217,7 +211,6 @@ export class BattleUI {
           </div>
         </div>
         <div class="battle-unit-details">
-          ${guardCapLine}
           ${showUnit.poisonLevel > 0 ? `<div style="color:#6ee07e;margin-top:4px">${t('中毒 {n}', { n: showUnit.poisonLevel })}</div>` : ''}
           ${hasZuoyouHubo(showUnit) ? `<div style="color:#ffd166;margin-top:3px">${t('✦ 左右互搏（双连击）')}</div>` : ''}
         </div>
