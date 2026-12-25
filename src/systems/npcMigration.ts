@@ -1,9 +1,14 @@
 import type { Coord, NpcDef } from '../types.ts';
+import {
+  evaluateSparringGate,
+  type SparringGateId,
+  type SparringGateVerdict,
+} from '../config/balance.ts';
 import { SCENES } from '../data/scenes.ts';
 import { LOCATION_MAP } from '../data/overworld.ts';
 
 export type NpcQueryState = {
-  party: readonly { id: string }[];
+  party: readonly { id: string; level?: number }[];
   flags?: Record<string, boolean>;
   collectedBooks?: readonly string[];
   roster?: Record<string, unknown>;
@@ -14,6 +19,10 @@ export type NpcMigrationCondition = {
   flagFalse?: string;
   minBooks?: number;
   inRoster?: string;
+  sparringGate?: {
+    gateId: SparringGateId;
+    verdict: SparringGateVerdict;
+  };
 };
 
 export type NpcMigrationStage = {
@@ -195,6 +204,49 @@ export const NPC_MIGRATION_RULES: readonly NpcMigrationRule[] = [
       },
     ],
   },
+  // Mixed visibility for sparring NPCs: reclusive masters & novice sparrer appear/retire dynamically
+  {
+    npcId: 'npc_heluo_sparrer',
+    name: '切磋豪客',
+    homeSceneId: 'heluo_inn',
+    stages: [
+      {
+        when: { sparringGate: { gateId: 'sparring_heluo', verdict: 'too_strong' } },
+        sceneId: null,
+        x: 0,
+        y: 0,
+        whereaboutsNote: '见少侠声名鹊起，已功成离去不再摆新手擂台。',
+      },
+    ],
+  },
+  {
+    npcId: 'npc_saodi_monk',
+    name: '扫地僧',
+    homeSceneId: 'shaolin_temple',
+    stages: [
+      {
+        when: { sparringGate: { gateId: 'saodi_spar', verdict: 'too_weak' } },
+        sceneId: null,
+        x: 0,
+        y: 0,
+        whereaboutsNote: '深居藏经阁参禅未现，待根基深厚或虚竹同行方可得见。',
+      },
+    ],
+  },
+  {
+    npcId: 'npc_feng_qingyang',
+    name: '风清扬',
+    homeSceneId: 'siguo_cliff',
+    stages: [
+      {
+        when: { sparringGate: { gateId: 'feng_qingyang_spar', verdict: 'too_weak' } },
+        sceneId: null,
+        x: 0,
+        y: 0,
+        whereaboutsNote: '隐居思过崖深处不见外客，待火候成熟或令狐冲引荐方可相见。',
+      },
+    ],
+  },
 ];
 
 function matchesCondition(when: NpcMigrationCondition, state: NpcQueryState): boolean {
@@ -203,6 +255,9 @@ function matchesCondition(when: NpcMigrationCondition, state: NpcQueryState): bo
   if (when.flagFalse && flags[when.flagFalse]) return false;
   if (when.minBooks !== undefined && (state.collectedBooks || []).length < when.minBooks) return false;
   if (when.inRoster && !(state.roster && when.inRoster in state.roster)) return false;
+  if (when.sparringGate && evaluateSparringGate(state, when.sparringGate.gateId) !== when.sparringGate.verdict) {
+    return false;
+  }
   return true;
 }
 

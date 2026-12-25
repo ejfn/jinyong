@@ -312,6 +312,58 @@ export const BALANCE = {
 
 export type BossTier = keyof typeof BALANCE.bosses.singleHitCapRatio;
 export type SparringGateId = keyof typeof BALANCE.sparring.gates;
+export type SparringGateVerdict = 'allowed' | 'too_weak' | 'too_strong';
+
+type SparringGateConfig = {
+  minAvgLevel?: number;
+  maxAvgLevel?: number;
+  minBooks?: number;
+  maxBooks?: number;
+  bondCompanions?: readonly string[];
+  requireFlag?: string;
+  requireFlagForTooStrong?: string;
+  bypassFlag?: string;
+};
+
+/**
+ * Evaluate whether the party is appropriately matched for a sparring NPC.
+ * Shared by EventRunner (polite decline) and NPC migration (hide/retire).
+ */
+export function evaluateSparringGate(
+  state: {
+    party?: readonly { id: string; level?: number }[];
+    collectedBooks?: readonly string[];
+    flags?: Record<string, boolean>;
+  },
+  gateId: SparringGateId
+): SparringGateVerdict {
+  const cfg = BALANCE.sparring.gates[gateId] as SparringGateConfig;
+  const party = state.party || [];
+  const avgLevel =
+    party.length > 0 ? party.reduce((sum, m) => sum + (m.level || 1), 0) / party.length : 1;
+  const books = (state.collectedBooks || []).length;
+  const flags = state.flags || {};
+
+  if (cfg.maxAvgLevel !== undefined) {
+    const levelTooHigh = avgLevel >= cfg.maxAvgLevel;
+    const booksOk = cfg.maxBooks === undefined || books >= cfg.maxBooks;
+    const flagOk = !cfg.requireFlagForTooStrong || Boolean(flags[cfg.requireFlagForTooStrong]);
+    if (levelTooHigh && booksOk && flagOk) return 'too_strong';
+    return 'allowed';
+  }
+
+  if (cfg.minAvgLevel !== undefined) {
+    if (cfg.bypassFlag && flags[cfg.bypassFlag]) return 'allowed';
+    if (cfg.requireFlag && !flags[cfg.requireFlag]) return 'too_weak';
+    const hasBond = Boolean(cfg.bondCompanions?.some((id) => party.some((m) => m.id === id)));
+    const levelOk = avgLevel >= cfg.minAvgLevel;
+    const booksOk = cfg.minBooks !== undefined && books >= cfg.minBooks;
+    if (levelOk || booksOk || hasBond) return 'allowed';
+    return 'too_weak';
+  }
+
+  return 'allowed';
+}
 
 /**
  * 根据此前切磋胜利次数返回对应递减倍率；超出档位后取最后一档。

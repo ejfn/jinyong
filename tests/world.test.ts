@@ -726,7 +726,16 @@ test('sparring tier gates politely decline mismatched levels and allow bond comp
   assert.equal(evaluateSparringGate(fresh, 'wudang_spar'), 'too_weak');
   assert.equal(evaluateSparringGate(fresh, 'saodi_spar'), 'too_weak');
 
-  // Bond companions unlock grandmaster spars early
+  // Mixed visibility: reclusive masters hide until ready, novice sparrer retires later,
+  // while inn/sect hosts & island master stay visible and politely decline.
+  assert.equal(getSceneNpcs('heluo_inn', fresh).some((n) => n.id === 'npc_heluo_sparrer'), true);
+  assert.equal(getSceneNpcs('heluo_inn', fresh).some((n) => n.id === 'npc_hong_qigong'), true);
+  assert.equal(getSceneNpcs('taohua_island', fresh).some((n) => n.id === 'npc_huang_yaoshi'), true);
+  assert.equal(getSceneNpcs('wudang_mountain', fresh).some((n) => n.id === 'npc_zhang_sanfeng'), true);
+  assert.equal(getSceneNpcs('shaolin_temple', fresh).some((n) => n.id === 'npc_saodi_monk'), false);
+  assert.equal(getSceneNpcs('siguo_cliff', fresh).some((n) => n.id === 'npc_feng_qingyang'), false);
+
+  // Bond companions unlock grandmaster spars early & reveal reclusive masters
   const bondGs = createNewGameState('羁绊侠');
   bondGs.flags.book_05_done = true;
   bondGs.party.push(
@@ -738,14 +747,19 @@ test('sparring tier gates politely decline mismatched levels and allow bond comp
   assert.equal(evaluateSparringGate(bondGs, 'feng_qingyang_spar'), 'allowed');
   assert.equal(evaluateSparringGate(bondGs, 'huang_yaoshi_trial'), 'allowed');
   assert.equal(evaluateSparringGate(bondGs, 'saodi_spar'), 'allowed');
+  assert.equal(getSceneNpcs('shaolin_temple', bondGs).some((n) => n.id === 'npc_saodi_monk'), true);
+  assert.equal(getSceneNpcs('siguo_cliff', bondGs).some((n) => n.id === 'npc_feng_qingyang'), true);
 
-  // High-level cleared save: low-tier spars return too_strong, all grandmasters allowed
+  // High-level cleared save: low-tier spars return too_strong & novice sparrer retires, all grandmasters visible & allowed
   const masterGs = createNewGameState('绝顶宗师');
   masterGs.party[0].level = 30;
   masterGs.collectedBooks = BOOKS.map((b) => b.id);
   masterGs.flags = { shaolin_spar_won: true, book_05_done: true };
   assert.equal(evaluateSparringGate(masterGs, 'sparring_heluo'), 'too_strong');
   assert.equal(evaluateSparringGate(masterGs, 'shaolin_spar'), 'too_strong');
+  assert.equal(getSceneNpcs('heluo_inn', masterGs).some((n) => n.id === 'npc_heluo_sparrer'), false);
+  assert.equal(getSceneNpcs('shaolin_temple', masterGs).some((n) => n.id === 'npc_saodi_monk'), true);
+  assert.equal(getSceneNpcs('siguo_cliff', masterGs).some((n) => n.id === 'npc_feng_qingyang'), true);
   assert.equal(evaluateSparringGate(masterGs, 'hong_qigong_trial'), 'allowed');
   assert.equal(evaluateSparringGate(masterGs, 'feng_qingyang_spar'), 'allowed');
   assert.equal(evaluateSparringGate(masterGs, 'huang_yaoshi_trial'), 'allowed');

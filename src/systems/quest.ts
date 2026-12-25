@@ -12,7 +12,13 @@ import type {
   PortraitSpec,
   SfxName,
 } from '../types.ts';
-import { BALANCE, type SparringGateId } from '../config/balance.ts';
+import {
+  BALANCE,
+  evaluateSparringGate,
+  type SparringGateVerdict,
+} from '../config/balance.ts';
+
+export { evaluateSparringGate, type SparringGateVerdict };
 import { BOOKS, ITEMS } from '../data/items.ts';
 import { LOCATION_MAP } from '../data/overworld.ts';
 import { COMPANIONS, ENEMIES, NPC_PROFILES } from '../data/characters.ts';
@@ -476,52 +482,6 @@ export const BOOK_TIER_LABELS: Record<BookTier, string> = {
   mid: '中期',
   late: '后期',
 };
-
-export type SparringGateVerdict = 'allowed' | 'too_weak' | 'too_strong';
-
-type SparringGateConfig = {
-  minAvgLevel?: number;
-  maxAvgLevel?: number;
-  minBooks?: number;
-  maxBooks?: number;
-  bondCompanions?: readonly string[];
-  requireFlag?: string;
-  requireFlagForTooStrong?: string;
-  bypassFlag?: string;
-};
-
-/**
- * Evaluate whether the party is appropriately matched for a sparring NPC.
- * Keeps NPCs visible while gating extreme level mismatches (with bond/progress bypasses).
- */
-export function evaluateSparringGate(state: GameState, gateId: SparringGateId): SparringGateVerdict {
-  const cfg = BALANCE.sparring.gates[gateId] as SparringGateConfig;
-  const party = state.party || [];
-  const avgLevel =
-    party.length > 0 ? party.reduce((sum, m) => sum + (m.level || 1), 0) / party.length : 1;
-  const books = (state.collectedBooks || []).length;
-  const flags = state.flags || {};
-
-  if (cfg.maxAvgLevel !== undefined) {
-    const levelTooHigh = avgLevel >= cfg.maxAvgLevel;
-    const booksOk = cfg.maxBooks === undefined || books >= cfg.maxBooks;
-    const flagOk = !cfg.requireFlagForTooStrong || Boolean(flags[cfg.requireFlagForTooStrong]);
-    if (levelTooHigh && booksOk && flagOk) return 'too_strong';
-    return 'allowed';
-  }
-
-  if (cfg.minAvgLevel !== undefined) {
-    if (cfg.bypassFlag && flags[cfg.bypassFlag]) return 'allowed';
-    if (cfg.requireFlag && !flags[cfg.requireFlag]) return 'too_weak';
-    const hasBond = Boolean(cfg.bondCompanions?.some((id) => party.some((m) => m.id === id)));
-    const levelOk = avgLevel >= cfg.minAvgLevel;
-    const booksOk = cfg.minBooks !== undefined && books >= cfg.minBooks;
-    if (levelOk || booksOk || hasBond) return 'allowed';
-    return 'too_weak';
-  }
-
-  return 'allowed';
-}
 
 export function getMoralityRoute(morality: number): MoralityRoute {
   if (morality >= BALANCE.morality.righteousThreshold) return 'righteous';
