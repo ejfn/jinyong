@@ -28,7 +28,7 @@ export const LOCATIONS: LocationDef[] = [
 
   // Western Desert & Mountains
   { id: 'gaochang_maze', name: '高昌迷宫', region: '西域', x: 18, y: 40, sceneId: 'gaochang_maze', roofColor: '#9e7a3d', icon: 'cave', bookId: 'book_06' },
-  { id: 'hui_tribe', name: '回族部落', region: '西域', x: 16, y: 56, sceneId: 'hui_tribe', roofColor: '#b58d4c', icon: 'tent', fastTravelHub: true, bookId: 'book_09' },
+  { id: 'hui_tribe', name: '回族部落', region: '西域', x: 18, y: 56, sceneId: 'hui_tribe', roofColor: '#b58d4c', icon: 'tent', fastTravelHub: true, bookId: 'book_09' },
   { id: 'bright_peak', name: '光明顶', region: '西域', x: 24, y: 67, sceneId: 'bright_peak', roofColor: '#a8442a', icon: 'temple', fastTravelHub: true, bookId: 'book_12' },
 
   // Southwest & Valley
