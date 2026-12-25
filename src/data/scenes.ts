@@ -366,6 +366,7 @@ export function buildScenes(): Record<string, SceneDef> {
       grid: g,
       chests: [
         { id: 'chest_heimu', x: 15, y: 3, silver: 350, items: [{ id: 'manual_sunflower', qty: 1 }], moralityDelta: 0, label: '日月宝匣', owner: 'villain', stealing: false },
+        { id: 'chest_heimu_secret', x: 2, y: 3, silver: 260, items: [{ id: 'manual_xixing', qty: 1 }], moralityDelta: 0, label: '吸星暗匣', owner: 'villain', stealing: false },
       ],
       npcs: [
         { id: 'npc_dongfang', name: '东方不败', enemyProfile: 'dongfang_bubai', x: 9, y: 4, eventId: 'book_08_event' },
@@ -649,7 +650,9 @@ export function buildScenes(): Record<string, SceneDef> {
       spawn: { x: 8, y: 11 },
       exit: { x: 8, y: 13 },
       grid: g,
-      chests: [],
+      chests: [
+        { id: 'chest_xueshan', x: 12, y: 3, silver: 260, items: [{ id: 'manual_blood_blade', qty: 1 }, { id: 'heiyu_ointment', qty: 1 }], moralityDelta: -3, label: '密宗经匣', owner: 'sect', stealing: true, unlockFlag: 'xueshan_spar_won' },
+      ],
       npcs: [
         { id: 'npc_xueshan_guide', name: '知客僧', profile: 'monk_guide', x: 8, y: 5, eventId: 'xueshan_sect_event' },
       ],
@@ -666,7 +669,9 @@ export function buildScenes(): Record<string, SceneDef> {
       spawn: { x: 7, y: 11 },
       exit: { x: 7, y: 13 },
       grid: g,
-      chests: [],
+      chests: [
+        { id: 'chest_motian', x: 11, y: 4, silver: 260, items: [{ id: 'manual_shenzhao', qty: 1 }, { id: 'manual_miaojia_sword', qty: 1 }], moralityDelta: 0, label: '玄铁石匣', owner: 'cave', stealing: false },
+      ],
       npcs: [
         { id: 'npc_motian_stele', name: '石崖刻字', profile: 'stone_statue', x: 7, y: 4, eventId: 'motian_cliff_event' },
         { id: 'npc_shi_potian', name: '石破天', companionId: 'shi_potian', x: 5, y: 6, eventId: 'recruit_shi_potian' },
@@ -685,7 +690,9 @@ export function buildScenes(): Record<string, SceneDef> {
       spawn: { x: 8, y: 11 },
       exit: { x: 8, y: 13 },
       grid: g,
-      chests: [],
+      chests: [
+        { id: 'chest_shendiao', x: 12, y: 4, silver: 300, items: [{ id: 'manual_xuantie_sword', qty: 1 }, { id: 'jiuhua_pill', qty: 1 }], moralityDelta: 0, label: '独孤剑匣', owner: 'cave', stealing: false },
+      ],
       npcs: [
         { id: 'npc_shendiao_stele', name: '剑冢石碑', profile: 'stone_statue', x: 8, y: 4, eventId: 'shendiao_cave_event' },
       ],
@@ -702,7 +709,9 @@ export function buildScenes(): Record<string, SceneDef> {
       spawn: { x: 7, y: 11 },
       exit: { x: 7, y: 13 },
       grid: g,
-      chests: [],
+      chests: [
+        { id: 'chest_wuliang', x: 11, y: 4, silver: 280, items: [{ id: 'manual_tianshan_liuyang', qty: 1 }, { id: 'ezui_jian', qty: 1 }], moralityDelta: 0, label: '琅嬛秘匣', owner: 'cave', stealing: false },
+      ],
       npcs: [
         { id: 'npc_wuliang_stele', name: '琅嬛石壁', profile: 'stone_statue', x: 7, y: 4, eventId: 'wuliang_cave_event' },
       ],
@@ -720,7 +729,9 @@ export function buildScenes(): Record<string, SceneDef> {
       spawn: { x: 8, y: 11 },
       exit: { x: 8, y: 13 },
       grid: g,
-      chests: [],
+      chests: [
+        { id: 'chest_lingshe', x: 12, y: 4, silver: 320, items: [{ id: 'tianwang_pill', qty: 1 }, { id: 'heiyu_ointment', qty: 2 }], moralityDelta: 0, label: '灵蛇暗匣', owner: 'cave', stealing: false },
+      ],
       npcs: [
         { id: 'npc_lingshe_stele', name: '灵蛇古碑', profile: 'stone_statue', x: 8, y: 4, eventId: 'lingshe_island_event' },
         { id: 'npc_persian_envoy', name: '波斯风云使', enemyProfile: 'persian_envoy', x: 6, y: 6, eventId: 'lingshe_persian_event' },

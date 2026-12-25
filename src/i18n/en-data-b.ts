@@ -135,6 +135,16 @@ export const EN_DATA_B: Record<string, string> = {
     'After the Black Wood Cliff battle, he returned to Mount Hua Sect to drink and discuss swordplay—you may still recruit him there.',
   '在河洛客栈指点完后辈，已闻香移步「悦来客栈」大快朵颐，仍可前往切磋。':
     'After sparring at Heluo Inn, he followed the aroma of good food over to Yuelai Inn—you may still test your skills with him there.',
+  '已败于闯王宝藏，遁走无踪。':
+    'Defeated at the Dashing Prince\'s Treasure and vanished without a trace.',
+  '已败于唐诗山洞，销声匿迹。':
+    'Defeated at Tang Poetry Cave and disappeared from sight.',
+  '已败于神龙岛，不知所踪。':
+    'Defeated on Divine Dragon Island; whereabouts unknown.',
+  '已败于黑木崖，从此退隐江湖。':
+    'Defeated at Black Wood Cliff and retired from the jianghu.',
+  '阴谋败露后逃离光明顶，下落不明。':
+    'Fled Bright Peak after his scheme was exposed; whereabouts unknown.',
 
   // Martial Arts — names and descriptions
   '野球拳': 'Baseball Fist',
@@ -350,6 +360,7 @@ export const EN_DATA_B: Record<string, string> = {
   '桃花岛 · 东邪试招': 'Peach Blossom Island · Eastern Heretic Trial',
   '客栈 · 北丐试招': 'Inn · Northern Beggar Trial',
   '灵蛇岛 · 波斯风云使': 'Spirit Snake Island · Persian Envoys',
+  '大轮寺 · 密宗试招': 'Great Wheel Monastery · Esoteric Martial Trial',
   '苗人凤居 · 恶医阎基': 'Miao Renfeng\'s Residence · Quack Doctor Yan Ji',
   '闯王宝藏 · 天龙门伏击': 'Dashing Prince\'s Treasure · Heavenly Dragon Ambush',
   '唐诗山洞 · 血刀老祖': 'Tang Poetry Cave · Blood Blade Old Ancestor',

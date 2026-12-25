@@ -545,6 +545,104 @@ test('key items duanchang_herb and goat_scroll close loops, new protagonists rec
   assert.ok(getSceneNpcs('yuelai_inn', trialGs).some((n) => n.id === 'npc_hong_qigong'));
 });
 
+test('defeated bosses leave scenes, legacy cleared saves receive backfilled gear/treasures, and Yang Guo cures in party', () => {
+  // 1. Defeated villain bosses exit their home scenes and stay out of active whereabouts summary
+  const bossRules = [
+    ['chuangwang_cave', 'npc_tian_guinong', 'book_02_done'],
+    ['tangshi_cave', 'npc_xuedao', 'book_03_done'],
+    ['shenlong_island', 'npc_hong_antong', 'book_07_done'],
+    ['heimu_cliff', 'npc_dongfang', 'book_08_done'],
+    ['bright_peak', 'npc_cheng_kun', 'book_12_done'],
+  ] as const;
+  const gsAfter = createNewGameState('清场侠');
+  for (const [sceneId, npcId, flag] of bossRules) {
+    assert.ok(getSceneNpcs(sceneId, gsAfter).some((n) => n.id === npcId), `${npcId} should appear before defeat`);
+    gsAfter.flags[flag] = true;
+    assert.equal(getSceneNpcs(sceneId, gsAfter).some((n) => n.id === npcId), false, `${npcId} should vanish after ${flag}`);
+  }
+  const summaryIds = new Set(getMigratedWhereaboutsSummary(gsAfter).map((i) => i.npcId));
+  for (const [, npcId] of bossRules) {
+    assert.equal(summaryIds.has(npcId), false, `defeated ${npcId} must not appear in whereabouts summary`);
+  }
+
+  // 2. Legacy v1 cleared save backfill: signature gear, lingshe_island discovery, and 6 new unopened chests
+  const legacy = createNewGameState('老侠客');
+  legacy.version = 1;
+  legacy.endingReached = true;
+  legacy.party[0].level = 30;
+  legacy.collectedBooks = BOOKS.map((b) => b.id);
+  legacy.flags = { nanxian_met: true, book_01_done: true, book_03_done: true, book_08_done: true, book_10_done: true };
+  legacy.discoveredLocations = ['xiaoxiami_home', 'nanxian_house', 'heluo_inn', 'taohua_island'];
+  legacy.openedChests = ['chest_yanziwu', 'chest_leigu', 'chest_tangshi', 'chest_miao', 'chest_heimu'];
+  const hr = createCharacterInstance(COMPANIONS.huang_rong);
+  hr.equippedWeapon = null;
+  hr.equippedArmor = null;
+  const yg = createCharacterInstance(COMPANIONS.yang_guo);
+  yg.equippedWeapon = null;
+  const hf = createCharacterInstance(COMPANIONS.hu_fei);
+  hf.equippedWeapon = null;
+  legacy.party.push(hr, yg, hf);
+
+  const migrated = deserializeState(serializeState(legacy));
+  const rawLegacyJson = JSON.stringify({ ...legacy, version: 1 });
+  const migratedFromV1 = deserializeState(rawLegacyJson);
+  for (const s of [migrated, migratedFromV1]) {
+    assert.equal(s.party.find((m) => m.id === 'huang_rong')?.equippedWeapon, 'dagou_stick');
+    assert.equal(s.party.find((m) => m.id === 'huang_rong')?.equippedArmor, 'ruanwei_armor');
+    assert.equal(s.party.find((m) => m.id === 'yang_guo')?.equippedWeapon, 'xuantie_jian');
+    assert.equal(s.party.find((m) => m.id === 'hu_fei')?.equippedWeapon, 'lengyue_dao');
+    assert.ok(s.discoveredLocations.includes('lingshe_island'));
+  }
+
+  const newChestTargets: [string, string, string[]][] = [
+    ['shendiao_cave', 'chest_shendiao', ['manual_xuantie_sword']],
+    ['xueshan_sect', 'chest_xueshan', ['manual_blood_blade']],
+    ['wuliang_cave', 'chest_wuliang', ['manual_tianshan_liuyang', 'ezui_jian']],
+    ['motian_cliff', 'chest_motian', ['manual_shenzhao', 'manual_miaojia_sword']],
+    ['heimu_cliff', 'chest_heimu_secret', ['manual_xixing']],
+    ['lingshe_island', 'chest_lingshe', ['tianwang_pill', 'heiyu_ointment']],
+  ];
+  for (const [sceneId, chestId, expectedItems] of newChestTargets) {
+    const sc = SCENES[sceneId];
+    const ch = sc.chests.find((c) => c.id === chestId);
+    assert.ok(ch, `missing chest ${chestId} in ${sceneId}`);
+    assert.equal(migrated.openedChests.includes(chestId), false, `${chestId} must be unopened in legacy save`);
+    assert.ok(WALKABLE_LAND.has(sc.grid[ch.y][ch.x]), `${chestId} tile (${ch.x},${ch.y}) not walkable`);
+    assert.equal(sc.npcs.some((n) => n.x === ch.x && n.y === ch.y), false, `${chestId} overlaps NPC`);
+    for (const itemId of expectedItems) {
+      assert.ok(ch.items.some((i) => i.id === itemId), `${chestId} missing ${itemId}`);
+    }
+  }
+
+  // 3. Yang Guo already in party can still be cured at Condor Sword Tomb stele
+  const cureGs = createNewGameState('解毒侠');
+  cureGs.party.push(createCharacterInstance(COMPANIONS.yang_guo));
+  addItemToInventory(cureGs, 'duanchang_herb', 1);
+  const moralBefore = cureGs.morality;
+  let currentDlg: DialogueShowOptions | null = null;
+  const runner = new EventRunner({
+    showDialogue: (opts) => {
+      currentDlg = opts;
+    },
+    showToast: () => {},
+    startBattle: () => {},
+    openEnding: () => {},
+    onStateChange: () => {},
+  });
+  runner.run(EVENTS.shendiao_cave_event, cureGs);
+  let guard = 0;
+  while (currentDlg && guard++ < 8) {
+    const dlg: DialogueShowOptions = currentDlg;
+    currentDlg = null;
+    if (dlg.choices && dlg.choices.length > 0) dlg.choices[0].onSelect();
+    else if (dlg.onAdvance) dlg.onAdvance();
+  }
+  assert.equal(cureGs.flags.yang_guo_cured, true);
+  assert.equal(getItemQty(cureGs, 'duanchang_herb'), 0);
+  assert.equal(cureGs.morality, moralBefore + 4);
+  assert.ok(getItemQty(cureGs, 'tianwang_pill') >= 1);
+});
+
 test('morality routes branch Huashan Summit endgame and book rumors follow tier order', () => {
   assert.equal(getMoralityRoute(75), 'righteous');
   assert.equal(getMoralityRoute(50), 'neutral');
