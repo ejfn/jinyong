@@ -794,6 +794,35 @@ test('overworld connectivity, docks, 2x2 footprints, and exit tiles are all vali
     }
   }
 
+  // Prevent abrupt 90° turns directly adjacent to bridgeheads without a straight lead-in tile
+  for (let y = 1; y < OVERWORLD_SIZE - 1; y++) {
+    for (let x = 1; x < OVERWORLD_SIZE - 1; x++) {
+      if (OVERWORLD_GRID[y][x] !== TILES.ROAD) continue;
+      const nBridge = OVERWORLD_GRID[y - 1][x] === TILES.BRIDGE;
+      const sBridge = OVERWORLD_GRID[y + 1][x] === TILES.BRIDGE;
+      const eBridge = OVERWORLD_GRID[y][x + 1] === TILES.BRIDGE;
+      const wBridge = OVERWORLD_GRID[y][x - 1] === TILES.BRIDGE;
+      const hasN = isRoadLike(OVERWORLD_GRID[y - 1][x]);
+      const hasS = isRoadLike(OVERWORLD_GRID[y + 1][x]);
+      const hasE = isRoadLike(OVERWORLD_GRID[y][x + 1]);
+      const hasW = isRoadLike(OVERWORLD_GRID[y][x - 1]);
+      if (nBridge || sBridge) {
+        assert.equal(
+          (hasE || hasW) && !(hasN && hasS),
+          false,
+          `Sharp 90° turn directly at vertical bridgehead (${x},${y})`
+        );
+      }
+      if (eBridge || wBridge) {
+        assert.equal(
+          (hasN || hasS) && !(hasE && hasW),
+          false,
+          `Sharp 90° turn directly at horizontal bridgehead (${x},${y})`
+        );
+      }
+    }
+  }
+
   // Prevent narrow parallel roads separated by 1 tile running >= 4 tiles
   for (let x = 0; x < OVERWORLD_SIZE - 2; x++) {
     let run = 0;
