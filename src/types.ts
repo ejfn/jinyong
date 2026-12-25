@@ -94,6 +94,7 @@ export type BookMeta = {
   rumor: string;
   rumorSource: string;
   intel: string;
+  relatedNpcId?: string;
 };
 
 export type ConsumableItem = {
@@ -501,6 +502,11 @@ export type EventStep =
       profile?: string;
     }
   | {
+      type: 'showWhereabouts';
+      speaker?: string;
+      profile?: string;
+    }
+  | {
       type: 'openEnding';
     };
 
@@ -641,6 +647,7 @@ export type BookJournalEntry = BookMeta & {
   intelUnlocked: boolean;
   locationName: string;
   locationCoord: Coord | null;
+  relatedNpcNote?: string | null;
 };
 
 export type MenuTab = 'party' | 'inventory' | 'martial' | 'books' | 'map' | 'save';

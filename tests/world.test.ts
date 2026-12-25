@@ -20,6 +20,12 @@ import {
   getNextBookRumor,
   purchaseBookIntel,
 } from '../src/systems/quest.ts';
+import {
+  NPC_MIGRATION_RULES,
+  getMigratedWhereaboutsSummary,
+  getNpcCurrentLocation,
+  getSceneNpcs,
+} from '../src/systems/npcMigration.ts';
 import { LANDMARK_SPRITE_METRICS, resolveLandmarkSpriteKey } from '../src/render/landmarkMeta.ts';
 import { t } from '../src/i18n/index.ts';
 import type { BattleDef, BookTier, CharacterTemplate, ChestOwner, DialogueShowOptions, EventStep, ItemDef, SkillDef } from '../src/types.ts';
@@ -395,6 +401,87 @@ test('Beichou paid intel links to Book Journal, blocks duplicates, and migrates 
   runShop('天王保命丹');
   assert.equal(shopGs.silver, silverAfterBuy);
   assert.ok(shopGs.inventory.some((i) => i.id === 'tianwang_pill' && i.qty === 2));
+});
+
+test('NPC dynamic migration rules stay valid, collision-free, and sync with rumors and Book Journal', () => {
+  // Validate static rule targets and collision freedom
+  for (const rule of NPC_MIGRATION_RULES) {
+    const homeScene = SCENES[rule.homeSceneId];
+    assert.ok(homeScene, `Migration rule ${rule.npcId} missing homeScene ${rule.homeSceneId}`);
+    const baseNpc = homeScene.npcs.find((n) => n.id === rule.npcId);
+    assert.ok(baseNpc, `Migration rule ${rule.npcId} not found in ${rule.homeSceneId}`);
+
+    for (const st of rule.stages) {
+      if (!st.sceneId) continue;
+      const targetScene = SCENES[st.sceneId];
+      assert.ok(targetScene, `Migration rule ${rule.npcId} missing target scene ${st.sceneId}`);
+      assert.ok(
+        WALKABLE_LAND.has(targetScene.grid[st.y]?.[st.x]),
+        `Migrated NPC ${rule.npcId} target (${st.x},${st.y}) in ${st.sceneId} not walkable`
+      );
+      assert.equal(
+        targetScene.chests.some((c) => c.x === st.x && c.y === st.y),
+        false,
+        `Migrated NPC ${rule.npcId} overlaps chest in ${st.sceneId}`
+      );
+      assert.equal(
+        targetScene.spawn.x === st.x && targetScene.spawn.y === st.y,
+        false,
+        `Migrated NPC ${rule.npcId} overlaps spawn in ${st.sceneId}`
+      );
+      assert.equal(
+        targetScene.exit.x === st.x && targetScene.exit.y === st.y,
+        false,
+        `Migrated NPC ${rule.npcId} overlaps exit in ${st.sceneId}`
+      );
+      assert.equal(
+        targetScene.npcs.some((n) => n.id !== rule.npcId && n.x === st.x && n.y === st.y),
+        false,
+        `Migrated NPC ${rule.npcId} overlaps another NPC in ${st.sceneId}`
+      );
+      const evId: string = st.eventId || baseNpc.eventId;
+      assert.ok(EVENTS_RECORD[evId], `Migrated NPC ${rule.npcId} missing event ${evId}`);
+    }
+  }
+
+  // Legacy / fresh state without migration flags keeps NPCs at home
+  const gs = createNewGameState('寻人侠');
+  assert.ok(getSceneNpcs('jueqing_valley', gs).some((n) => n.id === 'npc_yang_guo'));
+  assert.equal(getSceneNpcs('shendiao_cave', gs).some((n) => n.id === 'npc_yang_guo'), false);
+  assert.equal(getMigratedWhereaboutsSummary(gs).length, 0);
+
+  // After book_10_done, Yang Guo migrates from jueqing_valley -> shendiao_cave
+  gs.flags.book_10_done = true;
+  assert.equal(getSceneNpcs('jueqing_valley', gs).some((n) => n.id === 'npc_yang_guo'), false);
+  const shendiaoNpcs = getSceneNpcs('shendiao_cave', gs);
+  assert.ok(shendiaoNpcs.some((n) => n.id === 'npc_yang_guo'));
+
+  // getNpcCurrentLocation, summary, and Book Journal stay synced
+  const yangLoc = getNpcCurrentLocation('npc_yang_guo', gs);
+  assert.ok(yangLoc && yangLoc.migrated && !yangLoc.inParty && yangLoc.sceneId === 'shendiao_cave');
+  assert.ok(getMigratedWhereaboutsSummary(gs).some((info) => info.npcId === 'npc_yang_guo'));
+  const book10 = getBookJournalEntries(gs).find((b) => b.id === 'book_10');
+  assert.ok(book10?.relatedNpcNote?.includes(t('神雕剑冢')));
+
+  // showWhereabouts event displays migrated NPC destination
+  let whereaboutsText = '';
+  const runner = new EventRunner({
+    showDialogue: (opts) => {
+      whereaboutsText = opts.text;
+    },
+    showToast: () => {},
+    startBattle: () => {},
+    openEnding: () => {},
+    onStateChange: () => {},
+  });
+  runner.run([{ type: 'showWhereabouts', speaker: '南贤', profile: 'nanxian' }], gs);
+  assert.ok(whereaboutsText.includes(t('杨过')) && whereaboutsText.includes(t('神雕剑冢')));
+
+  // Recruiting Yang Guo hides him from shendiao_cave and marks him inParty
+  assert.equal(recruitCompanion(gs, 'yang_guo').ok, true);
+  assert.equal(getSceneNpcs('shendiao_cave', gs).some((n) => n.id === 'npc_yang_guo'), false);
+  assert.equal(getNpcCurrentLocation('npc_yang_guo', gs)?.inParty, true);
+  assert.equal(getMigratedWhereaboutsSummary(gs).some((info) => info.npcId === 'npc_yang_guo'), false);
 });
 
 test('morality routes branch Huashan Summit endgame and book rumors follow tier order', () => {

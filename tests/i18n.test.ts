@@ -14,6 +14,7 @@ import { COMPANIONS, ENEMIES, NPC_PROFILES } from '../src/data/characters.ts';
 import { BATTLES, EVENTS } from '../src/data/events.ts';
 import { SKILL_CATEGORIES, ALIGNMENTS } from '../src/core/constants.ts';
 import { BOOK_TIER_LABELS } from '../src/systems/quest.ts';
+import { NPC_MIGRATION_RULES } from '../src/systems/npcMigration.ts';
 import type { EventStep } from '../src/types.ts';
 
 const CJK_RE = /[\u4e00-\u9fff]/;
@@ -69,6 +70,9 @@ function collectAllSourceKeys(): Set<string> {
   for (const c of Object.values(SKILL_CATEGORIES)) add(c.label);
   for (const a of Object.values(ALIGNMENTS)) add(a.label);
   for (const l of Object.values(BOOK_TIER_LABELS)) add(l);
+  for (const rule of NPC_MIGRATION_RULES) {
+    for (const st of rule.stages) add(st.whereaboutsNote);
+  }
 
   const walkSteps = (steps: EventStep[] | undefined): void => {
     for (const s of steps || []) {

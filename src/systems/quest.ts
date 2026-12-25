@@ -25,6 +25,7 @@ import {
   recruitCompanion,
 } from './progression.ts';
 import { t } from '../i18n/index.ts';
+import { getMigratedWhereaboutsSummary, getNpcCurrentLocation } from './npcMigration.ts';
 
 const ITEMS_RECORD: Record<string, ItemDef> = ITEMS;
 const COMPANIONS_RECORD: Record<string, { name: string; title?: string; portrait?: PortraitSpec }> = COMPANIONS;
@@ -338,6 +339,41 @@ export class EventRunner {
           });
           return;
         }
+        case 'showWhereabouts': {
+          const moved = getMigratedWhereaboutsSummary(state);
+          const visual = resolveSpeakerVisual({
+            type: 'dialogue',
+            speaker: step.speaker,
+            profile: step.profile,
+            text: '',
+          });
+          this.lastSpeakerInfo = {
+            speaker: step.speaker || visual.name,
+            role: visual.title || '',
+            portrait: visual.portrait,
+          };
+          const text =
+            moved.length > 0
+              ? moved
+                  .map((info) => {
+                    const coordStr = info.coord ? ` (${info.coord.x}, ${info.coord.y})` : '';
+                    return t('· {name} → 「{scene}」{coord}：{note}', {
+                      name: t(info.name),
+                      scene: t(info.sceneName),
+                      coord: coordStr,
+                      note: info.whereaboutsNote ? t(info.whereaboutsNote) : '',
+                    });
+                  })
+                  .join('\n')
+              : t('眼下江湖诸位豪杰皆仍在故地未动，待你历练更深、破开天书或门派迷局后，自会有新的去向传闻。');
+          this.handlers.showDialogue({
+            ...this.lastSpeakerInfo,
+            text,
+            choices: null,
+            onAdvance: () => this.next(state),
+          });
+          return;
+        }
         case 'openEnding': {
           this.running = false;
           this.stack = [];
@@ -475,12 +511,23 @@ export function getBookJournalEntries(state: GameState): BookJournalEntry[] {
   const unlocked = new Set(state.unlockedIntel || []);
   return BOOKS.map((b) => {
     const loc = LOCATION_MAP[b.locationId];
+    let relatedNpcNote: string | null = null;
+    if (b.relatedNpcId) {
+      const npcLoc = getNpcCurrentLocation(b.relatedNpcId, state);
+      if (npcLoc && npcLoc.migrated && !npcLoc.inParty) {
+        relatedNpcNote = t('人物去向：{name}已迁至「{scene}」', {
+          name: t(npcLoc.name),
+          scene: t(npcLoc.sceneName),
+        });
+      }
+    }
     return {
       ...b,
       collected: collected.has(b.id),
       intelUnlocked: unlocked.has(b.id),
       locationName: loc?.name || b.locationId,
       locationCoord: loc ? { x: loc.x, y: loc.y } : null,
+      relatedNpcNote,
     };
   });
 }

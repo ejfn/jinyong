@@ -344,5 +344,8 @@ export const EN_UI: Record<string, string> = {
   "十四部天书的精准情报你已尽数入手或收集，无需再破费银两啦！": "You've already unlocked intel or collected all fourteen Heavenly Books — save your silver!",
   "这份情报作价 {price} 两银子，少侠囊中还差 {n} 两，攒够了再来吧。": "That intel costs {price} silver. You're short {n} — come back when your purse is fuller.",
   "✓ 北丑精准情报": "✓ Northern Fool Intel",
-  "坐标：{loc} ({x}, {y})": "Coords: {loc} ({x}, {y})"
+  "坐标：{loc} ({x}, {y})": "Coords: {loc} ({x}, {y})",
+  "· {name} → 「{scene}」{coord}：{note}": "· {name} → [{scene}]{coord}: {note}",
+  "眼下江湖诸位豪杰皆仍在故地未动，待你历练更深、破开天书或门派迷局后，自会有新的去向传闻。": "All major heroes currently remain at their original posts. As you resolve more Heavenly Books and sect crises, word of their new whereabouts will spread.",
+  "人物去向：{name}已迁至「{scene}」": "Whereabouts: {name} has moved to [{scene}]"
 };

@@ -598,6 +598,7 @@ export class MenuUI {
                 : t(b.rumor)
           }</div>
           ${b.collected || b.intelUnlocked ? '' : `<div class="book-source-tag">${t('传闻：{source}', { source: t(b.rumorSource) })}</div>`}
+          ${b.relatedNpcNote ? `<div class="book-source-tag">${b.relatedNpcNote}</div>` : ''}
         </div>`
       )
       .join('');

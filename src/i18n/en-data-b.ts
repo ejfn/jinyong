@@ -125,6 +125,14 @@ export const EN_DATA_B: Record<string, string> = {
     'Visit Golden Snake Cave in the southwest and best Yuan Chengzhi for the book; the Golden Snake Casket holds the Golden Snake Sword and Secret Manual.',
   '持船契东渡近海「鸳鸯岛」胜过萧中慧夫妻刀法即可入手，适合前期作为首座出海试炼之岛。':
     'Sail to nearby Mandarin Duck Island with the Boat Deed and best Xiao Zhonghui to earn the book—an ideal first island trial early on.',
+  '绝情谷事了后已携重剑赴西南「神雕剑冢」凭吊独孤前辈，仍可前往相邀。':
+    'After Heartless Valley, he took his heavy sword to Condor Sword Tomb in the southwest to honor Dugu Qiubai—you may still recruit him there.',
+  '燕子坞风波平息后已赴西南「无量山洞」重访玉像，仍可前往相邀。':
+    'After the Swallow Villa crisis, he headed to Wuliang Cavern in the southwest to revisit the jade statue—you may still recruit him there.',
+  '破珍珑棋局后已移居「擂鼓山」继承逍遥派，仍可前往相邀。':
+    'After solving the Zhenlong Go puzzle, he moved to Mount Leigu to lead the Carefree Sect—you may still recruit him there.',
+  '黑木崖大战后已返「华山派」饮酒论剑，仍可前往相邀。':
+    'After the Black Wood Cliff battle, he returned to Mount Hua Sect to drink and discuss swordplay—you may still recruit him there.',
 
   // Martial Arts — names and descriptions
   '野球拳': 'Baseball Fist',
