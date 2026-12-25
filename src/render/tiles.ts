@@ -1952,3 +1952,100 @@ export function drawTileOverlay(
     ctx.stroke();
   }
 }
+
+/**
+ * Draws an ink-and-gold isometric reticle for overworld/scene hover or walk destination.
+ * Uses a soft 2:1 elliptical glow instead of a boxy tile diamond.
+ */
+export function drawWorldTargetMarker(
+  ctx: CanvasRenderingContext2D,
+  sx: number,
+  sy: number,
+  time: number,
+  kind: 'hover' | 'destination' = 'hover'
+): void {
+  ctx.save();
+  if (kind === 'destination') {
+    const glowRx = 22;
+    ctx.save();
+    ctx.translate(sx, sy);
+    ctx.scale(1, 0.5);
+    const grad = ctx.createRadialGradient(0, 0, 2, 0, 0, glowRx);
+    grad.addColorStop(0, 'rgba(246, 217, 131, 0.34)');
+    grad.addColorStop(1, 'rgba(246, 217, 131, 0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(0, 0, glowRx, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // Expanding fading ripple
+    const phase = (time * 0.0014) % 1;
+    const rippleRx = 10 + phase * 14;
+    ctx.strokeStyle = `rgba(246, 217, 131, ${(1 - phase) * 0.72})`;
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.ellipse(sx, sy, rippleRx, rippleRx * 0.5, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Crisp inner isometric ring & center dot
+    ctx.strokeStyle = '#f6d983';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.ellipse(sx, sy, 13, 6.5, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.fillStyle = '#fff0b8';
+    ctx.beginPath();
+    ctx.ellipse(sx, sy, 2.5, 1.3, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Subtle floating golden diamond crest
+    const bobY = sy - 10 + Math.sin(time * 0.006) * 2.5;
+    ctx.fillStyle = 'rgba(246, 217, 131, 0.88)';
+    ctx.strokeStyle = 'rgba(66, 42, 16, 0.7)';
+    ctx.lineWidth = 0.9;
+    ctx.beginPath();
+    ctx.moveTo(sx, bobY - 4.5);
+    ctx.lineTo(sx + 3.5, bobY);
+    ctx.lineTo(sx, bobY + 4.5);
+    ctx.lineTo(sx - 3.5, bobY);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  } else {
+    const glowRx = 18;
+    ctx.save();
+    ctx.translate(sx, sy);
+    ctx.scale(1, 0.5);
+    const grad = ctx.createRadialGradient(0, 0, 2, 0, 0, glowRx);
+    grad.addColorStop(0, 'rgba(244, 210, 122, 0.18)');
+    grad.addColorStop(1, 'rgba(244, 210, 122, 0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(0, 0, glowRx, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    const alpha = 0.42 + Math.sin(time * 0.005) * 0.16;
+    ctx.strokeStyle = `rgba(244, 210, 122, ${alpha})`;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.ellipse(sx, sy, 15, 7.5, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Delicate N/S/E/W compass ticks
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.moveTo(sx, sy - 9.5);
+    ctx.lineTo(sx, sy - 6.2);
+    ctx.moveTo(sx, sy + 6.2);
+    ctx.lineTo(sx, sy + 9.5);
+    ctx.moveTo(sx - 18.2, sy);
+    ctx.lineTo(sx - 13, sy);
+    ctx.moveTo(sx + 13, sy);
+    ctx.lineTo(sx + 18.2, sy);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
