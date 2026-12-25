@@ -63,7 +63,7 @@ export const LANDMARK_SPRITE_METRICS: Record<LandmarkSpriteKey, LandmarkSpriteMe
   yanziwu: { drawWidth: 110, baseOffsetY: 20, labelOffsetY: 71 },
   binghuo_island: { drawWidth: 110, baseOffsetY: 20, labelOffsetY: 85 },
   shenlong_island: { drawWidth: 104, baseOffsetY: 20, labelOffsetY: 103 },
-  xiake_island: { drawWidth: 108, baseOffsetY: 20, labelOffsetY: 94 },
+  xiake_island: { drawWidth: 108, baseOffsetY: 20, labelOffsetY: 100 },
   inn: { drawWidth: 92, baseOffsetY: 18, labelOffsetY: 91 },
   home: { drawWidth: 94, baseOffsetY: 18, labelOffsetY: 84 },
   home_snow: { drawWidth: 98, baseOffsetY: 18, labelOffsetY: 78 },
@@ -85,7 +85,7 @@ export const LANDMARK_SPRITE_METRICS: Record<LandmarkSpriteKey, LandmarkSpriteMe
   motian_cliff: { drawWidth: 96, baseOffsetY: 20, labelOffsetY: 120 },
   shendiao_cave: { drawWidth: 108, baseOffsetY: 18, labelOffsetY: 77 },
   wuliang_cave: { drawWidth: 104, baseOffsetY: 18, labelOffsetY: 96 },
-  lingshe_island: { drawWidth: 110, baseOffsetY: 20, labelOffsetY: 90 },
+  lingshe_island: { drawWidth: 110, baseOffsetY: 20, labelOffsetY: 102 },
   yuelai_inn: { drawWidth: 102, baseOffsetY: 18, labelOffsetY: 88 },
 };
 
