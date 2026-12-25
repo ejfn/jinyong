@@ -1734,10 +1734,12 @@ export function drawIsoTile(
       }
       if (layer === 'ground') break;
       const nb = options.neighbors;
-      const waterN = nb?.n === TILES.WATER || nb?.n === TILES.DEEP_WATER;
-      const waterS = nb?.s === TILES.WATER || nb?.s === TILES.DEEP_WATER;
-      const waterE = nb?.e === TILES.WATER || nb?.e === TILES.DEEP_WATER;
-      const waterW = nb?.w === TILES.WATER || nb?.w === TILES.DEEP_WATER;
+      const isDockWater = (t?: number) =>
+        t === TILES.WATER || t === TILES.DEEP_WATER || t === TILES.PORTAL;
+      const waterN = isDockWater(nb?.n);
+      const waterS = isDockWater(nb?.s);
+      const waterE = isDockWater(nb?.e);
+      const waterW = isDockWater(nb?.w);
       const flipDock = (waterN || waterS) && !waterE && !waterW;
       if (!drawTerrainProp(ctx, 'dock', sx, sy, 1, flipDock, 22, 10)) {
         drawPrism(ctx, sx, sy, 6, '#a3774a', '#654526', '#7f5833', TILE_W - 2, TILE_H - 2);
