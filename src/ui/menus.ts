@@ -260,7 +260,7 @@ export class MenuUI {
           <div class="portrait-frame sm">${generatePortraitSvg(m.portrait, m.name)}</div>
           <div>
             <div style="font-weight:700;color:var(--gold-bright)">${t(m.name)}</div>
-            <div style="font-size:12px;color:var(--muted-text)">Lv.${m.level} · HP ${m.hp}/${m.maxHp}</div>
+            <div class="list-item-sub">Lv.${m.level} · HP ${m.hp}/${m.maxHp}</div>
           </div>
         </button>`
       )
@@ -306,10 +306,10 @@ export class MenuUI {
               <div class="portrait-frame md">${generatePortraitSvg(member.portrait, member.name)}</div>
               <div style="flex:1;min-width:160px">
                 <div style="font-size:20px;font-weight:700;color:var(--gold-bright)">${t(member.name)} <span class="item-tag">${t(member.title || '侠客')}</span></div>
-                <div style="font-size:13px;color:var(--muted-text);margin-top:4px">
+                <div class="party-meta-line">
                   ${t('等级 Lv.{lv}（{exp}） · 内力属性：{align}', { lv: member.level, exp: expLabel, align: t(ALIGNMENTS[member.alignment]?.label || '调和') })}
                 </div>
-                <div style="font-size:12px;color:var(--paper-soft);margin-top:4px">
+                <div class="party-gear-line">
                   ${t('兵器：{w} ｜ 护甲：{a} ｜ 修炼中：{m}', { w: weaponName, a: armorName, m: manualName })}
                 </div>
               </div>
@@ -385,13 +385,13 @@ export class MenuUI {
         const isMatch = def.synergySkillIds.some((skId) => memberSkillIds.has(skId));
         const key = isMatch ? '✦ 契合当前武学（+{pct}%）：{skills}' : '✦ 专属契合（+{pct}%）：{skills}';
         return {
-          traitLine: `<div class="item-trait" style="font-size:12px;color:var(--gold-bright);margin-top:2px">${t(key, { pct, skills })}</div>`,
+          traitLine: `<div class="item-trait">${t(key, { pct, skills })}</div>`,
           isSynergyMatch: isMatch,
         };
       }
       if (def.type === 'armor' && def.reflectRatio && def.reflectRatio > 0) {
         return {
-          traitLine: `<div class="item-trait" style="font-size:12px;color:var(--gold-bright);margin-top:2px">${t('✦ 护甲特效：受击反弹 {pct}% 伤害', { pct: Math.round(def.reflectRatio * 100) })}</div>`,
+          traitLine: `<div class="item-trait">${t('✦ 护甲特效：受击反弹 {pct}% 伤害', { pct: Math.round(def.reflectRatio * 100) })}</div>`,
           isSynergyMatch: false,
         };
       }
@@ -427,7 +427,7 @@ export class MenuUI {
           <div class="portrait-frame sm">${generatePortraitSvg(m.portrait, m.name)}</div>
           <div style="min-width:0">
             <div style="font-weight:700;color:var(--gold-bright)">${t(m.name)}</div>
-            <div style="font-size:12px;color:var(--muted-text);line-height:1.35">${gearSummary}</div>
+            <div class="list-item-sub">${gearSummary}</div>
           </div>
         </button>`;
       })
@@ -554,7 +554,7 @@ export class MenuUI {
           <div class="panel-card">
             <div class="panel-title panel-title-row">
               <span>${t('{name} · 当前装备', { name: t(member.name) })}</span>
-              <span style="font-size:13px;font-weight:400;color:var(--muted-text)">${t('银两：{n} 两', { n: state.silver })}</span>
+              <span class="panel-title-meta">${t('银两：{n} 两', { n: state.silver })}</span>
             </div>
             <div class="item-grid">${renderEquippedSlot('weapon')}${renderEquippedSlot('armor')}</div>
           </div>
@@ -620,7 +620,7 @@ export class MenuUI {
           <div class="portrait-frame sm">${generatePortraitSvg(m.portrait, m.name)}</div>
           <div>
             <div style="font-weight:700;color:var(--gold-bright)">${t(m.name)}</div>
-            <div style="font-size:12px;color:var(--muted-text)">${t('资质 {n}', { n: m.aptitude })}</div>
+            <div class="list-item-sub">${t('资质 {n}', { n: m.aptitude })}</div>
           </div>
         </button>`
       )
