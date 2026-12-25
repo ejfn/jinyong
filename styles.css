@@ -1512,8 +1512,7 @@ html, body {
   margin-top: 1px;
 }
 
-.battle-unit-close,
-.battle-unit-toggle {
+.battle-unit-close {
   flex: 0 0 auto;
   width: 22px;
   height: 22px;
@@ -1527,12 +1526,7 @@ html, body {
   cursor: pointer;
 }
 
-.battle-unit-toggle {
-  display: none;
-}
-
-.battle-unit-close:hover,
-.battle-unit-toggle:hover {
+.battle-unit-close:hover {
   background: rgba(224, 179, 84, 0.25);
 }
 
@@ -2267,41 +2261,20 @@ html, body {
   .battle-top-bar {
     flex-direction: row;
     align-items: flex-start;
-    gap: 6px;
+    gap: 0;
   }
 
   .battle-title-block {
-    flex: 0 1 112px;
-    min-width: 84px;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 1px;
-    padding: 3px 7px;
-  }
-
-  .battle-name {
-    font-size: 12px;
-    line-height: 1.25;
-    white-space: normal;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-
-  .battle-turn-info {
-    flex: 0 0 auto;
-    font-size: 10px;
-    line-height: 1.2;
+    display: none;
   }
 
   .turn-order-strip {
     flex: 1 1 auto;
+    width: 100%;
     min-width: 0;
     max-width: none;
     flex-wrap: wrap;
-    justify-content: flex-end;
+    justify-content: flex-start;
     align-content: flex-start;
     max-height: 66px;
     overflow-x: hidden;
@@ -2317,19 +2290,17 @@ html, body {
   }
 
   .battle-side-left {
-    width: min(230px, 100%);
+    width: min(296px, 100%);
     max-width: 100%;
     gap: 4px;
-  }
-
-  .battle-side-left:has(.battle-unit-card.expanded) {
-    width: min(320px, 100%);
   }
 
   .battle-unit-card {
     padding: 5px 8px;
     font-size: 11px;
     line-height: 1.35;
+    max-height: 36vh;
+    overflow-y: auto;
   }
 
   .battle-unit-head {
@@ -2351,8 +2322,7 @@ html, body {
     margin-top: 0;
   }
 
-  .battle-unit-close,
-  .battle-unit-toggle {
+  .battle-unit-close {
     width: 20px;
     height: 20px;
     font-size: 11px;
@@ -2373,42 +2343,33 @@ html, body {
     gap: 3px;
   }
 
-  .battle-unit-toggle {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .battle-unit-card:not(.expanded) .battle-unit-details,
-  .battle-unit-card:not(.expanded) .battle-bar-group.mp {
-    display: none;
-  }
-
-  .battle-unit-card.expanded .battle-unit-bars {
+  .battle-unit-bars {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 8px;
     margin-top: 2px;
   }
 
-  .battle-unit-card.expanded .battle-bar-group.mp {
+  .battle-bar-group.mp {
     margin-top: 0;
   }
 
-  .battle-unit-card.expanded {
-    max-height: 36vh;
-    overflow-y: auto;
-  }
-
-  .battle-unit-card.expanded + .battle-log {
-    display: none;
-  }
-
   .battle-log {
-    max-height: 26px;
+    max-height: none;
+    overflow: hidden;
     padding: 3px 7px;
     font-size: 10px;
-    line-height: 1.3;
+    line-height: 1.35;
+  }
+
+  .battle-log div {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .battle-log div + div {
+    display: none;
   }
 
   .battle-popover {
@@ -2444,6 +2405,8 @@ html, body {
   }
 
   .battle-title-block {
+    display: flex;
+    flex-direction: column;
     flex: 0 0 auto;
     max-width: 180px;
     padding: 4px 9px;
@@ -2464,8 +2427,7 @@ html, body {
     justify-content: flex-start;
   }
 
-  .battle-side-left,
-  .battle-side-left:has(.battle-unit-card.expanded) {
+  .battle-side-left {
     width: 204px;
     gap: 5px;
   }
@@ -2476,22 +2438,29 @@ html, body {
     overflow-y: auto;
   }
 
-  .battle-unit-card.expanded .battle-unit-bars {
+  .battle-unit-bars {
     display: block;
   }
 
-  .battle-unit-card.expanded .battle-bar-group.mp {
+  .battle-bar-group.mp {
     margin-top: 4px;
-  }
-
-  .battle-unit-card.expanded + .battle-log {
-    display: block;
   }
 
   .battle-log {
     max-height: 56px;
+    overflow-y: auto;
     font-size: 10px;
     padding: 4px 7px;
+  }
+
+  .battle-log div {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+  }
+
+  .battle-log div + div {
+    display: block;
   }
 
   .battle-bottom-bar {
