@@ -188,13 +188,37 @@ test('bidirectional island fast-travel guard, inland river exclusion, and strict
   assert.equal(isNavigableSeaWater(113, 60), true);
   assert.equal(getFastTravelInfo(islandGs, LOCATION_MAP.heluo_inn).available, false);
 
-  // Mainland (including bridged Yanziwu) still allows fast travel to discovered mainland hubs
-  islandGs.overworldPos = { x: LOCATION_MAP.yanziwu.x, y: LOCATION_MAP.yanziwu.y };
+  // Mainland (e.g. Pili Hall) still allows fast travel to discovered mainland hubs
+  islandGs.overworldPos = { x: LOCATION_MAP.pili_hall.x, y: LOCATION_MAP.pili_hall.y };
   assert.equal(isOnMainlandLand(islandGs.overworldPos.x, islandGs.overworldPos.y), true);
   assert.equal(getFastTravelInfo(islandGs, LOCATION_MAP.heluo_inn).available, true);
 
-  // 2. Inland rivers (Yellow River, Yangtze) and Taihu Lake are NOT navigable by boat
-  assert.equal(isNavigableSeaWater(70, 72), false, 'Taihu Lake must not be navigable sea water');
+  // Yanziwu keeps Post-Horse fast travel once discovered (both ways), while remaining boat-only for pathfinding
+  islandGs.discoveredLocations = [...islandGs.discoveredLocations, 'yanziwu'];
+  islandGs.overworldPos = { x: LOCATION_MAP.yanziwu.x, y: LOCATION_MAP.yanziwu.y };
+  assert.equal(getFastTravelInfo(islandGs, LOCATION_MAP.heluo_inn).available, true);
+  islandGs.overworldPos = { x: LOCATION_MAP.pili_hall.x, y: LOCATION_MAP.pili_hall.y };
+  assert.equal(getFastTravelInfo(islandGs, LOCATION_MAP.yanziwu).available, true);
+
+  // 2. Inland rivers (Yellow River, inland Yangtze) are NOT navigable; Taihu Lake is navigable for Yanziwu
+  assert.equal(isNavigableSeaWater(70, 72), true, 'Taihu Lake must be navigable by boat for Yanziwu');
+  // Mainland Taihu Lake south dock (73, 78) allows boarding/landing with a boat; north shore (73, 68) is blocked
+  assert.equal(canOverworldStep(73, 78, 73, 77, true), true, 'Taihu south dock -> water must allow boarding');
+  assert.equal(canOverworldStep(73, 77, 73, 78, true), true, 'Taihu water -> south dock must allow landing');
+  assert.equal(canOverworldStep(73, 78, 73, 77, false), false, 'Taihu south dock must block boarding without boat');
+  assert.equal(canOverworldStep(73, 68, 73, 69, true), false, 'Taihu north shore must block boarding to prevent bypassing Yangtze bridge');
+  const yanziwuDirect = computeOverworldRoute(LOCATION_MAP.heluo_inn, LOCATION_MAP.yanziwu, true);
+  assert.ok(
+    yanziwuDirect.length > 0 && yanziwuDirect.length < 30,
+    `expected direct Taihu south-dock route from Heluo Inn to Yanziwu (got len=${yanziwuDirect.length})`
+  );
+  const fromNearEastSea = computeOverworldRoute({ x: 76, y: 65 }, LOCATION_MAP.yanziwu, true);
+  assert.ok(fromNearEastSea.length > 0, 'expected route from near East Sea to Yanziwu');
+  assert.equal(
+    fromNearEastSea.some((step) => step.x >= 79),
+    false,
+    'route to Yanziwu must never detour into the East Sea via the Yangtze estuary'
+  );
   const riverY = Math.round(OVERWORLD_SIZE * 0.375 + Math.sin(50 / (OVERWORLD_SIZE * 0.075)) * (OVERWORLD_SIZE * 0.025));
   assert.ok(WALKABLE_WATER.has(OVERWORLD_GRID[riverY][50]));
   assert.equal(isNavigableSeaWater(50, riverY), false, 'Yellow River must not be navigable sea water');

@@ -648,7 +648,7 @@ export class GameRenderer {
           if (Math.abs(p.sx - playerDrawScreen.sx) > 105) continue;
           if (p.sy < playerDrawScreen.sy - 8 || p.sy > playerDrawScreen.sy + 145) continue;
           const loc = tile === TILES.LANDMARK ? getLocationAt(tx, ty) : null;
-          const needNeighbors = tile === TILES.FOREST || tile === TILES.MOUNTAIN;
+          const needNeighbors = tile === TILES.FOREST || tile === TILES.MOUNTAIN || tile === TILES.DOCK;
           const neighbors = needNeighbors
             ? {
                 n: grid[ty - 1]?.[tx],
