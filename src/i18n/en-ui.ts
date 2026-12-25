@@ -359,5 +359,21 @@ export const EN_UI: Record<string, string> = {
   "· {name} → 「{scene}」{coord}：{note}": "· {name} → [{scene}]{coord}: {note}",
   "眼下江湖诸位豪杰皆仍在故地未动，待你历练更深、破开天书或门派迷局后，自会有新的去向传闻。": "All major heroes currently remain at their original posts. As you resolve more Heavenly Books and sect crises, word of their new whereabouts will spread.",
   "人物去向：{name}已迁至「{scene}」": "Whereabouts: {name} has moved to [{scene}]",
-  "、": ", "
+  "、": ", ",
+  "当前未装备兵器": "No weapon equipped.",
+  "当前未穿戴防具": "No armour equipped.",
+  "{char}卸下了「{item}」": "{char} unequipped {item}.",
+  "未装备": "Unequipped",
+  "未装备兵器": "No weapon equipped",
+  "未穿戴防具": "No armour equipped",
+  "{name} · 当前装备": "{name} · Equipped Gear",
+  "行囊物品": "Backpack Items",
+  "卸下": "Unequip",
+  "替换（{name}）": "Replace ({name})",
+  "✦ 契合": "✦ Synergy",
+  "✦ 契合当前武学（+{pct}%）：{skills}": "✦ Matches Your Arts (+{pct}%): {skills}",
+  "属性持平": "Same stats",
+  "攻": "ATK",
+  "防": "DEF",
+  "速": "SPD"
 };

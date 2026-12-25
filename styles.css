@@ -1030,6 +1030,14 @@ html, body {
   letter-spacing: 0.08em;
 }
 
+.panel-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .item-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
@@ -1044,6 +1052,33 @@ html, body {
   display: flex;
   flex-direction: column;
   gap: 5px;
+}
+
+.item-card.equipped-slot-empty {
+  border-style: dashed;
+  opacity: 0.72;
+}
+
+.gear-delta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 12px;
+  margin-top: 2px;
+}
+
+.delta-pos {
+  color: #7ad696;
+  font-weight: 600;
+}
+
+.delta-neg {
+  color: #e57373;
+  font-weight: 600;
+}
+
+.delta-zero {
+  color: var(--muted-text);
 }
 
 .item-card-top {
@@ -1078,6 +1113,15 @@ html, body {
   margin-left: 4px;
   background: rgba(184, 50, 39, 0.85);
   color: #fff2d6;
+  font-weight: 600;
+  vertical-align: middle;
+}
+
+.item-tag.synergy-match-badge {
+  font-size: 11px;
+  margin-left: 4px;
+  background: rgba(46, 125, 84, 0.85);
+  color: #eefbe8;
   font-weight: 600;
   vertical-align: middle;
 }

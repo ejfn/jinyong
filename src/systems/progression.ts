@@ -159,6 +159,27 @@ export function equipGear(state: GameState, char: CharacterInstance, itemId: str
   return { ok: false, reason: t('无法装备该物品') };
 }
 
+export function unequipGear(
+  state: GameState,
+  char: CharacterInstance,
+  slot: 'weapon' | 'armor'
+): ActionResult {
+  if (slot === 'weapon') {
+    const prevId = char.equippedWeapon;
+    if (!prevId) return { ok: false, reason: t('当前未装备兵器') };
+    const item = ITEMS_RECORD[prevId];
+    addItemToInventory(state, prevId, 1);
+    char.equippedWeapon = null;
+    return { ok: true, message: t('{char}卸下了「{item}」', { char: t(char.name), item: item ? t(item.name) : prevId }) };
+  }
+  const prevId = char.equippedArmor;
+  if (!prevId) return { ok: false, reason: t('当前未穿戴防具') };
+  const item = ITEMS_RECORD[prevId];
+  addItemToInventory(state, prevId, 1);
+  char.equippedArmor = null;
+  return { ok: true, message: t('{char}卸下了「{item}」', { char: t(char.name), item: item ? t(item.name) : prevId }) };
+}
+
 export function useConsumableOutsideBattle(state: GameState, char: CharacterInstance, itemId: string): ActionResult {
   const item = ITEMS_RECORD[itemId];
   if (!item || item.type !== 'consumable' || !hasItem(state, itemId)) {

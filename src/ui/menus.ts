@@ -1,4 +1,5 @@
 import type {
+  ArmorItem,
   CharacterInstance,
   GameState,
   ItemDef,
@@ -6,6 +7,7 @@ import type {
   SfxName,
   SkillDef,
   StarterStats,
+  WeaponItem,
 } from '../types.ts';
 import { ITEMS } from '../data/items.ts';
 import { SKILLS, getSkillPowerAtLevel, getSkillHealAtLevel } from '../data/skills.ts';
@@ -19,6 +21,7 @@ import {
   getCultivatingSkillId,
   equipManual,
   equipGear,
+  unequipGear,
   useConsumableOutsideBattle,
   dismissCompanion,
   expForNextLevel,
@@ -363,9 +366,113 @@ export class MenuUI {
       key: t('信物'),
       book: t('天书'),
     };
-    const memberSelect = state.party
-      .map((m) => `<option value="${m.id}" ${m.id === member.id ? 'selected' : ''}>${t(m.name)} (HP ${m.hp}/${m.maxHp})</option>`)
+    const memberSkillIds = new Set((member.skills || []).map((s) => s.id));
+
+    const formatGearBonuses = (def: WeaponItem | ArmorItem): string => {
+      const parts: string[] = [];
+      if (def.atkBonus) parts.push(`${t('攻')} ${def.atkBonus > 0 ? '+' : ''}${def.atkBonus}`);
+      if (def.defBonus) parts.push(`${t('防')} ${def.defBonus > 0 ? '+' : ''}${def.defBonus}`);
+      if (def.spdBonus) parts.push(`${t('速')} ${def.spdBonus > 0 ? '+' : ''}${def.spdBonus}`);
+      return parts.join(' · ');
+    };
+
+    const buildGearTraitLine = (def: WeaponItem | ArmorItem): { traitLine: string; isSynergyMatch: boolean } => {
+      if (def.type === 'weapon' && def.synergySkillIds && def.synergySkillIds.length > 0) {
+        const pct = Math.round(((def.synergyMultiplier ?? BALANCE.combat.weaponSynergyDefaultMultiplier) - 1) * 100);
+        const skills = def.synergySkillIds
+          .map((skId) => (SKILLS_RECORD[skId] ? t(SKILLS_RECORD[skId].name) : skId))
+          .join(' / ');
+        const isMatch = def.synergySkillIds.some((skId) => memberSkillIds.has(skId));
+        const key = isMatch ? '✦ 契合当前武学（+{pct}%）：{skills}' : '✦ 专属契合（+{pct}%）：{skills}';
+        return {
+          traitLine: `<div class="item-trait" style="font-size:12px;color:var(--gold-bright);margin-top:2px">${t(key, { pct, skills })}</div>`,
+          isSynergyMatch: isMatch,
+        };
+      }
+      if (def.type === 'armor' && def.reflectRatio && def.reflectRatio > 0) {
+        return {
+          traitLine: `<div class="item-trait" style="font-size:12px;color:var(--gold-bright);margin-top:2px">${t('✦ 护甲特效：受击反弹 {pct}% 伤害', { pct: Math.round(def.reflectRatio * 100) })}</div>`,
+          isSynergyMatch: false,
+        };
+      }
+      return { traitLine: '', isSynergyMatch: false };
+    };
+
+    const buildGearDeltaRow = (candidate: WeaponItem | ArmorItem, current: WeaponItem | ArmorItem): string => {
+      const specs: { label: string; delta: number }[] = [
+        { label: t('攻'), delta: (candidate.atkBonus || 0) - (current.atkBonus || 0) },
+        { label: t('防'), delta: (candidate.defBonus || 0) - (current.defBonus || 0) },
+        { label: t('速'), delta: (candidate.spdBonus || 0) - (current.spdBonus || 0) },
+      ];
+      const spans = specs
+        .filter((s) => s.delta !== 0)
+        .map((s) => {
+          const cls = s.delta > 0 ? 'delta-pos' : 'delta-neg';
+          const sign = s.delta > 0 ? '+' : '';
+          return `<span class="${cls}">${s.label} ${sign}${s.delta}</span>`;
+        });
+      if (spans.length === 0) {
+        return `<div class="gear-delta-row"><span class="delta-zero">${t('属性持平')}</span></div>`;
+      }
+      return `<div class="gear-delta-row">${spans.join('')}</div>`;
+    };
+
+    const listHtml = state.party
+      .map((m) => {
+        const wDef = m.equippedWeapon ? ITEMS_RECORD[m.equippedWeapon] : null;
+        const aDef = m.equippedArmor ? ITEMS_RECORD[m.equippedArmor] : null;
+        const gearNames = [wDef ? t(wDef.name) : '', aDef ? t(aDef.name) : ''].filter(Boolean);
+        const gearSummary = gearNames.length > 0 ? gearNames.join(' · ') : t('未装备');
+        return `<button type="button" class="list-item-btn ${m.id === member.id ? 'selected' : ''}" data-member="${m.id}">
+          <div class="portrait-frame sm">${generatePortraitSvg(m.portrait, m.name)}</div>
+          <div style="min-width:0">
+            <div style="font-weight:700;color:var(--gold-bright)">${t(m.name)}</div>
+            <div style="font-size:12px;color:var(--muted-text);line-height:1.35">${gearSummary}</div>
+          </div>
+        </button>`;
+      })
       .join('');
+
+    const equippedWeaponDef = (() => {
+      const def = member.equippedWeapon ? ITEMS_RECORD[member.equippedWeapon] : null;
+      return def && def.type === 'weapon' ? def : null;
+    })();
+    const equippedArmorDef = (() => {
+      const def = member.equippedArmor ? ITEMS_RECORD[member.equippedArmor] : null;
+      return def && def.type === 'armor' ? def : null;
+    })();
+
+    const renderEquippedSlot = (slot: 'weapon' | 'armor'): string => {
+      const def = slot === 'weapon' ? equippedWeaponDef : equippedArmorDef;
+      const slotLabel = slot === 'weapon' ? t('兵器') : t('防具');
+      if (!def) {
+        const emptyLabel = slot === 'weapon' ? t('未装备兵器') : t('未穿戴防具');
+        return `<div class="item-card equipped-slot-empty">
+          <div class="item-card-top">
+            <span class="item-name" style="color:var(--muted-text)">${emptyLabel}</span>
+            <span class="item-tag">${slotLabel}</span>
+          </div>
+          <div class="item-desc">${t('无')}</div>
+        </div>`;
+      }
+      const bonuses = formatGearBonuses(def);
+      const { traitLine, isSynergyMatch } = buildGearTraitLine(def);
+      const synergyBadge = isSynergyMatch
+        ? ` <span class="item-tag synergy-match-badge">${t('✦ 契合')}</span>`
+        : '';
+      return `<div class="item-card${isSynergyMatch ? ' cultivating' : ''}">
+        <div class="item-card-top">
+          <span class="item-name">${t(def.name)}${synergyBadge}</span>
+          <span class="item-tag">${slotLabel}</span>
+        </div>
+        ${bonuses ? `<div class="item-desc" style="color:var(--paper-soft)">${bonuses}</div>` : ''}
+        <div class="item-desc">${t(def.description)}</div>
+        ${traitLine}
+        <div style="margin-top:auto;padding-top:4px">
+          <button type="button" class="wuxia-btn sm ghost" data-unequip="${slot}">${t('卸下')}</button>
+        </div>
+      </div>`;
+    };
 
     // Exclude manuals (managed in 武功修炼) and Heavenly Books (managed in 天书图鉴)
     const backpackEntries = state.inventory.filter((entry) => {
@@ -404,28 +511,36 @@ export class MenuUI {
         if (!def) return '';
         let actionBtn = '';
         let traitLine = '';
+        let deltaHtml = '';
+        let synergyBadge = '';
+        let highlightClass = '';
         if (def.type === 'consumable') {
           actionBtn = `<button type="button" class="wuxia-btn sm primary" data-use="${def.id}">${t('服用')}</button>`;
         } else if (def.type === 'weapon' || def.type === 'armor') {
-          actionBtn = `<button type="button" class="wuxia-btn sm" data-equip="${def.id}">${t('装备')}</button>`;
-          if (def.type === 'weapon' && def.synergySkillIds && def.synergySkillIds.length > 0) {
-            const pct = Math.round(((def.synergyMultiplier ?? BALANCE.combat.weaponSynergyDefaultMultiplier) - 1) * 100);
-            const skills = def.synergySkillIds
-              .map((skId) => (SKILLS_RECORD[skId] ? t(SKILLS_RECORD[skId].name) : skId))
-              .join(' / ');
-            traitLine = `<div class="item-trait" style="font-size:12px;color:var(--gold-bright);margin-top:4px">${t('✦ 专属契合（+{pct}%）：{skills}', { pct, skills })}</div>`;
-          } else if (def.type === 'armor' && def.reflectRatio && def.reflectRatio > 0) {
-            traitLine = `<div class="item-trait" style="font-size:12px;color:var(--gold-bright);margin-top:4px">${t('✦ 护甲特效：受击反弹 {pct}% 伤害', { pct: Math.round(def.reflectRatio * 100) })}</div>`;
+          const curGear = def.type === 'weapon' ? equippedWeaponDef : equippedArmorDef;
+          const btnLabel = curGear
+            ? t('替换（{name}）', { name: t(curGear.name) })
+            : t('装备');
+          actionBtn = `<button type="button" class="wuxia-btn sm" data-equip="${def.id}">${btnLabel}</button>`;
+          if (curGear) {
+            deltaHtml = buildGearDeltaRow(def, curGear);
+          }
+          const trait = buildGearTraitLine(def);
+          traitLine = trait.traitLine;
+          if (trait.isSynergyMatch) {
+            synergyBadge = ` <span class="item-tag synergy-match-badge">${t('✦ 契合')}</span>`;
+            highlightClass = ' cultivating';
           }
         }
-        return `<div class="item-card">
+        return `<div class="item-card${highlightClass}">
           <div class="item-card-top">
-            <span class="item-name">${t(def.name)}</span>
+            <span class="item-name">${t(def.name)}${synergyBadge}</span>
             <span class="item-tag">${typeLabels[def.type] || t('杂物')} ×${entry.qty}</span>
           </div>
           <div class="item-desc">${t(def.description)}</div>
+          ${deltaHtml}
           ${traitLine}
-          ${actionBtn ? `<div style="margin-top:4px">${actionBtn}</div>` : ''}
+          ${actionBtn ? `<div style="margin-top:auto;padding-top:4px">${actionBtn}</div>` : ''}
         </div>`;
       })
       .join('');
@@ -433,20 +548,40 @@ export class MenuUI {
     const emptyText = backpackEntries.length === 0 ? t('行囊空空如也。') : t('此分类暂无物品。');
 
     this.body.innerHTML = `
-      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px">
-        <div style="font-size:14px;color:var(--gold-bright)">${t('当前对象：')}
-          <select id="inv-member-select" class="wuxia-input" style="width:auto;display:inline-block;padding:4px 10px;font-size:14px">${memberSelect}</select>
+      <div class="menu-split">
+        <div class="list-col">${listHtml}</div>
+        <div>
+          <div class="panel-card">
+            <div class="panel-title panel-title-row">
+              <span>${t('{name} · 当前装备', { name: t(member.name) })}</span>
+              <span style="font-size:13px;font-weight:400;color:var(--muted-text)">${t('银两：{n} 两', { n: state.silver })}</span>
+            </div>
+            <div class="item-grid">${renderEquippedSlot('weapon')}${renderEquippedSlot('armor')}</div>
+          </div>
+          <div class="panel-card">
+            <div class="panel-title">${t('行囊物品')}</div>
+            <div class="inv-filter-bar">${filterBarHtml}</div>
+            <div class="item-grid">${cards || `<div class="hint-text">${emptyText}</div>`}</div>
+          </div>
         </div>
-        <div style="font-size:13px;color:var(--muted-text)">${t('银两：{n} 两', { n: state.silver })}</div>
       </div>
-      <div class="inv-filter-bar">${filterBarHtml}</div>
-      <div class="item-grid">${cards || `<div class="hint-text">${emptyText}</div>`}</div>
     `;
 
-    const selectEl = this.body.querySelector<HTMLSelectElement>('#inv-member-select');
-    selectEl?.addEventListener('change', (e) => {
-      this.selectedMemberId = (e.target as HTMLSelectElement).value;
-      this.renderInventoryTab(state);
+    this.body.querySelectorAll<HTMLElement>('[data-member]').forEach((el) => {
+      el.addEventListener('click', () => {
+        if (el.dataset.member) this.selectedMemberId = el.dataset.member;
+        this.renderInventoryTab(state);
+      });
+    });
+
+    this.body.querySelectorAll<HTMLButtonElement>('[data-unequip]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const slot = btn.dataset.unequip === 'armor' ? 'armor' : 'weapon';
+        const res = unequipGear(state, this.getSelectedMember(state), slot);
+        this.cb.showToast(res.ok ? res.message || '' : res.reason);
+        this.cb.onRefresh?.();
+        this.renderInventoryTab(state);
+      });
     });
 
     this.body.querySelectorAll<HTMLButtonElement>('[data-inv-filter]').forEach((btn) => {

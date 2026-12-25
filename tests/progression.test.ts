@@ -11,6 +11,7 @@ import {
   equipManual,
   getCultivatingSkillId,
   equipGear,
+  unequipGear,
   calculateManualExpGain,
   applyExpAndCultivation,
   addItemToInventory,
@@ -102,6 +103,33 @@ test('equipment bonuses and save/load serialization roundtrip', () => {
   const restored = deserializeState(json);
   assert.equal(restored.playerName, '侠客');
   assert.equal(restored.party[0].equippedWeapon, 'tulong_dao');
+});
+
+test('unequipGear returns weapon and armor to inventory and handles empty slots', () => {
+  const gs = createNewGameState('卸甲侠');
+  const hero = gs.party[0];
+  hero.equippedWeapon = null;
+  hero.equippedArmor = null;
+
+  assert.equal(unequipGear(gs, hero, 'weapon').ok, false);
+  assert.equal(unequipGear(gs, hero, 'armor').ok, false);
+
+  addItemToInventory(gs, 'tulong_dao', 1);
+  addItemToInventory(gs, 'ruanwei_armor', 1);
+  assert.equal(equipGear(gs, hero, 'tulong_dao').ok, true);
+  assert.equal(equipGear(gs, hero, 'ruanwei_armor').ok, true);
+  assert.equal(hero.equippedWeapon, 'tulong_dao');
+  assert.equal(hero.equippedArmor, 'ruanwei_armor');
+
+  const unequipWeapon = unequipGear(gs, hero, 'weapon');
+  assert.equal(unequipWeapon.ok, true);
+  assert.equal(hero.equippedWeapon, null);
+  assert.equal(gs.inventory.find((i) => i.id === 'tulong_dao')?.qty, 1);
+
+  const unequipArmor = unequipGear(gs, hero, 'armor');
+  assert.equal(unequipArmor.ok, true);
+  assert.equal(hero.equippedArmor, null);
+  assert.equal(gs.inventory.find((i) => i.id === 'ruanwei_armor')?.qty, 1);
 });
 
 test('Huang Rong can be recruited even after full-party attempt, dismissal, or stale flag', () => {
