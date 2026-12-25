@@ -15,8 +15,8 @@ export const EN_EVENTS: Record<string, string> = {
   "告辞": "Take leave",
   "少侠终于醒了！你来自异世，唯有集齐《飞雪连天射白鹿，笑书神侠倚碧鸳》十四部天书，前往华山圣堂，方可归返故乡。":
     "Young hero, you are awake at last! You hail from another world—only by gathering all fourteen Heavenly Books and ascending to Mount Hua Sacred Hall can you return to your homeland.",
-  "老夫赠你「船契」一纸与「赏善罚恶令」一枚，凭此可渡东海访桃花、神龙、侠客、鸳鸯、冰火诸岛！先去右邻河洛客栈找胡斐同行吧。":
-    "I gift you this Boat Deed and a Reward-Good-Punish-Evil Token. With them, you may sail the East Sea to Peach Blossom, Divine Dragon, Xiake, Mandarin Duck, and Ice and Fire Islands! First, visit Heluo Inn next door and ask Hu Fei to join you.",
+  "老夫赠你「船契」一纸与「赏善罚恶令」一枚，凭此可渡东海访桃花、神龙、灵蛇、侠客、鸳鸯、冰火诸岛！先去右邻河洛客栈找胡斐同行吧。":
+    "I gift you this Boat Deed and a Reward-Good-Punish-Evil Token. With them, you may sail the East Sea to Peach Blossom, Divine Dragon, Spirit Snake, Xiake, Mandarin Duck, and Ice and Fire Islands! First, visit Heluo Inn next door and ask Hu Fei to join you.",
   "请教武学心得": "Ask about martial cultivation",
   "装备不同秘籍参战升级，可永久增长不同底子：太玄经、九阳真经、乾坤大挪移、北冥神功这类内功重在气血、内力与护体；拳掌剑刀与轻功秘籍，则各长攻防、轻功与造诣。":
     "Equipping and leveling different manuals in battle permanently builds different foundations: internal arts like Taixuan Sutra, Nine Yang Divine Skill, Great Shift of Heaven and Earth, and Beiming Divine Skill strengthen Vitality, Internal Energy, and defense, while fist, weapon, and lightness manuals hone attack, speed, and mastery.",
@@ -326,8 +326,12 @@ export const EN_EVENTS: Record<string, string> = {
   "返回": "Back",
   "顺道听听免费传闻": "Hear a free rumor",
   "打听江湖人物去向": "Ask about heroes' whereabouts",
-  "此乃西域雪山大轮寺，冰雪严寒，少侠若要参禅悟武，且待日后机缘。":
-    "This is the Great Wheel Monastery of the snowy peaks. Bitter cold grips these halls—if you seek enlightenment or martial insight, await future fate.",
+  "此乃西域雪山大轮寺，冰雪严寒。若少侠愿与本寺明王印证密宗武学，胜后可堂堂正正参详经匣。":
+    "This is the Great Wheel Monastery of the snowy peaks. If you wish to test your skill against our Dharma King, victory grants rightful access to our sutra casket.",
+  "请大轮明王赐教！": "Seek instruction from the Dharma King!",
+  "暂且告辞": "Take leave for now",
+  "没想到重访剑冢之际，兄弟已寻来「断肠草」！情花余毒已解，这份天王保命丹请收下！":
+    "I didn't expect you'd bring Heartbreak Grass while we revisited the Sword Tomb! The Passion Flower poison is purged—please accept this Heavenly King Life-Saving Pill!",
   "峭壁云深，崖顶隐约留有「玄铁令」旧痕，江湖奇遇正待有缘之人。":
     "Mist shrouds these sheer cliffs; faint traces of the Dark Iron Token linger at the peak, awaiting a fated wanderer.",
   "“纵横江湖三十余载，杀尽仇寇，败尽英雄……”剑魔独孤求败遗冢静立山谷之中。":

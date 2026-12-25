@@ -113,6 +113,17 @@ export const BATTLES = {
     onVictoryFlags: ['lingshe_done'],
     moralityDelta: 4,
   },
+  xueshan_spar: {
+    id: 'xueshan_spar',
+    name: '大轮寺 · 密宗试招',
+    arena: 'snow',
+    enemies: ['jiumozhi'],
+    silverReward: 260,
+    expReward: 260,
+    isSparring: true,
+    firstClearDrops: [{ id: 'tianwang_pill', qty: 1 }],
+    onVictoryFlags: ['xueshan_spar_won'],
+  },
   book_01_battle: {
     id: 'book_01_battle',
     name: '苗人凤居 · 恶医阎基',
@@ -327,7 +338,7 @@ export const EVENTS = {
       flag: 'nanxian_met',
       onFalse: [
         { type: 'dialogue', speaker: '南贤', profile: 'nanxian', text: '少侠终于醒了！你来自异世，唯有集齐《飞雪连天射白鹿，笑书神侠倚碧鸳》十四部天书，前往华山圣堂，方可归返故乡。' },
-        { type: 'dialogue', speaker: '南贤', profile: 'nanxian', text: '老夫赠你「船契」一纸与「赏善罚恶令」一枚，凭此可渡东海访桃花、神龙、侠客、鸳鸯、冰火诸岛！先去右邻河洛客栈找胡斐同行吧。' },
+        { type: 'dialogue', speaker: '南贤', profile: 'nanxian', text: '老夫赠你「船契」一纸与「赏善罚恶令」一枚，凭此可渡东海访桃花、神龙、灵蛇、侠客、鸳鸯、冰火诸岛！先去右邻河洛客栈找胡斐同行吧。' },
         { type: 'giveBoat' },
         { type: 'giveItem', itemId: 'boat_deed', qty: 1 },
         { type: 'giveItem', itemId: 'shangshan_token', qty: 1 },
@@ -1731,7 +1742,14 @@ export const EVENTS = {
   ],
 
   xueshan_sect_event: [
-    { type: 'dialogue', speaker: '知客僧', profile: 'monk_guide', text: '此乃西域雪山大轮寺，冰雪严寒，少侠若要参禅悟武，且待日后机缘。' },
+    { type: 'dialogue', speaker: '知客僧', profile: 'monk_guide', text: '此乃西域雪山大轮寺，冰雪严寒。若少侠愿与本寺明王印证密宗武学，胜后可堂堂正正参详经匣。' },
+    {
+      type: 'choice',
+      options: [
+        { label: '请大轮明王赐教！', actions: [{ type: 'startBattle', battleId: 'xueshan_spar' }] },
+        { label: '暂且告辞', actions: [] },
+      ],
+    },
   ],
 
   motian_cliff_event: [
@@ -1739,7 +1757,38 @@ export const EVENTS = {
   ],
 
   shendiao_cave_event: [
-    { type: 'dialogue', speaker: '剑冢石碑', profile: 'stone_statue', text: '“纵横江湖三十余载，杀尽仇寇，败尽英雄……”剑魔独孤求败遗冢静立山谷之中。' },
+    {
+      type: 'checkParty',
+      companionId: 'yang_guo',
+      onTrue: [
+        {
+          type: 'checkFlag',
+          flag: 'yang_guo_cured',
+          onFalse: [
+            {
+              type: 'checkItem',
+              itemId: 'duanchang_herb',
+              onTrue: [
+                { type: 'removeItem', itemId: 'duanchang_herb', qty: 1 },
+                { type: 'setFlag', flag: 'yang_guo_cured', value: true },
+                { type: 'changeMorality', delta: 4 },
+                { type: 'giveItem', itemId: 'tianwang_pill', qty: 1 },
+                { type: 'dialogue', speaker: '杨过', companionId: 'yang_guo', text: '没想到重访剑冢之际，兄弟已寻来「断肠草」！情花余毒已解，这份天王保命丹请收下！' },
+              ],
+              onFalse: [
+                { type: 'dialogue', speaker: '剑冢石碑', profile: 'stone_statue', text: '“纵横江湖三十余载，杀尽仇寇，败尽英雄……”剑魔独孤求败遗冢静立山谷之中。' },
+              ],
+            },
+          ],
+          onTrue: [
+            { type: 'dialogue', speaker: '剑冢石碑', profile: 'stone_statue', text: '“纵横江湖三十余载，杀尽仇寇，败尽英雄……”剑魔独孤求败遗冢静立山谷之中。' },
+          ],
+        },
+      ],
+      onFalse: [
+        { type: 'dialogue', speaker: '剑冢石碑', profile: 'stone_statue', text: '“纵横江湖三十余载，杀尽仇寇，败尽英雄……”剑魔独孤求败遗冢静立山谷之中。' },
+      ],
+    },
   ],
 
   wuliang_cave_event: [

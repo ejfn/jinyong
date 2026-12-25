@@ -269,13 +269,49 @@ export function deserializeState(json: string): GameState {
   const unlockedIntel: string[] = Array.isArray(rawIntel)
     ? Array.from(new Set(rawIntel.filter((x): x is string => typeof x === 'string' && x.length > 0)))
     : [];
-  return {
+
+  const state: GameState = {
     ...(parsed as GameState),
     version: CURRENT_SAVE_VERSION,
     overworldPos,
     unlockedIntel,
     sparringWins,
   };
+
+  // Backfill Spirit Snake Island discovery for legacy saves that already met Nanxian
+  if (state.flags?.nanxian_met && Array.isArray(state.discoveredLocations) && !state.discoveredLocations.includes('lingshe_island')) {
+    state.discoveredLocations = [...state.discoveredLocations, 'lingshe_island'];
+  }
+
+  // Backfill R2 signature gear for legacy saves whose recruited companions predate those items
+  const allMembers: CharacterInstance[] = [
+    ...state.party,
+    ...(state.roster && typeof state.roster === 'object' ? Object.values(state.roster) : []),
+  ];
+  const ownedGear = new Set<string>();
+  for (const inv of state.inventory || []) {
+    if (inv && typeof inv.id === 'string' && inv.qty > 0) ownedGear.add(inv.id);
+  }
+  for (const m of allMembers) {
+    if (m.equippedWeapon) ownedGear.add(m.equippedWeapon);
+    if (m.equippedArmor) ownedGear.add(m.equippedArmor);
+  }
+  const signatureBackfill: { charId: string; slot: 'equippedWeapon' | 'equippedArmor'; itemId: string }[] = [
+    { charId: 'huang_rong', slot: 'equippedWeapon', itemId: 'dagou_stick' },
+    { charId: 'huang_rong', slot: 'equippedArmor', itemId: 'ruanwei_armor' },
+    { charId: 'yang_guo', slot: 'equippedWeapon', itemId: 'xuantie_jian' },
+    { charId: 'hu_fei', slot: 'equippedWeapon', itemId: 'lengyue_dao' },
+  ];
+  for (const rule of signatureBackfill) {
+    if (ownedGear.has(rule.itemId)) continue;
+    const target = allMembers.find((m) => m.id === rule.charId);
+    if (target && !target[rule.slot]) {
+      target[rule.slot] = rule.itemId;
+      ownedGear.add(rule.itemId);
+    }
+  }
+
+  return state;
 }
 
 export function saveGameToSlot(slot: number, state: GameState): boolean {

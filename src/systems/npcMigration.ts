@@ -125,6 +125,76 @@ export const NPC_MIGRATION_RULES: readonly NpcMigrationRule[] = [
       },
     ],
   },
+  {
+    npcId: 'npc_tian_guinong',
+    name: '田归农',
+    homeSceneId: 'chuangwang_cave',
+    stages: [
+      {
+        when: { flagTrue: 'book_02_done' },
+        sceneId: null,
+        x: 0,
+        y: 0,
+        whereaboutsNote: '已败于闯王宝藏，遁走无踪。',
+      },
+    ],
+  },
+  {
+    npcId: 'npc_xuedao',
+    name: '血刀老祖',
+    homeSceneId: 'tangshi_cave',
+    stages: [
+      {
+        when: { flagTrue: 'book_03_done' },
+        sceneId: null,
+        x: 0,
+        y: 0,
+        whereaboutsNote: '已败于唐诗山洞，销声匿迹。',
+      },
+    ],
+  },
+  {
+    npcId: 'npc_hong_antong',
+    name: '洪安通',
+    homeSceneId: 'shenlong_island',
+    stages: [
+      {
+        when: { flagTrue: 'book_07_done' },
+        sceneId: null,
+        x: 0,
+        y: 0,
+        whereaboutsNote: '已败于神龙岛，不知所踪。',
+      },
+    ],
+  },
+  {
+    npcId: 'npc_dongfang',
+    name: '东方不败',
+    homeSceneId: 'heimu_cliff',
+    stages: [
+      {
+        when: { flagTrue: 'book_08_done' },
+        sceneId: null,
+        x: 0,
+        y: 0,
+        whereaboutsNote: '已败于黑木崖，从此退隐江湖。',
+      },
+    ],
+  },
+  {
+    npcId: 'npc_cheng_kun',
+    name: '成昆',
+    homeSceneId: 'bright_peak',
+    stages: [
+      {
+        when: { flagTrue: 'book_12_done' },
+        sceneId: null,
+        x: 0,
+        y: 0,
+        whereaboutsNote: '阴谋败露后逃离光明顶，下落不明。',
+      },
+    ],
+  },
 ];
 
 function matchesCondition(when: NpcMigrationCondition, state: NpcQueryState): boolean {
@@ -265,7 +335,7 @@ export function getMigratedWhereaboutsSummary(state: NpcQueryState): NpcLocation
   const list: NpcLocationInfo[] = [];
   for (const rule of NPC_MIGRATION_RULES) {
     const info = getNpcCurrentLocation(rule.npcId, state);
-    if (info && info.migrated && !info.inParty) {
+    if (info && info.migrated && !info.inParty && info.sceneId !== null) {
       list.push(info);
     }
   }
