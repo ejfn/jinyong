@@ -408,13 +408,21 @@ test('low-level enemies decay skill exp, tiered exp curve scales steeply, and le
   equipManual(b, 'manual_baseball');
   applyExpAndCultivation(a, 200, [], 18);
   applyExpAndCultivation(b, 200, [], 2);
-  const expEqual = a.skills.find((s) => s.id === 'baseball_fist')!.exp;
-  const expWeak = b.skills.find((s) => s.id === 'baseball_fist')!.exp;
-  assert.ok(expEqual > expWeak, `expected equal-level exp (${expEqual}) > low-level exp (${expWeak})`);
+  const skEqual = a.skills.find((s) => s.id === 'baseball_fist')!;
+  const skWeak = b.skills.find((s) => s.id === 'baseball_fist')!;
+  assert.ok(
+    skEqual.level > skWeak.level || (skEqual.level === skWeak.level && skEqual.exp > skWeak.exp),
+    `expected equal-level progress (Lv.${skEqual.level} ${skEqual.exp}) > low-level progress (Lv.${skWeak.level} ${skWeak.exp})`
+  );
 
   // Tiered exp curve: supreme requires more than elite, elite more than common
   assert.ok(getSkillExpForNextLevel(5, 'common') < getSkillExpForNextLevel(5, 'elite'));
   assert.ok(getSkillExpForNextLevel(5, 'elite') < getSkillExpForNextLevel(5, 'supreme'));
+  // Even worst-case supreme (low aptitude=35, expPerBattle=18, repeated Zhang Sanfeng) finishes Lv.9->10 in <= 9 fights
+  const worstCaseFights = Math.ceil(
+    getSkillExpForNextLevel(9, 'supreme') / calculateManualExpGain(18, 285, 35)
+  );
+  assert.ok(worstCaseFights <= 9, `expected Lv.9->10 <= 9 fights, got ${worstCaseFights}`);
 
   // Legacy save with existing skill level/exp preserves them cleanly
   const legacyGs = createNewGameState('旧档传承侠');

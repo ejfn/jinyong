@@ -109,12 +109,12 @@ export const BALANCE = {
     manualDefaultExpPerBattle: 24,
     manualBattleExpScale: 0.12,
     /** 武功升级基础经验表（Lv.1→2 至 Lv.9→10）：1–5 平滑，6–10 陡增 */
-    skillLevelExpTable: [55, 75, 100, 135, 200, 290, 410, 560, 760] as readonly number[],
+    skillLevelExpTable: [45, 60, 80, 105, 135, 175, 225, 285, 350] as readonly number[],
     /** 不同品阶武学修炼经验倍率（神功难练，满级回报更高） */
     skillTierExpMultiplier: {
       common: 1.0,
-      elite: 1.25,
-      supreme: 1.55,
+      elite: 1.18,
+      supreme: 1.35,
     },
     /** 武学威力非线性成长曲线（Lv.1–10），10 级提供显著质变 */
     skillPowerCurve: [0.0, 0.08, 0.16, 0.25, 0.36, 0.49, 0.63, 0.78, 0.92, 1.10] as readonly number[],
