@@ -490,7 +490,7 @@ test('low-level skill EXP decay differentiates normal, T1, and T0 tiers and logs
   const t1Gain = t1Skill.exp - 100;
   assert.ok(t1Gain > 10 && t1Gain < 64, `expected T1 gain in (10, 64), got ${t1Gain}`);
 
-  // Non-boss weak foe still decays steeply and logs the weak-foe notice
+  // Non-boss weak foe still decays steeply without verbose weak-foe copy
   const gsWeak = createNewGameState('闲游侠', { level: 30, aptitude: 45 });
   const weakHero = gsWeak.party[0];
   addItemToInventory(gsWeak, 'manual_taixuan', 1);
@@ -500,10 +500,9 @@ test('low-level skill EXP decay differentiates normal, T1, and T0 tiers and logs
   weakSkill.exp = 100;
   const weakLogs: string[] = [];
   applyExpAndCultivation(weakHero, 360, weakLogs, 20);
-  assert.ok(weakSkill.exp - 100 < t1Gain);
-  assert.ok(
-    weakLogs.some((line) => line.includes('對手偏弱') || line.includes('对手偏弱') || line.includes('weak foe'))
-  );
+  const weakGain = weakSkill.exp - 100;
+  assert.ok(weakGain < t1Gain);
+  assert.ok(weakLogs.some((line) => line.includes(`+${weakGain}`)));
 });
 
 test('audioMuted persists across serialize/deserialize and defaults false for legacy saves', () => {

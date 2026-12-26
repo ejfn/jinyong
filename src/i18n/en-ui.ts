@@ -198,7 +198,6 @@ export const EN_UI: Record<string, string> = {
   "战斗胜利！": "Victory!",
   "{char} 经验 +{exp}（距 Lv.{next} 差 {remain}）": "{char} +{exp} EXP ({remain} to Lv.{next})",
   "{char}修炼「{skill}」+{gain}（还差 {remain}）": "{char} trained {skill} +{gain} ({remain} to next)",
-  "{char}修炼「{skill}」+{gain}（对手偏弱，还差 {remain}）": "{char} trained {skill} +{gain} (weak foe, {remain} to next)",
   "败": "LOSS",
   "暂避锋芒": "Tactical Retreat",
   "胜败乃兵家常事！全队已恢复五成气血内力，可去客栈休整或修炼秘籍后再战。": "Victory and defeat are the way of battle! The party recovered 50% Vitality and Internal Energy. Rest at an inn or train manuals before trying again.",

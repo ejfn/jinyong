@@ -320,19 +320,12 @@ export function applyExpAndCultivation(
         } else if (mGain > 0 && skillEntry.level < MAX_SKILL_LEVEL) {
           const remain = Math.max(0, getSkillExpForNextLevel(skillEntry.level, tier) - skillEntry.exp);
           logs.push(
-            decay < 1
-              ? t('{char}修炼「{skill}」+{gain}（对手偏弱，还差 {remain}）', {
-                  char: t(char.name),
-                  skill: skName,
-                  gain: mGain,
-                  remain,
-                })
-              : t('{char}修炼「{skill}」+{gain}（还差 {remain}）', {
-                  char: t(char.name),
-                  skill: skName,
-                  gain: mGain,
-                  remain,
-                })
+            t('{char}修炼「{skill}」+{gain}（还差 {remain}）', {
+              char: t(char.name),
+              skill: skName,
+              gain: mGain,
+              remain,
+            })
           );
         }
       }

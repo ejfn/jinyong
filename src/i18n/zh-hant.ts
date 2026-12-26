@@ -198,7 +198,6 @@ export const ZH_HANT: Record<string, string> = {
   "战斗胜利！": "戰鬥勝利！",
   "{char} 经验 +{exp}（距 Lv.{next} 差 {remain}）": "{char} 經驗 +{exp}（距 Lv.{next} 差 {remain}）",
   "{char}修炼「{skill}」+{gain}（还差 {remain}）": "{char}修煉「{skill}」+{gain}（還差 {remain}）",
-  "{char}修炼「{skill}」+{gain}（对手偏弱，还差 {remain}）": "{char}修煉「{skill}」+{gain}（對手偏弱，還差 {remain}）",
   "败": "敗",
   "暂避锋芒": "暫避鋒芒",
   "胜败乃兵家常事！全队已恢复五成气血内力，可去客栈休整或修炼秘籍后再战。": "勝敗乃兵家常事！全隊已恢復五成氣血內力，可去客棧休整或修煉秘籍後再戰。",
