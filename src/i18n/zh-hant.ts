@@ -1208,7 +1208,6 @@ export const ZH_HANT: Record<string, string> = {
   "ui.whereabouts_name_has_moved_to_scene": "人物去向：{name}已遷至「{scene}」",
   "ui.white_horse_neighs_in_the_western_wind_is_al": "《白馬嘯西風》已歸少俠。",
   "ui.win": "勝",
-  "ui.world_map": "\n        <canvas id=\"minimap-canvas\" width=\"128\" height=\"128\"></canvas>\n        <div class=\"minimap-caption\" id=\"minimap-caption\" data-i18n>江湖輿圖",
   "ui.world_map_2": "江湖輿圖",
   "ui.world_map_selected_landmark": "江湖輿圖 · 選中地標",
   "ui.you_are_currently_here": "當前正位於此地。",
