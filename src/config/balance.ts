@@ -240,9 +240,9 @@ export const BALANCE = {
     taohuaDuoMinBooks: 6,
     /** 华山论剑终局战（arena: 'summit'）属性倍率（已按 3~6 位动态人数调平） */
     huashanSummitMultiplier: {
-      hp: 1.32,
-      atk: 1.14,
-      def: 1.14,
+      hp: 1.45,
+      atk: 1.20,
+      def: 1.20,
     },
     /** 切磋 Boss 随已收集天书数轻微上浮系数 */
     sparringScalePerBook: {
