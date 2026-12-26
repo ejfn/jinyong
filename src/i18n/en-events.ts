@@ -1,4 +1,4 @@
-/** English dictionary for event dialogue and choices. Terms follow docs/i18n-glossary.md. */
+/** English dictionary for event dialogue and choices (see Localization Style Guide in AGENTS.md). */
 export const EN_EVENTS: Record<string, string> = {
   "“千里江湖行，休养再出发。”是否在此调息恢复全队气血与内力？":
     "\"A journey of a thousand li across the jianghu begins with a good rest.\" Meditate here to restore the party's Vitality and Internal Energy?",

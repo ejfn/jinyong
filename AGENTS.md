@@ -22,11 +22,12 @@ Always run `npm run typecheck && npm test && npm run build` after non-trivial ed
 ## Architecture Map
 
 - `src/types.ts` — Shared types, `ItemDef` discriminated union (`consumable | throwing | weapon | armor | manual | key | book`), and `EventStep` discriminated union.
+- `src/config/balance.ts` — Centralized progression curves, combat multipliers, sparring gates, fast-travel fees, and summit boss pool configs.
 - `src/core/` — Pure core helpers (`constants.ts`, `rng.ts`, `iso.ts`, `state.ts`, `audio.ts`).
 - `src/data/` — Declarative game tables (`skills.ts`, `items.ts`, `characters.ts`, `overworld.ts`, `scenes.ts`, `events.ts`).
-- `src/systems/` — Headless gameplay logic (`progression.ts`, `battle.ts`, `quest.ts`). Keep DOM access out of `core/`, `data/`, and `systems/` so tests run directly in Node.
-- `src/i18n/` — Zero-runtime-dep internationalization (`index.ts`, `en.ts`, `zh-hant.ts`); defaults to `zh-Hant` (繁體中文).
-- `src/render/` — Canvas isometric renderer (`tiles.ts`, `sprites.ts`, `effects.ts`, `renderer.ts`) and procedural SVG portraits.
+- `src/systems/` — Headless gameplay logic (`progression.ts`, `battle.ts`, `quest.ts`, `travel.ts`, `npcMigration.ts`). Keep DOM access out of `core/`, `data/`, and `systems/` so tests run directly in Node.
+- `src/i18n/` — Zero-runtime-dep internationalization (`index.ts`, `en.ts` aggregating `en-ui.ts` / `en-data-a.ts` / `en-data-b.ts` / `en-events.ts`, and generated `zh-hant.ts`); defaults to `zh-Hant` (繁體中文).
+- `src/render/` — Canvas isometric renderer (`tiles.ts`, `sprites.ts`, `effects.ts`, `renderer.ts`, `landmarkMeta.ts`) and procedural SVG portraits.
 - `src/ui/` — DOM UI modules (`dom.ts`, `hud.ts`, `dialogue.ts`, `menus.ts`, `battleUI.ts`).
 - `src/main.ts` — Main loop, keyboard/mouse input, and glue between systems, renderer, and UI.
 - `scripts/gen-zh-hant.mjs` — Offline generator (`opencc-js` devDependency) producing `src/i18n/zh-hant.ts`.
@@ -56,10 +57,18 @@ Always run `npm run typecheck && npm test && npm run build` after non-trivial ed
 When adding or modifying locations, scenes, NPCs, chests, items, skills, companions, or battles:
 
 - Keep all cross-referenced IDs valid across `src/data/*.ts`.
+- Ensure every skill in `SKILLS` declares either a 1:1 obtainable `manualId` or explicit `innateOnly: true` + `innateScope` (`character` / `sect` / `enemy`) with an active carrier (no orphan skill IDs), and every recruitable companion's starting skill has an obtainable manual.
 - Ensure every overworld landmark in `LOCATIONS` has a `TILES.LANDMARK` tile and matching `SCENES[loc.sceneId]`.
 - Ensure every scene has a walkable `spawn` and a `TILES.PORTAL` `exit`.
 - Ensure all 14 Heavenly Books (`book_01`–`book_14`) remain obtainable.
-- Run `npm test` — `tests/world.test.ts` enforces these invariants automatically.
+- Keep English and Traditional Chinese translations aligned with the Localization Style Guide below and run `npm run i18n:hant` after changing Chinese source strings.
+- Run `npm test` — `tests/world.test.ts` and `tests/i18n.test.ts` enforce these invariants automatically.
+
+## Localization Style Guide (`en` & `zh-Hant`)
+
+- **Published Jin Yong English**: Follow official English editions (Anna Holmwood, Gigi Chang, Shelly Bryant, Olivia Mok, John Minford, Graham Earnshaw).
+- **Consistent Terms**: British **`Sabre`** for `刀`; `Internal Energy` (`MP`, never "mana"); `Vitality` (`HP`); `Qinggong` (`SPD`); `Aptitude`; `Morality` (`Righteous` / `Neutral` / `Sinister`); `Heavenly Books`; `Boat Deed`; `Sparring`; `Hidden Weapons`; `Sect` (`派`/`门`), `Cult` (`明教`/`日月神教`), `Clan` (`丐帮`), `Escort Agency` (`镖局`); `Xiaolongnü` with `ü`; lowercase loanwords `jianghu`, `wulin`, `qinggong` in prose.
+- **Traditional Chinese (`zh-Hant`) Overrides**: Keep Taiwan Yuan-Liou / proper-noun fixups in `scripts/gen-zh-hant.mjs` (`慕容復`, `令狐沖`, `乾坤`, `聖堂金鑰`, `萬里獨行`, `軟猬甲`, `存檔代碼`, `射鵰`/`神鵰`).
 
 ## Art & Asset Guidelines
 

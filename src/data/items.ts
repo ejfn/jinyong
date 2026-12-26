@@ -338,9 +338,16 @@ export const ITEMS = {
   manual_shenzhao: { id: 'manual_shenzhao', name: '神照经', type: 'manual', skillId: 'shenzhao_jing', expPerBattle: 20, statGrowth: { def: 2, maxHp: 22, maxMp: 18, medical: 2 }, description: '丁典所传至高内功秘籍，强身护体，攻守兼备。' },
   manual_anran_palm: { id: 'manual_anran_palm', name: '黯然销魂掌谱', type: 'manual', skillId: 'anran_palm', expPerBattle: 20, statGrowth: { atk: 3, fist: 3, maxHp: 10 }, description: '神雕大侠杨过自创绝学秘籍，招式奇诡而威力惊人。' },
   manual_yunv_sword: { id: 'manual_yunv_sword', name: '玉女素心剑谱', type: 'manual', skillId: 'yunv_sword', expPerBattle: 22, statGrowth: { atk: 2, spd: 2, sword: 3 }, description: '古墓派秘传剑谱，轻灵绵密，双剑合璧更添神威。' },
+  manual_yunv_heart: { id: 'manual_yunv_heart', name: '玉女心经', type: 'manual', skillId: 'yunv_heart', expPerBattle: 22, statGrowth: { def: 2, spd: 2, maxMp: 16, sword: 2 }, description: '古墓派秘传内功心法，与《玉女素心剑谱》相辅相成，修习可增防御、轻功、内力与御剑造诣。' },
+  manual_wudang_sword: { id: 'manual_wudang_sword', name: '两仪剑谱', type: 'manual', skillId: 'wudang_sword', expPerBattle: 24, statGrowth: { atk: 1, def: 1, sword: 2 }, description: '阴阳相生、攻守兼备的剑法图谱，可修习两仪剑法。' },
   manual_dog_beating: { id: 'manual_dog_beating', name: '打狗棒法秘籍', type: 'manual', skillId: 'dog_beating_staff', expPerBattle: 20, statGrowth: { atk: 2, spd: 2, special: 3 }, description: '丐帮镇帮绝学口诀，招法精微，配打狗棒威力大增。' },
   manual_miaojia_sword: { id: 'manual_miaojia_sword', name: '苗家剑谱', type: 'manual', skillId: 'miaojia_sword', expPerBattle: 22, statGrowth: { atk: 2, def: 1, sword: 3 }, description: '金面佛苗人凤家传剑谱，严谨凌厉，势不可挡。' },
   manual_blood_blade: { id: 'manual_blood_blade', name: '血刀经', type: 'manual', skillId: 'blood_blade', expPerBattle: 22, statGrowth: { atk: 3, blade: 3 }, description: '血刀门秘传刀经，招势凶狠凌厉，煞气逼人。' },
+  manual_tianshan_zhemei: { id: 'manual_tianshan_zhemei', name: '天山折梅手图谱', type: 'manual', skillId: 'tianshan_zhemei', expPerBattle: 22, statGrowth: { atk: 2, spd: 2, fist: 3 }, description: '逍遥派秘传绝技图谱，包罗天下招数，轻灵诡谲。' },
+  manual_tanzhi_finger: { id: 'manual_tanzhi_finger', name: '弹指神通谱', type: 'manual', skillId: 'tanzhi_finger', expPerBattle: 22, statGrowth: { atk: 2, spd: 2, special: 3 }, description: '桃花岛黄药师绝学秘谱，屈指破空，劲力透骨。' },
+  manual_kuangfeng_blade: { id: 'manual_kuangfeng_blade', name: '狂风刀谱', type: 'manual', skillId: 'kuangfeng_blade', expPerBattle: 26, statGrowth: { atk: 2, spd: 2, blade: 2 }, description: '万里独行田伯光成名快刀心得，出刀如风，连绵不绝。' },
+  manual_yinyang_palm: { id: 'manual_yinyang_palm', name: '铁掌拳谱', type: 'manual', skillId: 'yinyang_palm', expPerBattle: 26, statGrowth: { atk: 2, def: 1, fist: 2 }, description: '刚猛雄浑的掌法图谱，适合近身强攻破敌。' },
+  manual_detox_art: { id: 'manual_detox_art', name: '药王解毒经', type: 'manual', skillId: 'detox_art', expPerBattle: 26, statGrowth: { detox: 4, medical: 2, maxMp: 8 }, description: '毒手药王一脉解毒真传，精研百草祛毒与调息疗伤。' },
 
   // === 任务信物 Key Items ===
   chuangwang_blade: { id: 'chuangwang_blade', name: '闯王军刀', type: 'key', price: 0, description: '开启北地「闯王宝藏」的关键信物。' },

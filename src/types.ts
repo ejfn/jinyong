@@ -4,6 +4,7 @@ export type TileId = number;
 export type Grid = Uint8Array[];
 
 export type SkillCategory = 'fist' | 'sword' | 'blade' | 'special' | 'medical' | 'poison';
+export type SkillInnateScope = 'character' | 'sect' | 'enemy';
 export type Alignment = 'neutral' | 'yin' | 'yang';
 export type AoePattern = 'single' | 'line' | 'cross' | 'diamond' | 'self_aoe';
 export type VfxType = 'palm' | 'taiji' | 'dragon' | 'fire' | 'ice' | 'poison' | 'slash' | 'heal';
@@ -81,6 +82,9 @@ export type SkillDef = {
   mpDrain?: number;
   curePoison?: boolean;
   passive?: boolean;
+  manualId?: string;
+  innateOnly?: boolean;
+  innateScope?: SkillInnateScope;
   vfxType: VfxType;
   description: string;
 };

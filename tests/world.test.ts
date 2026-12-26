@@ -118,6 +118,7 @@ test('all scenes have valid walkable spawn and exit portals', () => {
     for (const npc of sc.npcs || []) {
       assert.ok(EVENTS_RECORD[npc.eventId], `NPC ${npc.id} in ${sc.id} missing event ${npc.eventId}`);
     }
+    assert.ok((sc.chests || []).length <= 2, `Scene ${sc.id} has ${(sc.chests || []).length} chests (max 2)`);
     for (const ch of sc.chests || []) {
       assert.ok(VALID_CHEST_OWNERS.has(ch.owner), `Chest ${ch.id} invalid owner ${ch.owner}`);
       if (ch.owner === 'unowned' || ch.owner === 'villain' || ch.owner === 'cave') {
@@ -300,9 +301,75 @@ test('all weapons and armors have valid synergy/reflect specs and obtainable sou
   const jueqingSwordsChest = SCENES.jueqing_valley.chests.find((c) => c.id === 'chest_jueqing_swords');
   assert.ok(jueqingSwordsChest, 'Missing chest_jueqing_swords in jueqing_valley');
   assert.ok(WALKABLE_LAND.has(SCENES.jueqing_valley.grid[jueqingSwordsChest.y][jueqingSwordsChest.x]));
+  assert.ok(jueqingSwordsChest.items.some((i) => i.id === 'manual_yunv_sword'));
+  assert.ok(jueqingSwordsChest.items.some((i) => i.id === 'manual_yunv_heart'));
   assert.equal(evaluateChestMorality(startGs, jueqingSwordsChest).isStealing, true);
   startGs.flags.book_10_done = true;
   assert.equal(evaluateChestMorality(startGs, jueqingSwordsChest).isStealing, false);
+
+  // Static audit: every skill in SKILLS must either map 1:1 to an obtainable manual
+  // OR explicitly declare innateOnly + innateScope with an active companion/enemy carrier (zero orphan skill IDs)
+  const companionSkills = new Set<string>();
+  for (const c of Object.values(COMPANIONS_RECORD)) {
+    for (const sk of c.skills || []) companionSkills.add(typeof sk === 'string' ? sk : sk.id);
+  }
+  const enemySkills = new Set<string>();
+  for (const e of Object.values(ENEMIES_RECORD)) {
+    for (const sk of e.skills || []) enemySkills.add(typeof sk === 'string' ? sk : sk.id);
+  }
+  const manualsBySkill = new Map<string, string[]>();
+  for (const item of Object.values(ITEMS_RECORD)) {
+    if (item.type === 'manual') {
+      const list = manualsBySkill.get(item.skillId) || [];
+      list.push(item.id);
+      manualsBySkill.set(item.skillId, list);
+    }
+  }
+  const validInnateScopes = new Set(['character', 'sect', 'enemy']);
+  for (const sk of Object.values(SKILLS_RECORD)) {
+    const linkedManuals = manualsBySkill.get(sk.id) || [];
+    if (sk.manualId) {
+      assert.notEqual(sk.innateOnly, true, `Skill ${sk.id} cannot declare both manualId and innateOnly`);
+      assert.equal(sk.innateScope, undefined, `Skill ${sk.id} with manualId should not declare innateScope`);
+      const manual = ITEMS_RECORD[sk.manualId];
+      assert.ok(manual && manual.type === 'manual', `Skill ${sk.id} manualId ${sk.manualId} is not a valid manual`);
+      assert.equal(manual.skillId, sk.id, `Manual ${manual.id} skillId mismatch for ${sk.id}`);
+      assert.deepEqual(linkedManuals, [sk.manualId], `Skill ${sk.id} must have a 1:1 manual mapping`);
+      assert.ok(obtainable.has(sk.manualId), `Skill ${sk.id} manual ${sk.manualId} has no obtainable source`);
+    } else {
+      assert.equal(
+        sk.innateOnly,
+        true,
+        `Orphan skill ${sk.id} (${sk.name}) has no manualId and is not declared innateOnly`
+      );
+      assert.ok(
+        sk.innateScope && validInnateScopes.has(sk.innateScope),
+        `Innate skill ${sk.id} (${sk.name}) must specify a valid innateScope`
+      );
+      assert.equal(
+        linkedManuals.length,
+        0,
+        `Innate skill ${sk.id} unexpectedly has manual(s): ${linkedManuals.join(', ')}`
+      );
+      if (sk.innateScope === 'enemy') {
+        assert.ok(enemySkills.has(sk.id), `Enemy innate skill ${sk.id} is not used by any enemy`);
+      } else {
+        assert.ok(
+          companionSkills.has(sk.id),
+          `Companion/sect innate skill ${sk.id} is not carried by any companion`
+        );
+      }
+    }
+  }
+
+  // Every skill carried by any recruitable companion must have an obtainable manual so it can be trained to Lv.10
+  for (const skillId of companionSkills) {
+    const sk = SKILLS_RECORD[skillId];
+    assert.ok(
+      sk?.manualId && obtainable.has(sk.manualId),
+      `Companion starting skill ${skillId} (${sk?.name ?? ''}) is missing an obtainable manual`
+    );
+  }
 });
 
 test('all 14 Heavenly Books (book_01..book_14) are obtainable from battles', () => {

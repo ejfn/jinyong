@@ -11,11 +11,13 @@ import { clamp, randInt } from './rng.ts';
 import {
   CURRENT_SAVE_VERSION,
   LEGACY_OVERWORLD_SIZE,
+  MAX_SKILL_LEVEL,
   OVERWORLD_SIZE,
   SAVE_KEY_PREFIX,
   SAVE_SLOTS,
   WALKABLE_LAND,
 } from './constants.ts';
+import { ITEMS } from '../data/items.ts';
 import { BALANCE } from '../config/balance.ts';
 import { LOCATION_MAP, OVERWORLD_GRID, isNavigableSeaWater } from '../data/overworld.ts';
 
@@ -310,6 +312,92 @@ export function deserializeState(json: string): GameState {
     if (target && !target[rule.slot]) {
       target[rule.slot] = rule.itemId;
       ownedGear.add(rule.itemId);
+    }
+  }
+
+  // Backfill newly introduced manuals for legacy saves that already opened the source chest
+  if (!Array.isArray(state.inventory)) state.inventory = [];
+  const ownedManuals = new Set<string>();
+  for (const inv of state.inventory) {
+    if (inv && typeof inv.id === 'string' && inv.qty > 0) ownedManuals.add(inv.id);
+  }
+  for (const m of allMembers) {
+    if (m.equippedManual) ownedManuals.add(m.equippedManual);
+  }
+  const openedChests = new Set(Array.isArray(state.openedChests) ? state.openedChests : []);
+  const grantManualIfMissing = (itemId: string) => {
+    if (!ownedManuals.has(itemId)) {
+      state.inventory.push({ id: itemId, qty: 1 });
+      ownedManuals.add(itemId);
+    }
+  };
+  const manualChestBackfill: { chestId: string; items: string[] }[] = [
+    { chestId: 'chest_jueqing_swords', items: ['manual_anran_palm', 'manual_yunv_sword', 'manual_yunv_heart'] },
+    { chestId: 'chest_wudang', items: ['manual_taiji_sword', 'manual_wudang_sword'] },
+    { chestId: 'chest_wuliang', items: ['manual_tianshan_zhemei', 'manual_tianshan_liuyang'] },
+    { chestId: 'chest_yaowang', items: ['manual_healing', 'manual_detox_art'] },
+    { chestId: 'chest_leigu', items: ['manual_lingbo', 'manual_tianshan_liuyang'] },
+    { chestId: 'chest_miao', items: ['manual_hujia', 'manual_miaojia_sword'] },
+    { chestId: 'chest_tangshi', items: ['manual_shenzhao'] },
+    { chestId: 'chest_taohua', items: ['manual_dragon_palm', 'manual_dog_beating'] },
+    { chestId: 'chest_heimu_secret', items: ['manual_xixing'] },
+    { chestId: 'chest_xueshan', items: ['manual_blood_blade'] },
+    { chestId: 'chest_motian', items: ['manual_shenzhao', 'manual_miaojia_sword'] },
+    { chestId: 'chest_shendiao', items: ['manual_xuantie_sword'] },
+  ];
+  for (const rule of manualChestBackfill) {
+    if (openedChests.has(rule.chestId)) {
+      for (const itemId of rule.items) grantManualIfMissing(itemId);
+    }
+  }
+  const manualFlagBackfill: { flag: string; itemId: string }[] = [
+    { flag: 'book_03_done', itemId: 'manual_blood_blade' },
+    { flag: 'book_08_done', itemId: 'manual_xixing' },
+    { flag: 'book_10_done', itemId: 'manual_xuantie_sword' },
+    { flag: 'shaolin_spar_won', itemId: 'manual_yinyang_palm' },
+    { flag: 'wudang_spar_won', itemId: 'manual_taiji_fist' },
+    { flag: 'feng_qingyang_won', itemId: 'manual_dugu' },
+    { flag: 'zhou_botong_spar_won', itemId: 'manual_jiuyin' },
+    { flag: 'taohua_duo_trial_won', itemId: 'manual_jiuyin' },
+    { flag: 'huang_yaoshi_trial_won', itemId: 'manual_tanzhi_finger' },
+    { flag: 'hong_qigong_trial_won', itemId: 'manual_dog_beating' },
+  ];
+  for (const rule of manualFlagBackfill) {
+    if (state.flags?.[rule.flag]) {
+      grantManualIfMissing(rule.itemId);
+    }
+  }
+  const manualSparringBackfill: { battleId: string; itemId: string }[] = [
+    { battleId: 'shaolin_spar', itemId: 'manual_yinyang_palm' },
+    { battleId: 'wudang_spar', itemId: 'manual_taiji_fist' },
+    { battleId: 'feng_qingyang_spar', itemId: 'manual_dugu' },
+    { battleId: 'zhou_botong_spar', itemId: 'manual_jiuyin' },
+    { battleId: 'taohua_duo_trial', itemId: 'manual_jiuyin' },
+    { battleId: 'huang_yaoshi_trial', itemId: 'manual_tanzhi_finger' },
+    { battleId: 'hong_qigong_trial', itemId: 'manual_dog_beating' },
+  ];
+  for (const rule of manualSparringBackfill) {
+    if ((state.sparringWins?.[rule.battleId] || 0) > 0) {
+      grantManualIfMissing(rule.itemId);
+    }
+  }
+  const hasTianBoguang =
+    Boolean(state.flags?.recruited_tian_boguang) || allMembers.some((m) => m.id === 'tian_boguang');
+  if (hasTianBoguang) {
+    grantManualIfMissing('manual_kuangfeng_blade');
+  }
+
+  // Stop cultivating manuals whose skill has already reached MAX_SKILL_LEVEL
+  const itemsRecord = ITEMS as Record<string, { type?: string; skillId?: string } | undefined>;
+  for (const m of allMembers) {
+    if (!m.equippedManual) continue;
+    const manual = itemsRecord[m.equippedManual];
+    if (manual?.type === 'manual' && manual.skillId) {
+      const sk = (m.skills || []).find((s) => s.id === manual.skillId);
+      if (sk && sk.level >= MAX_SKILL_LEVEL) {
+        sk.exp = 0;
+        m.equippedManual = null;
+      }
     }
   }
 

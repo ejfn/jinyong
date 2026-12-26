@@ -10,6 +10,7 @@ import {
 import {
   equipManual,
   getCultivatingSkillId,
+  getSkillCultivationStatus,
   equipGear,
   unequipGear,
   calculateManualExpGain,
@@ -547,4 +548,155 @@ test('audioMuted persists across serialize/deserialize and defaults false for le
   delete legacy.audioMuted;
   const legacyRestored = deserializeState(JSON.stringify(legacy));
   assert.equal(legacyRestored.audioMuted, false);
+});
+
+test('yunv_heart and companion starting skill cultivation closure, legacy backfill, and statuses', () => {
+  const gs = createNewGameState('古墓传人测试', { aptitude: 40 });
+  assert.equal(recruitCompanion(gs, 'xiao_longnv').ok, true);
+  assert.equal(recruitCompanion(gs, 'xu_zhu').ok, true);
+  assert.equal(recruitCompanion(gs, 'cheng_lingsu').ok, true);
+  assert.equal(recruitCompanion(gs, 'tian_boguang').ok, true);
+
+  const xln = gs.party.find((m) => m.id === 'xiao_longnv')!;
+  const xuzhu = gs.party.find((m) => m.id === 'xu_zhu')!;
+  const cheng = gs.party.find((m) => m.id === 'cheng_lingsu')!;
+  const tian = gs.party.find((m) => m.id === 'tian_boguang')!;
+
+  // Without manuals in bag, all companion starting skills clearly report missing_manual with target manual name
+  assert.deepEqual(getSkillCultivationStatus(gs, xln, 'yunv_heart'), {
+    status: 'missing_manual',
+    manualId: 'manual_yunv_heart',
+    manualName: '玉女心经',
+  });
+  assert.deepEqual(getSkillCultivationStatus(gs, xln, 'yunv_sword'), {
+    status: 'missing_manual',
+    manualId: 'manual_yunv_sword',
+    manualName: '玉女素心剑谱',
+  });
+  assert.deepEqual(getSkillCultivationStatus(gs, xuzhu, 'tianshan_zhemei'), {
+    status: 'missing_manual',
+    manualId: 'manual_tianshan_zhemei',
+    manualName: '天山折梅手图谱',
+  });
+  assert.deepEqual(getSkillCultivationStatus(gs, cheng, 'detox_art'), {
+    status: 'missing_manual',
+    manualId: 'manual_detox_art',
+    manualName: '药王解毒经',
+  });
+  assert.deepEqual(getSkillCultivationStatus(gs, tian, 'kuangfeng_blade'), {
+    status: 'missing_manual',
+    manualId: 'manual_kuangfeng_blade',
+    manualName: '狂风刀谱',
+  });
+
+  // Pure innate-only skills report innate_only
+  assert.deepEqual(getSkillCultivationStatus(gs, gs.party[0], 'toad_gong'), {
+    status: 'innate_only',
+    scope: 'enemy',
+  });
+
+  // Aptitude-gated manual reports aptitude_blocked when owned but condition unmet
+  addItemToInventory(gs, 'manual_dugu', 1);
+  gs.party[0].skills.push({ id: 'dugu_nine_swords', level: 1, exp: 0 });
+  const blocked = getSkillCultivationStatus(gs, gs.party[0], 'dugu_nine_swords');
+  assert.equal(blocked.status, 'aptitude_blocked');
+
+  // Legacy JSON save that already opened chests / cleared boss trials / recruited Tian Boguang backfills all missing manuals (including #60 manuals like manual_jiuyin)
+  gs.openedChests.push(
+    'chest_jueqing_swords',
+    'chest_wudang',
+    'chest_wuliang',
+    'chest_yaowang',
+    'chest_leigu',
+    'chest_miao',
+    'chest_tangshi'
+  );
+  gs.flags.huang_yaoshi_trial_won = true;
+  gs.flags.shaolin_spar_won = true;
+  gs.flags.book_03_done = true;
+  gs.flags.book_08_done = true;
+  gs.flags.book_10_done = true;
+  gs.sparringWins.zhou_botong_spar = 1;
+  const migrated = deserializeState(serializeState(gs));
+  for (const mid of [
+    'manual_yunv_heart',
+    'manual_yunv_sword',
+    'manual_anran_palm',
+    'manual_wudang_sword',
+    'manual_tianshan_zhemei',
+    'manual_tianshan_liuyang',
+    'manual_tanzhi_finger',
+    'manual_detox_art',
+    'manual_yinyang_palm',
+    'manual_kuangfeng_blade',
+    'manual_jiuyin',
+    'manual_blood_blade',
+    'manual_xixing',
+    'manual_xuantie_sword',
+    'manual_miaojia_sword',
+    'manual_shenzhao',
+  ]) {
+    assert.equal(
+      migrated.inventory.filter((i) => i.id === mid).length,
+      1,
+      `expected backfilled manual ${mid}`
+    );
+  }
+
+  // Re-importing does not duplicate backfilled manuals
+  const reimported = deserializeState(serializeState(migrated));
+  assert.equal(reimported.inventory.filter((i) => i.id === 'manual_yunv_heart').length, 1);
+  assert.equal(reimported.inventory.filter((i) => i.id === 'manual_kuangfeng_blade').length, 1);
+
+  // Equip and cultivate yunv_heart independently from yunv_sword, and verify JSON roundtrip
+  const xlnMigrated = reimported.party.find((m) => m.id === 'xiao_longnv')!;
+  assert.deepEqual(getSkillCultivationStatus(reimported, xlnMigrated, 'yunv_heart'), {
+    status: 'ready',
+    manualId: 'manual_yunv_heart',
+    manualName: '玉女心经',
+  });
+  assert.equal(equipManual(xlnMigrated, 'manual_yunv_heart').ok, true);
+  assert.deepEqual(getSkillCultivationStatus(reimported, xlnMigrated, 'yunv_heart'), {
+    status: 'cultivating',
+    manualId: 'manual_yunv_heart',
+    manualName: '玉女心经',
+  });
+
+  const beforeHeart = xlnMigrated.skills.find((s) => s.id === 'yunv_heart')!;
+  const beforeSword = xlnMigrated.skills.find((s) => s.id === 'yunv_sword')!;
+  const startHeartLv = beforeHeart.level;
+  const startSwordLv = beforeSword.level;
+  applyExpAndCultivation(xlnMigrated, 260, [], 15, 'T1');
+  assert.ok(beforeHeart.exp > 0 || beforeHeart.level > startHeartLv);
+  assert.equal(beforeSword.level, startSwordLv);
+  assert.equal(beforeSword.exp, 0);
+
+  const afterSave = deserializeState(serializeState(reimported));
+  const xlnAfter = afterSave.party.find((m) => m.id === 'xiao_longnv')!;
+  assert.equal(xlnAfter.equippedManual, 'manual_yunv_heart');
+  assert.deepEqual(
+    xlnAfter.skills.find((s) => s.id === 'yunv_heart'),
+    beforeHeart
+  );
+  assert.deepEqual(
+    xlnAfter.skills.find((s) => s.id === 'yunv_sword'),
+    beforeSword
+  );
+
+  // Reaching Lv.10 automatically stops cultivating the manual and blocks re-equipping it
+  const heartEntry = xlnAfter.skills.find((s) => s.id === 'yunv_heart')!;
+  heartEntry.level = 9;
+  heartEntry.exp = getSkillExpForNextLevel(9, 'elite') - 1;
+  applyExpAndCultivation(xlnAfter, 260, [], 15, 'T1');
+  assert.equal(heartEntry.level, 10);
+  assert.equal(heartEntry.exp, 0);
+  assert.equal(xlnAfter.equippedManual, null, 'maxed skill should stop cultivating automatically');
+  assert.equal(getSkillCultivationStatus(afterSave, xlnAfter, 'yunv_heart').status, 'maxed');
+  assert.equal(equipManual(xlnAfter, 'manual_yunv_heart').ok, false, 'cannot re-equip a maxed manual');
+
+  // Legacy save with a maxed manual still equipped clears equippedManual on deserialize
+  xlnAfter.equippedManual = 'manual_yunv_heart';
+  const cleanedSave = deserializeState(serializeState(afterSave));
+  const xlnCleaned = cleanedSave.party.find((m) => m.id === 'xiao_longnv')!;
+  assert.equal(xlnCleaned.equippedManual, null);
 });

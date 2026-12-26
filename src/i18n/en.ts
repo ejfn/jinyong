@@ -5,7 +5,7 @@ import { EN_EVENTS } from './en-events.ts';
 
 /**
  * English localization table following official Jin Yong English translations
- * (see `docs/i18n-glossary.md`).
+ * and the Localization Style Guide in `AGENTS.md`.
  */
 export const EN: Record<string, string> = {
   ...EN_UI,

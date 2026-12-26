@@ -1021,12 +1021,24 @@ function finalizeVictory(battle: BattleState): void {
       ...(def.firstClearDrops || []),
       ...allDrops.filter((d) => !isRepeatableDrop(d.id)),
     ];
-    if (firstClearOnly.length > 0 && priorWins === 0) {
+    if (firstClearOnly.length > 0) {
+      const ownedManualIds = new Set<string>();
+      for (const entry of gs.inventory || []) {
+        if (entry && entry.qty > 0) ownedManualIds.add(entry.id);
+      }
+      for (const m of [...gs.party, ...Object.values(gs.roster || {})]) {
+        if (m.equippedManual) ownedManualIds.add(m.equippedManual);
+      }
       for (const drop of firstClearOnly) {
-        const qty = drop.qty || 1;
-        addItemToInventory(gs, drop.id, qty);
-        const itemName = ITEMS_RECORD[drop.id] ? t(ITEMS_RECORD[drop.id].name) : drop.id;
-        rewardLogs.push(t('获得 {item} ×{qty}', { item: itemName, qty }));
+        const isMissingManual =
+          ITEMS_RECORD[drop.id]?.type === 'manual' && !ownedManualIds.has(drop.id);
+        if (priorWins === 0 || isMissingManual) {
+          const qty = drop.qty || 1;
+          addItemToInventory(gs, drop.id, qty);
+          if (ITEMS_RECORD[drop.id]?.type === 'manual') ownedManualIds.add(drop.id);
+          const itemName = ITEMS_RECORD[drop.id] ? t(ITEMS_RECORD[drop.id].name) : drop.id;
+          rewardLogs.push(t('获得 {item} ×{qty}', { item: itemName, qty }));
+        }
       }
     }
 
