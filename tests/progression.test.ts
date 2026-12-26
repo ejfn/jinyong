@@ -813,10 +813,6 @@ test('multi-boss T0/T1 battles award diminishing bonus EXP and skill cultivation
   assert.equal(bSolo.result?.outcome, 'victory');
   assert.equal(bDuo.result?.exp, Math.round(560 * 1.5));
   assert.equal(bSolo.result?.exp, 360);
-  assert.ok(
-    bDuo.result!.rewards.some((r) => r.includes('+50%')),
-    `expected multi-boss bonus log in rewards, got: ${JSON.stringify(bDuo.result!.rewards)}`
-  );
   const skDuo = gsDuo.party[0].skills.find((s) => s.id === 'jiuyin_zhenjing')!;
   const skSolo = gsSolo.party[0].skills.find((s) => s.id === 'jiuyin_zhenjing')!;
   const duoProgress = skDuo.level * 1000 + skDuo.exp;

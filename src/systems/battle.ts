@@ -1099,8 +1099,6 @@ function finalizeVictory(battle: BattleState): void {
   const multiBossMult = calculateMultiBossExpMultiplier(enemyProfiles);
   if (multiBossMult > 1) {
     victoryExp = Math.round(victoryExp * multiBossMult);
-    const pct = Math.round((multiBossMult - 1) * 100);
-    rewardLogs.push(t('ui.multi_boss_exp_bonus_pct', { pct }));
   }
   const maxEnemyLevel =
     enemyUnits.length > 0 ? Math.max(...enemyUnits.map((u) => u.level || 1)) : undefined;
