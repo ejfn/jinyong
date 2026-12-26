@@ -472,11 +472,41 @@ test('low-level skill EXP decay differentiates normal, T1, and T0 tiers and logs
     'Lv.30 hero should not log character EXP progress'
   );
 
-  // Sub-Lv.30 hero logs concise actual character EXP when not leveling up
+  // Sub-Lv.30 hero does NOT log character EXP when not leveling up, and logs concise level-up without fluff
   const midHero = createNewGameState('成长侠', { level: 15, exp: 0, aptitude: 60 }).party[0];
-  const midLogs: string[] = [];
-  applyExpAndCultivation(midHero, 100, midLogs, 15);
-  assert.ok(midLogs.some((line) => line.includes('Lv.16')));
+  const noLevelLogs: string[] = [];
+  applyExpAndCultivation(midHero, 100, noLevelLogs, 15);
+  assert.equal(noLevelLogs.length, 0, 'sub-Lv.30 hero without level-up or manual should emit no logs');
+
+  const levelUpLogs: string[] = [];
+  applyExpAndCultivation(midHero, 5000, levelUpLogs, 15);
+  assert.ok(midHero.level > 15);
+  assert.ok(levelUpLogs.some((line) => line.includes(`Lv.${midHero.level}`)));
+  assert.equal(
+    levelUpLogs.some((line) => line.includes('气血内力大增') || line.includes('氣血內力大增') || line.includes('surged')),
+    false,
+    'character level-up log should not include filler fluff'
+  );
+
+  // Skill Lv.10 breakthrough logs concisely without mastery fluff
+  const maxSkillGs = createNewGameState('大成侠', { level: 30, aptitude: 60 });
+  const maxSkillHero = maxSkillGs.party[0];
+  addItemToInventory(maxSkillGs, 'manual_taixuan', 1);
+  assert.equal(equipManual(maxSkillHero, 'manual_taixuan').ok, true);
+  const maxTaixuan = maxSkillHero.skills.find((s) => s.id === 'taixuan_jing')!;
+  maxTaixuan.level = 9;
+  maxTaixuan.exp = getSkillExpForNextLevel(9, 'supreme') - 1;
+  const breakthroughLogs: string[] = [];
+  applyExpAndCultivation(maxSkillHero, 360, breakthroughLogs, 20, 'T0');
+  assert.equal(maxTaixuan.level, 10);
+  assert.ok(breakthroughLogs.some((line) => line.includes('10')));
+  assert.equal(
+    breakthroughLogs.some(
+      (line) => line.includes('神功大成') || line.includes('威力暴涨') || line.includes('威力暴漲') || line.includes('Mastery')
+    ),
+    false,
+    'Lv.10 skill breakthrough log should not include filler fluff'
+  );
 
   // T1 grandmaster at Lv.30 vs Lv.16 gives 0.8x (0.8 * 64.26 -> 51), strictly between normal and T0
   const gsT1 = createNewGameState('问招侠', { level: 30, aptitude: 45 });

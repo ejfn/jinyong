@@ -258,17 +258,7 @@ export function applyExpAndCultivation(
     char.exp = 0;
   }
   if (leveledUp > 0) {
-    logs.push(t('{char}等级提升至 Lv.{lv}！气血内力大增。', { char: t(char.name), lv: char.level }));
-  } else if (char.level < MAX_LEVEL) {
-    const remainCharExp = Math.max(0, expForNextLevel(char.level) - (char.exp || 0));
-    logs.push(
-      t('{char} 经验 +{exp}（距 Lv.{next} 差 {remain}）', {
-        char: t(char.name),
-        exp: realExp,
-        next: char.level + 1,
-        remain: remainCharExp,
-      })
-    );
+    logs.push(t('{char}等级提升至 Lv.{lv}', { char: t(char.name), lv: char.level }));
   }
 
   // Cultivate equipped manual
@@ -305,16 +295,11 @@ export function applyExpAndCultivation(
         char.manualLevel = skillEntry.level;
         const skName = t(skDef?.name || manual.name);
         if (skillLeveled) {
-          const extra =
-            skillEntry.level === 10 && (manual.skillId === 'baseball_fist' || tier === 'supreme')
-              ? t('（神功大成！威力暴涨！）')
-              : '';
           logs.push(
-            t('{char}的「{skill}」突破至 {lv} 级！{extra}', {
+            t('{char}的「{skill}」突破至 {lv} 级', {
               char: t(char.name),
               skill: skName,
               lv: skillEntry.level,
-              extra,
             })
           );
         } else if (mGain > 0 && skillEntry.level < MAX_SKILL_LEVEL) {
