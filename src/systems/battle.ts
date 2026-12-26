@@ -23,6 +23,7 @@ import {
   hasZuoyouHubo,
   applyExpAndCultivation,
   addItemToInventory,
+  getItemQty,
   removeItemFromInventory,
   changeMorality,
 } from './progression.ts';
@@ -1087,9 +1088,12 @@ function finalizeVictory(battle: BattleState): void {
       }
     }
     for (const drop of [...(def.firstClearDrops || []), ...(def.drops || [])]) {
+      const itemDef = ITEMS_RECORD[drop.id];
+      const isUniqueKeyOrBook = itemDef?.type === 'key' || itemDef?.type === 'book';
+      if (isUniqueKeyOrBook && getItemQty(gs, drop.id) > 0) continue;
       const qty = drop.qty || 1;
       addItemToInventory(gs, drop.id, qty);
-      const itemName = ITEMS_RECORD[drop.id] ? t(ITEMS_RECORD[drop.id].name) : drop.id;
+      const itemName = itemDef ? t(itemDef.name) : drop.id;
       rewardLogs.push(t('ui.obtained_item_xqty', { item: itemName, qty }));
     }
   }
