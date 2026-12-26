@@ -245,3 +245,37 @@ test('index.html data-i18n attributes are well-formed and never overwrite contai
     'minimap-wrap must not have data-i18n attribute'
   );
 });
+
+test('no bare untranslated ui.text separator literals leak into UI code', () => {
+  const walkTs = (dir: string, out: string[] = []): string[] => {
+    for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
+      const p = path.join(dir, ent.name);
+      if (ent.isDirectory()) {
+        if (ent.name === 'i18n' || ent.name === 'data') continue;
+        walkTs(p, out);
+      } else if (ent.name.endsWith('.ts')) {
+        out.push(p);
+      }
+    }
+    return out;
+  };
+
+  const offenders: string[] = [];
+  for (const file of walkTs('src')) {
+    const lines = fs.readFileSync(file, 'utf8').split('\n');
+    lines.forEach((line, idx) => {
+      if (/\.join\(\s*['"]ui\./.test(line)) {
+        offenders.push(`${file}:${idx + 1}: ${line.trim()}`);
+      }
+      const rawUiText = /(['"])ui\.text\1/g;
+      let m: RegExpExecArray | null;
+      while ((m = rawUiText.exec(line)) !== null) {
+        if (!/\bt\(\s*$/.test(line.slice(0, m.index))) {
+          offenders.push(`${file}:${idx + 1}: ${line.trim()}`);
+          break;
+        }
+      }
+    });
+  }
+  assert.deepEqual(offenders, [], `Untranslated i18n separator literals found:\n${offenders.join('\n')}`);
+});
