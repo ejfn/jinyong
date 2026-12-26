@@ -4,8 +4,8 @@ import { ZH_HANT } from './zh-hant.ts';
 
 /**
  * Lightweight zero-dependency i18n.
- * Source-of-truth strings in code/data are Simplified Chinese keys; the UI displays Traditional Chinese (zh-Hant) or English (en).
- * Saves keep canonical dictionary keys so switching languages never breaks compatibility.
+ * All code/data/save identifiers use stable ASCII keys decoupled from display text;
+ * `zh-Hant` (default) and `en` dictionaries map ASCII keys -> localized strings.
  */
 export type Lang = 'zh-Hant' | 'en';
 

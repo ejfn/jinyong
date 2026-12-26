@@ -4,7 +4,7 @@ import { BALANCE } from '../config/balance.ts';
 export const BATTLES = {
   sparring_heluo: {
     id: 'sparring_heluo',
-    name: '河洛客栈 · 切磋比试',
+    name: 'battle.sparring_heluo.name',
     arena: 'inn',
     enemies: ['inn_sparrer', 'bandit'],
     silverReward: 140,
@@ -14,7 +14,7 @@ export const BATTLES = {
   },
   fuwei_bandits: {
     id: 'fuwei_bandits',
-    name: '福威镖局 · 击退强敌',
+    name: 'battle.fuwei_bandits.name',
     arena: 'plains',
     enemies: ['bully', 'bully'],
     silverReward: 200,
@@ -25,7 +25,7 @@ export const BATTLES = {
   },
   shaolin_spar: {
     id: 'shaolin_spar',
-    name: '少林寺 · 罗汉阵试炼',
+    name: 'battle.shaolin_spar.name',
     arena: 'temple',
     enemies: ['shaolin_monk', 'shaolin_monk'],
     silverReward: 180,
@@ -37,7 +37,7 @@ export const BATTLES = {
   },
   wudang_spar: {
     id: 'wudang_spar',
-    name: '武当山 · 请教张三丰',
+    name: 'battle.wudang_spar.name',
     arena: 'temple',
     enemies: ['zhang_sanfeng'],
     silverReward: 300,
@@ -48,7 +48,7 @@ export const BATTLES = {
   },
   feng_qingyang_spar: {
     id: 'feng_qingyang_spar',
-    name: '思过崖 · 剑宗试招',
+    name: 'battle.feng_qingyang_spar.name',
     arena: 'cliff',
     enemies: ['feng_qingyang'],
     silverReward: 250,
@@ -59,7 +59,7 @@ export const BATTLES = {
   },
   zhou_botong_spar: {
     id: 'zhou_botong_spar',
-    name: '桃花岛 · 老顽童试招',
+    name: 'battle.zhou_botong_spar.name',
     arena: 'island',
     enemies: ['zhou_botong'],
     silverReward: 220,
@@ -71,7 +71,7 @@ export const BATTLES = {
   },
   saodi_spar: {
     id: 'saodi_spar',
-    name: '少林寺 · 请教扫地僧',
+    name: 'battle.saodi_spar.name',
     arena: 'temple',
     enemies: ['saodi_monk'],
     silverReward: 360,
@@ -83,7 +83,7 @@ export const BATTLES = {
   },
   huang_yaoshi_trial: {
     id: 'huang_yaoshi_trial',
-    name: '桃花岛 · 东邪试招',
+    name: 'battle.huang_yaoshi_trial.name',
     arena: 'island',
     enemies: ['huang_yaoshi'],
     silverReward: 280,
@@ -95,7 +95,7 @@ export const BATTLES = {
   },
   hong_qigong_trial: {
     id: 'hong_qigong_trial',
-    name: '客栈 · 北丐试招',
+    name: 'battle.hong_qigong_trial.name',
     arena: 'inn',
     enemies: ['hong_qigong'],
     silverReward: 280,
@@ -107,7 +107,7 @@ export const BATTLES = {
   },
   lingshe_persian_battle: {
     id: 'lingshe_persian_battle',
-    name: '灵蛇岛 · 波斯风云使',
+    name: 'battle.lingshe_persian_battle.name',
     arena: 'island',
     enemies: ['persian_envoy', 'persian_envoy'],
     silverReward: 480,
@@ -119,7 +119,7 @@ export const BATTLES = {
   },
   xueshan_spar: {
     id: 'xueshan_spar',
-    name: '大轮寺 · 密宗试招',
+    name: 'battle.xueshan_spar.name',
     arena: 'snow',
     enemies: ['jiumozhi'],
     silverReward: 260,
@@ -130,7 +130,7 @@ export const BATTLES = {
   },
   xueshan_monk_spar: {
     id: 'xueshan_monk_spar',
-    name: '大轮寺 · 番僧试招',
+    name: 'battle.xueshan_monk_spar.name',
     arena: 'snow',
     enemies: ['huo_du'],
     silverReward: 220,
@@ -141,7 +141,7 @@ export const BATTLES = {
   },
   taohua_duo_trial: {
     id: 'taohua_duo_trial',
-    name: '桃花岛 · 东邪顽童合璧',
+    name: 'battle.taohua_duo_trial.name',
     arena: 'island',
     enemies: ['huang_yaoshi', 'zhou_botong'],
     silverReward: 460,
@@ -153,7 +153,7 @@ export const BATTLES = {
   },
   book_01_battle: {
     id: 'book_01_battle',
-    name: '苗人凤居 · 恶医阎基',
+    name: 'battle.book_01_battle.name',
     arena: 'snow',
     enemies: ['yan_ji', 'bandit'],
     silverReward: 260,
@@ -164,7 +164,7 @@ export const BATTLES = {
   },
   book_02_battle: {
     id: 'book_02_battle',
-    name: '闯王宝藏 · 天龙门伏击',
+    name: 'battle.book_02_battle.name',
     arena: 'snow',
     enemies: ['tian_guinong', 'bully'],
     silverReward: 420,
@@ -174,7 +174,7 @@ export const BATTLES = {
   },
   book_03_battle: {
     id: 'book_03_battle',
-    name: '唐诗山洞 · 血刀老祖',
+    name: 'battle.book_03_battle.name',
     arena: 'snow',
     enemies: ['xuedao_laozu', 'bandit'],
     silverReward: 400,
@@ -184,7 +184,7 @@ export const BATTLES = {
   },
   book_04_battle: {
     id: 'book_04_battle',
-    name: '燕子坞 · 决战慕容复',
+    name: 'battle.book_04_battle.name',
     arena: 'island',
     enemies: ['murong_fu', 'jiumozhi'],
     silverReward: 520,
@@ -194,7 +194,7 @@ export const BATTLES = {
   },
   book_05_battle: {
     id: 'book_05_battle',
-    name: '桃花岛 · 西毒搅局',
+    name: 'battle.book_05_battle.name',
     arena: 'island',
     enemies: ['ouyang_feng', 'ouyang_ke'],
     silverReward: 560,
@@ -205,7 +205,7 @@ export const BATTLES = {
   },
   book_06_battle: {
     id: 'book_06_battle',
-    name: '高昌迷宫 · 大漠守卫',
+    name: 'battle.book_06_battle.name',
     arena: 'desert',
     enemies: ['gaochang_guardian', 'gaochang_guardian'],
     silverReward: 360,
@@ -215,7 +215,7 @@ export const BATTLES = {
   },
   book_07_battle: {
     id: 'book_07_battle',
-    name: '神龙岛 · 力战洪安通',
+    name: 'battle.book_07_battle.name',
     arena: 'island',
     enemies: ['hong_antong', 'ding_chunqiu'],
     silverReward: 560,
@@ -225,7 +225,7 @@ export const BATTLES = {
   },
   book_08_battle: {
     id: 'book_08_battle',
-    name: '黑木崖 · 决战东方不败',
+    name: 'battle.book_08_battle.name',
     arena: 'cliff',
     enemies: ['dongfang_bubai', 'ren_woxing'],
     silverReward: 780,
@@ -235,7 +235,7 @@ export const BATTLES = {
   },
   book_09_battle: {
     id: 'book_09_battle',
-    name: '回族部落 · 击退清军',
+    name: 'battle.book_09_battle.name',
     arena: 'desert',
     enemies: ['desert_general', 'bandit'],
     silverReward: 340,
@@ -246,7 +246,7 @@ export const BATTLES = {
   },
   book_10_battle: {
     id: 'book_10_battle',
-    name: '绝情谷 · 迎战金轮法王',
+    name: 'battle.book_10_battle.name',
     arena: 'plains',
     enemies: ['jinlun_fawang', 'huo_du'],
     silverReward: 660,
@@ -257,7 +257,7 @@ export const BATTLES = {
   },
   book_11_battle: {
     id: 'book_11_battle',
-    name: '侠客岛 · 龙木二岛主',
+    name: 'battle.book_11_battle.name',
     arena: 'island',
     enemies: ['longmu_master', 'mu_master'],
     silverReward: 800,
@@ -267,7 +267,7 @@ export const BATTLES = {
   },
   book_12_battle: {
     id: 'book_12_battle',
-    name: '光明顶 · 破混元霹雳手',
+    name: 'battle.book_12_battle.name',
     arena: 'desert',
     enemies: ['cheng_kun', 'miejue_shitai'],
     silverReward: 700,
@@ -278,7 +278,7 @@ export const BATTLES = {
   },
   book_13_battle: {
     id: 'book_13_battle',
-    name: '金蛇山洞 · 切磋袁承志',
+    name: 'battle.book_13_battle.name',
     arena: 'cliff',
     enemies: ['yuan_chengzhi'],
     silverReward: 440,
@@ -288,7 +288,7 @@ export const BATTLES = {
   },
   book_14_battle: {
     id: 'book_14_battle',
-    name: '鸳鸯岛 · 试刀萧中慧',
+    name: 'battle.book_14_battle.name',
     arena: 'island',
     enemies: ['yuanyang_guard'],
     silverReward: 320,
@@ -298,7 +298,7 @@ export const BATTLES = {
   },
   huashan_summit_righteous: {
     id: 'huashan_summit_righteous',
-    name: '华山论剑 · 正道除魔',
+    name: 'battle.huashan_summit_righteous.name',
     arena: 'summit',
     enemies: ['dongfang_bubai', 'ouyang_feng', 'jinlun_fawang'],
     silverReward: 1200,
@@ -309,7 +309,7 @@ export const BATTLES = {
   },
   huashan_summit_evil: {
     id: 'huashan_summit_evil',
-    name: '华山论剑 · 群侠围剿',
+    name: 'battle.huashan_summit_evil.name',
     arena: 'summit',
     enemies: ['qiao_feng', 'zhang_sanfeng', 'saodi_monk'],
     silverReward: 1200,
@@ -320,7 +320,7 @@ export const BATTLES = {
   },
   huashan_summit_battle: {
     id: 'huashan_summit_battle',
-    name: '华山论剑 · 群雄争霸',
+    name: 'battle.huashan_summit_battle.name',
     arena: 'summit',
     enemies: ['qiao_feng', 'dongfang_bubai', 'zhang_sanfeng'],
     silverReward: 1200,
@@ -336,18 +336,18 @@ export type BattleId = keyof typeof BATTLES;
 export const EVENTS = {
   // === 起始居所 ===
   home_rest_event: [
-    { type: 'dialogue', speaker: '家传木牌', profile: 'stone_statue', text: '“千里江湖行，休养再出发。”是否在此调息恢复全队气血与内力？' },
+    { type: 'dialogue', speaker: 'npc.npc_home_altar.name', profile: 'stone_statue', text: 'ev.home_rest_event.line_2' },
     {
       type: 'choice',
       options: [
         {
-          label: '调息休息（免费）',
+          label: 'ev.home_rest_event.opt_3',
           actions: [
             { type: 'healParty' },
-            { type: 'dialogue', speaker: '小虾米', text: '睡了一觉，浑身舒坦，内力充盈！' },
+            { type: 'dialogue', speaker: 'char.xiao_xiami.name', text: 'ev.home_rest_event.line_5' },
           ],
         },
-        { label: '暂不需要', actions: [] },
+        { label: 'ev.home_rest_event.opt_6', actions: [] },
       ],
     },
   ],
@@ -358,8 +358,8 @@ export const EVENTS = {
       type: 'checkFlag',
       flag: 'nanxian_met',
       onFalse: [
-        { type: 'dialogue', speaker: '南贤', profile: 'nanxian', text: '少侠终于醒了！你来自异世，唯有集齐《飞雪连天射白鹿，笑书神侠倚碧鸳》十四部天书，前往华山圣堂，方可归返故乡。' },
-        { type: 'dialogue', speaker: '南贤', profile: 'nanxian', text: '老夫赠你「船契」一纸与「赏善罚恶令」一枚，凭此可渡东海访桃花、神龙、灵蛇、侠客、鸳鸯、冰火诸岛！先去右邻河洛客栈找胡斐同行吧。' },
+        { type: 'dialogue', speaker: 'char.nanxian.name', profile: 'nanxian', text: 'ev.nanxian_talk.line_20' },
+        { type: 'dialogue', speaker: 'char.nanxian.name', profile: 'nanxian', text: 'ev.nanxian_talk.line_22' },
         { type: 'giveBoat' },
         { type: 'giveItem', itemId: 'boat_deed', qty: 1 },
         { type: 'giveItem', itemId: 'shangshan_token', qty: 1 },
@@ -374,34 +374,34 @@ export const EVENTS = {
         { type: 'setFlag', flag: 'nanxian_met', value: true },
       ],
       onTrue: [
-        { type: 'dialogue', speaker: '南贤', profile: 'nanxian', text: '十四天书散落大江南北，随时可打开「天书图鉴」查看传闻线索。记住：你的「野球拳」若肯勤加修炼至第十级，威力天下无双！' },
+        { type: 'dialogue', speaker: 'char.nanxian.name', profile: 'nanxian', text: 'ev.nanxian_talk.line_2' },
         {
           type: 'choice',
           options: [
             {
-              label: '请前辈调理内息',
+              label: 'ev.nanxian_talk.opt_3',
               actions: [
                 { type: 'healParty' },
-                { type: 'toast', text: '南贤为你调理内息，全队恢复如初！' },
+                { type: 'toast', text: 'ev.nanxian_talk.toast_4' },
               ],
             },
             {
-              label: '请教天书传闻',
-              actions: [{ type: 'showRumor', speaker: '南贤', profile: 'nanxian' }],
+              label: 'ev.nanxian_talk.opt_5',
+              actions: [{ type: 'showRumor', speaker: 'char.nanxian.name', profile: 'nanxian' }],
             },
             {
-              label: '请教武学心得',
+              label: 'ev.nanxian_talk.opt_7',
               actions: [
                 {
                   type: 'dialogue',
-                  speaker: '南贤',
+                  speaker: 'char.nanxian.name',
                   profile: 'nanxian',
-                  text: '装备不同秘籍参战升级，可永久增长不同底子：太玄经、九阳真经、乾坤大挪移、北冥神功这类内功重在气血、内力与护体；拳掌剑刀与轻功秘籍，则各长攻防、轻功与造诣。',
+                  text: 'ev.nanxian_talk.line_9',
                 },
               ],
             },
             {
-              label: '请教正邪路线指引',
+              label: 'ev.nanxian_talk.opt_10',
               actions: [
                 {
                   type: 'checkMorality',
@@ -410,9 +410,9 @@ export const EVENTS = {
                   onTrue: [
                     {
                       type: 'dialogue',
-                      speaker: '南贤',
+                      speaker: 'char.nanxian.name',
                       profile: 'nanxian',
-                      text: '少侠正气凛然，当前已踏入「正道」之路。华山论剑之时，东方不败等魔头必联手阻道；若想买精准情报，可北上「北丑居」相询。',
+                      text: 'ev.nanxian_talk.line_12',
                     },
                   ],
                   onFalse: [
@@ -423,17 +423,17 @@ export const EVENTS = {
                       onTrue: [
                         {
                           type: 'dialogue',
-                          speaker: '南贤',
+                          speaker: 'char.nanxian.name',
                           profile: 'nanxian',
-                          text: '少侠行事凌厉，当前已入「邪道」之途。届时华山绝顶必遭正道群侠围剿；若有银两富余，不妨北上「北丑居」购些精准情报与秘药。',
+                          text: 'ev.nanxian_talk.line_14',
                         },
                       ],
                       onFalse: [
                         {
                           type: 'dialogue',
-                          speaker: '南贤',
+                          speaker: 'char.nanxian.name',
                           profile: 'nanxian',
-                          text: '少侠亦正亦邪，当前处于「中立」之境。道德 ≥60 为正道、<40 为邪道；若需精准天书坐标与线索，可北上「北丑居」花银购买。',
+                          text: 'ev.nanxian_talk.line_16',
                         },
                       ],
                     },
@@ -442,10 +442,10 @@ export const EVENTS = {
               ],
             },
             {
-              label: '打听江湖人物去向',
-              actions: [{ type: 'showWhereabouts', speaker: '南贤', profile: 'nanxian' }],
+              label: 'ev.nanxian_talk.opt_17',
+              actions: [{ type: 'showWhereabouts', speaker: 'char.nanxian.name', profile: 'nanxian' }],
             },
-            { label: '告辞', actions: [] },
+            { label: 'ev.nanxian_talk.opt_18', actions: [] },
           ],
         },
       ],
@@ -454,75 +454,75 @@ export const EVENTS = {
 
   // === 客栈 ===
   inn_rest_heluo: [
-    { type: 'dialogue', speaker: '店小二', profile: 'innkeeper', text: '客官住店还是打尖？只需 20 两银子，保您精神抖擞！旁边的胡大侠似乎在等有缘人呢。' },
+    { type: 'dialogue', speaker: 'char.innkeeper.name', profile: 'innkeeper', text: 'ev.inn_rest_heluo.line_2' },
     {
       type: 'choice',
       options: [
         {
-          label: '住店休息（20 两）',
+          label: 'ev.inn_rest_heluo.opt_3',
           actions: [
-            { type: 'spendSilver', amount: 20, onSuccess: [{ type: 'healParty' }, { type: 'toast', text: '一夜安眠，气血内力尽数恢复！' }], onFail: [{ type: 'dialogue', speaker: '店小二', profile: 'innkeeper', text: '客官，您的银两似乎不够啦。' }] },
+            { type: 'spendSilver', amount: 20, onSuccess: [{ type: 'healParty' }, { type: 'toast', text: 'ev.inn_rest_heluo.toast_4' }], onFail: [{ type: 'dialogue', speaker: 'char.innkeeper.name', profile: 'innkeeper', text: 'ev.inn_rest_heluo.line_6' }] },
           ],
         },
         {
-          label: '周济江湖穷苦侠客（40 两，道德+2）',
+          label: 'ev.inn_rest_heluo.opt_7',
           actions: [
             {
               type: 'spendSilver',
               amount: 40,
               onSuccess: [
                 { type: 'changeMorality', delta: 2 },
-                { type: 'dialogue', speaker: '店小二', profile: 'innkeeper', text: '客官真是仁义心肠！这几位落魄侠士定会铭记大恩。' },
+                { type: 'dialogue', speaker: 'char.innkeeper.name', profile: 'innkeeper', text: 'ev.inn_rest_heluo.line_9' },
               ],
               onFail: [
-                { type: 'dialogue', speaker: '店小二', profile: 'innkeeper', text: '客官心意虽好，不过囊中银两似乎不够四十两呀。' },
+                { type: 'dialogue', speaker: 'char.innkeeper.name', profile: 'innkeeper', text: 'ev.inn_rest_heluo.line_11' },
               ],
             },
           ],
         },
         {
-          label: '吃霸王餐强宿（免费回满，道德-8）',
+          label: 'ev.inn_rest_heluo.opt_12',
           actions: [
             { type: 'changeMorality', delta: -8 },
             { type: 'healParty' },
-            { type: 'dialogue', speaker: '店小二', profile: 'innkeeper', text: '大侠饶命！这顿酒菜房钱全算小的孝敬，您千万别砸了小店！' },
-            { type: 'toast', text: '吃饱喝足扬长而去，气血内力尽数恢复（道德 -8）。' },
+            { type: 'dialogue', speaker: 'char.innkeeper.name', profile: 'innkeeper', text: 'ev.inn_rest_heluo.line_14' },
+            { type: 'toast', text: 'ev.inn_rest_heluo.toast_15' },
           ],
         },
         {
-          label: '打听江湖传闻',
-          actions: [{ type: 'showRumor', speaker: '店小二', profile: 'innkeeper' }],
+          label: 'ev.inn_rest_heluo.opt_16',
+          actions: [{ type: 'showRumor', speaker: 'char.innkeeper.name', profile: 'innkeeper' }],
         },
-        { label: '我再转转', actions: [] },
+        { label: 'ev.inn_rest_heluo.opt_18', actions: [] },
       ],
     },
   ],
 
   inn_rest_yuelai: [
-    { type: 'dialogue', speaker: '店小二', profile: 'innkeeper', text: '悦来客栈四海驰名！20 两歇一宿，全队满血满内力。' },
+    { type: 'dialogue', speaker: 'char.innkeeper.name', profile: 'innkeeper', text: 'ev.inn_rest_yuelai.line_2' },
     {
       type: 'choice',
       options: [
         {
-          label: '歇宿一晚（20 两）',
+          label: 'ev.inn_rest_yuelai.opt_3',
           actions: [
-            { type: 'spendSilver', amount: 20, onSuccess: [{ type: 'healParty' }, { type: 'toast', text: '精神饱满！' }], onFail: [{ type: 'dialogue', speaker: '店小二', profile: 'innkeeper', text: '银两不足呀客官。' }] },
+            { type: 'spendSilver', amount: 20, onSuccess: [{ type: 'healParty' }, { type: 'toast', text: 'ev.inn_rest_yuelai.toast_4' }], onFail: [{ type: 'dialogue', speaker: 'char.innkeeper.name', profile: 'innkeeper', text: 'ev.inn_rest_yuelai.line_6' }] },
           ],
         },
         {
-          label: '吃霸王餐强宿（免费回满，道德-8）',
+          label: 'ev.inn_rest_heluo.opt_12',
           actions: [
             { type: 'changeMorality', delta: -8 },
             { type: 'healParty' },
-            { type: 'dialogue', speaker: '店小二', profile: 'innkeeper', text: '大侠饶命！这顿酒菜房钱全算小的孝敬，您千万别砸了小店！' },
-            { type: 'toast', text: '吃饱喝足扬长而去，气血内力尽数恢复（道德 -8）。' },
+            { type: 'dialogue', speaker: 'char.innkeeper.name', profile: 'innkeeper', text: 'ev.inn_rest_heluo.line_14' },
+            { type: 'toast', text: 'ev.inn_rest_heluo.toast_15' },
           ],
         },
         {
-          label: '打听江湖传闻',
-          actions: [{ type: 'showRumor', speaker: '店小二', profile: 'innkeeper' }],
+          label: 'ev.inn_rest_heluo.opt_16',
+          actions: [{ type: 'showRumor', speaker: 'char.innkeeper.name', profile: 'innkeeper' }],
         },
-        { label: '离开', actions: [] },
+        { label: 'ev.inn_rest_yuelai.opt_13', actions: [] },
       ],
     },
   ],
@@ -534,18 +534,18 @@ export const EVENTS = {
       onTooStrong: [
         {
           type: 'dialogue',
-          speaker: '江湖豪客',
+          speaker: 'char.inn_sparrer.name',
           profile: 'inn_sparrer',
-          text: '哈哈！少侠如今声震武林，我这点三脚猫功夫哪敢再献丑？还是留着筋骨去请教天下宗师吧！',
+          text: 'ev.sparring_heluo.line_6',
         },
       ],
       onAllowed: [
-        { type: 'dialogue', speaker: '江湖豪客', profile: 'inn_sparrer', text: '少侠好身手！可愿与在下切磋一番？既能练拳，又有赏银！' },
+        { type: 'dialogue', speaker: 'char.inn_sparrer.name', profile: 'inn_sparrer', text: 'ev.sparring_heluo.line_2' },
         {
           type: 'choice',
           options: [
-            { label: '痛快一战！', actions: [{ type: 'startBattle', battleId: 'sparring_heluo' }] },
-            { label: '改日再战', actions: [] },
+            { label: 'ev.sparring_heluo.opt_3', actions: [{ type: 'startBattle', battleId: 'sparring_heluo' }] },
+            { label: 'ev.sparring_heluo.opt_4', actions: [] },
           ],
         },
       ],
@@ -558,12 +558,12 @@ export const EVENTS = {
       type: 'checkParty',
       companionId: 'hu_fei',
       onFalse: [
-        { type: 'dialogue', speaker: '胡斐', companionId: 'hu_fei', text: '在下胡斐。听闻阁下欲寻十四天书、行侠仗义，胡某愿随你北上苗人凤居，查明先父往事！' },
+        { type: 'dialogue', speaker: 'char.hu_fei.name', companionId: 'hu_fei', text: 'ev.recruit_hu_fei.line_4' },
         {
           type: 'choice',
           options: [
             {
-              label: '太好了，胡大哥请入队！',
+              label: 'ev.recruit_hu_fei.opt_5',
               actions: [
                 {
                   type: 'recruit',
@@ -581,12 +581,12 @@ export const EVENTS = {
                 },
               ],
             },
-            { label: '日后再议', actions: [] },
+            { label: 'ev.recruit_hu_fei.opt_6', actions: [] },
           ],
         },
       ],
       onTrue: [
-        { type: 'dialogue', speaker: '胡斐', companionId: 'hu_fei', text: '随时出发，苗人凤居就在北方雪域之南！' },
+        { type: 'dialogue', speaker: 'char.hu_fei.name', companionId: 'hu_fei', text: 'ev.recruit_hu_fei.line_2' },
       ],
     },
   ],
@@ -596,12 +596,12 @@ export const EVENTS = {
       type: 'checkParty',
       companionId: 'duan_yu',
       onFalse: [
-        { type: 'dialogue', speaker: '段誉', companionId: 'duan_yu', text: '小生大理段誉，愿随少侠游历江湖，顺道去燕子坞拜会王姑娘！' },
+        { type: 'dialogue', speaker: 'char.duan_yu.name', companionId: 'duan_yu', text: 'ev.recruit_duan_yu.line_4' },
         {
           type: 'choice',
           options: [
             {
-              label: '邀段誉同行',
+              label: 'ev.recruit_duan_yu.opt_5',
               actions: [
                 {
                   type: 'recruit',
@@ -610,11 +610,11 @@ export const EVENTS = {
                 },
               ],
             },
-            { label: '暂不需要', actions: [] },
+            { label: 'ev.home_rest_event.opt_6', actions: [] },
           ],
         },
       ],
-      onTrue: [{ type: 'dialogue', speaker: '段誉', companionId: 'duan_yu', text: '王姑娘还好吗？我们快去燕子坞吧。' }],
+      onTrue: [{ type: 'dialogue', speaker: 'char.duan_yu.name', companionId: 'duan_yu', text: 'ev.recruit_duan_yu.line_2' }],
     },
   ],
 
@@ -623,12 +623,12 @@ export const EVENTS = {
       type: 'checkParty',
       companionId: 'tian_boguang',
       onFalse: [
-        { type: 'dialogue', speaker: '田伯光', companionId: 'tian_boguang', text: '嘿嘿，少侠若是痛快人，不如一起喝酒闯江湖！不过正派君子大概嫌我名声不好吧？' },
+        { type: 'dialogue', speaker: 'char.tian_boguang.name', companionId: 'tian_boguang', text: 'ev.recruit_tian_boguang.line_4' },
         {
           type: 'choice',
           options: [
             {
-              label: '豪杰不论出身，入队吧！',
+              label: 'ev.recruit_tian_boguang.opt_5',
               actions: [
                 {
                   type: 'recruit',
@@ -647,11 +647,11 @@ export const EVENTS = {
                 },
               ],
             },
-            { label: '道不同不相为谋', actions: [] },
+            { label: 'ev.recruit_tian_boguang.opt_6', actions: [] },
           ],
         },
       ],
-      onTrue: [{ type: 'dialogue', speaker: '田伯光', companionId: 'tian_boguang', text: '狂风刀法随时为你开路！' }],
+      onTrue: [{ type: 'dialogue', speaker: 'char.tian_boguang.name', companionId: 'tian_boguang', text: 'ev.recruit_tian_boguang.line_2' }],
     },
   ],
 
@@ -664,12 +664,12 @@ export const EVENTS = {
           type: 'checkFlag',
           flag: 'book_04_done',
           onTrue: [
-            { type: 'dialogue', speaker: '王语嫣', companionId: 'wang_yuyan', text: '小女子虽不会武艺，却熟读天下武学典籍，愿在一旁指点诸位招式破绽（全队攻防 +15%）。' },
+            { type: 'dialogue', speaker: 'char.wang_yuyan.name', companionId: 'wang_yuyan', text: 'ev.recruit_wang_yuyan.line_4' },
             {
               type: 'choice',
               options: [
                 {
-                  label: '有劳王姑娘相助！',
+                  label: 'ev.recruit_wang_yuyan.opt_5',
                   actions: [
                     {
                       type: 'recruit',
@@ -678,7 +678,7 @@ export const EVENTS = {
                     },
                   ],
                 },
-                { label: '稍后再请', actions: [] },
+                { label: 'ev.recruit_wang_yuyan.opt_6', actions: [] },
               ],
             },
           ],
@@ -687,12 +687,12 @@ export const EVENTS = {
               type: 'checkParty',
               companionId: 'duan_yu',
               onTrue: [
-                { type: 'dialogue', speaker: '王语嫣', companionId: 'wang_yuyan', text: '原来是段公子引荐！小女子虽不会武艺，却熟读天下武学典籍，愿在一旁指点诸位招式破绽（全队攻防 +15%）。' },
+                { type: 'dialogue', speaker: 'char.wang_yuyan.name', companionId: 'wang_yuyan', text: 'ev.recruit_wang_yuyan.line_8' },
                 {
                   type: 'choice',
                   options: [
                     {
-                      label: '有劳王姑娘相助！',
+                      label: 'ev.recruit_wang_yuyan.opt_5',
                       actions: [
                         {
                           type: 'recruit',
@@ -701,18 +701,18 @@ export const EVENTS = {
                         },
                       ],
                     },
-                    { label: '稍后再请', actions: [] },
+                    { label: 'ev.recruit_wang_yuyan.opt_6', actions: [] },
                   ],
                 },
               ],
               onFalse: [
-                { type: 'dialogue', speaker: '王语嫣', companionId: 'wang_yuyan', text: '表哥正在燕子坞议事，若无段公子引荐或先了结燕子坞之事，小女子不便擅离。' },
+                { type: 'dialogue', speaker: 'char.wang_yuyan.name', companionId: 'wang_yuyan', text: 'ev.recruit_wang_yuyan.line_12' },
               ],
             },
           ],
         },
       ],
-      onTrue: [{ type: 'dialogue', speaker: '王语嫣', companionId: 'wang_yuyan', text: '有我在，诸位只管放手施展！' }],
+      onTrue: [{ type: 'dialogue', speaker: 'char.wang_yuyan.name', companionId: 'wang_yuyan', text: 'ev.recruit_wang_yuyan.line_2' }],
     },
   ],
 
@@ -726,12 +726,12 @@ export const EVENTS = {
           op: 'gte',
           value: BALANCE.recruitment.xuZhuMinMorality,
           onTrue: [
-            { type: 'dialogue', speaker: '虚竹', companionId: 'xu_zhu', text: '阿弥陀佛，小僧虚竹。若施主心存善念，小僧愿随行护法。' },
+            { type: 'dialogue', speaker: 'char.xu_zhu.name', companionId: 'xu_zhu', text: 'ev.recruit_xuzhu.line_4' },
             {
               type: 'choice',
               options: [
                 {
-                  label: '请虚竹小师父同行',
+                  label: 'ev.recruit_xuzhu.opt_5',
                   actions: [
                     {
                       type: 'recruit',
@@ -740,16 +740,16 @@ export const EVENTS = {
                     },
                   ],
                 },
-                { label: '不打扰师父清修', actions: [] },
+                { label: 'ev.recruit_xuzhu.opt_6', actions: [] },
               ],
             },
           ],
           onFalse: [
-            { type: 'dialogue', speaker: '虚竹', companionId: 'xu_zhu', text: `阿弥陀佛，小僧感念施主盛意，但方丈嘱咐须随德行深厚之正道侠士同行（需道德 ≥ ${BALANCE.recruitment.xuZhuMinMorality}）。` },
+            { type: 'dialogue', speaker: 'char.xu_zhu.name', companionId: 'xu_zhu', text: 'ev.recruit_xuzhu.line_8' },
           ],
         },
       ],
-      onTrue: [{ type: 'dialogue', speaker: '虚竹', companionId: 'xu_zhu', text: '阿弥陀佛，愿尽绵薄之力。' }],
+      onTrue: [{ type: 'dialogue', speaker: 'char.xu_zhu.name', companionId: 'xu_zhu', text: 'ev.recruit_xuzhu.line_2' }],
     },
   ],
 
@@ -762,12 +762,12 @@ export const EVENTS = {
           type: 'checkBooks',
           count: BALANCE.recruitment.linghuMinBooks,
           onTrue: [
-            { type: 'dialogue', speaker: '令狐冲', companionId: 'linghu_chong', text: '哈哈！在思过崖闷久了，正想找个酒友一同去黑木崖会会东方不败！' },
+            { type: 'dialogue', speaker: 'char.linghu_chong.name', companionId: 'linghu_chong', text: 'ev.recruit_linghu.line_4' },
             {
               type: 'choice',
               options: [
                 {
-                  label: '令狐兄快请入队！',
+                  label: 'ev.recruit_linghu.opt_5',
                   actions: [
                     {
                       type: 'recruit',
@@ -776,16 +776,16 @@ export const EVENTS = {
                     },
                   ],
                 },
-                { label: '少候片刻', actions: [] },
+                { label: 'ev.recruit_linghu.opt_6', actions: [] },
               ],
             },
           ],
           onFalse: [
-            { type: 'dialogue', speaker: '令狐冲', companionId: 'linghu_chong', text: `哈哈！在思过崖闷虽闷了些，可与我同闯黑木崖总得先见识你的本事——待你先寻得至少 ${BALANCE.recruitment.linghuMinBooks} 部天书再来找我痛饮同行！` },
+            { type: 'dialogue', speaker: 'char.linghu_chong.name', companionId: 'linghu_chong', text: 'ev.recruit_linghu.line_8' },
           ],
         },
       ],
-      onTrue: [{ type: 'dialogue', speaker: '令狐冲', companionId: 'linghu_chong', text: '独孤九剑在手，何惧黑木崖！' }],
+      onTrue: [{ type: 'dialogue', speaker: 'char.linghu_chong.name', companionId: 'linghu_chong', text: 'ev.recruit_linghu.line_2' }],
     },
   ],
 
@@ -794,12 +794,12 @@ export const EVENTS = {
       type: 'checkParty',
       companionId: 'cheng_lingsu',
       onFalse: [
-        { type: 'dialogue', speaker: '程灵素', companionId: 'cheng_lingsu', text: '我是药王庄程灵素。江湖险恶，我随你们同行，也好照应伤病与奇毒。' },
+        { type: 'dialogue', speaker: 'char.cheng_lingsu.name', companionId: 'cheng_lingsu', text: 'ev.recruit_cheng_lingsu.line_4' },
         {
           type: 'choice',
           options: [
             {
-              label: '多谢程姑娘！',
+              label: 'ev.recruit_cheng_lingsu.opt_5',
               actions: [
                 {
                   type: 'recruit',
@@ -808,11 +808,11 @@ export const EVENTS = {
                 },
               ],
             },
-            { label: '改日再来拜访', actions: [] },
+            { label: 'ev.recruit_cheng_lingsu.opt_6', actions: [] },
           ],
         },
       ],
-      onTrue: [{ type: 'dialogue', speaker: '程灵素', companionId: 'cheng_lingsu', text: '药囊已备齐，随时可出发。' }],
+      onTrue: [{ type: 'dialogue', speaker: 'char.cheng_lingsu.name', companionId: 'cheng_lingsu', text: 'ev.recruit_cheng_lingsu.line_2' }],
     },
   ],
 
@@ -825,7 +825,7 @@ export const EVENTS = {
           type: 'checkFlag',
           flag: 'book_12_done',
           onFalse: [
-            { type: 'dialogue', speaker: '张无忌', companionId: 'zhang_wuji', text: '光明顶危在旦夕，成昆阴谋未破！请少侠先助我击败成昆，解此大劫再议同行。' },
+            { type: 'dialogue', speaker: 'char.zhang_wuji.name', companionId: 'zhang_wuji', text: 'ev.recruit_zhang_wuji.line_12' },
           ],
           onTrue: [
             {
@@ -833,22 +833,22 @@ export const EVENTS = {
               op: 'gte',
               value: BALANCE.recruitment.zhangWujiMinMorality,
               onFalse: [
-                { type: 'dialogue', speaker: '张无忌', companionId: 'zhang_wuji', text: `少侠虽有恩于明教，然行止尚欠正大光明。无忌愿与仁厚侠士同行（需道德 ≥ ${BALANCE.recruitment.zhangWujiMinMorality}）。` },
+                { type: 'dialogue', speaker: 'char.zhang_wuji.name', companionId: 'zhang_wuji', text: 'ev.recruit_zhang_wuji.line_10' },
               ],
               onTrue: [
                 {
                   type: 'checkBooks',
                   count: BALANCE.recruitment.zhangWujiMinBooks,
                   onFalse: [
-                    { type: 'dialogue', speaker: '张无忌', companionId: 'zhang_wuji', text: `多谢少侠相助明教！教中事务千头万绪，待少侠集齐至少 ${BALANCE.recruitment.zhangWujiMinBooks} 部天书再来共赴华山大局！` },
+                    { type: 'dialogue', speaker: 'char.zhang_wuji.name', companionId: 'zhang_wuji', text: 'ev.recruit_zhang_wuji.line_8' },
                   ],
                   onTrue: [
-                    { type: 'dialogue', speaker: '张无忌', companionId: 'zhang_wuji', text: '多谢少侠揭破成昆阴谋！无忌愿以九阳神功与乾坤大挪移相随，共护武林安宁！' },
+                    { type: 'dialogue', speaker: 'char.zhang_wuji.name', companionId: 'zhang_wuji', text: 'ev.recruit_zhang_wuji.line_4' },
                     {
                       type: 'choice',
                       options: [
                         {
-                          label: '邀张教主同行！',
+                          label: 'ev.recruit_zhang_wuji.opt_5',
                           actions: [
                             {
                               type: 'recruit',
@@ -857,7 +857,7 @@ export const EVENTS = {
                             },
                           ],
                         },
-                        { label: '稍后再议', actions: [] },
+                        { label: 'ev.recruit_zhang_wuji.opt_6', actions: [] },
                       ],
                     },
                   ],
@@ -867,7 +867,7 @@ export const EVENTS = {
           ],
         },
       ],
-      onTrue: [{ type: 'dialogue', speaker: '张无忌', companionId: 'zhang_wuji', text: '明教上下定当与少侠同进共退！' }],
+      onTrue: [{ type: 'dialogue', speaker: 'char.zhang_wuji.name', companionId: 'zhang_wuji', text: 'ev.recruit_zhang_wuji.line_2' }],
     },
   ],
 
@@ -880,12 +880,12 @@ export const EVENTS = {
           type: 'checkParty',
           companionId: 'guo_jing',
           onTrue: [
-            { type: 'dialogue', speaker: '黄蓉', companionId: 'huang_rong', text: '靖哥哥也在队里呀！咯咯，那我更要一起闯荡江湖啦，有打狗棒法与软猬甲保驾呢！' },
+            { type: 'dialogue', speaker: 'char.huang_rong.name', companionId: 'huang_rong', text: 'ev.recruit_huang_rong.line_4' },
             {
               type: 'choice',
               options: [
                 {
-                  label: '欢迎黄帮主！',
+                  label: 'ev.recruit_huang_rong.opt_5',
                   actions: [
                     {
                       type: 'recruit',
@@ -894,7 +894,7 @@ export const EVENTS = {
                     },
                   ],
                 },
-                { label: '暂时不用', actions: [] },
+                { label: 'ev.recruit_huang_rong.opt_6', actions: [] },
               ],
             },
           ],
@@ -903,16 +903,16 @@ export const EVENTS = {
               type: 'checkFlag',
               flag: 'book_05_done',
               onTrue: [
-                { type: 'dialogue', speaker: '黄蓉', companionId: 'huang_rong', text: '靖哥哥还没在队里呢！咯咯，先把靖哥哥请进队伍，我自然随他一起闯荡江湖！' },
+                { type: 'dialogue', speaker: 'char.huang_rong.name', companionId: 'huang_rong', text: 'ev.recruit_huang_rong.line_8' },
               ],
               onFalse: [
-                { type: 'dialogue', speaker: '黄蓉', companionId: 'huang_rong', text: '咯咯，你这小虾米倒机灵，不过欧阳锋父子正在桃花岛捣乱呢！先把他们击退、请靖哥哥入队同行，我才跟你一起走。' },
+                { type: 'dialogue', speaker: 'char.huang_rong.name', companionId: 'huang_rong', text: 'ev.recruit_huang_rong.line_10' },
               ],
             },
           ],
         },
       ],
-      onTrue: [{ type: 'dialogue', speaker: '黄蓉', companionId: 'huang_rong', text: '靖哥哥也在队里就更好啦！' }],
+      onTrue: [{ type: 'dialogue', speaker: 'char.huang_rong.name', companionId: 'huang_rong', text: 'ev.recruit_huang_rong.line_2' }],
     },
   ],
 
@@ -925,22 +925,22 @@ export const EVENTS = {
           type: 'checkFlag',
           flag: 'book_10_done',
           onFalse: [
-            { type: 'dialogue', speaker: '小龙女', companionId: 'xiao_longnv', text: '金轮法王仍在绝情谷虎视眈眈，请先助过儿击退强敌，寻回安宁。' },
+            { type: 'dialogue', speaker: 'char.xiao_longnv.name', companionId: 'xiao_longnv', text: 'ev.recruit_xiaolongnv.line_10' },
           ],
           onTrue: [
             {
               type: 'checkBooks',
               count: BALANCE.recruitment.xiaoLongnvMinBooks,
               onFalse: [
-                { type: 'dialogue', speaker: '小龙女', companionId: 'xiao_longnv', text: `谷外风波险恶，待你集齐至少 ${BALANCE.recruitment.xiaoLongnvMinBooks} 部天书、足以自保之时，我再随你出谷。` },
+                { type: 'dialogue', speaker: 'char.xiao_longnv.name', companionId: 'xiao_longnv', text: 'ev.recruit_xiaolongnv.line_8' },
               ],
               onTrue: [
-                { type: 'dialogue', speaker: '小龙女', companionId: 'xiao_longnv', text: '多谢你助过儿寻回安宁，我愿随你离开绝情谷。' },
+                { type: 'dialogue', speaker: 'char.xiao_longnv.name', companionId: 'xiao_longnv', text: 'ev.recruit_xiaolongnv.line_4' },
                 {
                   type: 'choice',
                   options: [
                     {
-                      label: '请龙姑娘入队',
+                      label: 'ev.recruit_xiaolongnv.opt_5',
                       actions: [
                         {
                           type: 'recruit',
@@ -949,7 +949,7 @@ export const EVENTS = {
                         },
                       ],
                     },
-                    { label: '稍后再请', actions: [] },
+                    { label: 'ev.recruit_wang_yuyan.opt_6', actions: [] },
                   ],
                 },
               ],
@@ -957,7 +957,7 @@ export const EVENTS = {
           ],
         },
       ],
-      onTrue: [{ type: 'dialogue', speaker: '小龙女', companionId: 'xiao_longnv', text: '双剑合璧，不负江湖。' }],
+      onTrue: [{ type: 'dialogue', speaker: 'char.xiao_longnv.name', companionId: 'xiao_longnv', text: 'ev.recruit_xiaolongnv.line_2' }],
     },
   ],
 
@@ -967,25 +967,25 @@ export const EVENTS = {
       type: 'checkFlag',
       flag: 'fuwei_done',
       onFalse: [
-        { type: 'dialogue', speaker: '林平之', profile: 'lin_pingzhi', text: '青城派恶客登门强抢我林家镖局，少侠若肯出手相助，林家必有厚报！' },
+        { type: 'dialogue', speaker: 'char.lin_pingzhi.name', profile: 'lin_pingzhi', text: 'ev.fuwei_event.line_4' },
         {
           type: 'choice',
           options: [
-            { label: '拔刀相助！（道德+4）', actions: [{ type: 'startBattle', battleId: 'fuwei_bandits' }] },
+            { label: 'ev.fuwei_event.opt_5', actions: [{ type: 'startBattle', battleId: 'fuwei_bandits' }] },
             {
-              label: '趁火打劫，强索辟邪剑谱（道德-8）',
+              label: 'ev.fuwei_event.opt_6',
               actions: [
                 { type: 'changeMorality', delta: -8 },
                 { type: 'giveItem', itemId: 'manual_bixie', qty: 1 },
                 { type: 'setFlag', flag: 'fuwei_done', value: true },
-                { type: 'dialogue', speaker: '林平之', profile: 'lin_pingzhi', text: '你……趁人之危！我林家记住今日之仇了！' },
+                { type: 'dialogue', speaker: 'char.lin_pingzhi.name', profile: 'lin_pingzhi', text: 'ev.fuwei_event.line_8' },
               ],
             },
-            { label: '冷眼旁观', actions: [] },
+            { label: 'ev.fuwei_event.opt_9', actions: [] },
           ],
         },
       ],
-      onTrue: [{ type: 'dialogue', speaker: '林平之', profile: 'lin_pingzhi', text: '多谢少侠仗义解围，祖屋暗匣里藏着林家旧物。' }],
+      onTrue: [{ type: 'dialogue', speaker: 'char.lin_pingzhi.name', profile: 'lin_pingzhi', text: 'ev.fuwei_event.line_2' }],
     },
   ],
 
@@ -999,12 +999,12 @@ export const EVENTS = {
           type: 'checkFlag',
           flag: 'shaolin_blessing_done',
           onFalse: [
-            { type: 'dialogue', speaker: '知客僧', profile: 'monk_guide', text: '阿弥陀佛！施主仁义名扬江湖，方丈特赐「九花玉露丸」一粒结个善缘。' },
+            { type: 'dialogue', speaker: 'char.monk_guide.name', profile: 'monk_guide', text: 'ev.shaolin_event.line_2' },
             { type: 'giveItem', itemId: 'jiuhua_pill', qty: 1 },
             { type: 'setFlag', flag: 'shaolin_blessing_done', value: true },
           ],
         },
-        { type: 'dialogue', speaker: '知客僧', profile: 'monk_guide', text: '阿弥陀佛！少林罗汉阵随时欢迎施主切磋武学，亦可添香油广结善缘。' },
+        { type: 'dialogue', speaker: 'char.monk_guide.name', profile: 'monk_guide', text: 'ev.shaolin_event.line_4' },
       ],
       onFalse: [
         {
@@ -1012,10 +1012,10 @@ export const EVENTS = {
           op: 'lt',
           value: BALANCE.morality.evilThreshold,
           onTrue: [
-            { type: 'dialogue', speaker: '知客僧', profile: 'monk_guide', text: '阿弥陀佛，施主杀气甚重，望早日回头向善！若执意试阵或捐香赎愆，老衲亦不阻拦。' },
+            { type: 'dialogue', speaker: 'char.monk_guide.name', profile: 'monk_guide', text: 'ev.shaolin_event.line_6' },
           ],
           onFalse: [
-            { type: 'dialogue', speaker: '知客僧', profile: 'monk_guide', text: '阿弥陀佛！少林罗汉阵随时接受江湖少侠挑战，亦可借此磨砺武学。' },
+            { type: 'dialogue', speaker: 'char.monk_guide.name', profile: 'monk_guide', text: 'ev.shaolin_event.line_8' },
           ],
         },
       ],
@@ -1026,30 +1026,30 @@ export const EVENTS = {
       onTooStrong: [
         {
           type: 'dialogue',
-          speaker: '知客僧',
+          speaker: 'char.monk_guide.name',
           profile: 'monk_guide',
-          text: '阿弥陀佛，施主已臻绝顶之境，罗汉阵难再相助进益；若有意以武证禅，不妨往藏经阁请教扫地神僧。',
+          text: 'ev.shaolin_event.line_17',
         },
         {
           type: 'choice',
           options: [
             {
-              label: '添香油布施行善（50 两，道德+3）',
+              label: 'ev.shaolin_event.opt_10',
               actions: [
                 {
                   type: 'spendSilver',
                   amount: 50,
                   onSuccess: [
                     { type: 'changeMorality', delta: 3 },
-                    { type: 'dialogue', speaker: '知客僧', profile: 'monk_guide', text: '阿弥陀佛，善哉善哉！施主功德无量，少林定当铭记。' },
+                    { type: 'dialogue', speaker: 'char.monk_guide.name', profile: 'monk_guide', text: 'ev.shaolin_event.line_12' },
                   ],
                   onFail: [
-                    { type: 'dialogue', speaker: '知客僧', profile: 'monk_guide', text: '心诚则灵，待施主手头宽裕再来布施亦不迟。' },
+                    { type: 'dialogue', speaker: 'char.monk_guide.name', profile: 'monk_guide', text: 'ev.shaolin_event.line_14' },
                   ],
                 },
               ],
             },
-            { label: '礼佛离开', actions: [] },
+            { label: 'ev.shaolin_event.opt_15', actions: [] },
           ],
         },
       ],
@@ -1057,24 +1057,24 @@ export const EVENTS = {
         {
           type: 'choice',
           options: [
-            { label: '闯关切磋', actions: [{ type: 'startBattle', battleId: 'shaolin_spar' }] },
+            { label: 'ev.shaolin_event.opt_9', actions: [{ type: 'startBattle', battleId: 'shaolin_spar' }] },
             {
-              label: '添香油布施行善（50 两，道德+3）',
+              label: 'ev.shaolin_event.opt_10',
               actions: [
                 {
                   type: 'spendSilver',
                   amount: 50,
                   onSuccess: [
                     { type: 'changeMorality', delta: 3 },
-                    { type: 'dialogue', speaker: '知客僧', profile: 'monk_guide', text: '阿弥陀佛，善哉善哉！施主功德无量，少林定当铭记。' },
+                    { type: 'dialogue', speaker: 'char.monk_guide.name', profile: 'monk_guide', text: 'ev.shaolin_event.line_12' },
                   ],
                   onFail: [
-                    { type: 'dialogue', speaker: '知客僧', profile: 'monk_guide', text: '心诚则灵，待施主手头宽裕再来布施亦不迟。' },
+                    { type: 'dialogue', speaker: 'char.monk_guide.name', profile: 'monk_guide', text: 'ev.shaolin_event.line_14' },
                   ],
                 },
               ],
             },
-            { label: '礼佛离开', actions: [] },
+            { label: 'ev.shaolin_event.opt_15', actions: [] },
           ],
         },
       ],
@@ -1088,18 +1088,18 @@ export const EVENTS = {
       onTooWeak: [
         {
           type: 'dialogue',
-          speaker: '张三丰',
+          speaker: 'char.zhang_sanfeng.name',
           enemyProfile: 'zhang_sanfeng',
-          text: '无量天尊，少侠根基尚浅，老道太极拳意恐伤着你。待队伍平均 Lv.12 或集齐 4 部天书再来切磋吧。',
+          text: 'ev.wudang_event.line_6',
         },
       ],
       onAllowed: [
-        { type: 'dialogue', speaker: '张三丰', enemyProfile: 'zhang_sanfeng', text: '少侠远道而来，可愿与老道试一试太极拳意？老道虽年迈，拳意却不弱，切莫轻敌。若能领悟一二，定有所得。' },
+        { type: 'dialogue', speaker: 'char.zhang_sanfeng.name', enemyProfile: 'zhang_sanfeng', text: 'ev.wudang_event.line_2' },
         {
           type: 'choice',
           options: [
-            { label: '向张真人讨教！', actions: [{ type: 'startBattle', battleId: 'wudang_spar' }] },
-            { label: '改日再来请教', actions: [] },
+            { label: 'ev.wudang_event.opt_3', actions: [{ type: 'startBattle', battleId: 'wudang_spar' }] },
+            { label: 'ev.wudang_event.opt_4', actions: [] },
           ],
         },
       ],
@@ -1107,7 +1107,7 @@ export const EVENTS = {
   ],
 
   huashan_sect_event: [
-    { type: 'dialogue', speaker: '华山弟子', profile: 'huashan_disciple', text: '令狐师兄在西边「思过崖」面壁，风老前辈也在那里指点剑法。集齐十四天书后请直登北方「华山圣堂」——然华山论剑宗师联手凶险万分，若失道寡助更如临绝境，切记携得力同伴共赴！' },
+    { type: 'dialogue', speaker: 'char.huashan_disciple.name', profile: 'huashan_disciple', text: 'ev.huashan_sect_event.line_2' },
   ],
 
   feng_qingyang_event: [
@@ -1117,35 +1117,35 @@ export const EVENTS = {
       onTooWeak: [
         {
           type: 'dialogue',
-          speaker: '风清扬',
+          speaker: 'char.feng_qingyang.name',
           enemyProfile: 'feng_qingyang',
-          text: '娃娃火候未到，接不住老夫剑招。待平均 Lv.10、集齐 3 部天书，或邀令狐冲同行再来思过崖！',
+          text: 'ev.feng_qingyang_event.line_11',
         },
       ],
       onAllowed: [
-        { type: 'dialogue', speaker: '风清扬', enemyProfile: 'feng_qingyang', text: '想学「独孤九剑」？先接老夫几招再说！' },
+        { type: 'dialogue', speaker: 'char.feng_qingyang.name', enemyProfile: 'feng_qingyang', text: 'ev.feng_qingyang_event.line_2' },
         {
           type: 'choice',
           options: [
-            { label: '请前辈赐招！', actions: [{ type: 'startBattle', battleId: 'feng_qingyang_spar' }] },
+            { label: 'ev.feng_qingyang_event.opt_3', actions: [{ type: 'startBattle', battleId: 'feng_qingyang_spar' }] },
             {
-              label: '请教修炼之道',
+              label: 'ev.feng_qingyang_event.opt_4',
               actions: [
                 {
                   type: 'dialogue',
-                  speaker: '风清扬',
+                  speaker: 'char.feng_qingyang.name',
                   enemyProfile: 'feng_qingyang',
-                  text: '练武须懂变通：秘籍修炼进度只在战后结算，不拘泥于战中使哪一招。你大可挂着想练的秘籍，实战照旧用最顺手的绝学速战速决！',
+                  text: 'ev.feng_qingyang_event.line_6',
                 },
                 {
                   type: 'dialogue',
-                  speaker: '风清扬',
+                  speaker: 'char.feng_qingyang.name',
                   enemyProfile: 'feng_qingyang',
-                  text: '此外，修炼《凌波微步》等轻功秘籍能永久提升轻功，既抢先手又增战阵移动格数（最高 6 格）。人物满级后仍可继续修习各门秘籍，河洛客栈、少林寺、桃花岛、思过崖与武当山皆可反复切磋练功。',
+                  text: 'ev.feng_qingyang_event.line_8',
                 },
               ],
             },
-            { label: '暂且告退', actions: [] },
+            { label: 'ev.feng_qingyang_event.opt_9', actions: [] },
           ],
         },
       ],
@@ -1162,13 +1162,13 @@ export const EVENTS = {
           op: 'lt',
           value: BALANCE.morality.evilThreshold,
           onTrue: [
-            { type: 'dialogue', speaker: '苏星河', profile: 'su_xinghe', text: '你虽强破珍珑棋局，却行事狠辣！正宗绝学不便轻授，这册「毒经」与「黑玉断续膏」且拿去吧。' },
+            { type: 'dialogue', speaker: 'char.su_xinghe.name', profile: 'su_xinghe', text: 'ev.leigu_event.line_4' },
             { type: 'giveItem', itemId: 'manual_poison', qty: 1 },
             { type: 'giveItem', itemId: 'heiyu_ointment', qty: 1 },
             { type: 'setFlag', flag: 'leigu_done', value: true },
           ],
           onFalse: [
-            { type: 'dialogue', speaker: '苏星河', profile: 'su_xinghe', text: '你竟看破了珍珑棋局的一丝玄机！这本「六脉神剑谱」与珍贵灵药且收下，去助天下苍生吧。' },
+            { type: 'dialogue', speaker: 'char.su_xinghe.name', profile: 'su_xinghe', text: 'ev.leigu_event.line_6' },
             { type: 'giveItem', itemId: 'manual_six_meridian', qty: 1 },
             { type: 'giveItem', itemId: 'jiuhua_pill', qty: 2 },
             { type: 'changeMorality', delta: 3 },
@@ -1176,7 +1176,7 @@ export const EVENTS = {
           ],
         },
       ],
-      onTrue: [{ type: 'dialogue', speaker: '苏星河', profile: 'su_xinghe', text: '逍遥派绝学博大精深，少侠善加运用。' }],
+      onTrue: [{ type: 'dialogue', speaker: 'char.su_xinghe.name', profile: 'su_xinghe', text: 'ev.leigu_event.line_2' }],
     },
   ],
 
@@ -1185,11 +1185,11 @@ export const EVENTS = {
       type: 'checkFlag',
       flag: 'pili_done',
       onFalse: [
-        { type: 'dialogue', speaker: '孔八拉', profile: 'pili_master', text: '欢迎光临霹雳堂！送你几枚「霹雳弹」防身，关键时刻炸得敌人措手不及！' },
+        { type: 'dialogue', speaker: 'char.pili_master.name', profile: 'pili_master', text: 'ev.pili_event.line_4' },
         { type: 'giveItem', itemId: 'pili_bomb', qty: 4 },
         { type: 'setFlag', flag: 'pili_done', value: true },
       ],
-      onTrue: [{ type: 'dialogue', speaker: '孔八拉', profile: 'pili_master', text: '需要火器随时来霹雳堂。' }],
+      onTrue: [{ type: 'dialogue', speaker: 'char.pili_master.name', profile: 'pili_master', text: 'ev.pili_event.line_2' }],
     },
   ],
 
@@ -1198,11 +1198,11 @@ export const EVENTS = {
       type: 'checkFlag',
       flag: 'binghuo_done',
       onFalse: [
-        { type: 'dialogue', speaker: '谢逊', profile: 'xie_xun', text: '哈哈！你既能远渡重洋来到冰火岛，这把屠龙宝刀就放在旁边宝匣中，替老夫好好照看无忌！' },
+        { type: 'dialogue', speaker: 'char.xie_xun.name', profile: 'xie_xun', text: 'ev.binghuo_event.line_4' },
         { type: 'changeMorality', delta: 3 },
         { type: 'setFlag', flag: 'binghuo_done', value: true },
       ],
-      onTrue: [{ type: 'dialogue', speaker: '谢逊', profile: 'xie_xun', text: '光明顶上定有一场恶战，万事小心！' }],
+      onTrue: [{ type: 'dialogue', speaker: 'char.xie_xun.name', profile: 'xie_xun', text: 'ev.binghuo_event.line_2' }],
     },
   ],
 
@@ -1213,23 +1213,23 @@ export const EVENTS = {
       onTooWeak: [
         {
           type: 'dialogue',
-          speaker: '扫地僧',
+          speaker: 'char.saodi_monk.name',
           enemyProfile: 'saodi_monk',
-          text: '阿弥陀佛。施主佛缘未熟、内力尚薄，待平均 Lv.12、集齐 4 部天书，或与虚竹小师傅同来，再以武证禅不迟。',
+          text: 'ev.saodi_spar_event.line_6',
         },
       ],
       onAllowed: [
         {
           type: 'dialogue',
-          speaker: '扫地僧',
+          speaker: 'char.saodi_monk.name',
           enemyProfile: 'saodi_monk',
-          text: '阿弥陀佛。施主武学已有小成，若愿以武证禅、切磋印证，老衲随时奉陪。',
+          text: 'ev.saodi_spar_event.line_2',
         },
         {
           type: 'choice',
           options: [
-            { label: '向扫地神僧请教！', actions: [{ type: 'startBattle', battleId: 'saodi_spar' }] },
-            { label: '阿弥陀佛，暂不打扰', actions: [] },
+            { label: 'ev.saodi_spar_event.opt_3', actions: [{ type: 'startBattle', battleId: 'saodi_spar' }] },
+            { label: 'ev.saodi_spar_event.opt_4', actions: [] },
           ],
         },
       ],
@@ -1241,17 +1241,17 @@ export const EVENTS = {
       type: 'checkFlag',
       flag: 'zuoyou_given',
       onFalse: [
-        { type: 'dialogue', speaker: '周伯通', profile: 'zhou_botong', text: '好玩好玩！我自创的「左右互搏术」送你啦！不过聪明人学不会，只有资质低于 45 的憨直小子才能练成哦！' },
+        { type: 'dialogue', speaker: 'char.zhou_botong.name', profile: 'zhou_botong', text: 'ev.zuoyou_event.line_6' },
         { type: 'giveItem', itemId: 'manual_zuoyou', qty: 1 },
         { type: 'setFlag', flag: 'zuoyou_given', value: true },
       ],
       onTrue: [
-        { type: 'dialogue', speaker: '周伯通', profile: 'zhou_botong', text: '左手画方，右手画圆，嘿嘿！陪老顽童拆几招解解闷吧！' },
+        { type: 'dialogue', speaker: 'char.zhou_botong.name', profile: 'zhou_botong', text: 'ev.zuoyou_event.line_2' },
         {
           type: 'choice',
           options: [
-            { label: '和老顽童过两招！', actions: [{ type: 'startBattle', battleId: 'zhou_botong_spar' }] },
-            { label: '改日再陪你玩', actions: [] },
+            { label: 'ev.zuoyou_event.opt_3', actions: [{ type: 'startBattle', battleId: 'zhou_botong_spar' }] },
+            { label: 'ev.zuoyou_event.opt_4', actions: [] },
           ],
         },
       ],
@@ -1264,16 +1264,16 @@ export const EVENTS = {
       type: 'checkFlag',
       flag: 'book_01_done',
       onFalse: [
-        { type: 'dialogue', speaker: '苗人凤', enemyProfile: 'miao_renfeng', text: '恶医阎基盗走我与胡兄秘闻，还想下毒谋害！少侠若肯替苗某击败阎基，我便将《飞狐外传》与「闯王军刀」相赠！' },
+        { type: 'dialogue', speaker: 'char.miao_renfeng.name', enemyProfile: 'miao_renfeng', text: 'ev.book_01_event.line_4' },
         {
           type: 'choice',
           options: [
-            { label: '替苗大侠擒下阎基！', actions: [{ type: 'startBattle', battleId: 'book_01_battle' }] },
-            { label: '暂且离开', actions: [] },
+            { label: 'ev.book_01_event.opt_5', actions: [{ type: 'startBattle', battleId: 'book_01_battle' }] },
+            { label: 'ev.book_01_event.opt_6', actions: [] },
           ],
         },
       ],
-      onTrue: [{ type: 'dialogue', speaker: '苗人凤', enemyProfile: 'miao_renfeng', text: '持「闯王军刀」北上闯王宝藏，自能寻得下一部天书。' }],
+      onTrue: [{ type: 'dialogue', speaker: 'char.miao_renfeng.name', enemyProfile: 'miao_renfeng', text: 'ev.book_01_event.line_2' }],
     },
   ],
 
@@ -1286,15 +1286,15 @@ export const EVENTS = {
           type: 'checkItem',
           itemId: 'chuangwang_blade',
           onTrue: [
-            { type: 'dialogue', speaker: '田归农', enemyProfile: 'tian_guinong', text: '哼！想夺闯王宝藏与《雪山飞狐》？先问问我田归农手中长剑！' },
+            { type: 'dialogue', speaker: 'char.tian_guinong.name', enemyProfile: 'tian_guinong', text: 'ev.book_02_event.line_4' },
             { type: 'startBattle', battleId: 'book_02_battle' },
           ],
           onFalse: [
-            { type: 'dialogue', speaker: '田归农', enemyProfile: 'tian_guinong', text: '没有「闯王军刀」，谁也休想打开闯王宝藏！（提示：先去苗人凤居获取军刀）' },
+            { type: 'dialogue', speaker: 'char.tian_guinong.name', enemyProfile: 'tian_guinong', text: 'ev.book_02_event.line_6' },
           ],
         },
       ],
-      onTrue: [{ type: 'dialogue', speaker: '山洞石壁', profile: 'stone_statue', text: '《雪山飞狐》已入囊中。' }],
+      onTrue: [{ type: 'dialogue', speaker: 'ev.book_02_event.speaker_1', profile: 'stone_statue', text: 'ev.book_02_event.line_2' }],
     },
   ],
 
@@ -1303,16 +1303,16 @@ export const EVENTS = {
       type: 'checkFlag',
       flag: 'book_03_done',
       onFalse: [
-        { type: 'dialogue', speaker: '血刀老祖', enemyProfile: 'xuedao_laozu', text: '桀桀桀！唐诗山洞里的《连城诀》归老祖我了，小子想抢就拿命来换！' },
+        { type: 'dialogue', speaker: 'char.xuedao_laozu.name', enemyProfile: 'xuedao_laozu', text: 'ev.book_03_event.line_4' },
         {
           type: 'choice',
           options: [
-            { label: '除魔卫道！', actions: [{ type: 'startBattle', battleId: 'book_03_battle' }] },
-            { label: '暂避锋芒', actions: [] },
+            { label: 'ev.book_03_event.opt_5', actions: [{ type: 'startBattle', battleId: 'book_03_battle' }] },
+            { label: 'ev.book_03_event.opt_6', actions: [] },
           ],
         },
       ],
-      onTrue: [{ type: 'dialogue', speaker: '石壁', profile: 'stone_statue', text: '血刀老祖已败，《连城诀》已收集。' }],
+      onTrue: [{ type: 'dialogue', speaker: 'ev.book_03_event.speaker_1', profile: 'stone_statue', text: 'ev.book_03_event.line_2' }],
     },
   ],
 
@@ -1321,16 +1321,16 @@ export const EVENTS = {
       type: 'checkFlag',
       flag: 'book_04_done',
       onFalse: [
-        { type: 'dialogue', speaker: '慕容复', enemyProfile: 'murong_fu', text: '大燕复国大业近在眼前！你们想拿走《天龙八部》？我和大轮明王绝不答应！' },
+        { type: 'dialogue', speaker: 'char.murong_fu.name', enemyProfile: 'murong_fu', text: 'ev.book_04_event.line_4' },
         {
           type: 'choice',
           options: [
-            { label: '破他复国执念！', actions: [{ type: 'startBattle', battleId: 'book_04_battle' }] },
-            { label: '稍作整顿', actions: [] },
+            { label: 'ev.book_04_event.opt_5', actions: [{ type: 'startBattle', battleId: 'book_04_battle' }] },
+            { label: 'ev.book_04_event.opt_6', actions: [] },
           ],
         },
       ],
-      onTrue: [{ type: 'dialogue', speaker: '慕容复', enemyProfile: 'murong_fu', text: '罢了……天意如此。' }],
+      onTrue: [{ type: 'dialogue', speaker: 'char.murong_fu.name', enemyProfile: 'murong_fu', text: 'ev.book_04_event.line_2' }],
     },
   ],
 
@@ -1339,12 +1339,12 @@ export const EVENTS = {
       type: 'checkFlag',
       flag: 'book_05_done',
       onFalse: [
-        { type: 'dialogue', speaker: '郭靖', companionId: 'guo_jing', text: '少侠来得正好！西毒欧阳锋父子又在桃花岛捣乱，助我击退他们，我便奉上《射雕英雄传》；若少侠仁义兼备、历练足够，郭某自愿同行！' },
+        { type: 'dialogue', speaker: 'char.guo_jing.name', companionId: 'guo_jing', text: 'ev.book_05_event.line_12' },
         {
           type: 'choice',
           options: [
-            { label: '挺身击退欧阳锋！', actions: [{ type: 'startBattle', battleId: 'book_05_battle' }] },
-            { label: '先作准备', actions: [] },
+            { label: 'ev.book_05_event.opt_13', actions: [{ type: 'startBattle', battleId: 'book_05_battle' }] },
+            { label: 'ev.book_05_event.opt_14', actions: [] },
           ],
         },
       ],
@@ -1358,22 +1358,22 @@ export const EVENTS = {
               op: 'gte',
               value: BALANCE.recruitment.guoJingMinMorality,
               onFalse: [
-                { type: 'dialogue', speaker: '郭靖', companionId: 'guo_jing', text: `侠之大者，为国为民。郭某平生最重仁义德行，待少侠多行侠义再来相邀吧（需道德 ≥ ${BALANCE.recruitment.guoJingMinMorality}）。` },
+                { type: 'dialogue', speaker: 'char.guo_jing.name', companionId: 'guo_jing', text: 'ev.book_05_event.line_10' },
               ],
               onTrue: [
                 {
                   type: 'checkBooks',
                   count: BALANCE.recruitment.guoJingMinBooks,
                   onFalse: [
-                    { type: 'dialogue', speaker: '郭靖', companionId: 'guo_jing', text: `多谢少侠击退西毒！只是桃花岛尚须镇守，待少侠再历练一番、集齐至少 ${BALANCE.recruitment.guoJingMinBooks} 部天书再来并肩闯荡！` },
+                    { type: 'dialogue', speaker: 'char.guo_jing.name', companionId: 'guo_jing', text: 'ev.book_05_event.line_8' },
                   ],
                   onTrue: [
-                    { type: 'dialogue', speaker: '郭靖', companionId: 'guo_jing', text: '侠之大者，为国为民。少侠若需相助，郭某随时愿再同行！' },
+                    { type: 'dialogue', speaker: 'char.guo_jing.name', companionId: 'guo_jing', text: 'ev.book_05_event.line_4' },
                     {
                       type: 'choice',
                       options: [
                         {
-                          label: '请郭大侠入队！',
+                          label: 'ev.book_05_event.opt_5',
                           actions: [
                             {
                               type: 'recruit',
@@ -1382,7 +1382,7 @@ export const EVENTS = {
                             },
                           ],
                         },
-                        { label: '改日再来', actions: [] },
+                        { label: 'ev.book_05_event.opt_6', actions: [] },
                       ],
                     },
                   ],
@@ -1390,7 +1390,7 @@ export const EVENTS = {
               ],
             },
           ],
-          onTrue: [{ type: 'dialogue', speaker: '郭靖', companionId: 'guo_jing', text: '侠之大者，为国为民。' }],
+          onTrue: [{ type: 'dialogue', speaker: 'char.guo_jing.name', companionId: 'guo_jing', text: 'ev.book_05_event.line_2' }],
         },
       ],
     },
@@ -1401,12 +1401,12 @@ export const EVENTS = {
       type: 'checkFlag',
       flag: 'book_06_done',
       onFalse: [
-        { type: 'dialogue', speaker: '高昌守卫', enemyProfile: 'gaochang_guardian', text: '闯入高昌迷宫者，唯有胜过我们，方可取走《白马啸西风》！' },
+        { type: 'dialogue', speaker: 'char.gaochang_guardian.name', enemyProfile: 'gaochang_guardian', text: 'ev.book_06_event.line_8' },
         {
           type: 'choice',
           options: [
-            { label: '请赐教！', actions: [{ type: 'startBattle', battleId: 'book_06_battle' }] },
-            { label: '退出', actions: [] },
+            { label: 'ev.book_06_event.opt_9', actions: [{ type: 'startBattle', battleId: 'book_06_battle' }] },
+            { label: 'ev.book_06_event.opt_10', actions: [] },
           ],
         },
       ],
@@ -1423,15 +1423,15 @@ export const EVENTS = {
                 { type: 'setFlag', flag: 'gaochang_secret_opened', value: true },
                 { type: 'giveItem', itemId: 'heiyu_ointment', qty: 2 },
                 { type: 'giveItem', itemId: 'tianwang_pill', qty: 1 },
-                { type: 'dialogue', speaker: '高昌守卫', enemyProfile: 'gaochang_guardian', text: '竟是高昌残卷！暗室机关已为你开启，这批大漠秘药请收下吧！' },
+                { type: 'dialogue', speaker: 'char.gaochang_guardian.name', enemyProfile: 'gaochang_guardian', text: 'ev.book_06_event.line_4' },
               ],
               onFalse: [
-                { type: 'dialogue', speaker: '高昌守卫', enemyProfile: 'gaochang_guardian', text: '《白马啸西风》已归少侠。若在石室古匣找到「高昌残卷」，还可开启秘库暗格。' },
+                { type: 'dialogue', speaker: 'char.gaochang_guardian.name', enemyProfile: 'gaochang_guardian', text: 'ev.book_06_event.line_6' },
               ],
             },
           ],
           onTrue: [
-            { type: 'dialogue', speaker: '高昌守卫', enemyProfile: 'gaochang_guardian', text: '高昌秘库已尽数相赠，愿少侠一路顺风！' },
+            { type: 'dialogue', speaker: 'char.gaochang_guardian.name', enemyProfile: 'gaochang_guardian', text: 'ev.book_06_event.line_2' },
           ],
         },
       ],
@@ -1443,16 +1443,16 @@ export const EVENTS = {
       type: 'checkFlag',
       flag: 'book_07_done',
       onFalse: [
-        { type: 'dialogue', speaker: '洪安通', enemyProfile: 'hong_antong', text: '敢闯我神龙岛！还请来星宿老怪助阵，今日定让你有来无回！' },
+        { type: 'dialogue', speaker: 'char.hong_antong.name', enemyProfile: 'hong_antong', text: 'ev.book_07_event.line_4' },
         {
           type: 'choice',
           options: [
-            { label: '迎战神龙教！', actions: [{ type: 'startBattle', battleId: 'book_07_battle' }] },
-            { label: '暂退', actions: [] },
+            { label: 'ev.book_07_event.opt_5', actions: [{ type: 'startBattle', battleId: 'book_07_battle' }] },
+            { label: 'ev.book_07_event.opt_6', actions: [] },
           ],
         },
       ],
-      onTrue: [{ type: 'dialogue', speaker: '神龙碑', profile: 'stone_statue', text: '神龙岛已平定，《鹿鼎记》到手。' }],
+      onTrue: [{ type: 'dialogue', speaker: 'ev.book_07_event.speaker_1', profile: 'stone_statue', text: 'ev.book_07_event.line_2' }],
     },
   ],
 
@@ -1461,16 +1461,16 @@ export const EVENTS = {
       type: 'checkFlag',
       flag: 'book_08_done',
       onFalse: [
-        { type: 'dialogue', speaker: '东方不败', enemyProfile: 'dongfang_bubai', text: '日出东方，唯我不败！能走到黑木崖的人不多，接得下我手中绣花针，便给你《笑傲江湖》！' },
+        { type: 'dialogue', speaker: 'char.dongfang_bubai.name', enemyProfile: 'dongfang_bubai', text: 'ev.book_08_event.line_4' },
         {
           type: 'choice',
           options: [
-            { label: '全力一战！', actions: [{ type: 'startBattle', battleId: 'book_08_battle' }] },
-            { label: '容我整备', actions: [] },
+            { label: 'ev.book_08_event.opt_5', actions: [{ type: 'startBattle', battleId: 'book_08_battle' }] },
+            { label: 'ev.book_08_event.opt_6', actions: [] },
           ],
         },
       ],
-      onTrue: [{ type: 'dialogue', speaker: '黑木崖', profile: 'stone_statue', text: '笑傲江湖，曲终人散。' }],
+      onTrue: [{ type: 'dialogue', speaker: 'loc.heimu_cliff.name', profile: 'stone_statue', text: 'ev.book_08_event.line_2' }],
     },
   ],
 
@@ -1479,16 +1479,16 @@ export const EVENTS = {
       type: 'checkFlag',
       flag: 'book_09_done',
       onFalse: [
-        { type: 'dialogue', speaker: '香香公主', profile: 'kasli', text: '少侠救命！清军先锋正围攻我回族部落，请助我们守护家园与《书剑恩仇录》！' },
+        { type: 'dialogue', speaker: 'char.kasli.name', profile: 'kasli', text: 'ev.book_09_event.line_4' },
         {
           type: 'choice',
           options: [
-            { label: '拔刀相助！', actions: [{ type: 'startBattle', battleId: 'book_09_battle' }] },
-            { label: '稍后再来', actions: [] },
+            { label: 'ev.book_09_event.opt_5', actions: [{ type: 'startBattle', battleId: 'book_09_battle' }] },
+            { label: 'ev.book_09_event.opt_6', actions: [] },
           ],
         },
       ],
-      onTrue: [{ type: 'dialogue', speaker: '香香公主', profile: 'kasli', text: '多谢少侠大恩大德！' }],
+      onTrue: [{ type: 'dialogue', speaker: 'char.kasli.name', profile: 'kasli', text: 'ev.book_09_event.line_2' }],
     },
   ],
 
@@ -1497,12 +1497,12 @@ export const EVENTS = {
       type: 'checkFlag',
       flag: 'book_10_done',
       onFalse: [
-        { type: 'dialogue', speaker: '杨过', companionId: 'yang_guo', text: '金轮法王追至绝情谷！少侠助我与姑姑击退法王，《神雕侠侣》双手奉上！' },
+        { type: 'dialogue', speaker: 'char.yang_guo.name', companionId: 'yang_guo', text: 'ev.book_10_event.line_12' },
         {
           type: 'choice',
           options: [
-            { label: '迎战金轮法王！', actions: [{ type: 'startBattle', battleId: 'book_10_battle' }] },
-            { label: '先作准备', actions: [] },
+            { label: 'ev.book_10_event.opt_13', actions: [{ type: 'startBattle', battleId: 'book_10_battle' }] },
+            { label: 'ev.book_05_event.opt_14', actions: [] },
           ],
         },
       ],
@@ -1519,7 +1519,7 @@ export const EVENTS = {
                 { type: 'setFlag', flag: 'yang_guo_cured', value: true },
                 { type: 'changeMorality', delta: 4 },
                 { type: 'giveItem', itemId: 'tianwang_pill', qty: 1 },
-                { type: 'dialogue', speaker: '杨过', companionId: 'yang_guo', text: '多谢兄弟寻来「断肠草」！情花余毒已解，这份天王保命丹请收下！' },
+                { type: 'dialogue', speaker: 'char.yang_guo.name', companionId: 'yang_guo', text: 'ev.book_10_event.line_2' },
               ],
             },
           ],
@@ -1532,15 +1532,15 @@ export const EVENTS = {
               type: 'checkBooks',
               count: BALANCE.recruitment.yangGuoMinBooks,
               onFalse: [
-                { type: 'dialogue', speaker: '杨过', companionId: 'yang_guo', text: `多谢兄弟助我击退金轮法王！我与姑姑刚得重逢，待兄弟集齐至少 ${BALANCE.recruitment.yangGuoMinBooks} 部天书、江湖历练更深时，我必提玄铁重剑相随！` },
+                { type: 'dialogue', speaker: 'char.yang_guo.name', companionId: 'yang_guo', text: 'ev.book_10_event.line_10' },
               ],
               onTrue: [
-                { type: 'dialogue', speaker: '杨过', companionId: 'yang_guo', text: '十六年之约已圆，多谢兄弟！若还要闯荡江湖，随时叫我同去！' },
+                { type: 'dialogue', speaker: 'char.yang_guo.name', companionId: 'yang_guo', text: 'ev.book_10_event.line_6' },
                 {
                   type: 'choice',
                   options: [
                     {
-                      label: '杨兄请再入队！',
+                      label: 'ev.book_10_event.opt_7',
                       actions: [
                         {
                           type: 'recruit',
@@ -1549,13 +1549,13 @@ export const EVENTS = {
                         },
                       ],
                     },
-                    { label: '改日再聚', actions: [] },
+                    { label: 'ev.book_10_event.opt_8', actions: [] },
                   ],
                 },
               ],
             },
           ],
-          onTrue: [{ type: 'dialogue', speaker: '杨过', companionId: 'yang_guo', text: '十六年之约已圆，多谢兄弟！' }],
+          onTrue: [{ type: 'dialogue', speaker: 'char.yang_guo.name', companionId: 'yang_guo', text: 'ev.book_10_event.line_4' }],
         },
       ],
     },
@@ -1566,16 +1566,16 @@ export const EVENTS = {
       type: 'checkFlag',
       flag: 'book_11_done',
       onFalse: [
-        { type: 'dialogue', speaker: '龙岛主', enemyProfile: 'longmu_master', text: '既持赏善罚恶令登岛，便来领教我兄弟二人的《太玄经》！胜者自可取走《侠客行》！' },
+        { type: 'dialogue', speaker: 'char.longmu_master.name', enemyProfile: 'longmu_master', text: 'ev.book_11_event.line_4' },
         {
           type: 'choice',
           options: [
-            { label: '请二位岛主指教！', actions: [{ type: 'startBattle', battleId: 'book_11_battle' }] },
-            { label: '稍后再来', actions: [] },
+            { label: 'ev.book_11_event.opt_5', actions: [{ type: 'startBattle', battleId: 'book_11_battle' }] },
+            { label: 'ev.book_09_event.opt_6', actions: [] },
           ],
         },
       ],
-      onTrue: [{ type: 'dialogue', speaker: '龙岛主', enemyProfile: 'longmu_master', text: '太玄经后继有人，善哉善哉！' }],
+      onTrue: [{ type: 'dialogue', speaker: 'char.longmu_master.name', enemyProfile: 'longmu_master', text: 'ev.book_11_event.line_2' }],
     },
   ],
 
@@ -1584,16 +1584,16 @@ export const EVENTS = {
       type: 'checkFlag',
       flag: 'book_12_done',
       onFalse: [
-        { type: 'dialogue', speaker: '成昆', enemyProfile: 'cheng_kun', text: '六大派与明教斗得两败俱伤，光明顶终归我手！想救明教拿《倚天屠龙记》？休想！' },
+        { type: 'dialogue', speaker: 'char.cheng_kun.name', enemyProfile: 'cheng_kun', text: 'ev.book_12_event.line_4' },
         {
           type: 'choice',
           options: [
-            { label: '揭破阴谋，决战光明顶！', actions: [{ type: 'startBattle', battleId: 'book_12_battle' }] },
-            { label: '稍后再战', actions: [] },
+            { label: 'ev.book_12_event.opt_5', actions: [{ type: 'startBattle', battleId: 'book_12_battle' }] },
+            { label: 'ev.book_12_event.opt_6', actions: [] },
           ],
         },
       ],
-      onTrue: [{ type: 'dialogue', speaker: '光明顶', profile: 'stone_statue', text: '倚天屠龙，正义长存。' }],
+      onTrue: [{ type: 'dialogue', speaker: 'loc.bright_peak.name', profile: 'stone_statue', text: 'ev.book_12_event.line_2' }],
     },
   ],
 
@@ -1602,12 +1602,12 @@ export const EVENTS = {
       type: 'checkFlag',
       flag: 'book_13_done',
       onFalse: [
-        { type: 'dialogue', speaker: '袁承志', enemyProfile: 'yuan_chengzhi', text: '金蛇郎君遗宝便在此处，少侠可愿与袁某较量一招？胜后《碧血剑》双手奉上！' },
+        { type: 'dialogue', speaker: 'char.yuan_chengzhi.name', enemyProfile: 'yuan_chengzhi', text: 'ev.book_13_event.line_10' },
         {
           type: 'choice',
           options: [
-            { label: '请袁兄赐教！', actions: [{ type: 'startBattle', battleId: 'book_13_battle' }] },
-            { label: '改日再来', actions: [] },
+            { label: 'ev.book_13_event.opt_11', actions: [{ type: 'startBattle', battleId: 'book_13_battle' }] },
+            { label: 'ev.book_05_event.opt_6', actions: [] },
           ],
         },
       ],
@@ -1620,15 +1620,15 @@ export const EVENTS = {
               type: 'checkBooks',
               count: BALANCE.recruitment.yuanChengzhiMinBooks,
               onFalse: [
-                { type: 'dialogue', speaker: '袁承志', companionId: 'yuan_chengzhi', text: `少侠剑意凌厉，佩服！待集齐至少 ${BALANCE.recruitment.yuanChengzhiMinBooks} 部天书，袁某便随你同行！` },
+                { type: 'dialogue', speaker: 'char.yuan_chengzhi.name', companionId: 'yuan_chengzhi', text: 'ev.book_13_event.line_8' },
               ],
               onTrue: [
-                { type: 'dialogue', speaker: '袁承志', companionId: 'yuan_chengzhi', text: '少侠豪气干云，袁某愿执金蛇剑并肩同行！' },
+                { type: 'dialogue', speaker: 'char.yuan_chengzhi.name', companionId: 'yuan_chengzhi', text: 'ev.book_13_event.line_4' },
                 {
                   type: 'choice',
                   options: [
                     {
-                      label: '邀袁兄入队！',
+                      label: 'ev.book_13_event.opt_5',
                       actions: [
                         {
                           type: 'recruit',
@@ -1637,13 +1637,13 @@ export const EVENTS = {
                         },
                       ],
                     },
-                    { label: '改日再聚', actions: [] },
+                    { label: 'ev.book_10_event.opt_8', actions: [] },
                   ],
                 },
               ],
             },
           ],
-          onTrue: [{ type: 'dialogue', speaker: '袁承志', companionId: 'yuan_chengzhi', text: '金蛇剑在手，随时准备出发！' }],
+          onTrue: [{ type: 'dialogue', speaker: 'char.yuan_chengzhi.name', companionId: 'yuan_chengzhi', text: 'ev.book_13_event.line_2' }],
         },
       ],
     },
@@ -1654,16 +1654,16 @@ export const EVENTS = {
       type: 'checkFlag',
       flag: 'book_14_done',
       onFalse: [
-        { type: 'dialogue', speaker: '萧中慧', enemyProfile: 'yuanyang_guard', text: '鸳鸯刀的秘密乃是「仁者无敌」！少侠接我几招夫妻刀法，便可领走《鸳鸯刀》！' },
+        { type: 'dialogue', speaker: 'char.yuanyang_guard.name', enemyProfile: 'yuanyang_guard', text: 'ev.book_14_event.line_4' },
         {
           type: 'choice',
           options: [
-            { label: '讨教夫妻刀法！', actions: [{ type: 'startBattle', battleId: 'book_14_battle' }] },
-            { label: '先作整顿', actions: [] },
+            { label: 'ev.book_14_event.opt_5', actions: [{ type: 'startBattle', battleId: 'book_14_battle' }] },
+            { label: 'ev.book_14_event.opt_6', actions: [] },
           ],
         },
       ],
-      onTrue: [{ type: 'dialogue', speaker: '萧中慧', enemyProfile: 'yuanyang_guard', text: '仁者无敌，愿少侠早日功成！' }],
+      onTrue: [{ type: 'dialogue', speaker: 'char.yuanyang_guard.name', enemyProfile: 'yuanyang_guard', text: 'ev.book_14_event.line_2' }],
     },
   ],
 
@@ -1673,7 +1673,7 @@ export const EVENTS = {
       type: 'checkBooks',
       count: 14,
       onFalse: [
-        { type: 'dialogue', speaker: '圣堂石碑', profile: 'stone_statue', text: '十四部天书尚未集齐，圣堂之门紧闭。\n请继续游历江湖集齐「飞雪连天射白鹿，笑书神侠倚碧鸳」后再登华山绝顶！' },
+        { type: 'dialogue', speaker: 'char.stone_statue.name', profile: 'stone_statue', text: 'ev.sacred_hall_event.line_14' },
       ],
       onTrue: [
         {
@@ -1684,15 +1684,15 @@ export const EVENTS = {
             {
               type: 'announceSummit',
               battleId: 'huashan_summit_righteous',
-              speaker: '圣堂石碑',
+              speaker: 'char.stone_statue.name',
               profile: 'stone_statue',
-              textTemplate: '十四天书齐聚，正气贯苍穹！\n{bosses}联袂阻道——请开启「正道除魔」终局之战！',
+              textTemplate: 'ev.sacred_hall_event.summit_2',
             },
             {
               type: 'choice',
               options: [
-                { label: '开启华山论剑 · 正道除魔！', actions: [{ type: 'startBattle', battleId: 'huashan_summit_righteous' }] },
-                { label: '再整顿一下队伍', actions: [] },
+                { label: 'ev.sacred_hall_event.opt_3', actions: [{ type: 'startBattle', battleId: 'huashan_summit_righteous' }] },
+                { label: 'ev.sacred_hall_event.opt_4', actions: [] },
               ],
             },
           ],
@@ -1705,15 +1705,15 @@ export const EVENTS = {
                 {
                   type: 'announceSummit',
                   battleId: 'huashan_summit_evil',
-                  speaker: '圣堂石碑',
+                  speaker: 'char.stone_statue.name',
                   profile: 'stone_statue',
-                  textTemplate: '十四天书齐聚，煞气冲霄汉！\n{bosses}齐集绝顶围剿——请开启「群侠围剿」终局之战！',
+                  textTemplate: 'ev.sacred_hall_event.summit_6',
                 },
                 {
                   type: 'choice',
                   options: [
-                    { label: '开启华山论剑 · 迎战群侠！', actions: [{ type: 'startBattle', battleId: 'huashan_summit_evil' }] },
-                    { label: '再整顿一下队伍', actions: [] },
+                    { label: 'ev.sacred_hall_event.opt_7', actions: [{ type: 'startBattle', battleId: 'huashan_summit_evil' }] },
+                    { label: 'ev.sacred_hall_event.opt_4', actions: [] },
                   ],
                 },
               ],
@@ -1721,15 +1721,15 @@ export const EVENTS = {
                 {
                   type: 'announceSummit',
                   battleId: 'huashan_summit_battle',
-                  speaker: '圣堂石碑',
+                  speaker: 'char.stone_statue.name',
                   profile: 'stone_statue',
-                  textTemplate: '光芒万丈！十四部天书已齐聚华山圣堂！\n{bosses}静候绝顶！唯有通过「华山论剑 · 群雄争霸」最终考验，方可开启时空之门返回故乡！',
+                  textTemplate: 'ev.sacred_hall_event.summit_10',
                 },
                 {
                   type: 'choice',
                   options: [
-                    { label: '开启华山论剑最终战！', actions: [{ type: 'startBattle', battleId: 'huashan_summit_battle' }] },
-                    { label: '再整顿一下队伍', actions: [] },
+                    { label: 'ev.sacred_hall_event.opt_11', actions: [{ type: 'startBattle', battleId: 'huashan_summit_battle' }] },
+                    { label: 'ev.sacred_hall_event.opt_4', actions: [] },
                   ],
                 },
               ],
@@ -1741,102 +1741,102 @@ export const EVENTS = {
   ],
   // === 新增核心地标（#53） ===
   beichou_talk: [
-    { type: 'dialogue', speaker: '北丑', profile: 'beichou', text: '嘿嘿，南贤居那老头子管中原，北地冰天雪地的江湖秘闻，自然归我北丑管！明码标价，童叟无欺！' },
+    { type: 'dialogue', speaker: 'char.beichou.name', profile: 'beichou', text: 'ev.beichou_talk.line_2' },
     {
       type: 'choice',
       options: [
         {
-          label: '购买前期天书精准情报（80 两）',
-          actions: [{ type: 'buyBookIntel', tier: 'early', speaker: '北丑', profile: 'beichou' }],
+          label: 'ev.beichou_talk.opt_3',
+          actions: [{ type: 'buyBookIntel', tier: 'early', speaker: 'char.beichou.name', profile: 'beichou' }],
         },
         {
-          label: '购买中期天书精准情报（140 两）',
-          actions: [{ type: 'buyBookIntel', tier: 'mid', speaker: '北丑', profile: 'beichou' }],
+          label: 'ev.beichou_talk.opt_4',
+          actions: [{ type: 'buyBookIntel', tier: 'mid', speaker: 'char.beichou.name', profile: 'beichou' }],
         },
         {
-          label: '购买后期天书精准情报（220 两）',
-          actions: [{ type: 'buyBookIntel', tier: 'late', speaker: '北丑', profile: 'beichou' }],
+          label: 'ev.beichou_talk.opt_5',
+          actions: [{ type: 'buyBookIntel', tier: 'late', speaker: 'char.beichou.name', profile: 'beichou' }],
         },
         {
-          label: '选购北丑稀货',
+          label: 'ev.beichou_talk.opt_6',
           actions: [
             {
               type: 'choice',
-              prompt: '北地奇珍暗器应有尽有，明码标价，童叟无欺！',
+              prompt: 'ev.beichou_talk.prompt_7',
               repeat: true,
               showSilver: true,
               options: [
                 {
-                  label: '天王保命丹 ×2（260 两）',
+                  label: 'ev.beichou_talk.opt_8',
                   actions: [
                     {
                       type: 'spendSilver',
                       amount: BALANCE.intel.rareGoods.tianwangPillPrice,
                       onSuccess: [
                         { type: 'giveItem', itemId: 'tianwang_pill', qty: 2 },
-                        { type: 'toast', text: '购得天王保命丹 ×2！' },
+                        { type: 'toast', text: 'ev.beichou_talk.toast_9' },
                       ],
-                      onFail: [{ type: 'toast', text: '银两不够，老夫可不赊账！' }],
+                      onFail: [{ type: 'toast', text: 'ev.beichou_talk.toast_10' }],
                     },
                   ],
                 },
                 {
-                  label: '生生造化丹 ×2（220 两）',
+                  label: 'ev.beichou_talk.opt_11',
                   actions: [
                     {
                       type: 'spendSilver',
                       amount: BALANCE.intel.rareGoods.shengshengPillPrice,
                       onSuccess: [
                         { type: 'giveItem', itemId: 'shengsheng_pill', qty: 2 },
-                        { type: 'toast', text: '购得生生造化丹 ×2！' },
+                        { type: 'toast', text: 'ev.beichou_talk.toast_12' },
                       ],
-                      onFail: [{ type: 'toast', text: '银两不够，老夫可不赊账！' }],
+                      onFail: [{ type: 'toast', text: 'ev.beichou_talk.toast_10' }],
                     },
                   ],
                 },
                 {
-                  label: '霹雳弹 ×6（180 两）',
+                  label: 'ev.beichou_talk.opt_14',
                   actions: [
                     {
                       type: 'spendSilver',
                       amount: BALANCE.intel.rareGoods.piliBombPackPrice,
                       onSuccess: [
                         { type: 'giveItem', itemId: 'pili_bomb', qty: 6 },
-                        { type: 'toast', text: '购得霹雳弹 ×6！' },
+                        { type: 'toast', text: 'ev.beichou_talk.toast_15' },
                       ],
-                      onFail: [{ type: 'toast', text: '银两不够，老夫可不赊账！' }],
+                      onFail: [{ type: 'toast', text: 'ev.beichou_talk.toast_10' }],
                     },
                   ],
                 },
                 {
-                  label: '冰魄银针 ×6（140 两）',
+                  label: 'ev.beichou_talk.opt_17',
                   actions: [
                     {
                       type: 'spendSilver',
                       amount: BALANCE.intel.rareGoods.bingpoNeedlePackPrice,
                       onSuccess: [
                         { type: 'giveItem', itemId: 'bingpo_needle', qty: 6 },
-                        { type: 'toast', text: '购得冰魄银针 ×6！' },
+                        { type: 'toast', text: 'ev.beichou_talk.toast_18' },
                       ],
-                      onFail: [{ type: 'toast', text: '银两不够，老夫可不赊账！' }],
+                      onFail: [{ type: 'toast', text: 'ev.beichou_talk.toast_10' }],
                     },
                   ],
                 },
-                { label: '返回', exitLoop: true, actions: [] },
+                { label: 'ev.beichou_talk.opt_20', exitLoop: true, actions: [] },
               ],
             },
           ],
         },
         {
-          label: '顺道听听免费传闻',
-          actions: [{ type: 'showRumor', speaker: '北丑', profile: 'beichou' }],
+          label: 'ev.beichou_talk.opt_21',
+          actions: [{ type: 'showRumor', speaker: 'char.beichou.name', profile: 'beichou' }],
         },
         {
-          label: '打听江湖人物去向',
-          actions: [{ type: 'showWhereabouts', speaker: '北丑', profile: 'beichou' }],
+          label: 'ev.nanxian_talk.opt_17',
+          actions: [{ type: 'showWhereabouts', speaker: 'char.beichou.name', profile: 'beichou' }],
         },
         {
-          label: '告辞',
+          label: 'ev.nanxian_talk.opt_18',
           actions: [],
         },
       ],
@@ -1848,22 +1848,22 @@ export const EVENTS = {
       type: 'checkFlag',
       flag: 'book_04_done',
       onFalse: [
-        { type: 'dialogue', speaker: '知客僧', profile: 'monk_guide', text: '此乃西域雪山大轮寺。大轮明王近来南下姑苏燕子坞论武尚未归寺，少侠可先与本寺护法番僧切磋，胜后可堂堂正正参详经匣。' },
+        { type: 'dialogue', speaker: 'char.monk_guide.name', profile: 'monk_guide', text: 'ev.xueshan_sect_event.line_6' },
         {
           type: 'choice',
           options: [
-            { label: '请护法番僧赐教！', actions: [{ type: 'startBattle', battleId: 'xueshan_monk_spar' }] },
-            { label: '暂且告辞', actions: [] },
+            { label: 'ev.xueshan_sect_event.opt_7', actions: [{ type: 'startBattle', battleId: 'xueshan_monk_spar' }] },
+            { label: 'ev.xueshan_sect_event.opt_4', actions: [] },
           ],
         },
       ],
       onTrue: [
-        { type: 'dialogue', speaker: '知客僧', profile: 'monk_guide', text: '大轮明王已自燕子坞归寺闭关。若少侠愿与明王印证密宗武学，胜后可堂堂正正参详经匣。' },
+        { type: 'dialogue', speaker: 'char.monk_guide.name', profile: 'monk_guide', text: 'ev.xueshan_sect_event.line_2' },
         {
           type: 'choice',
           options: [
-            { label: '请大轮明王赐教！', actions: [{ type: 'startBattle', battleId: 'xueshan_spar' }] },
-            { label: '暂且告辞', actions: [] },
+            { label: 'ev.xueshan_sect_event.opt_3', actions: [{ type: 'startBattle', battleId: 'xueshan_spar' }] },
+            { label: 'ev.xueshan_sect_event.opt_4', actions: [] },
           ],
         },
       ],
@@ -1871,7 +1871,7 @@ export const EVENTS = {
   ],
 
   motian_cliff_event: [
-    { type: 'dialogue', speaker: '石崖刻字', profile: 'stone_statue', text: '峭壁云深，崖顶隐约留有「玄铁令」旧痕，江湖奇遇正待有缘之人。' },
+    { type: 'dialogue', speaker: 'npc.npc_motian_stele.name', profile: 'stone_statue', text: 'ev.motian_cliff_event.line_2' },
   ],
 
   shendiao_cave_event: [
@@ -1891,30 +1891,30 @@ export const EVENTS = {
                 { type: 'setFlag', flag: 'yang_guo_cured', value: true },
                 { type: 'changeMorality', delta: 4 },
                 { type: 'giveItem', itemId: 'tianwang_pill', qty: 1 },
-                { type: 'dialogue', speaker: '杨过', companionId: 'yang_guo', text: '没想到重访剑冢之际，兄弟已寻来「断肠草」！情花余毒已解，这份天王保命丹请收下！' },
+                { type: 'dialogue', speaker: 'char.yang_guo.name', companionId: 'yang_guo', text: 'ev.shendiao_cave_event.line_4' },
               ],
               onFalse: [
-                { type: 'dialogue', speaker: '剑冢石碑', profile: 'stone_statue', text: '“纵横江湖三十余载，杀尽仇寇，败尽英雄……”剑魔独孤求败遗冢静立山谷之中。' },
+                { type: 'dialogue', speaker: 'npc.npc_shendiao_stele.name', profile: 'stone_statue', text: 'ev.shendiao_cave_event.line_2' },
               ],
             },
           ],
           onTrue: [
-            { type: 'dialogue', speaker: '剑冢石碑', profile: 'stone_statue', text: '“纵横江湖三十余载，杀尽仇寇，败尽英雄……”剑魔独孤求败遗冢静立山谷之中。' },
+            { type: 'dialogue', speaker: 'npc.npc_shendiao_stele.name', profile: 'stone_statue', text: 'ev.shendiao_cave_event.line_2' },
           ],
         },
       ],
       onFalse: [
-        { type: 'dialogue', speaker: '剑冢石碑', profile: 'stone_statue', text: '“纵横江湖三十余载，杀尽仇寇，败尽英雄……”剑魔独孤求败遗冢静立山谷之中。' },
+        { type: 'dialogue', speaker: 'npc.npc_shendiao_stele.name', profile: 'stone_statue', text: 'ev.shendiao_cave_event.line_2' },
       ],
     },
   ],
 
   wuliang_cave_event: [
-    { type: 'dialogue', speaker: '琅嬛石壁', profile: 'stone_statue', text: '洞内清泉叮咚，玉像尘封，隐约可见昔年逍遥派轻功步法留下的痕迹。' },
+    { type: 'dialogue', speaker: 'npc.npc_wuliang_stele.name', profile: 'stone_statue', text: 'ev.wuliang_cave_event.line_2' },
   ],
 
   lingshe_island_event: [
-    { type: 'dialogue', speaker: '灵蛇古碑', profile: 'stone_statue', text: '东海孤岛海风凛冽，草木森然，相传曾有西域奇人在此隐居。' },
+    { type: 'dialogue', speaker: 'npc.npc_lingshe_stele.name', profile: 'stone_statue', text: 'ev.lingshe_island_event.line_2' },
   ],
 
   // === 核心主角入队与五绝轻量试炼（#57） ===
@@ -1925,9 +1925,9 @@ export const EVENTS = {
       onTooWeak: [
         {
           type: 'dialogue',
-          speaker: '黄药师',
+          speaker: 'char.huang_yaoshi.name',
           enemyProfile: 'huang_yaoshi',
-          text: '哼，桃花岛岂是寻常人来去自如之地？待击退西毒、平均 Lv.10 或集齐 4 部天书（或携靖儿蓉儿前来），老夫再指点你几招。',
+          text: 'ev.huang_yaoshi_trial.line_15',
         },
       ],
       onAllowed: [
@@ -1935,12 +1935,12 @@ export const EVENTS = {
           type: 'checkFlag',
           flag: 'huang_yaoshi_trial_won',
           onFalse: [
-            { type: 'dialogue', speaker: '黄药师', enemyProfile: 'huang_yaoshi', text: '哼，桃花岛岂是寻常人来去自如之地？既到了这里，便接黄某几招弹指神通！' },
+            { type: 'dialogue', speaker: 'char.huang_yaoshi.name', enemyProfile: 'huang_yaoshi', text: 'ev.huang_yaoshi_trial.line_7' },
             {
               type: 'choice',
               options: [
-                { label: '请东邪前辈赐教！', actions: [{ type: 'startBattle', battleId: 'huang_yaoshi_trial' }] },
-                { label: '晚辈暂不打扰', actions: [] },
+                { label: 'ev.huang_yaoshi_trial.opt_3', actions: [{ type: 'startBattle', battleId: 'huang_yaoshi_trial' }] },
+                { label: 'ev.huang_yaoshi_trial.opt_5', actions: [] },
               ],
             },
           ],
@@ -1949,23 +1949,23 @@ export const EVENTS = {
               type: 'checkBooks',
               count: BALANCE.bosses.taohuaDuoMinBooks,
               onFalse: [
-                { type: 'dialogue', speaker: '黄药师', enemyProfile: 'huang_yaoshi', text: '哼，桃花岛岂是寻常人来去自如之地？既到了这里，便接黄某几招弹指神通！' },
+                { type: 'dialogue', speaker: 'char.huang_yaoshi.name', enemyProfile: 'huang_yaoshi', text: 'ev.huang_yaoshi_trial.line_7' },
                 {
                   type: 'choice',
                   options: [
-                    { label: '请东邪前辈赐教！', actions: [{ type: 'startBattle', battleId: 'huang_yaoshi_trial' }] },
-                    { label: '晚辈暂不打扰', actions: [] },
+                    { label: 'ev.huang_yaoshi_trial.opt_3', actions: [{ type: 'startBattle', battleId: 'huang_yaoshi_trial' }] },
+                    { label: 'ev.huang_yaoshi_trial.opt_5', actions: [] },
                   ],
                 },
               ],
               onTrue: [
-                { type: 'dialogue', speaker: '黄药师', enemyProfile: 'huang_yaoshi', text: '小友如今声震江湖，若嫌单独切磋不过瘾，老夫可唤来老顽童联手陪你玩玩！' },
+                { type: 'dialogue', speaker: 'char.huang_yaoshi.name', enemyProfile: 'huang_yaoshi', text: 'ev.huang_yaoshi_trial.line_2' },
                 {
                   type: 'choice',
                   options: [
-                    { label: '请东邪前辈赐教！', actions: [{ type: 'startBattle', battleId: 'huang_yaoshi_trial' }] },
-                    { label: '挑战东邪与老顽童联手！', actions: [{ type: 'startBattle', battleId: 'taohua_duo_trial' }] },
-                    { label: '晚辈暂不打扰', actions: [] },
+                    { label: 'ev.huang_yaoshi_trial.opt_3', actions: [{ type: 'startBattle', battleId: 'huang_yaoshi_trial' }] },
+                    { label: 'ev.huang_yaoshi_trial.opt_4', actions: [{ type: 'startBattle', battleId: 'taohua_duo_trial' }] },
+                    { label: 'ev.huang_yaoshi_trial.opt_5', actions: [] },
                   ],
                 },
               ],
@@ -1983,18 +1983,18 @@ export const EVENTS = {
       onTooWeak: [
         {
           type: 'dialogue',
-          speaker: '洪七公',
+          speaker: 'char.hong_qigong.name',
           enemyProfile: 'hong_qigong',
-          text: '嘿嘿，小娃娃火候还嫩着呢！待平均 Lv.10、集齐 3 部天书，或带郭靖黄蓉来请老叫化吃酒，再过招不迟！',
+          text: 'ev.hong_qigong_trial.line_6',
         },
       ],
       onAllowed: [
-        { type: 'dialogue', speaker: '洪七公', enemyProfile: 'hong_qigong', text: '嘿嘿，这客栈酒菜不错！小娃娃，陪老叫化过几招，首胜便传你打狗棒法秘籍！' },
+        { type: 'dialogue', speaker: 'char.hong_qigong.name', enemyProfile: 'hong_qigong', text: 'ev.hong_qigong_trial.line_2' },
         {
           type: 'choice',
           options: [
-            { label: '向北丐前辈讨教！', actions: [{ type: 'startBattle', battleId: 'hong_qigong_trial' }] },
-            { label: '改日再请前辈吃酒', actions: [] },
+            { label: 'ev.hong_qigong_trial.opt_3', actions: [{ type: 'startBattle', battleId: 'hong_qigong_trial' }] },
+            { label: 'ev.hong_qigong_trial.opt_4', actions: [] },
           ],
         },
       ],
@@ -2006,16 +2006,16 @@ export const EVENTS = {
       type: 'checkFlag',
       flag: 'lingshe_done',
       onFalse: [
-        { type: 'dialogue', speaker: '波斯风云使', enemyProfile: 'persian_envoy', text: '奉总教之命收回圣火令与屠龙刀！中原武林之人，速速束手就擒！' },
+        { type: 'dialogue', speaker: 'char.persian_envoy.name', enemyProfile: 'persian_envoy', text: 'ev.lingshe_persian_event.line_4' },
         {
           type: 'choice',
           options: [
-            { label: '迎战波斯使者！', actions: [{ type: 'startBattle', battleId: 'lingshe_persian_battle' }] },
-            { label: '暂避锋芒', actions: [] },
+            { label: 'ev.lingshe_persian_event.opt_5', actions: [{ type: 'startBattle', battleId: 'lingshe_persian_battle' }] },
+            { label: 'ev.book_03_event.opt_6', actions: [] },
           ],
         },
       ],
-      onTrue: [{ type: 'dialogue', speaker: '波斯风云使', enemyProfile: 'persian_envoy', text: '中土豪杰果真名不虚传，圣火令归你保管便是。' }],
+      onTrue: [{ type: 'dialogue', speaker: 'char.persian_envoy.name', enemyProfile: 'persian_envoy', text: 'ev.lingshe_persian_event.line_2' }],
     },
   ],
 
@@ -2023,25 +2023,25 @@ export const EVENTS = {
     {
       type: 'checkParty',
       companionId: 'di_yun',
-      onTrue: [{ type: 'dialogue', speaker: '狄云', companionId: 'di_yun', text: '有神照经护身，我会竭尽全力相助少侠！' }],
+      onTrue: [{ type: 'dialogue', speaker: 'char.di_yun.name', companionId: 'di_yun', text: 'ev.recruit_di_yun.line_2' }],
       onFalse: [
         {
           type: 'checkFlag',
           flag: 'book_03_done',
-          onFalse: [{ type: 'dialogue', speaker: '狄云', companionId: 'di_yun', text: '血刀老祖凶狠无比，还请少侠先替雪山众人除掉这魔头！' }],
+          onFalse: [{ type: 'dialogue', speaker: 'char.di_yun.name', companionId: 'di_yun', text: 'ev.recruit_di_yun.line_10' }],
           onTrue: [
             {
               type: 'checkMorality',
               op: 'gte',
               value: BALANCE.recruitment.diYunMinMorality,
-              onFalse: [{ type: 'dialogue', speaker: '狄云', companionId: 'di_yun', text: `我平生最恨阴险狡诈之徒，待少侠行得端正些再来叫我吧（需道德 ≥ ${BALANCE.recruitment.diYunMinMorality}）。` }],
+              onFalse: [{ type: 'dialogue', speaker: 'char.di_yun.name', companionId: 'di_yun', text: 'ev.recruit_di_yun.line_8' }],
               onTrue: [
-                { type: 'dialogue', speaker: '狄云', companionId: 'di_yun', text: '多谢少侠铲除血刀老祖！狄云愿随你下山报恩！' },
+                { type: 'dialogue', speaker: 'char.di_yun.name', companionId: 'di_yun', text: 'ev.recruit_di_yun.line_4' },
                 {
                   type: 'choice',
                   options: [
                     {
-                      label: '邀狄兄弟入队！',
+                      label: 'ev.recruit_di_yun.opt_5',
                       actions: [
                         {
                           type: 'recruit',
@@ -2050,7 +2050,7 @@ export const EVENTS = {
                         },
                       ],
                     },
-                    { label: '暂且分别', actions: [] },
+                    { label: 'ev.recruit_di_yun.opt_6', actions: [] },
                   ],
                 },
               ],
@@ -2065,24 +2065,24 @@ export const EVENTS = {
     {
       type: 'checkParty',
       companionId: 'shi_potian',
-      onTrue: [{ type: 'dialogue', speaker: '石破天', companionId: 'shi_potian', text: '大哥去哪里，狗杂种就陪你去哪里！' }],
+      onTrue: [{ type: 'dialogue', speaker: 'char.shi_potian.name', companionId: 'shi_potian', text: 'ev.recruit_shi_potian.line_2' }],
       onFalse: [
         {
           type: 'checkFlag',
           flag: 'book_11_done',
-          onFalse: [{ type: 'dialogue', speaker: '石破天', companionId: 'shi_potian', text: '我不太懂江湖规矩……听说侠客岛两位岛主武功可厉害啦，你若见着他们再叫我吧！' }],
+          onFalse: [{ type: 'dialogue', speaker: 'char.shi_potian.name', companionId: 'shi_potian', text: 'ev.recruit_shi_potian.line_10' }],
           onTrue: [
             {
               type: 'checkBooks',
               count: BALANCE.recruitment.shiPotianMinBooks,
-              onFalse: [{ type: 'dialogue', speaker: '石破天', companionId: 'shi_potian', text: `等你再多历练些、收齐 ${BALANCE.recruitment.shiPotianMinBooks} 部天书，我就跟你一起闯江湖！` }],
+              onFalse: [{ type: 'dialogue', speaker: 'char.shi_potian.name', companionId: 'shi_potian', text: 'ev.recruit_shi_potian.line_8' }],
               onTrue: [
-                { type: 'dialogue', speaker: '石破天', companionId: 'shi_potian', text: '你连龙木两位岛主都胜过了，真了不起！我和你一块儿走吧！' },
+                { type: 'dialogue', speaker: 'char.shi_potian.name', companionId: 'shi_potian', text: 'ev.recruit_shi_potian.line_4' },
                 {
                   type: 'choice',
                   options: [
                     {
-                      label: '邀石兄弟入队！',
+                      label: 'ev.recruit_shi_potian.opt_5',
                       actions: [
                         {
                           type: 'recruit',
@@ -2091,7 +2091,7 @@ export const EVENTS = {
                         },
                       ],
                     },
-                    { label: '改日再约', actions: [] },
+                    { label: 'ev.recruit_shi_potian.opt_6', actions: [] },
                   ],
                 },
               ],

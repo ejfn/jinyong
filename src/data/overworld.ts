@@ -4,50 +4,50 @@ import { smoothNoise } from '../core/rng.ts';
 
 export const LOCATIONS: LocationDef[] = [
   // Central Plains & Starting Hub (decongested for 120x120)
-  { id: 'xiaoxiami_home', name: '小虾米居', region: '中原', x: 60, y: 63, sceneId: 'xiaoxiami_home', roofColor: '#8c3b2c', icon: 'home', fastTravelHub: true },
-  { id: 'nanxian_house', name: '南贤居', region: '中原', x: 52, y: 59, sceneId: 'nanxian_house', roofColor: '#5c4b3b', icon: 'sage', fastTravelHub: true },
-  { id: 'heluo_inn', name: '河洛客栈', region: '中原', x: 67, y: 63, sceneId: 'heluo_inn', roofColor: '#a6622b', icon: 'inn', fastTravelHub: true },
-  { id: 'fuwei_agency', name: '福威镖局', region: '江南', x: 69, y: 97, sceneId: 'fuwei_agency', roofColor: '#3f5a75', icon: 'hall', fastTravelHub: true },
-  { id: 'shaolin_temple', name: '少林寺', region: '中原', x: 54, y: 49, sceneId: 'shaolin_temple', roofColor: '#b8762c', icon: 'temple', fastTravelHub: true },
-  { id: 'wudang_mountain', name: '武当山', region: '中原', x: 47, y: 65, sceneId: 'wudang_mountain', roofColor: '#48607a', icon: 'temple', fastTravelHub: true },
-  { id: 'huashan_sect', name: '华山派', region: '关中', x: 39, y: 50, sceneId: 'huashan_sect', roofColor: '#4f6d7a', icon: 'mountain', fastTravelHub: true },
-  { id: 'siguo_cliff', name: '思过崖', region: '关中', x: 34, y: 45, sceneId: 'siguo_cliff', roofColor: '#69727a', icon: 'cave' },
-  { id: 'motian_cliff', name: '摩天崖', region: '关中', x: 27, y: 50, sceneId: 'motian_cliff', roofColor: '#665a4e', icon: 'mountain' },
-  { id: 'yuelai_inn', name: '悦来客栈', region: '中原', x: 67, y: 50, sceneId: 'yuelai_inn', roofColor: '#9e5d33', icon: 'inn', fastTravelHub: true },
-  { id: 'yanziwu', name: '燕子坞', region: '江南', x: 73, y: 74, sceneId: 'yanziwu', roofColor: '#4c6e8a', icon: 'palace', fastTravelHub: true, requiresBoat: true, bookId: 'book_04' },
-  { id: 'leigu_mountain', name: '擂鼓山', region: '中原', x: 45, y: 53, sceneId: 'leigu_mountain', roofColor: '#5e6b54', icon: 'mountain', fastTravelHub: true },
-  { id: 'yaowang_valley', name: '药王庄', region: '江南', x: 62, y: 79, sceneId: 'yaowang_valley', roofColor: '#3d7a5e', icon: 'garden', fastTravelHub: true },
+  { id: 'xiaoxiami_home', name: 'loc.xiaoxiami_home.name', region: 'region.central_plains', x: 60, y: 63, sceneId: 'xiaoxiami_home', roofColor: '#8c3b2c', icon: 'home', fastTravelHub: true },
+  { id: 'nanxian_house', name: 'loc.nanxian_house.name', region: 'region.central_plains', x: 52, y: 59, sceneId: 'nanxian_house', roofColor: '#5c4b3b', icon: 'sage', fastTravelHub: true },
+  { id: 'heluo_inn', name: 'loc.heluo_inn.name', region: 'region.central_plains', x: 67, y: 63, sceneId: 'heluo_inn', roofColor: '#a6622b', icon: 'inn', fastTravelHub: true },
+  { id: 'fuwei_agency', name: 'loc.fuwei_agency.name', region: 'region.jiangnan', x: 69, y: 97, sceneId: 'fuwei_agency', roofColor: '#3f5a75', icon: 'hall', fastTravelHub: true },
+  { id: 'shaolin_temple', name: 'char.monk_guide.title', region: 'region.central_plains', x: 54, y: 49, sceneId: 'shaolin_temple', roofColor: '#b8762c', icon: 'temple', fastTravelHub: true },
+  { id: 'wudang_mountain', name: 'loc.wudang_mountain.name', region: 'region.central_plains', x: 47, y: 65, sceneId: 'wudang_mountain', roofColor: '#48607a', icon: 'temple', fastTravelHub: true },
+  { id: 'huashan_sect', name: 'char.huashan_disciple.title', region: 'region.guanzhong', x: 39, y: 50, sceneId: 'huashan_sect', roofColor: '#4f6d7a', icon: 'mountain', fastTravelHub: true },
+  { id: 'siguo_cliff', name: 'loc.siguo_cliff.name', region: 'region.guanzhong', x: 34, y: 45, sceneId: 'siguo_cliff', roofColor: '#69727a', icon: 'cave' },
+  { id: 'motian_cliff', name: 'loc.motian_cliff.name', region: 'region.guanzhong', x: 27, y: 50, sceneId: 'motian_cliff', roofColor: '#665a4e', icon: 'mountain' },
+  { id: 'yuelai_inn', name: 'loc.yuelai_inn.name', region: 'region.central_plains', x: 67, y: 50, sceneId: 'yuelai_inn', roofColor: '#9e5d33', icon: 'inn', fastTravelHub: true },
+  { id: 'yanziwu', name: 'loc.yanziwu.name', region: 'region.jiangnan', x: 73, y: 74, sceneId: 'yanziwu', roofColor: '#4c6e8a', icon: 'palace', fastTravelHub: true, requiresBoat: true, bookId: 'book_04' },
+  { id: 'leigu_mountain', name: 'loc.leigu_mountain.name', region: 'region.central_plains', x: 45, y: 53, sceneId: 'leigu_mountain', roofColor: '#5e6b54', icon: 'mountain', fastTravelHub: true },
+  { id: 'yaowang_valley', name: 'loc.yaowang_valley.name', region: 'region.jiangnan', x: 62, y: 79, sceneId: 'yaowang_valley', roofColor: '#3d7a5e', icon: 'garden', fastTravelHub: true },
 
   // Northern Snowfields & Northlands
-  { id: 'miaorenfeng_home', name: '苗人凤居', region: '北地', x: 60, y: 29, sceneId: 'miaorenfeng_home', roofColor: '#8c693e', icon: 'home', fastTravelHub: true, bookId: 'book_01' },
-  { id: 'beichou_house', name: '北丑居', region: '北地', x: 69, y: 21, sceneId: 'beichou_house', roofColor: '#4e5d6c', icon: 'sage', fastTravelHub: true },
-  { id: 'chuangwang_cave', name: '闯王宝藏', region: '雪山', x: 52, y: 16, sceneId: 'chuangwang_cave', roofColor: '#5f738a', icon: 'cave', bookId: 'book_02' },
-  { id: 'tangshi_cave', name: '唐诗山洞', region: '雪山', x: 40, y: 23, sceneId: 'tangshi_cave', roofColor: '#753c34', icon: 'cave', bookId: 'book_03' },
-  { id: 'xueshan_sect', name: '大轮寺', region: '雪山', x: 18, y: 12, sceneId: 'xueshan_sect', roofColor: '#8c3b2c', icon: 'temple' },
-  { id: 'heimu_cliff', name: '黑木崖', region: '北地', x: 73, y: 36, sceneId: 'heimu_cliff', roofColor: '#7d1f22', icon: 'palace', fastTravelHub: true, bookId: 'book_08' },
+  { id: 'miaorenfeng_home', name: 'loc.miaorenfeng_home.name', region: 'region.northlands', x: 60, y: 29, sceneId: 'miaorenfeng_home', roofColor: '#8c693e', icon: 'home', fastTravelHub: true, bookId: 'book_01' },
+  { id: 'beichou_house', name: 'loc.beichou_house.name', region: 'region.northlands', x: 69, y: 21, sceneId: 'beichou_house', roofColor: '#4e5d6c', icon: 'sage', fastTravelHub: true },
+  { id: 'chuangwang_cave', name: 'loc.chuangwang_cave.name', region: 'region.snow_mountains', x: 52, y: 16, sceneId: 'chuangwang_cave', roofColor: '#5f738a', icon: 'cave', bookId: 'book_02' },
+  { id: 'tangshi_cave', name: 'loc.tangshi_cave.name', region: 'region.snow_mountains', x: 40, y: 23, sceneId: 'tangshi_cave', roofColor: '#753c34', icon: 'cave', bookId: 'book_03' },
+  { id: 'xueshan_sect', name: 'loc.xueshan_sect.name', region: 'region.snow_mountains', x: 18, y: 12, sceneId: 'xueshan_sect', roofColor: '#8c3b2c', icon: 'temple' },
+  { id: 'heimu_cliff', name: 'loc.heimu_cliff.name', region: 'region.northlands', x: 73, y: 36, sceneId: 'heimu_cliff', roofColor: '#7d1f22', icon: 'palace', fastTravelHub: true, bookId: 'book_08' },
 
   // Western Desert & Mountains
-  { id: 'gaochang_maze', name: '高昌迷宫', region: '西域', x: 18, y: 40, sceneId: 'gaochang_maze', roofColor: '#9e7a3d', icon: 'cave', bookId: 'book_06' },
-  { id: 'hui_tribe', name: '回族部落', region: '西域', x: 18, y: 56, sceneId: 'hui_tribe', roofColor: '#b58d4c', icon: 'tent', fastTravelHub: true, bookId: 'book_09' },
-  { id: 'bright_peak', name: '光明顶', region: '西域', x: 24, y: 67, sceneId: 'bright_peak', roofColor: '#a8442a', icon: 'temple', fastTravelHub: true, bookId: 'book_12' },
+  { id: 'gaochang_maze', name: 'loc.gaochang_maze.name', region: 'region.western_regions', x: 18, y: 40, sceneId: 'gaochang_maze', roofColor: '#9e7a3d', icon: 'cave', bookId: 'book_06' },
+  { id: 'hui_tribe', name: 'loc.hui_tribe.name', region: 'region.western_regions', x: 18, y: 56, sceneId: 'hui_tribe', roofColor: '#b58d4c', icon: 'tent', fastTravelHub: true, bookId: 'book_09' },
+  { id: 'bright_peak', name: 'loc.bright_peak.name', region: 'region.western_regions', x: 24, y: 67, sceneId: 'bright_peak', roofColor: '#a8442a', icon: 'temple', fastTravelHub: true, bookId: 'book_12' },
 
   // Southwest & Valley
-  { id: 'jueqing_valley', name: '绝情谷', region: '西南', x: 37, y: 81, sceneId: 'jueqing_valley', roofColor: '#4e7562', icon: 'garden', fastTravelHub: true, bookId: 'book_10' },
-  { id: 'shendiao_cave', name: '神雕剑冢', region: '西南', x: 26, y: 89, sceneId: 'shendiao_cave', roofColor: '#545e66', icon: 'cave' },
-  { id: 'jinshe_cave', name: '金蛇山洞', region: '西南', x: 49, y: 87, sceneId: 'jinshe_cave', roofColor: '#8c7238', icon: 'cave', bookId: 'book_13' },
-  { id: 'wuliang_cave', name: '无量山洞', region: '西南', x: 43, y: 97, sceneId: 'wuliang_cave', roofColor: '#4a6b5d', icon: 'cave' },
-  { id: 'pili_hall', name: '霹雳堂', region: '江南', x: 73, y: 86, sceneId: 'pili_hall', roofColor: '#7a3b2a', icon: 'hall', fastTravelHub: true },
+  { id: 'jueqing_valley', name: 'loc.jueqing_valley.name', region: 'region.southwest', x: 37, y: 81, sceneId: 'jueqing_valley', roofColor: '#4e7562', icon: 'garden', fastTravelHub: true, bookId: 'book_10' },
+  { id: 'shendiao_cave', name: 'loc.shendiao_cave.name', region: 'region.southwest', x: 26, y: 89, sceneId: 'shendiao_cave', roofColor: '#545e66', icon: 'cave' },
+  { id: 'jinshe_cave', name: 'loc.jinshe_cave.name', region: 'region.southwest', x: 49, y: 87, sceneId: 'jinshe_cave', roofColor: '#8c7238', icon: 'cave', bookId: 'book_13' },
+  { id: 'wuliang_cave', name: 'loc.wuliang_cave.name', region: 'region.southwest', x: 43, y: 97, sceneId: 'wuliang_cave', roofColor: '#4a6b5d', icon: 'cave' },
+  { id: 'pili_hall', name: 'loc.pili_hall.name', region: 'region.jiangnan', x: 73, y: 86, sceneId: 'pili_hall', roofColor: '#7a3b2a', icon: 'hall', fastTravelHub: true },
 
   // East Sea Islands (accessible by boat!)
-  { id: 'taohua_island', name: '桃花岛', region: '东海', x: 100, y: 64, sceneId: 'taohua_island', roofColor: '#c46a7d', icon: 'island', requiresBoat: true, bookId: 'book_05' },
-  { id: 'shenlong_island', name: '神龙岛', region: '东海', x: 102, y: 40, sceneId: 'shenlong_island', roofColor: '#356654', icon: 'island', requiresBoat: true, bookId: 'book_07' },
-  { id: 'lingshe_island', name: '灵蛇岛', region: '东海', x: 106, y: 52, sceneId: 'lingshe_island', roofColor: '#4e6e58', icon: 'island', requiresBoat: true },
-  { id: 'xiake_island', name: '侠客岛', region: '东海', x: 106, y: 94, sceneId: 'xiake_island', roofColor: '#47688a', icon: 'island', requiresBoat: true, bookId: 'book_11' },
-  { id: 'binghuo_island', name: '冰火岛', region: '东海', x: 104, y: 20, sceneId: 'binghuo_island', roofColor: '#8c442d', icon: 'island', requiresBoat: true },
-  { id: 'yuanyang_island', name: '鸳鸯岛', region: '东海', x: 96, y: 82, sceneId: 'yuanyang_island', roofColor: '#a64d56', icon: 'island', requiresBoat: true, bookId: 'book_14' },
+  { id: 'taohua_island', name: 'loc.taohua_island.name', region: 'region.east_sea', x: 100, y: 64, sceneId: 'taohua_island', roofColor: '#c46a7d', icon: 'island', requiresBoat: true, bookId: 'book_05' },
+  { id: 'shenlong_island', name: 'loc.shenlong_island.name', region: 'region.east_sea', x: 102, y: 40, sceneId: 'shenlong_island', roofColor: '#356654', icon: 'island', requiresBoat: true, bookId: 'book_07' },
+  { id: 'lingshe_island', name: 'loc.lingshe_island.name', region: 'region.east_sea', x: 106, y: 52, sceneId: 'lingshe_island', roofColor: '#4e6e58', icon: 'island', requiresBoat: true },
+  { id: 'xiake_island', name: 'loc.xiake_island.name', region: 'region.east_sea', x: 106, y: 94, sceneId: 'xiake_island', roofColor: '#47688a', icon: 'island', requiresBoat: true, bookId: 'book_11' },
+  { id: 'binghuo_island', name: 'loc.binghuo_island.name', region: 'region.east_sea', x: 104, y: 20, sceneId: 'binghuo_island', roofColor: '#8c442d', icon: 'island', requiresBoat: true },
+  { id: 'yuanyang_island', name: 'loc.yuanyang_island.name', region: 'region.east_sea', x: 96, y: 82, sceneId: 'yuanyang_island', roofColor: '#a64d56', icon: 'island', requiresBoat: true, bookId: 'book_14' },
 
   // Endgame Summit
-  { id: 'huashan_summit', name: '华山圣堂', region: '绝顶', x: 37, y: 37, sceneId: 'huashan_summit', roofColor: '#d4a644', icon: 'summit' },
+  { id: 'huashan_summit', name: 'loc.huashan_summit.name', region: 'region.the_summit', x: 37, y: 37, sceneId: 'huashan_summit', roofColor: '#d4a644', icon: 'summit' },
 ];
 
 export const MAINLAND_HARBORS: [number, number][] = [
@@ -127,8 +127,8 @@ function placeMainlandDock(
 }
 
 function getBiomeFallbackTile(loc: LocationDef): TileId {
-  if (loc.region === '北地' || loc.region === '雪山' || loc.id === 'binghuo_island') return TILES.SNOW;
-  if (loc.region === '西域') return TILES.DESERT;
+  if (loc.region === 'region.northlands' || loc.region === 'region.snow_mountains' || loc.id === 'binghuo_island') return TILES.SNOW;
+  if (loc.region === 'region.western_regions') return TILES.DESERT;
   if (loc.id === 'taohua_island') return TILES.FLOWER;
   return TILES.GRASS;
 }
@@ -492,9 +492,9 @@ export function getLocationInFootprint(x: number, y: number): LocationDef | null
 
 export function getRegionAt(x: number, y: number): string {
   const S = OVERWORLD_SIZE;
-  if (x >= S * 0.72) return '东海群岛';
-  if (y < S * 0.2875) return '北地雪域';
-  if (x < S * 0.275 && y >= S * 0.275 && y <= S * 0.625) return '西域大漠';
-  if (y > S * 0.575) return '江南西南';
-  return '中原武林';
+  if (x >= S * 0.72) return 'ui.east_sea_archipelago';
+  if (y < S * 0.2875) return 'ui.northern_snowlands';
+  if (x < S * 0.275 && y >= S * 0.275 && y <= S * 0.625) return 'ui.western_desert';
+  if (y > S * 0.575) return 'ui.jiangnan_southwest';
+  return 'ui.central_plains_wulin';
 }

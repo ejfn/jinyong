@@ -65,18 +65,18 @@ export const DIRS: DirDef[] = [
 ];
 
 export const SKILL_CATEGORIES: Record<SkillCategory, { id: SkillCategory; label: string }> = {
-  fist: { id: 'fist', label: '拳掌' },
-  sword: { id: 'sword', label: '御剑' },
-  blade: { id: 'blade', label: '耍刀' },
-  special: { id: 'special', label: '奇门' },
-  medical: { id: 'medical', label: '医疗' },
-  poison: { id: 'poison', label: '用毒' },
+  fist: { id: 'fist', label: 'cat.fist.label' },
+  sword: { id: 'sword', label: 'cat.sword.label' },
+  blade: { id: 'blade', label: 'cat.blade.label' },
+  special: { id: 'special', label: 'cat.special.label' },
+  medical: { id: 'medical', label: 'cat.medical.label' },
+  poison: { id: 'poison', label: 'cat.poison.label' },
 };
 
 export const ALIGNMENTS: Record<Alignment, { id: Alignment; label: string }> = {
-  neutral: { id: 'neutral', label: '调和' },
-  yin: { id: 'yin', label: '阴柔' },
-  yang: { id: 'yang', label: '阳刚' },
+  neutral: { id: 'neutral', label: 'align.neutral.label' },
+  yin: { id: 'yin', label: 'align.yin.label' },
+  yang: { id: 'yang', label: 'align.yang.label' },
 };
 
 export const SAVE_KEY_PREFIX = 'jinyong_save_slot_';

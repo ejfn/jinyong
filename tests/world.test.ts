@@ -472,7 +472,7 @@ test('Beichou paid intel links to Book Journal, blocks duplicates, and migrates 
   };
   const getCurrentDlg = (): DialogueShowOptions | null => currentDlg;
   let menu = advanceToChoice();
-  const enterShop = menu.choices!.find((c) => c.label.includes('选购北丑稀货'));
+  const enterShop = menu.choices!.find((c) => t(c.label).includes('選購北醜稀貨'));
   assert.ok(enterShop);
   currentDlg = null;
   enterShop.onSelect();
@@ -480,7 +480,7 @@ test('Beichou paid intel links to Book Journal, blocks duplicates, and migrates 
   assert.ok(menu.text.includes('1000'));
 
   const unitPrice = BALANCE.intel.rareGoods.tianwangPillPrice;
-  const buyOnce = menu.choices!.find((c) => c.label.includes('天王保命丹'))!;
+  const buyOnce = menu.choices!.find((c) => t(c.label).includes('天王保命丹'))!;
   currentDlg = null;
   buyOnce.onSelect();
   assert.equal(shopGs.silver, 1000 - unitPrice);
@@ -491,7 +491,7 @@ test('Beichou paid intel links to Book Journal, blocks duplicates, and migrates 
   assert.ok(afterFirst && afterFirst.choices && afterFirst.choices.length > 0);
   assert.ok(afterFirst.text.includes(String(1000 - unitPrice)));
 
-  const buyTwice = afterFirst.choices.find((c) => c.label.includes('天王保命丹'))!;
+  const buyTwice = afterFirst.choices.find((c) => t(c.label).includes('天王保命丹'))!;
   currentDlg = null;
   buyTwice.onSelect();
   assert.equal(shopGs.silver, 1000 - unitPrice * 2);
@@ -500,7 +500,7 @@ test('Beichou paid intel links to Book Journal, blocks duplicates, and migrates 
   assert.ok(afterSecond && afterSecond.choices && afterSecond.choices.length > 0);
   assert.ok(afterSecond.text.includes(String(1000 - unitPrice * 2)));
 
-  const backOpt = afterSecond.choices.find((c) => c.label === '返回')!;
+  const backOpt = afterSecond.choices.find((c) => t(c.label) === '返回')!;
   currentDlg = null;
   backOpt.onSelect();
   assert.equal(getCurrentDlg(), null);
@@ -564,7 +564,7 @@ test('NPC dynamic migration rules stay valid, collision-free, and sync with rumo
   assert.ok(yangLoc && yangLoc.migrated && !yangLoc.inParty && yangLoc.sceneId === 'shendiao_cave');
   assert.ok(getMigratedWhereaboutsSummary(gs).some((info) => info.npcId === 'npc_yang_guo'));
   const book10 = getBookJournalEntries(gs).find((b) => b.id === 'book_10');
-  assert.ok(book10?.relatedNpcNote?.includes(t('神雕剑冢')));
+  assert.ok(book10?.relatedNpcNote?.includes(t('loc.shendiao_cave.name')));
 
   // showWhereabouts event displays migrated NPC destination
   let whereaboutsText = '';
@@ -578,7 +578,7 @@ test('NPC dynamic migration rules stay valid, collision-free, and sync with rumo
     onStateChange: () => {},
   });
   runner.run([{ type: 'showWhereabouts', speaker: '南贤', profile: 'nanxian' }], gs);
-  assert.ok(whereaboutsText.includes(t('杨过')) && whereaboutsText.includes(t('神雕剑冢')));
+  assert.ok(whereaboutsText.includes(t('char.yang_guo.name')) && whereaboutsText.includes(t('loc.shendiao_cave.name')));
 
   // Recruiting Yang Guo hides him from shendiao_cave and marks him inParty
   assert.equal(recruitCompanion(gs, 'yang_guo').ok, true);
@@ -764,8 +764,8 @@ test('Jiumozhi does not overlap between Yanziwu and Xueshan Sect, and Taohua duo
       const dlg: DialogueShowOptions = currentDlg;
       currentDlg = null;
       if (dlg.choices && dlg.choices.length > 0) {
-        for (const c of dlg.choices) labels.push(c.label);
-        const preferred = dlg.choices.find((c) => c.label.includes('联手')) || dlg.choices[0];
+        for (const c of dlg.choices) labels.push(t(c.label));
+        const preferred = dlg.choices.find((c) => t(c.label).includes('聯手')) || dlg.choices[0];
         preferred.onSelect();
       } else if (dlg.onAdvance) {
         dlg.onAdvance();
@@ -804,7 +804,7 @@ test('Jiumozhi does not overlap between Yanziwu and Xueshan Sect, and Taohua duo
   lateTaohua.collectedBooks = BOOKS.slice(0, 6).map((b) => b.id);
   const lateRes = runChoices(EVENTS.huang_yaoshi_trial, lateTaohua);
   assert.deepEqual(lateRes.battles, ['taohua_duo_trial']);
-  assert.ok(lateRes.labels.some((l) => l.includes('东邪') && l.includes('赐教')));
+  assert.ok(lateRes.labels.some((l) => l.includes('東邪') && l.includes('賜教')));
   assert.deepEqual(BATTLES.taohua_duo_trial.enemies, ['huang_yaoshi', 'zhou_botong']);
 });
 
@@ -1019,7 +1019,7 @@ test('repeatable Shaolin and Heluo inn donations increase morality', () => {
       const dlg: DialogueShowOptions = currentDlg;
       currentDlg = null;
       if (dlg.choices && dlg.choices.length > 0) {
-        const picked = dlg.choices.find((c) => c.label.includes(labelMatch)) || dlg.choices[dlg.choices.length - 1];
+        const picked = dlg.choices.find((c) => t(c.label).includes(labelMatch)) || dlg.choices[dlg.choices.length - 1];
         picked.onSelect();
       } else if (dlg.onAdvance) {
         dlg.onAdvance();
@@ -1027,7 +1027,7 @@ test('repeatable Shaolin and Heluo inn donations increase morality', () => {
     }
   };
 
-  runChoiceByLabel(EVENTS.inn_rest_heluo, '周济');
+  runChoiceByLabel(EVENTS.inn_rest_heluo, '周濟');
   assert.equal(gs.morality, 47);
   assert.equal(gs.silver, 160);
 
@@ -1348,9 +1348,9 @@ test('new named character portraits, sprites, and stele fallback rules are valid
   for (const id of ['beichou', 'di_yun', 'shi_potian', 'huang_yaoshi', 'hong_qigong', 'persian_envoy']) {
     assert.ok(charSrc.includes(`return '${id}';`), `characterSprites missing route for ${id}`);
   }
-  assert.ok(portraitSrc.includes("n.includes('刻字')"), 'portraitSprites must route 石崖刻字 to stele');
-  assert.ok(charSrc.includes("n.includes('石壁')"), 'characterSprites must route 琅嬛石壁 to stele');
-  assert.ok(charSrc.includes("n.includes('刻字')"), 'characterSprites must route 石崖刻字 to stele');
+  assert.ok(portraitSrc.includes("n.includes('inscription')"), 'portraitSprites must route inscription steles to stele');
+  assert.ok(charSrc.includes("n.includes('wall')"), 'characterSprites must route wall steles to stele');
+  assert.ok(charSrc.includes("n.includes('inscription')"), 'characterSprites must route inscription steles to stele');
 });
 
 test('shenghuo_ling is unique to Spirit Snake Island first clear', () => {

@@ -35,23 +35,23 @@ export function updateHud(
     const region = getRegionAt(state.overworldPos.x, state.overworldPos.y);
     locNameEl.textContent = t(region);
     coordsEl.textContent = `(${state.overworldPos.x}, ${state.overworldPos.y})`;
-    minimapCap.textContent = t('江湖舆图');
+    minimapCap.textContent = t('ui.world_map_2');
   } else {
     const sc = SCENES[state.sceneId];
     locNameEl.textContent = sc ? t(sc.name) : state.sceneId;
-    coordsEl.textContent = t('({sx}, {sy}) · 舆图({ox},{oy})', {
+    coordsEl.textContent = t('ui.sx_sy_map_ox_oy', {
       sx: state.scenePos.x,
       sy: state.scenePos.y,
       ox: state.overworldPos.x,
       oy: state.overworldPos.y,
     });
-    minimapCap.textContent = t('江湖舆图');
+    minimapCap.textContent = t('ui.world_map_2');
   }
 
-  booksPill.textContent = t('天书 {n}/14', { n: (state.collectedBooks || []).length });
-  silverPill.textContent = t('银 {n}', { n: state.silver ?? 0 });
-  moralityPill.textContent = t('道德 {n}', { n: state.morality ?? 50 });
-  boatPill.textContent = t('舟楫已备');
+  booksPill.textContent = t('ui.books_n_14', { n: (state.collectedBooks || []).length });
+  silverPill.textContent = t('ui.silver_n_2', { n: state.silver ?? 0 });
+  moralityPill.textContent = t('ui.moral_n', { n: state.morality ?? 50 });
+  boatPill.textContent = t('ui.boat_ready');
   boatPill.classList.toggle('hidden', !state.hasBoat);
 
   strip.innerHTML = '';

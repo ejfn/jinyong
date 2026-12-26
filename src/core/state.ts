@@ -18,6 +18,7 @@ import {
   WALKABLE_LAND,
 } from './constants.ts';
 import { ITEMS } from '../data/items.ts';
+import { COMPANIONS } from '../data/characters.ts';
 import { BALANCE } from '../config/balance.ts';
 import { LOCATION_MAP, OVERWORLD_GRID, isNavigableSeaWater } from '../data/overworld.ts';
 
@@ -98,7 +99,7 @@ export function createCharacterInstance(
   return {
     id: template.id,
     name: overrides.name || template.name,
-    title: template.title || '江湖少侠',
+    title: template.title || 'ui.young_hero',
     isHero: Boolean(template.isHero),
     alignment: template.alignment || 'neutral',
     passiveAura: template.passiveAura || null,
@@ -135,13 +136,17 @@ export function createCharacterInstance(
 
 export function createNewGameState(playerName?: string, starterStats?: Partial<StarterStats>): GameState {
   const stats = starterStats || rollStarterStats();
-  const cleanName = (playerName || '小虾米').trim().slice(0, 8) || '小虾米';
+  const rawName = (playerName || '').trim();
+  const cleanName =
+    !rawName || rawName === 'char.xiao_xiami.name' || rawName === '小虾米' || rawName === '小蝦米'
+      ? 'char.xiao_xiami.name'
+      : rawName.slice(0, 8);
 
   const hero = createCharacterInstance(
     {
       id: 'xiao_xiami',
       name: cleanName,
-      title: '初入江湖',
+      title: 'char.xiao_xiami.title',
       isHero: true,
       alignment: 'neutral',
       sprite: { robe: '#2f5d87', trim: '#e6b85c', hair: '#1d1714', skin: '#edd0b0', weapon: 'none' },
@@ -188,9 +193,22 @@ export function createNewGameState(playerName?: string, starterStats?: Partial<S
   };
 }
 
+function stripCharacterDisplayText(char: CharacterInstance): Omit<CharacterInstance, 'name' | 'title'> {
+  const { name: _name, title: _title, ...rest } = char;
+  void _name;
+  void _title;
+  return rest;
+}
+
 export function serializeState(state: GameState): string {
+  const roster: Record<string, Omit<CharacterInstance, 'name' | 'title'>> = {};
+  for (const [id, member] of Object.entries(state.roster || {})) {
+    roster[id] = stripCharacterDisplayText(member);
+  }
   return JSON.stringify({
     ...state,
+    party: (state.party || []).map(stripCharacterDisplayText),
+    roster,
     updatedAt: Date.now(),
   });
 }
@@ -251,7 +269,7 @@ export function deserializeState(json: string): GameState {
     !Array.isArray(parsed.party) ||
     parsed.party.length === 0
   ) {
-    throw new Error('存档数据格式无效');
+    throw new Error('ui.invalid_save_data_format');
   }
   const raw = parsed as Partial<GameState> & { version?: unknown; overworldPos?: { x?: number; y?: number }; hasBoat?: unknown };
   const fromVersion = typeof raw.version === 'number' && Number.isFinite(raw.version) ? raw.version : 1;
@@ -287,11 +305,28 @@ export function deserializeState(json: string): GameState {
     state.discoveredLocations = [...state.discoveredLocations, 'lingshe_island'];
   }
 
-  // Backfill R2 signature gear for legacy saves whose recruited companions predate those items
+  // Hydrate character display keys strictly from immutable IDs (legacy saves with Simplified/Traditional names migrate once)
+  const LEGACY_HERO_NAMES = new Set(['', '小虾米', '小蝦米', 'Xiao Xiami']);
+  const rawPlayerName = typeof state.playerName === 'string' ? state.playerName.trim() : '';
+  state.playerName = LEGACY_HERO_NAMES.has(rawPlayerName) ? 'char.xiao_xiami.name' : rawPlayerName;
+
   const allMembers: CharacterInstance[] = [
     ...state.party,
     ...(state.roster && typeof state.roster === 'object' ? Object.values(state.roster) : []),
   ];
+  const companionsRecord = COMPANIONS as Record<string, { name: string; title: string } | undefined>;
+  for (const m of allMembers) {
+    if (m.id === 'xiao_xiami' || m.isHero) {
+      m.name = state.playerName;
+      m.title = 'char.xiao_xiami.title';
+    } else {
+      const def = companionsRecord[m.id];
+      if (def) {
+        m.name = def.name;
+        m.title = def.title;
+      }
+    }
+  }
   const ownedGear = new Set<string>();
   for (const inv of state.inventory || []) {
     if (inv && typeof inv.id === 'string' && inv.qty > 0) ownedGear.add(inv.id);
@@ -425,12 +460,12 @@ export function getSaveSlotSummaries(): SaveSlotSummary[] {
   for (let i = 0; i < SAVE_SLOTS; i++) {
     const data = loadGameFromSlot(i);
     if (!data) {
-      summaries.push({ slot: i, empty: true, label: i === 0 ? '自动存档' : `存档位 ${i}` });
+      summaries.push({ slot: i, empty: true, label: i === 0 ? 'ui.autosave' : `ui.save_slot_${i}` });
     } else {
       summaries.push({
         slot: i,
         empty: false,
-        label: i === 0 ? '自动存档' : `存档位 ${i}`,
+        label: i === 0 ? 'ui.autosave' : `ui.save_slot_${i}`,
         playerName: data.playerName,
         books: (data.collectedBooks || []).length,
         morality: data.morality ?? BALANCE.morality.initial,

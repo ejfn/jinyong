@@ -1351,6 +1351,6 @@ export class GameRenderer {
     mctx.font = 'bold 9px "Cinzel", "LXGW WenKai TC", "WuxiaKaiti", Georgia, serif';
     mctx.fillStyle = 'rgba(244, 210, 122, 0.85)';
     mctx.textAlign = 'right';
-    mctx.fillText(t('北'), cw - 4, 11);
+    mctx.fillText(t('ui.n'), cw - 4, 11);
   }
 }
