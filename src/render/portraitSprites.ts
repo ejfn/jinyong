@@ -175,86 +175,84 @@ export const PORTRAIT_URLS: Record<PortraitKey, string> = {
 };
 
 export function resolvePortraitKey(name: string, portrait?: Partial<PortraitSpec>): PortraitKey {
-  const n = name || '';
+  const n = (name || '').toLowerCase();
 
-  // Protagonist & 12 Companions (all unique)
-  if (n.includes('小虾米')) return 'xiaoxiami';
-  if (n.includes('胡斐')) return 'hu_fei';
-  if (n.includes('段誉')) return 'duan_yu';
-  if (n.includes('令狐冲')) return 'linghu_chong';
-  if (n.includes('张无忌')) return 'zhang_wuji';
-  if (n.includes('郭靖')) return 'guo_jing';
-  if (n.includes('黄蓉')) return 'huang_rong';
-  if (n.includes('杨过')) return 'yang_guo';
-  if (n.includes('小龙女')) return 'xiao_longnv';
-  if (n.includes('虚竹')) return 'xuzhu';
-  if (n.includes('程灵素')) return 'cheng_lingsu';
-  if (n.includes('田伯光')) return 'tian_boguang';
-  if (n.includes('王语嫣')) return 'wang_yuyan';
-  if (n.includes('狄云')) return 'di_yun';
-  if (n.includes('石破天')) return 'shi_potian';
+  // Protagonist & 15 Companions (matched by immutable ASCII ID/key)
+  if (n.includes('xiao_xiami')) return 'xiaoxiami';
+  if (n.includes('hu_fei')) return 'hu_fei';
+  if (n.includes('duan_yu')) return 'duan_yu';
+  if (n.includes('linghu_chong')) return 'linghu_chong';
+  if (n.includes('zhang_wuji')) return 'zhang_wuji';
+  if (n.includes('guo_jing')) return 'guo_jing';
+  if (n.includes('huang_rong')) return 'huang_rong';
+  if (n.includes('yang_guo')) return 'yang_guo';
+  if (n.includes('xiao_longnv')) return 'xiao_longnv';
+  if (n.includes('xu_zhu') || n.includes('xuzhu')) return 'xuzhu';
+  if (n.includes('cheng_lingsu')) return 'cheng_lingsu';
+  if (n.includes('tian_boguang')) return 'tian_boguang';
+  if (n.includes('wang_yuyan')) return 'wang_yuyan';
+  if (n.includes('di_yun')) return 'di_yun';
+  if (n.includes('shi_potian')) return 'shi_potian';
 
-  // Named Sages, Heroes & Neutral Masters (all unique)
-  if (n.includes('张三丰')) return 'zhang_sanfeng';
-  if (n.includes('南贤')) return 'nanxian';
-  if (n.includes('北丑')) return 'beichou';
-  if (n.includes('黄药师') || n.includes('东邪')) return 'huang_yaoshi';
-  if (n.includes('洪七公') || n.includes('北丐')) return 'hong_qigong';
-  if (n.includes('周伯通') || n.includes('老顽童')) return 'zhou_botong';
-  if (n.includes('苏星河')) return 'su_xinghe';
-  if (n.includes('乔峰') || n.includes('萧峰')) return 'qiao_feng';
-  if (n.includes('谢逊')) return 'xie_xun';
-  if (n.includes('扫地')) return 'saodi_monk';
-  if (n.includes('风清扬')) return 'feng_qingyang';
-  if (n.includes('苗人凤')) return 'miao_renfeng';
-  if (n.includes('林平之')) return 'lin_pingzhi';
-  if (n.includes('香香')) return 'kasli';
-  if (n.includes('袁承志')) return 'yuan_chengzhi';
-  if (n.includes('萧中慧')) return 'xiao_zhonghui';
-  if (n.includes('龙岛主')) return 'long_master';
-  if (n.includes('木岛主')) return 'mu_master';
-  if (n.includes('孔八拉')) return 'kong_bala';
+  // Named Sages, Heroes & Neutral Masters
+  if (n.includes('zhang_sanfeng')) return 'zhang_sanfeng';
+  if (n.includes('nanxian')) return 'nanxian';
+  if (n.includes('beichou')) return 'beichou';
+  if (n.includes('huang_yaoshi')) return 'huang_yaoshi';
+  if (n.includes('hong_qigong')) return 'hong_qigong';
+  if (n.includes('zhou_botong')) return 'zhou_botong';
+  if (n.includes('su_xinghe')) return 'su_xinghe';
+  if (n.includes('qiao_feng')) return 'qiao_feng';
+  if (n.includes('xie_xun')) return 'xie_xun';
+  if (n.includes('saodi')) return 'saodi_monk';
+  if (n.includes('feng_qingyang')) return 'feng_qingyang';
+  if (n.includes('miao_renfeng')) return 'miao_renfeng';
+  if (n.includes('lin_pingzhi')) return 'lin_pingzhi';
+  if (n.includes('xiangxiang') || n.includes('kasli')) return 'kasli';
+  if (n.includes('yuan_chengzhi')) return 'yuan_chengzhi';
+  if (n.includes('xiao_zhonghui')) return 'xiao_zhonghui';
+  if (n.includes('long_master') || n.includes('longmu')) return 'long_master';
+  if (n.includes('mu_master')) return 'mu_master';
+  if (n.includes('kong_bala')) return 'kong_bala';
 
-  // Named Villains & Bosses (all unique)
-  if (n.includes('东方不败')) return 'dongfang';
-  if (n.includes('欧阳锋')) return 'elder_villain';
-  if (n.includes('欧阳克')) return 'ouyang_ke';
-  if (n.includes('慕容复')) return 'murong_fu';
-  if (n.includes('鸠摩智')) return 'jiumozhi';
-  if (n.includes('金轮')) return 'jinlun_fawang';
-  if (n.includes('霍都')) return 'huo_du';
-  if (n.includes('任我行')) return 'ren_woxing';
-  if (n.includes('丁春秋')) return 'ding_chunqiu';
-  if (n.includes('血刀')) return 'xuedao_laozu';
-  if (n.includes('洪安通')) return 'hong_antong';
-  if (n.includes('灭绝')) return 'miejue_shitai';
-  if (n.includes('成昆')) return 'cheng_kun';
-  if (n.includes('田归农')) return 'tian_guinong';
-  if (n.includes('阎基')) return 'yan_ji';
-  if (n.includes('兆惠')) return 'zhaohui';
-  if (n.includes('波斯')) return 'persian_envoy';
+  // Named Villains & Bosses
+  if (n.includes('dongfang')) return 'dongfang';
+  if (n.includes('ouyang_feng')) return 'elder_villain';
+  if (n.includes('ouyang_ke')) return 'ouyang_ke';
+  if (n.includes('murong_fu')) return 'murong_fu';
+  if (n.includes('jiumozhi')) return 'jiumozhi';
+  if (n.includes('jinlun')) return 'jinlun_fawang';
+  if (n.includes('huo_du')) return 'huo_du';
+  if (n.includes('ren_woxing')) return 'ren_woxing';
+  if (n.includes('ding_chunqiu')) return 'ding_chunqiu';
+  if (n.includes('xuedao')) return 'xuedao_laozu';
+  if (n.includes('hong_antong')) return 'hong_antong';
+  if (n.includes('miejue')) return 'miejue_shitai';
+  if (n.includes('cheng_kun')) return 'cheng_kun';
+  if (n.includes('tian_guinong')) return 'tian_guinong';
+  if (n.includes('yan_ji')) return 'yan_ji';
+  if (n.includes('zhaohui')) return 'zhaohui';
+  if (n.includes('persian')) return 'persian_envoy';
 
   // Monuments, stone steles & wooden plaques
   if (
-    n.includes('石碑') ||
-    n.includes('木牌') ||
-    n.includes('石壁') ||
-    n.includes('刻字') ||
-    n.includes('碑') ||
-    n === '黑木崖' ||
-    n === '光明顶'
+    n.includes('stele') ||
+    n.includes('sign') ||
+    n.includes('plaque') ||
+    n.includes('wall') ||
+    n.includes('inscription') ||
+    n.includes('heimu') ||
+    n.includes('bright_peak')
   ) {
     return 'stele';
   }
 
   // Generic inn staff, sect guides, disciples, guards, bandits
-  if (n.includes('店小二') || n.includes('掌柜') || n.includes('小二')) return 'innkeeper';
-  if (n.includes('知客僧') || n.includes('少林') || n.includes('僧')) return 'shaolin_monk';
-  if (n.includes('武当') || n.includes('道长')) return 'zhang_sanfeng';
-  if (n.includes('弟子') || n.includes('守卫') || n.includes('卫') || n.includes('众')) return 'sect_disciple';
-  if (n.includes('山贼') || n.includes('豪客') || n.includes('贼') || n.includes('匪')) {
-    return 'rogue';
-  }
+  if (n.includes('innkeeper') || n.includes('waiter')) return 'innkeeper';
+  if (n.includes('monk') || n.includes('shaolin')) return 'shaolin_monk';
+  if (n.includes('wudang') || n.includes('taoist')) return 'zhang_sanfeng';
+  if (n.includes('disciple') || n.includes('guard') || n.includes('ming')) return 'sect_disciple';
+  if (n.includes('bandit') || n.includes('bully') || n.includes('rogue')) return 'rogue';
 
   // Fallback by portrait metadata
   if (portrait) {

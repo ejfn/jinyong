@@ -63,7 +63,7 @@ test('getFastTravelInfo enforces hub, discovered, boat, current-location, and si
   const shaolin = LOCATION_MAP.shaolin_temple;
   const undisc = getFastTravelInfo(gs, shaolin);
   assert.equal(undisc.available, false);
-  assert.equal(undisc.reason, t('尚未探访，暂未通驿'));
+  assert.equal(undisc.reason, t('ui.unvisited_post_horse_relay_unavailable'));
 
   // Discovered cave / summit are not relay hubs
   gs.discoveredLocations.push('chuangwang_cave', 'huashan_summit', 'taohua_island');
@@ -176,7 +176,7 @@ test('bidirectional island fast-travel guard, inland river exclusion, and strict
   assert.equal(getFastTravelInfo(islandGs, LOCATION_MAP.heluo_inn).available, false);
   assert.equal(
     getFastTravelInfo(islandGs, LOCATION_MAP.heluo_inn).reason,
-    t('身处海外，需乘船返航中原方可用驿马')
+    t('ui.overseas_sail_back_to_the_mainland_to_use_th')
   );
   islandGs.mode = 'overworld';
   islandGs.overworldPos = { x: LOCATION_MAP.taohua_island.x, y: LOCATION_MAP.taohua_island.y };

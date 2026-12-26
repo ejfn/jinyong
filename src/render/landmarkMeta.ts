@@ -133,8 +133,8 @@ export function resolveLandmarkSpriteKey(loc: LocationDef | null | undefined): L
     case 'hall':
       return 'hall';
     case 'cave':
-      if (loc.region === '雪山') return 'cave_snow';
-      if (loc.region === '西域') return 'cave_desert';
+      if (loc.region === 'region.snow_mountains') return 'cave_snow';
+      if (loc.region === 'region.western_regions') return 'cave_desert';
       return 'cave';
     case 'garden':
       return 'garden';

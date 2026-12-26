@@ -66,7 +66,7 @@ export function resolveSpeakerVisual(step: DialogueStep): { name: string; title:
     return { name: e.name, title: e.title || '', portrait: e.portrait || DEFAULT_PORTRAIT };
   }
   return {
-    name: step.speaker || '小虾米',
+    name: step.speaker || 'char.xiao_xiami.name',
     title: '',
     portrait: DEFAULT_PORTRAIT,
   };
@@ -135,13 +135,13 @@ export class EventRunner {
         }
         case 'choice': {
           const lastSpeaker = this.lastSpeakerInfo || {
-            speaker: '抉择',
+            speaker: 'ui.choice',
             role: '',
             portrait: NPC_PROFILES.nanxian.portrait,
           };
-          const basePrompt = t(step.prompt || '你将如何应对？');
+          const basePrompt = t(step.prompt || 'ui.how_will_you_respond');
           const promptText = step.showSilver
-            ? t('{prompt}（当前银两：{n} 两）', { prompt: basePrompt, n: state.silver })
+            ? t('ui.prompt_silver_n', { prompt: basePrompt, n: state.silver })
             : basePrompt;
           this.handlers.showDialogue({
             speaker: lastSpeaker.speaker,
@@ -214,7 +214,7 @@ export class EventRunner {
           const item = ITEMS_RECORD[step.itemId];
           this.handlers.playSfx?.(item?.type === 'book' ? 'book' : 'chest');
           this.handlers.showToast(
-            t('获得「{item}」×{qty}', { item: item ? t(item.name) : step.itemId, qty: step.qty || 1 }),
+            t('ui.obtained_item_xqty_2', { item: item ? t(item.name) : step.itemId, qty: step.qty || 1 }),
             item?.type === 'book' ? 'book' : ''
           );
           this.handlers.onStateChange();
@@ -230,7 +230,7 @@ export class EventRunner {
           this.handlers.playSfx?.('book');
           const bookDef = ITEMS_RECORD[step.bookId];
           this.handlers.showToast(
-            t('天书入手：《{book}》', { book: bookDef ? t(bookDef.name) : step.bookId }),
+            t('ui.heavenly_book_obtained_book', { book: bookDef ? t(bookDef.name) : step.bookId }),
             'book'
           );
           this.handlers.onStateChange();
@@ -238,7 +238,7 @@ export class EventRunner {
         }
         case 'changeMorality': {
           changeMorality(state, step.delta || 0);
-          this.handlers.showToast(t('道德 {delta}', { delta: `${step.delta >= 0 ? '+' : ''}${step.delta}` }));
+          this.handlers.showToast(t('ui.morality_delta', { delta: `${step.delta >= 0 ? '+' : ''}${step.delta}` }));
           this.handlers.onStateChange();
           break;
         }
@@ -251,7 +251,7 @@ export class EventRunner {
           const res = recruitCompanion(state, step.companionId);
           if (res.ok) {
             this.handlers.playSfx?.('levelup');
-            this.handlers.showToast(t('{name}加入队伍！', { name: t(res.member.name) }));
+            this.handlers.showToast(t('ui.name_joined_the_party', { name: t(res.member.name) }));
             this.insertFront(step.onSuccess || []);
           } else {
             this.handlers.showToast(res.reason);
@@ -269,7 +269,7 @@ export class EventRunner {
         case 'giveBoat': {
           state.hasBoat = true;
           this.handlers.playSfx?.('chest');
-          this.handlers.showToast(t('已获得渡海舟楫！可乘船前往东海诸岛。'));
+          this.handlers.showToast(t('ui.boat_acquired_you_can_now_sail_to_the_east_s'));
           this.handlers.onStateChange();
           break;
         }
@@ -305,13 +305,13 @@ export class EventRunner {
             portrait: visual.portrait,
           };
           const text = rumor
-            ? t('【{tier} · {book}】{text}\n（消息来源：{source}）', {
+            ? t('ui.tier_book_text_source_source', {
                 tier: t(rumor.tierLabel),
                 book: t(rumor.book.name),
                 text: t(rumor.text),
                 source: t(rumor.book.rumorSource),
               })
-            : t('十四部天书已悉数现世！江湖中人都在传言，华山圣堂的时空之门即将开启！');
+            : t('ui.all_14_heavenly_books_have_appeared_word_spr');
           this.handlers.showDialogue({
             ...this.lastSpeakerInfo,
             text,
@@ -337,11 +337,11 @@ export class EventRunner {
           if (res.ok) {
             this.handlers.playSfx?.('chest');
             this.handlers.showToast(
-              t('已购得《{book}》精准情报，已同步至天书图鉴！', { book: t(res.book.name) })
+              t('ui.purchased_exact_intel_for_book_synced_to_the', { book: t(res.book.name) })
             );
             this.handlers.onStateChange();
             const coordStr = res.coord ? `(${res.coord.x}, ${res.coord.y})` : '';
-            text = t('【{book} · {loc} {coord}】\n{intel}', {
+            text = t('ui.book_loc_coord_intel', {
               book: t(res.book.name),
               loc: t(res.locationName),
               coord: coordStr,
@@ -354,21 +354,21 @@ export class EventRunner {
               (b) => !collectedSet.has(b.id) && unlockedSet.has(b.id) && (!step.tier || b.tier === step.tier)
             );
             if (pendingWithIntel.length > 0) {
-              const names = pendingWithIntel.map((b) => t('《{name}》', { name: t(b.name) })).join(t('、'));
+              const names = pendingWithIntel.map((b) => t('ui.name', { name: t(b.name) })).join(t('ui.text'));
               text = step.tier
-                ? t('该档位尚未入手的天书情报（{books}）你早已买过啦，打开「天书图鉴」即可重温，不必再破费银两！', {
+                ? t('ui.you_ve_already_bought_intel_for_the_remainin', {
                     books: names,
                   })
-                : t('其余尚未入手的天书情报（{books}）你早已买过啦，打开「天书图鉴」即可重温，不必再破费银两！', {
+                : t('ui.you_ve_already_bought_intel_for_the_remainin_2', {
                     books: names,
                   });
             } else {
               text = step.tier
-                ? t('该档位天书你已全部集齐，无需再破费银两啦！')
-                : t('十四部天书你已全部集齐，无需再破费银两啦！');
+                ? t('ui.you_ve_already_collected_every_heavenly_book')
+                : t('ui.you_ve_already_collected_all_fourteen_heaven');
             }
           } else {
-            text = t('这份情报作价 {price} 两银子，少侠囊中还差 {n} 两，攒够了再来吧。', {
+            text = t('ui.that_intel_costs_price_silver_you_re_short_n', {
               price: res.price || 0,
               n: res.shortfall || 0,
             });
@@ -399,7 +399,7 @@ export class EventRunner {
               ? moved
                   .map((info) => {
                     const coordStr = info.coord ? ` (${info.coord.x}, ${info.coord.y})` : '';
-                    return t('· {name} → 「{scene}」{coord}：{note}', {
+                    return t('ui.name_scene_coord_note', {
                       name: t(info.name),
                       scene: t(info.sceneName),
                       coord: coordStr,
@@ -407,7 +407,7 @@ export class EventRunner {
                     });
                   })
                   .join('\n')
-              : t('眼下江湖诸位豪杰皆仍在故地未动，待你历练更深、破开天书或门派迷局后，自会有新的去向传闻。');
+              : t('ui.all_major_heroes_currently_remain_at_their_o');
           this.handlers.showDialogue({
             ...this.lastSpeakerInfo,
             text,
@@ -418,7 +418,7 @@ export class EventRunner {
         }
         case 'announceSummit': {
           const enemyIds = resolveSummitEnemies(state, step.battleId);
-          const bosses = enemyIds.map((id) => t(ENEMIES_RECORD[id]?.name || id)).join(t('、'));
+          const bosses = enemyIds.map((id) => t(ENEMIES_RECORD[id]?.name || id)).join(t('ui.text'));
           const visual = resolveSpeakerVisual({
             type: 'dialogue',
             speaker: step.speaker,
@@ -502,9 +502,9 @@ export function evaluateChestMorality(state: GameState, chest: ChestDef): ChestM
 const BOOK_TIER_ORDER: Record<BookTier, number> = { early: 0, mid: 1, late: 2 };
 
 export const BOOK_TIER_LABELS: Record<BookTier, string> = {
-  early: '前期',
-  mid: '中期',
-  late: '后期',
+  early: 'tier.early.label',
+  mid: 'tier.mid.label',
+  late: 'tier.late.label',
 };
 
 export function getMoralityRoute(morality: number): MoralityRoute {
@@ -579,7 +579,7 @@ export function getBookJournalEntries(state: GameState): BookJournalEntry[] {
     if (b.relatedNpcId) {
       const npcLoc = getNpcCurrentLocation(b.relatedNpcId, state);
       if (npcLoc && npcLoc.migrated && !npcLoc.inParty) {
-        relatedNpcNote = t('人物去向：{name}已迁至「{scene}」', {
+        relatedNpcNote = t('ui.whereabouts_name_has_moved_to_scene', {
           name: t(npcLoc.name),
           scene: t(npcLoc.sceneName),
         });

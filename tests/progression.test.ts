@@ -566,27 +566,27 @@ test('yunv_heart and companion starting skill cultivation closure, legacy backfi
   assert.deepEqual(getSkillCultivationStatus(gs, xln, 'yunv_heart'), {
     status: 'missing_manual',
     manualId: 'manual_yunv_heart',
-    manualName: '玉女心经',
+    manualName: 'item.manual_yunv_heart.name',
   });
   assert.deepEqual(getSkillCultivationStatus(gs, xln, 'yunv_sword'), {
     status: 'missing_manual',
     manualId: 'manual_yunv_sword',
-    manualName: '玉女素心剑谱',
+    manualName: 'item.manual_yunv_sword.name',
   });
   assert.deepEqual(getSkillCultivationStatus(gs, xuzhu, 'tianshan_zhemei'), {
     status: 'missing_manual',
     manualId: 'manual_tianshan_zhemei',
-    manualName: '天山折梅手图谱',
+    manualName: 'item.manual_tianshan_zhemei.name',
   });
   assert.deepEqual(getSkillCultivationStatus(gs, cheng, 'detox_art'), {
     status: 'missing_manual',
     manualId: 'manual_detox_art',
-    manualName: '药王解毒经',
+    manualName: 'item.manual_detox_art.name',
   });
   assert.deepEqual(getSkillCultivationStatus(gs, tian, 'kuangfeng_blade'), {
     status: 'missing_manual',
     manualId: 'manual_kuangfeng_blade',
-    manualName: '狂风刀谱',
+    manualName: 'item.manual_kuangfeng_blade.name',
   });
 
   // Pure innate-only skills report innate_only
@@ -653,13 +653,13 @@ test('yunv_heart and companion starting skill cultivation closure, legacy backfi
   assert.deepEqual(getSkillCultivationStatus(reimported, xlnMigrated, 'yunv_heart'), {
     status: 'ready',
     manualId: 'manual_yunv_heart',
-    manualName: '玉女心经',
+    manualName: 'item.manual_yunv_heart.name',
   });
   assert.equal(equipManual(xlnMigrated, 'manual_yunv_heart').ok, true);
   assert.deepEqual(getSkillCultivationStatus(reimported, xlnMigrated, 'yunv_heart'), {
     status: 'cultivating',
     manualId: 'manual_yunv_heart',
-    manualName: '玉女心经',
+    manualName: 'item.manual_yunv_heart.name',
   });
 
   const beforeHeart = xlnMigrated.skills.find((s) => s.id === 'yunv_heart')!;
@@ -699,4 +699,37 @@ test('yunv_heart and companion starting skill cultivation closure, legacy backfi
   const cleanedSave = deserializeState(serializeState(afterSave));
   const xlnCleaned = cleanedSave.party.find((m) => m.id === 'xiao_longnv')!;
   assert.equal(xlnCleaned.equippedManual, null);
+
+  // Saves strip character name/title display text (IDs only) and migrate legacy Simplified Chinese saves once
+  const rawSerialized = JSON.parse(serializeState(cleanedSave)) as {
+    playerName: string;
+    party: Record<string, unknown>[];
+    roster: Record<string, Record<string, unknown>>;
+  };
+  for (const m of rawSerialized.party) {
+    assert.equal('name' in m, false, 'serialized party member must not store display name');
+    assert.equal('title' in m, false, 'serialized party member must not store display title');
+  }
+  for (const m of Object.values(rawSerialized.roster)) {
+    assert.equal('name' in m, false, 'serialized roster member must not store display name');
+    assert.equal('title' in m, false, 'serialized roster member must not store display title');
+  }
+
+  const legacySave = createNewGameState('小虾米');
+  assert.equal(recruitCompanion(legacySave, 'linghu_chong').ok, true);
+  const legacyRaw = JSON.parse(serializeState(legacySave)) as {
+    playerName: string;
+    party: Record<string, unknown>[];
+  };
+  legacyRaw.playerName = '小虾米';
+  legacyRaw.party[0].name = '小虾米';
+  legacyRaw.party[0].title = '初入江湖';
+  legacyRaw.party[1].name = '令狐冲';
+  legacyRaw.party[1].title = '逍遥剑仙';
+  const migratedLegacy = deserializeState(JSON.stringify(legacyRaw));
+  assert.equal(migratedLegacy.playerName, 'char.xiao_xiami.name');
+  assert.equal(migratedLegacy.party[0].name, 'char.xiao_xiami.name');
+  assert.equal(migratedLegacy.party[0].title, 'char.xiao_xiami.title');
+  assert.equal(migratedLegacy.party[1].name, 'char.linghu_chong.name');
+  assert.equal(migratedLegacy.party[1].title, 'char.linghu_chong.title');
 });

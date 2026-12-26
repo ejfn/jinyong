@@ -18,6 +18,7 @@ import { NPC_MIGRATION_RULES } from '../src/systems/npcMigration.ts';
 import type { EventStep } from '../src/types.ts';
 
 const CJK_RE = /[\u4e00-\u9fff]/;
+const ASCII_KEY_RE = /^[a-z0-9._-]+$/;
 
 function decodeHtml(s: string): string {
   return s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
@@ -26,7 +27,7 @@ function decodeHtml(s: string): string {
 function collectAllSourceKeys(): Set<string> {
   const keys = new Set<string>();
   const add = (v: string | undefined): void => {
-    if (typeof v === 'string' && CJK_RE.test(v)) keys.add(v);
+    if (typeof v === 'string' && v.trim().length > 0) keys.add(v);
   };
 
   for (const l of LOCATIONS) {
@@ -105,11 +106,11 @@ function collectAllSourceKeys(): Set<string> {
   for (const ev of Object.values(EVENTS)) walkSteps(ev);
 
   const html = fs.readFileSync(path.resolve('index.html'), 'utf8');
-  for (const m of html.matchAll(/<(\w+)[^>]*\bdata-i18n(?:="([^"]*)")?[^>]*>([\s\S]*?)<\/\1>/g)) {
-    add(decodeHtml(m[2] || m[3]));
+  for (const m of html.matchAll(/\bdata-i18n="([^"]+)"/g)) {
+    add(decodeHtml(m[1]));
   }
-  for (const m of html.matchAll(/<(\w+)[^>]*\bdata-i18n-html(?:="([^"]*)")?[^>]*>([\s\S]*?)<\/\1>/g)) {
-    add(m[2] || m[3]);
+  for (const m of html.matchAll(/\bdata-i18n-html="([^"]+)"/g)) {
+    add(m[1]);
   }
   for (const m of html.matchAll(/data-i18n-(?:title|aria-label|placeholder)="([^"]+)"/g)) {
     add(decodeHtml(m[1]));
@@ -161,66 +162,68 @@ test('default language is Traditional Chinese (zh-Hant), zh-Hans migrates, and s
   const off = onLangChange((lang) => seen.push(lang));
   setLang('en');
   assert.equal(getLang(), 'en');
-  assert.equal(t('天书 {n}/14', { n: 7 }), 'Books 7/14');
+  assert.equal(t('ui.books_n_14', { n: 7 }), 'Books 7/14');
   setLang('zh-Hant');
-  assert.equal(t('天书 {n}/14', { n: 7 }), '天書 7/14');
+  assert.equal(t('ui.books_n_14', { n: 7 }), '天書 7/14');
   off();
 
   assert.deepEqual(seen, ['en', 'zh-Hant']);
 });
 
-test('official Jin Yong English titles and Traditional Chinese proper nouns match glossary', () => {
-  assert.equal(tIn('en', '金庸群侠传'), 'Heroes of Jin Yong');
-  assert.equal(tIn('en', '射雕英雄传'), 'The Legend of the Condor Heroes');
-  assert.equal(tIn('en', '神雕侠侣'), 'The Return of the Condor Heroes');
-  assert.equal(tIn('en', '倚天屠龙记'), 'The Heaven Sword and Dragon Sabre');
-  assert.equal(tIn('en', '天龙八部'), 'Demi-Gods and Semi-Devils');
-  assert.equal(tIn('en', '笑傲江湖'), 'The Smiling, Proud Wanderer');
-  assert.equal(tIn('en', '鹿鼎记'), 'The Deer and the Cauldron');
-  assert.equal(tIn('en', '小虾米'), 'Xiao Xiami');
+test('official Jin Yong English titles and Traditional Chinese proper nouns match style guide', () => {
+  assert.equal(tIn('en', 'ui.heroes_of_jin_yong'), 'Heroes of Jin Yong');
+  assert.equal(tIn('en', 'book.book_05.name'), 'The Legend of the Condor Heroes');
+  assert.equal(tIn('en', 'book.book_10.name'), 'The Return of the Condor Heroes');
+  assert.equal(tIn('en', 'book.book_12.name'), 'The Heaven Sword and Dragon Sabre');
+  assert.equal(tIn('en', 'book.book_04.name'), 'Demi-Gods and Semi-Devils');
+  assert.equal(tIn('en', 'book.book_08.name'), 'The Smiling, Proud Wanderer');
+  assert.equal(tIn('en', 'book.book_07.name'), 'The Deer and the Cauldron');
+  assert.equal(tIn('en', 'char.xiao_xiami.name'), 'Xiao Xiami');
 
-  assert.equal(tIn('zh-Hant', '射雕英雄传'), '射鵰英雄傳');
-  assert.equal(tIn('zh-Hant', '神雕侠侣'), '神鵰俠侶');
-  assert.equal(tIn('zh-Hant', '慕容复'), '慕容復');
-  assert.equal(tIn('zh-Hant', '令狐冲'), '令狐沖');
-  assert.equal(tIn('zh-Hant', '乾坤大挪移'), '乾坤大挪移');
-  assert.equal(tIn('zh-Hant', '圣堂金钥'), '聖堂金鑰');
-  assert.equal(tIn('zh-Hant', '复制存档代码'), '複製存檔代碼');
+  assert.equal(tIn('zh-Hant', 'book.book_05.name'), '射鵰英雄傳');
+  assert.equal(tIn('zh-Hant', 'book.book_10.name'), '神鵰俠侶');
+  assert.equal(tIn('zh-Hant', 'char.murong_fu.name'), '慕容復');
+  assert.equal(tIn('zh-Hant', 'char.linghu_chong.name'), '令狐沖');
+  assert.equal(tIn('zh-Hant', 'skill.qiankun_shift.name'), '乾坤大挪移');
+  assert.equal(tIn('zh-Hant', 'item.sacred_key.name'), '聖堂金鑰');
+  assert.equal(tIn('zh-Hant', 'ui.copy_save_code'), '複製存檔代碼');
 });
 
-test('100% of game data, events, UI, and HTML source strings are translated in en and zh-Hant', () => {
+test('100% of game data, events, UI, and HTML keys are pure ASCII and translated in en and zh-Hant', () => {
   const keys = collectAllSourceKeys();
   assert.ok(keys.size >= 900, `expected >= 900 keys, got ${keys.size}`);
 
+  const nonAscii: string[] = [];
   const missingEn: string[] = [];
   const missingHant: string[] = [];
   for (const k of keys) {
+    if (!ASCII_KEY_RE.test(k)) nonAscii.push(k);
     if (!hasTranslation('en', k)) missingEn.push(k);
     if (!hasTranslation('zh-Hant', k)) missingHant.push(k);
   }
+  assert.deepEqual(nonAscii, [], `Non-ASCII i18n keys found: ${nonAscii.slice(0, 10).join(', ')}`);
   assert.deepEqual(missingEn, [], `Missing EN keys: ${missingEn.slice(0, 10).join(', ')}`);
   assert.deepEqual(missingHant, [], `Missing zh-Hant keys: ${missingHant.slice(0, 10).join(', ')}`);
 });
 
-test('EN dictionary has no empty entries, no leftover CJK, and preserves placeholders', () => {
+test('EN and zh-Hant dictionaries use pure ASCII keys, have no empty entries, and preserve placeholders', () => {
   const placeholders = (s: string): string[] => [...new Set(s.match(/\{\w+\}/g) || [])].sort();
 
   for (const [key, val] of Object.entries(EN)) {
+    assert.ok(ASCII_KEY_RE.test(key), `Non-ASCII key in EN: ${key}`);
     assert.ok(val.trim().length > 0, `Empty EN translation for: ${key}`);
     assert.ok(!CJK_RE.test(val), `Leftover CJK in EN translation for "${key}": "${val}"`);
+    assert.ok(key in ZH_HANT, `EN key missing from ZH_HANT: ${key}`);
     assert.deepEqual(
       placeholders(val),
-      placeholders(key),
-      `Placeholder mismatch in EN for "${key}": "${val}"`
+      placeholders(ZH_HANT[key]),
+      `Placeholder mismatch between EN and zh-Hant for "${key}"`
     );
   }
 
   for (const [key, val] of Object.entries(ZH_HANT)) {
+    assert.ok(ASCII_KEY_RE.test(key), `Non-ASCII key in ZH_HANT: ${key}`);
     assert.ok(val.trim().length > 0, `Empty zh-Hant translation for: ${key}`);
-    assert.deepEqual(
-      placeholders(val),
-      placeholders(key),
-      `Placeholder mismatch in zh-Hant for "${key}": "${val}"`
-    );
+    assert.ok(key in EN, `ZH_HANT key missing from EN: ${key}`);
   }
 });

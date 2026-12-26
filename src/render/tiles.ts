@@ -2037,7 +2037,7 @@ function drawSpecializedLandmark(
     let groundKey: TileTextureKey = 'grass';
     let ground = '#557b40';
     if (
-      region === '雪山' ||
+      region === 'region.snow_mountains' ||
       id === 'miaorenfeng_home' ||
       id === 'binghuo_island' ||
       id === 'chuangwang_cave' ||
@@ -2045,7 +2045,7 @@ function drawSpecializedLandmark(
     ) {
       groundKey = 'snow';
       ground = '#cfdce6';
-    } else if (region === '西域' || id === 'gaochang_maze') {
+    } else if (region === 'region.western_regions' || id === 'gaochang_maze') {
       groundKey = 'desert';
       ground = '#cca262';
     } else if (id === 'yanziwu') {

@@ -55,7 +55,7 @@ export function getFastTravelInfo(state: GameState, loc: LocationDef): FastTrave
       atCurrentLocation: false,
       fee: 0,
       shortfall: 0,
-      reason: t('身处海外，需乘船返航中原方可用驿马'),
+      reason: t('ui.overseas_sail_back_to_the_mainland_to_use_th'),
     };
   }
   if (loc.requiresBoat && !loc.fastTravelHub) {
@@ -64,7 +64,7 @@ export function getFastTravelInfo(state: GameState, loc: LocationDef): FastTrave
       atCurrentLocation: false,
       fee: 0,
       shortfall: 0,
-      reason: t('海外孤岛不通驿马'),
+      reason: t('ui.no_post_horse_relay_to_overseas_islands'),
     };
   }
   if (!loc.fastTravelHub) {
@@ -73,7 +73,7 @@ export function getFastTravelInfo(state: GameState, loc: LocationDef): FastTrave
       atCurrentLocation: false,
       fee: 0,
       shortfall: 0,
-      reason: t('秘境山洞不通驿马'),
+      reason: t('ui.no_post_horse_relay_to_hidden_caves'),
     };
   }
   if (!state.discoveredLocations.includes(loc.id)) {
@@ -82,7 +82,7 @@ export function getFastTravelInfo(state: GameState, loc: LocationDef): FastTrave
       atCurrentLocation: false,
       fee: 0,
       shortfall: 0,
-      reason: t('尚未探访，暂未通驿'),
+      reason: t('ui.unvisited_post_horse_relay_unavailable'),
     };
   }
 
@@ -105,7 +105,7 @@ export function getFastTravelInfo(state: GameState, loc: LocationDef): FastTrave
       atCurrentLocation: false,
       fee,
       shortfall,
-      reason: t('银两不足（差 {n} 两）', { n: shortfall }),
+      reason: t('ui.not_enough_silver_need_n_more', { n: shortfall }),
     };
   }
 
@@ -123,7 +123,7 @@ export function getPathfindInfo(state: GameState, loc: LocationDef): PathfindInf
     return {
       available: false,
       atCurrentLocation: false,
-      reason: t('需先领「船契」方可渡海'),
+      reason: t('ui.requires_the_boat_deed_to_cross_the_sea'),
     };
   }
   return {

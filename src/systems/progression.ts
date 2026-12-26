@@ -116,16 +116,16 @@ export function getItemQty(state: GameState, itemId: string): number {
 
 export function canEquipManual(char: CharacterInstance, manualId: string): ActionResult {
   const item = ITEMS_RECORD[manualId];
-  if (!item || item.type !== 'manual') return { ok: false, reason: t('不是武学秘籍') };
+  if (!item || item.type !== 'manual') return { ok: false, reason: t('ui.not_a_martial_arts_manual') };
   const learned = (char.skills || []).find((s) => s.id === item.skillId);
   if (learned && learned.level >= MAX_SKILL_LEVEL) {
-    return { ok: false, reason: t('该武学已满级，无需继续修炼') };
+    return { ok: false, reason: t('ui.already_at_max_level_no_further_training_nee') };
   }
   if (item.minAptitude !== undefined && char.aptitude < item.minAptitude) {
-    return { ok: false, reason: t('需要资质 ≥ {n}', { n: item.minAptitude }) };
+    return { ok: false, reason: t('ui.requires_aptitude_n', { n: item.minAptitude }) };
   }
   if (item.maxAptitude !== undefined && char.aptitude >= item.maxAptitude) {
-    return { ok: false, reason: t('需要资质 < {n}', { n: item.maxAptitude }) };
+    return { ok: false, reason: t('ui.requires_aptitude_n_2', { n: item.maxAptitude }) };
   }
   return { ok: true };
 }
@@ -190,12 +190,12 @@ export function getSkillCultivationStatus(
 export function equipManual(char: CharacterInstance, manualId: string | null): ActionResult {
   if (!manualId) {
     char.equippedManual = null;
-    return { ok: true, message: t('已卸下秘籍') };
+    return { ok: true, message: t('ui.manual_unequipped') };
   }
   const check = canEquipManual(char, manualId);
   if (!check.ok) return check;
   const item = ITEMS_RECORD[manualId];
-  if (!item || item.type !== 'manual') return { ok: false, reason: t('不是武学秘籍') };
+  if (!item || item.type !== 'manual') return { ok: false, reason: t('ui.not_a_martial_arts_manual') };
   char.equippedManual = manualId;
   char.manualExp = 0;
 
@@ -206,25 +206,25 @@ export function equipManual(char: CharacterInstance, manualId: string | null): A
     }
     char.manualLevel = existing ? existing.level : 1;
   }
-  return { ok: true, message: t('{char}开始修炼《{manual}》', { char: t(char.name), manual: t(item.name) }) };
+  return { ok: true, message: t('ui.char_begins_training_manual', { char: t(char.name), manual: t(item.name) }) };
 }
 
 export function equipGear(state: GameState, char: CharacterInstance, itemId: string): ActionResult {
   const item = ITEMS_RECORD[itemId];
-  if (!item || !hasItem(state, itemId)) return { ok: false, reason: t('物品不存在') };
+  if (!item || !hasItem(state, itemId)) return { ok: false, reason: t('ui.item_not_found') };
   if (item.type === 'weapon') {
     if (char.equippedWeapon) addItemToInventory(state, char.equippedWeapon, 1);
     removeItemFromInventory(state, itemId, 1);
     char.equippedWeapon = itemId;
-    return { ok: true, message: t('{char}装备了「{item}」', { char: t(char.name), item: t(item.name) }) };
+    return { ok: true, message: t('ui.char_equipped_item', { char: t(char.name), item: t(item.name) }) };
   }
   if (item.type === 'armor') {
     if (char.equippedArmor) addItemToInventory(state, char.equippedArmor, 1);
     removeItemFromInventory(state, itemId, 1);
     char.equippedArmor = itemId;
-    return { ok: true, message: t('{char}穿戴了「{item}」', { char: t(char.name), item: t(item.name) }) };
+    return { ok: true, message: t('ui.char_donned_item', { char: t(char.name), item: t(item.name) }) };
   }
-  return { ok: false, reason: t('无法装备该物品') };
+  return { ok: false, reason: t('ui.cannot_equip_this_item') };
 }
 
 export function unequipGear(
@@ -234,31 +234,31 @@ export function unequipGear(
 ): ActionResult {
   if (slot === 'weapon') {
     const prevId = char.equippedWeapon;
-    if (!prevId) return { ok: false, reason: t('当前未装备兵器') };
+    if (!prevId) return { ok: false, reason: t('ui.no_weapon_equipped') };
     const item = ITEMS_RECORD[prevId];
     addItemToInventory(state, prevId, 1);
     char.equippedWeapon = null;
-    return { ok: true, message: t('{char}卸下了「{item}」', { char: t(char.name), item: item ? t(item.name) : prevId }) };
+    return { ok: true, message: t('ui.char_unequipped_item', { char: t(char.name), item: item ? t(item.name) : prevId }) };
   }
   const prevId = char.equippedArmor;
-  if (!prevId) return { ok: false, reason: t('当前未穿戴防具') };
+  if (!prevId) return { ok: false, reason: t('ui.no_armour_equipped') };
   const item = ITEMS_RECORD[prevId];
   addItemToInventory(state, prevId, 1);
   char.equippedArmor = null;
-  return { ok: true, message: t('{char}卸下了「{item}」', { char: t(char.name), item: item ? t(item.name) : prevId }) };
+  return { ok: true, message: t('ui.char_unequipped_item', { char: t(char.name), item: item ? t(item.name) : prevId }) };
 }
 
 export function useConsumableOutsideBattle(state: GameState, char: CharacterInstance, itemId: string): ActionResult {
   const item = ITEMS_RECORD[itemId];
   if (!item || item.type !== 'consumable' || !hasItem(state, itemId)) {
-    return { ok: false, reason: t('无法使用该物品') };
+    return { ok: false, reason: t('ui.cannot_use_this_item') };
   }
   removeItemFromInventory(state, itemId, 1);
   if (item.hpRestore) char.hp = Math.min(char.maxHp, char.hp + item.hpRestore);
   if (item.mpRestore) char.mp = Math.min(char.maxMp, char.mp + item.mpRestore);
   if (item.staminaRestore) char.stamina = Math.min(char.maxStamina, char.stamina + item.staminaRestore);
   if (item.curePoison) char.poisonLevel = 0;
-  return { ok: true, message: t('{char}服用了「{item}」', { char: t(char.name), item: t(item.name) }) };
+  return { ok: true, message: t('ui.char_took_item', { char: t(char.name), item: t(item.name) }) };
 }
 
 export function expForNextLevel(level: number): number {
@@ -320,7 +320,7 @@ export function applyExpAndCultivation(
     char.exp = 0;
   }
   if (leveledUp > 0) {
-    logs.push(t('{char}等级提升至 Lv.{lv}', { char: t(char.name), lv: char.level }));
+    logs.push(t('ui.char_reached_lv_lv', { char: t(char.name), lv: char.level }));
   }
 
   // Cultivate equipped manual
@@ -365,7 +365,7 @@ export function applyExpAndCultivation(
         const skName = t(skDef?.name || manual.name);
         if (skillLeveled) {
           logs.push(
-            t('{char}的「{skill}」突破至 {lv} 级', {
+            t('ui.char_s_skill_reached_lv_lv', {
               char: t(char.name),
               skill: skName,
               lv: skillEntry.level,
@@ -374,7 +374,7 @@ export function applyExpAndCultivation(
         } else if (mGain > 0 && skillEntry.level < MAX_SKILL_LEVEL) {
           const remain = Math.max(0, getSkillExpForNextLevel(skillEntry.level, tier) - skillEntry.exp);
           logs.push(
-            t('{char}修炼「{skill}」+{gain}（距 {next} 级差 {remain}）', {
+            t('ui.char_trained_skill_gain_remain_to_lv_next', {
               char: t(char.name),
               skill: skName,
               gain: mGain,
@@ -412,12 +412,12 @@ export function recruitCompanion(
   companionId: string
 ): { ok: true; member: CharacterInstance } | { ok: false; reason: string } {
   if (state.party.some((m) => m.id === companionId)) {
-    return { ok: false, reason: t('该同伴已在队伍中') };
+    return { ok: false, reason: t('ui.this_companion_is_already_in_the_party') };
   }
   if (state.party.length >= MAX_PARTY_SIZE) {
     return {
       ok: false,
-      reason: t('队伍已满（最多 {n} 人），请先在队伍界面请离一名同伴。', { n: MAX_PARTY_SIZE }),
+      reason: t('ui.party_is_full_max_n_dismiss_a_companion_in_t', { n: MAX_PARTY_SIZE }),
     };
   }
   let member: CharacterInstance;
@@ -426,7 +426,7 @@ export function recruitCompanion(
     delete state.roster[companionId];
   } else {
     const tpl = (COMPANIONS as Record<string, (typeof COMPANIONS)[keyof typeof COMPANIONS] | undefined>)[companionId];
-    if (!tpl) return { ok: false, reason: t('未找到该角色') };
+    if (!tpl) return { ok: false, reason: t('ui.character_not_found') };
     member = createCharacterInstance(tpl);
   }
   state.party.push(member);
@@ -438,9 +438,9 @@ export function dismissCompanion(
   memberId: string
 ): { ok: true; member: CharacterInstance } | { ok: false; reason: string } {
   const idx = state.party.findIndex((m) => m.id === memberId);
-  if (idx < 0) return { ok: false, reason: t('队员不在队伍中') };
+  if (idx < 0) return { ok: false, reason: t('ui.member_is_not_in_the_party') };
   const member = state.party[idx];
-  if (member.isHero) return { ok: false, reason: t('主角不可离队') };
+  if (member.isHero) return { ok: false, reason: t('ui.the_protagonist_cannot_leave_the_party') };
   if (!state.roster) state.roster = {};
   state.roster[memberId] = member;
   state.party.splice(idx, 1);

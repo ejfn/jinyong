@@ -250,6 +250,6 @@ export function generatePortraitSvg(portrait: Partial<PortraitSpec> = {}, name =
   const url = PORTRAIT_URLS[key];
   const accent = portrait.accent || '#e6b85c';
   const robe = portrait.robe || '#2f5d87';
-  const safeAlt = t(name || '角色').replace(/"/g, '&quot;');
+  const safeAlt = t(name || 'ui.character').replace(/"/g, '&quot;');
   return `<div class="pixel-portrait" style="--portrait-accent:${accent};--portrait-robe:${robe}"><img src="${url}" alt="${safeAlt}" class="pixel-portrait-img" draggable="false"/></div>`;
 }
