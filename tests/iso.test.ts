@@ -92,6 +92,21 @@ test('getFastTravelInfo enforces hub, discovered, boat, current-location, and si
   assert.equal(brokeInfo.available, false);
   assert.equal(brokeInfo.shortfall, 13);
   assert.ok(brokeInfo.reason?.includes('13'));
+
+  // Party size scales fee: 1-2 => 1x, 3-4 => 2x, 5-6 => 3x
+  gs.silver = 1000;
+  const baseFee = shaolinInfo.fee;
+  const cloneMember = (idx: number) => ({ ...gs.party[0], id: `ally_${idx}` });
+  gs.party.push(cloneMember(2));
+  assert.equal(getFastTravelInfo(gs, shaolin).fee, baseFee);
+  gs.party.push(cloneMember(3));
+  assert.equal(getFastTravelInfo(gs, shaolin).fee, baseFee * 2);
+  gs.party.push(cloneMember(4));
+  assert.equal(getFastTravelInfo(gs, shaolin).fee, baseFee * 2);
+  gs.party.push(cloneMember(5));
+  assert.equal(getFastTravelInfo(gs, shaolin).fee, baseFee * 3);
+  gs.party.push(cloneMember(6));
+  assert.equal(getFastTravelInfo(gs, shaolin).fee, baseFee * 3);
 });
 
 test('getPathfindInfo blocks islands without boat deed and allows undiscovered mainland', () => {

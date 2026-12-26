@@ -172,6 +172,17 @@ test('calculateFastTravelFee is free at zero distance and clamped between base a
   assert.ok(midFee > nearFee && midFee < BALANCE.travel.fastTravelMaxFee, `expected mid-range fee (${midFee}) below cap`);
 
   assert.equal(calculateFastTravelFee(1000), BALANCE.travel.fastTravelMaxFee);
+
+  // Party size multipliers: 1-2 => 1x, 3-4 => 2x, 5-6 => 3x
+  const baseMid = calculateFastTravelFee(35, 1);
+  assert.equal(calculateFastTravelFee(35, 2), baseMid);
+  assert.equal(calculateFastTravelFee(35, 3), baseMid * 2);
+  assert.equal(calculateFastTravelFee(35, 4), baseMid * 2);
+  assert.equal(calculateFastTravelFee(35, 5), baseMid * 3);
+  assert.equal(calculateFastTravelFee(35, 6), baseMid * 3);
+  assert.equal(calculateFastTravelFee(1000, 3), BALANCE.travel.fastTravelMaxFee * 2);
+  assert.equal(calculateFastTravelFee(1000, 6), BALANCE.travel.fastTravelMaxFee * 3);
+  assert.equal(calculateFastTravelFee(0, 6), 0);
 });
 
 test('intel prices scale strictly by tier and rare goods prices are positive', () => {

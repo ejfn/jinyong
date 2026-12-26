@@ -97,7 +97,7 @@ export function getFastTravelInfo(state: GameState, loc: LocationDef): FastTrave
   }
 
   const dist = Math.max(1, manhattan(state.overworldPos, { x: loc.x, y: loc.y }));
-  const fee = calculateFastTravelFee(dist);
+  const fee = calculateFastTravelFee(dist, state.party.length);
   if (state.silver < fee) {
     const shortfall = fee - state.silver;
     return {
