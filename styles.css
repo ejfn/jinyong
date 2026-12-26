@@ -2654,7 +2654,6 @@ html, body {
 :root[data-lang="en"] .battle-actions .wuxia-btn.sm {
   font-family: var(--font-serif);
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
+  letter-spacing: 0.02em;
   font-size: 13.5px;
 }
