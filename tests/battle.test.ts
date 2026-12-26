@@ -25,13 +25,22 @@ import {
 import { BALANCE, getSkillLevelDamageMultiplier } from '../src/config/balance.ts';
 import { getEffectiveStats, addItemToInventory, getItemQty, equipGear } from '../src/systems/progression.ts';
 
-test('baseball fist spikes dramatically from Lv.9 to Lv.10', () => {
+test('baseball fist spikes dramatically from Lv.9 to Lv.10 and leads all Lv.10 skills in single-target power', () => {
   const lv1 = getSkillPowerAtLevel(SKILLS.baseball_fist, 1);
   const lv9 = getSkillPowerAtLevel(SKILLS.baseball_fist, 9);
   const lv10 = getSkillPowerAtLevel(SKILLS.baseball_fist, 10);
   assert.ok(lv1 < 40);
   assert.ok(lv9 < 200);
-  assert.equal(lv10, 950);
+  assert.equal(lv10, 2000);
+  const maxOtherLv10 = Math.max(
+    ...Object.values(SKILLS)
+      .filter((s) => s.id !== 'baseball_fist')
+      .map((s) => getSkillPowerAtLevel(s, 10))
+  );
+  assert.ok(
+    lv10 >= Math.round(maxOtherLv10 * 1.5),
+    `expected Lv.10 baseball_fist (${lv10}) to be >= 1.5x strongest other Lv.10 skill (${maxOtherLv10})`
+  );
 });
 
 test('turn order sorts living units by SPD (轻功)', () => {

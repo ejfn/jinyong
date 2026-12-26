@@ -16,7 +16,7 @@ export const SKILLS = {
     radius: 0,
     basePower: 28,
     maxPower: 160,
-    lv10Power: 950,
+    lv10Power: 2000,
     manualId: 'manual_baseball',
     vfxType: 'palm',
     description: 'skill.baseball_fist.desc',
