@@ -18,7 +18,8 @@ import { hash2D } from '../core/rng.ts';
 import { generatePortraitSvg } from '../render/sprites.ts';
 import {
   getEffectiveStats,
-  getCultivatingSkillId,
+  getSkillCultivationStatus,
+  canEquipManual,
   equipManual,
   equipGear,
   unequipGear,
@@ -626,12 +627,6 @@ export class MenuUI {
       )
       .join('');
 
-    const cultivatingSkillId = getCultivatingSkillId(member);
-    const activeManualDef =
-      member.equippedManual && ITEMS_RECORD[member.equippedManual]?.type === 'manual'
-        ? ITEMS_RECORD[member.equippedManual]
-        : null;
-
     const learnedHtml = (member.skills || [])
       .map((entry) => {
         const sk = SKILLS_RECORD[entry.id];
@@ -642,34 +637,59 @@ export class MenuUI {
             : sk.passive
               ? t('被动双连击')
               : t('威力 {n}', { n: getSkillPowerAtLevel(sk, entry.level) });
-        const isCultivating = cultivatingSkillId === entry.id;
-        const badgeHtml = isCultivating
-          ? `<span class="item-tag cultivating-badge">${t('修炼中')}</span>`
-          : '';
+        const status = getSkillCultivationStatus(state, member, entry.id);
+        const isCultivating = status.status === 'cultivating';
         const curExp = entry.exp || 0;
         const needExp = getSkillExpForNextLevel(entry.level, sk.tier ?? 'common');
         const remainExp = Math.max(0, needExp - curExp);
-        const progressHtml =
-          isCultivating && activeManualDef && activeManualDef.type === 'manual'
-            ? `<div class="item-desc cultivating-progress">${
-                entry.level >= MAX_SKILL_LEVEL
-                  ? t('已臻化境（满级）')
-                  : t('当前秘籍：{manual} · 经验 {exp}/{need}（还差 {remain}）', {
-                      manual: t(activeManualDef.name),
-                      exp: curExp,
-                      need: needExp,
-                      remain: remainExp,
-                    })
-              }</div>`
-            : `<div class="item-desc">${
-                entry.level >= MAX_SKILL_LEVEL
-                  ? t('已臻化境（满级）')
-                  : t('升级经验 {exp}/{need}（还差 {remain}）', {
-                      exp: curExp,
-                      need: needExp,
-                      remain: remainExp,
-                    })
-              }</div>`;
+        let badgeHtml = '';
+        let progressHtml = '';
+        let actionHtml = '';
+        switch (status.status) {
+          case 'cultivating':
+            badgeHtml = `<span class="item-tag cultivating-badge">${t('修炼中')}</span>`;
+            progressHtml = `<div class="item-desc cultivating-progress">${t(
+              '当前秘籍：{manual} · 经验 {exp}/{need}（还差 {remain}）',
+              { manual: t(status.manualName), exp: curExp, need: needExp, remain: remainExp }
+            )}</div>`;
+            break;
+          case 'maxed':
+            badgeHtml = `<span class="item-tag maxed-badge">${t('已满级')}</span>`;
+            progressHtml = `<div class="item-desc cultivating-progress">${t('已臻化境（满级）')}</div>`;
+            break;
+          case 'ready':
+            badgeHtml = `<span class="item-tag synergy-match-badge">${t('可修炼')}</span>`;
+            progressHtml = `<div class="item-desc">${t(
+              '秘籍《{manual}》已在行囊 · 经验 {exp}/{need}（还差 {remain}）',
+              { manual: t(status.manualName), exp: curExp, need: needExp, remain: remainExp }
+            )}</div>`;
+            actionHtml = `<button type="button" class="wuxia-btn sm primary" data-train="${status.manualId}">${t('设为修炼秘籍')}</button>`;
+            break;
+          case 'missing_manual':
+            badgeHtml = `<span class="item-tag muted-badge">${t('缺少秘籍')}</span>`;
+            progressHtml = `<div class="item-desc status-muted">${t(
+              '缺少秘籍《{manual}》· 获取后可修炼（当前 {exp}/{need}）',
+              { manual: t(status.manualName), exp: curExp, need: needExp }
+            )}</div>`;
+            break;
+          case 'aptitude_blocked':
+            badgeHtml = `<span class="item-tag warn-badge">${t('条件未满足')}</span>`;
+            progressHtml = `<div class="item-desc status-warn">${t('秘籍《{manual}》不可修炼：{reason}', {
+              manual: t(status.manualName),
+              reason: status.reason,
+            })}</div>`;
+            break;
+          case 'innate_only':
+            badgeHtml = `<span class="item-tag muted-badge">${
+              status.scope === 'sect' ? t('门派专属') : t('角色专属')
+            }</span>`;
+            progressHtml = `<div class="item-desc status-muted">${
+              status.scope === 'sect'
+                ? t('门派专属武功 · 无需秘籍，保持当前造诣')
+                : t('角色专属武功 · 无需秘籍，保持当前造诣')
+            }</div>`;
+            break;
+        }
         return `<div class="item-card${isCultivating ? ' cultivating' : ''}">
           <div class="item-card-top">
             <span class="item-name">${t(sk.name)}${badgeHtml ? ` ${badgeHtml}` : ''}</span>
@@ -678,6 +698,7 @@ export class MenuUI {
           <div class="item-desc">${t('{pwr} ｜ 内力 {mp} ｜ {align}', { pwr, mp: sk.mpCost, align: t(ALIGNMENTS[sk.alignment]?.label || '调和') })}</div>
           ${progressHtml}
           <div class="item-desc">${t(sk.description)}</div>
+          ${actionHtml}
         </div>`;
       })
       .join('');
@@ -690,8 +711,10 @@ export class MenuUI {
         const isCurrent = member.equippedManual === m.id;
         const sk = SKILLS_RECORD[m.skillId];
         const learned = (member.skills || []).find((s) => s.id === m.skillId);
+        const isMaxed = Boolean(learned && learned.level >= MAX_SKILL_LEVEL);
+        const equipCheck = canEquipManual(member, m.id);
         let manualProgressHtml = '';
-        if (learned && learned.level >= MAX_SKILL_LEVEL) {
+        if (isMaxed) {
           manualProgressHtml = `<div class="item-desc cultivating-progress">${t('已臻化境（满级）')}</div>`;
         } else if (learned) {
           const curExp = learned.exp || 0;
@@ -707,15 +730,35 @@ export class MenuUI {
             need: needExp,
           })}</div>`;
         }
-        return `<div class="item-card">
+        const statusTag = isCurrent
+          ? `<span class="item-tag cultivating-badge">${t('修炼中')}</span>`
+          : isMaxed
+            ? `<span class="item-tag maxed-badge">${t('已满级')}</span>`
+            : !equipCheck.ok
+              ? `<span class="item-tag warn-badge">${t('条件未满足')}</span>`
+              : `<span class="item-tag">${t('可修炼')}</span>`;
+        const blockedHint =
+          !isCurrent && !isMaxed && !equipCheck.ok
+            ? `<div class="item-desc status-warn">${t('不可修炼：{reason}', { reason: equipCheck.reason })}</div>`
+            : '';
+        const btnDisabled = !isCurrent && (isMaxed || !equipCheck.ok);
+        const btnLabel = isCurrent
+          ? t('正在修炼')
+          : isMaxed
+            ? t('已满级')
+            : !equipCheck.ok
+              ? equipCheck.reason
+              : t('设为修炼秘籍');
+        return `<div class="item-card${isCurrent ? ' cultivating' : ''}">
           <div class="item-card-top">
             <span class="item-name">${t(m.name)}</span>
-            <span class="item-tag">${isCurrent ? t('修炼中') : t('可装备')}</span>
+            ${statusTag}
           </div>
           ${manualProgressHtml}
+          ${blockedHint}
           <div class="item-desc">${t(m.description)}</div>
-          <button type="button" class="wuxia-btn sm ${isCurrent ? 'ghost' : 'primary'}" data-train="${m.id}">
-            ${isCurrent ? t('正在修炼') : t('设为修炼秘籍')}
+          <button type="button" class="wuxia-btn sm ${isCurrent || btnDisabled ? 'ghost' : 'primary'}" data-train="${m.id}" ${btnDisabled ? 'disabled' : ''}>
+            ${btnLabel}
           </button>
         </div>`;
       })

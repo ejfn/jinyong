@@ -167,7 +167,7 @@ export function buildScenes(): Record<string, SceneDef> {
       exit: { x: 8, y: 15 },
       grid: g,
       chests: [
-        { id: 'chest_wudang', x: 13, y: 3, silver: 120, items: [{ id: 'manual_taiji_sword', qty: 1 }], moralityDelta: -2, label: '真武箱匣', owner: 'sect', stealing: true, unlockFlag: 'wudang_spar_won' },
+        { id: 'chest_wudang', x: 13, y: 3, silver: 120, items: [{ id: 'manual_taiji_sword', qty: 1 }, { id: 'manual_wudang_sword', qty: 1 }], moralityDelta: -2, label: '真武箱匣', owner: 'sect', stealing: true, unlockFlag: 'wudang_spar_won' },
       ],
       npcs: [
         { id: 'npc_zhang_sanfeng', name: '张三丰', enemyProfile: 'zhang_sanfeng', x: 8, y: 5, eventId: 'wudang_event' },
@@ -448,7 +448,7 @@ export function buildScenes(): Record<string, SceneDef> {
       grid: g,
       chests: [
         { id: 'chest_jueqing', x: 3, y: 3, silver: 0, items: [{ id: 'duanchang_herb', qty: 1 }, { id: 'jinsi_vest', qty: 1 }], moralityDelta: 0, label: '花丛药匣', owner: 'unowned', stealing: false },
-        { id: 'chest_jueqing_swords', x: 12, y: 3, silver: 0, items: [{ id: 'junzi_jian', qty: 1 }, { id: 'shunv_jian', qty: 1 }, { id: 'manual_anran_palm', qty: 1 }, { id: 'manual_yunv_sword', qty: 1 }], moralityDelta: -3, label: '剑室玉匣', owner: 'sect', stealing: true, unlockFlag: 'book_10_done', unlockCompanionId: 'xiao_longnv' },
+        { id: 'chest_jueqing_swords', x: 12, y: 3, silver: 0, items: [{ id: 'junzi_jian', qty: 1 }, { id: 'shunv_jian', qty: 1 }, { id: 'manual_anran_palm', qty: 1 }, { id: 'manual_yunv_sword', qty: 1 }, { id: 'manual_yunv_heart', qty: 1 }], moralityDelta: -3, label: '剑室玉匣', owner: 'sect', stealing: true, unlockFlag: 'book_10_done', unlockCompanionId: 'xiao_longnv' },
       ],
       npcs: [
         { id: 'npc_yang_guo', name: '杨过', companionId: 'yang_guo', x: 6, y: 5, eventId: 'book_10_event' },

@@ -338,6 +338,8 @@ export const ITEMS = {
   manual_shenzhao: { id: 'manual_shenzhao', name: '神照经', type: 'manual', skillId: 'shenzhao_jing', expPerBattle: 20, statGrowth: { def: 2, maxHp: 22, maxMp: 18, medical: 2 }, description: '丁典所传至高内功秘籍，强身护体，攻守兼备。' },
   manual_anran_palm: { id: 'manual_anran_palm', name: '黯然销魂掌谱', type: 'manual', skillId: 'anran_palm', expPerBattle: 20, statGrowth: { atk: 3, fist: 3, maxHp: 10 }, description: '神雕大侠杨过自创绝学秘籍，招式奇诡而威力惊人。' },
   manual_yunv_sword: { id: 'manual_yunv_sword', name: '玉女素心剑谱', type: 'manual', skillId: 'yunv_sword', expPerBattle: 22, statGrowth: { atk: 2, spd: 2, sword: 3 }, description: '古墓派秘传剑谱，轻灵绵密，双剑合璧更添神威。' },
+  manual_yunv_heart: { id: 'manual_yunv_heart', name: '玉女心经', type: 'manual', skillId: 'yunv_heart', expPerBattle: 22, statGrowth: { def: 2, spd: 2, maxMp: 16, sword: 2 }, description: '古墓派秘传内功心法，与《玉女素心剑谱》相辅相成，修习可增防御、轻功、内力与御剑造诣。' },
+  manual_wudang_sword: { id: 'manual_wudang_sword', name: '两仪剑谱', type: 'manual', skillId: 'wudang_sword', expPerBattle: 24, statGrowth: { atk: 1, def: 1, sword: 2 }, description: '阴阳相生、攻守兼备的剑法图谱，可修习两仪剑法。' },
   manual_dog_beating: { id: 'manual_dog_beating', name: '打狗棒法秘籍', type: 'manual', skillId: 'dog_beating_staff', expPerBattle: 20, statGrowth: { atk: 2, spd: 2, special: 3 }, description: '丐帮镇帮绝学口诀，招法精微，配打狗棒威力大增。' },
   manual_miaojia_sword: { id: 'manual_miaojia_sword', name: '苗家剑谱', type: 'manual', skillId: 'miaojia_sword', expPerBattle: 22, statGrowth: { atk: 2, def: 1, sword: 3 }, description: '金面佛苗人凤家传剑谱，严谨凌厉，势不可挡。' },
   manual_blood_blade: { id: 'manual_blood_blade', name: '血刀经', type: 'manual', skillId: 'blood_blade', expPerBattle: 22, statGrowth: { atk: 3, blade: 3 }, description: '血刀门秘传刀经，招势凶狠凌厉，煞气逼人。' },

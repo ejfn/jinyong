@@ -313,6 +313,27 @@ export function deserializeState(json: string): GameState {
     }
   }
 
+  // Backfill newly introduced manuals for legacy saves that already opened the source chest
+  if (!Array.isArray(state.inventory)) state.inventory = [];
+  const ownedManuals = new Set<string>();
+  for (const inv of state.inventory) {
+    if (inv && typeof inv.id === 'string' && inv.qty > 0) ownedManuals.add(inv.id);
+  }
+  for (const m of allMembers) {
+    if (m.equippedManual) ownedManuals.add(m.equippedManual);
+  }
+  const openedChests = new Set(Array.isArray(state.openedChests) ? state.openedChests : []);
+  const manualBackfill: { chestId: string; itemId: string }[] = [
+    { chestId: 'chest_jueqing_swords', itemId: 'manual_yunv_heart' },
+    { chestId: 'chest_wudang', itemId: 'manual_wudang_sword' },
+  ];
+  for (const rule of manualBackfill) {
+    if (openedChests.has(rule.chestId) && !ownedManuals.has(rule.itemId)) {
+      state.inventory.push({ id: rule.itemId, qty: 1 });
+      ownedManuals.add(rule.itemId);
+    }
+  }
+
   return state;
 }
 

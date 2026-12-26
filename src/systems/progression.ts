@@ -5,6 +5,7 @@ import type {
   GameState,
   ItemDef,
   SkillDef,
+  SkillInnateScope,
   StatKey,
 } from '../types.ts';
 import { ITEMS } from '../data/items.ts';
@@ -22,6 +23,15 @@ import { clamp } from '../core/rng.ts';
 import { t } from '../i18n/index.ts';
 
 const ITEMS_RECORD: Record<string, ItemDef> = ITEMS;
+const SKILLS_RECORD: Record<string, SkillDef> = SKILLS;
+
+export type SkillCultivationStatus =
+  | { status: 'cultivating'; manualId: string; manualName: string }
+  | { status: 'maxed'; manualId?: string }
+  | { status: 'ready'; manualId: string; manualName: string }
+  | { status: 'aptitude_blocked'; manualId: string; manualName: string; reason: string }
+  | { status: 'missing_manual'; manualId: string; manualName: string }
+  | { status: 'innate_only'; scope: SkillInnateScope };
 
 type StatHolder = Pick<CharacterInstance, 'atk' | 'def' | 'spd' | 'maxHp' | 'maxMp' | 'equippedWeapon' | 'equippedArmor'>;
 
@@ -123,6 +133,54 @@ export function getCultivatingSkillId(
   const item = ITEMS_RECORD[char.equippedManual];
   if (!item || item.type !== 'manual') return null;
   return item.skillId || null;
+}
+
+export function getManualIdForSkill(skillId: string): string | null {
+  const sk = SKILLS_RECORD[skillId];
+  if (sk?.manualId) return sk.manualId;
+  for (const item of Object.values(ITEMS_RECORD)) {
+    if (item.type === 'manual' && item.skillId === skillId) return item.id;
+  }
+  return null;
+}
+
+export function getSkillCultivationStatus(
+  state: Pick<GameState, 'inventory'>,
+  char: CharacterInstance,
+  skillId: string
+): SkillCultivationStatus {
+  const sk = SKILLS_RECORD[skillId];
+  const learned = (char.skills || []).find((s) => s.id === skillId);
+  const manualId = getManualIdForSkill(skillId);
+
+  if (learned && learned.level >= MAX_SKILL_LEVEL) {
+    return manualId ? { status: 'maxed', manualId } : { status: 'maxed' };
+  }
+
+  if (sk?.innateOnly) {
+    return { status: 'innate_only', scope: sk.innateScope ?? 'character' };
+  }
+
+  if (manualId) {
+    const manual = ITEMS_RECORD[manualId];
+    const manualName = manual ? manual.name : manualId;
+    if (getCultivatingSkillId(char) === skillId) {
+      return { status: 'cultivating', manualId, manualName };
+    }
+    const ownsManual =
+      char.equippedManual === manualId ||
+      (state.inventory || []).some((entry) => entry.id === manualId && entry.qty > 0);
+    if (!ownsManual) {
+      return { status: 'missing_manual', manualId, manualName };
+    }
+    const check = canEquipManual(char, manualId);
+    if (!check.ok) {
+      return { status: 'aptitude_blocked', manualId, manualName, reason: check.reason };
+    }
+    return { status: 'ready', manualId, manualName };
+  }
+
+  return { status: 'innate_only', scope: 'character' };
 }
 
 export function equipManual(char: CharacterInstance, manualId: string | null): ActionResult {

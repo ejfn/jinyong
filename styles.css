@@ -1164,8 +1164,43 @@ html, body {
   vertical-align: middle;
 }
 
+.item-tag.maxed-badge {
+  font-size: 12px;
+  margin-left: 4px;
+  background: rgba(186, 144, 54, 0.34);
+  color: var(--gold-bright);
+  font-weight: 600;
+  vertical-align: middle;
+}
+
+.item-tag.warn-badge {
+  font-size: 12px;
+  margin-left: 4px;
+  background: rgba(184, 114, 39, 0.34);
+  color: #ffd699;
+  font-weight: 600;
+  vertical-align: middle;
+}
+
+.item-tag.muted-badge {
+  font-size: 12px;
+  margin-left: 4px;
+  background: rgba(130, 124, 112, 0.25);
+  color: var(--muted-text);
+  font-weight: 600;
+  vertical-align: middle;
+}
+
 .cultivating-progress {
   color: var(--gold-bright);
+}
+
+.status-warn {
+  color: #f3b868;
+}
+
+.status-muted {
+  color: var(--muted-text);
 }
 
 .item-desc {

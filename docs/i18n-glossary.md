@@ -79,15 +79,22 @@ English translations follow the officially published English editions of Jin Yon
 | 成昆 | Cheng Kun | Hunyuan Thunderbolt Hand |
 | 灭绝师太 | Abbess Miejue | Head of the Emei Sect |
 | 龙岛主 / 木岛主 | Island Master Long / Island Master Mu | — |
-| 袁承志 | Yuan Chengzhi | — |
+| 袁承志 | Yuan Chengzhi | Heir of the Golden Snake |
+| 狄云 | Di Yun | Swordsman of Liancheng |
+| 石破天 | Shi Potian | Heir of Xiake Island |
 | 萧中慧 | Xiao Zhonghui | — |
 | 张三丰 | Zhang Sanfeng | Head of the Wudang Sect |
 | 乔峰 | Qiao Feng | — |
 | 扫地僧 | Sweeping Monk | Hidden Sage of Shaolin |
 | 风清扬 | Feng Qingyang | — |
+| 黄药师 | Huang Yaoshi | Eastern Heretic |
+| 洪七公 | Hong Qigong | Northern Beggar |
 | 血刀老祖 | Blood Blade Old Ancestor | — |
+| 霍都 | Huo Du | Mongol Prince |
+| 波斯风云使 | Persian Wind-and-Cloud Envoy | Envoy of the Ming Cult |
 | 孔八拉 | Kong Bala | Master of Thunderclap Hall |
 | 南贤 | Southern Sage | — |
+| 北丑 | Northern Fool | — |
 | 周伯通 | Zhou Botong | Old Urchin |
 | 林平之 | Lin Pingzhi | — |
 | 谢逊 | Xie Xun | Golden-Haired Lion King |
@@ -96,14 +103,14 @@ English translations follow the officially published English editions of Jin Yon
 ## Regions & Landmarks
 
 - **Regions**: `中原` Central Plains, `关中` Guanzhong, `江南` Jiangnan, `北地` Northlands, `雪山` Snow Mountains, `西域` Western Regions, `西南` Southwest, `东海` East Sea, `绝顶` The Summit.
-- **Landmarks**: `小虾米居` Xiao Xiami's Home, `南贤居` Southern Sage's Abode, `河洛客栈` Heluo Inn, `悦来客栈` Yuelai Inn, `福威镖局` Fuwei Escort Agency, `少林寺` Shaolin Temple, `武当山` Mount Wudang, `华山派` Mount Hua Sect, `思过崖` Sin-Contemplation Cliff, `华山圣堂` Mount Hua Sacred Hall, `擂鼓山` Mount Leigu, `燕子坞` Swallow Villa, `桃花岛` Peach Blossom Island, `神龙岛` Divine Dragon Island, `侠客岛` Xiake Island, `冰火岛` Ice and Fire Island, `鸳鸯岛` Mandarin Duck Island, `光明顶` Bright Peak, `黑木崖` Black Wood Cliff, `绝情谷` Heartless Valley, `金蛇山洞` Golden Snake Cave, `霹雳堂` Thunderclap Hall, `高昌迷宫` Gaochang Labyrinth, `回族部落` Hui Tribe, `苗人凤居` Miao Renfeng's Residence, `药王庄` Medicine King Lodge, `闯王宝藏` Dashing Prince's Treasure, `唐诗山洞` Tang Poetry Cave.
+- **Landmarks**: `小虾米居` Xiao Xiami's Home, `南贤居` Southern Sage's Abode, `北丑居` Northern Fool's Abode, `河洛客栈` Heluo Inn, `悦来客栈` Yuelai Inn, `福威镖局` Fuwei Escort Agency, `少林寺` Shaolin Temple, `武当山` Mount Wudang, `华山派` Mount Hua Sect, `思过崖` Sin-Contemplation Cliff, `华山圣堂` Mount Hua Sacred Hall, `擂鼓山` Mount Leigu, `燕子坞` Swallow Villa, `桃花岛` Peach Blossom Island, `神龙岛` Divine Dragon Island, `灵蛇岛` Spirit Snake Island, `侠客岛` Xiake Island, `冰火岛` Ice and Fire Island, `鸳鸯岛` Mandarin Duck Island, `光明顶` Bright Peak, `黑木崖` Black Wood Cliff, `绝情谷` Heartless Valley, `金蛇山洞` Golden Snake Cave, `神雕剑冢` Condor Sword Tomb, `无量山洞` Wuliang Cavern, `摩天崖` Heaven-Scraping Cliff, `霹雳堂` Thunderclap Hall, `高昌迷宫` Gaochang Labyrinth, `回族部落` Hui Tribe, `苗人凤居` Miao Renfeng's Residence, `药王庄` Medicine King Lodge, `闯王宝藏` Dashing Prince's Treasure, `唐诗山洞` Tang Poetry Cave, `大轮寺` Great Wheel Monastery.
 
 ## Key Martial Arts & Items
 
-- **Fist / Palm**: `野球拳` Baseball Fist, `太极拳` Tai Chi Fist, `降龙十八掌` Eighteen Dragon-Subduing Palms, `黯然销魂掌` Sorrowful Heartbreak Palm, `九阳神功` Nine Yang Divine Skill, `乾坤大挪移` Great Shift of Heaven and Earth, `天山折梅手` Tianshan Plum-Plucking Hand, `蛤蟆功` Toad Style, `化功大法` Power-Dissolving Art, `北冥神功` Beiming Divine Skill, `太玄经` Taixuan Sutra, `铁掌` Iron Palm, `化骨绵掌` Bone-Dissolving Soft Palm.
-- **Sword**: `华山剑法` Mount Hua Swordplay, `独孤九剑` Dugu Nine Swords, `辟邪剑法` Evil-Warding Swordplay, `太极剑法` Tai Chi Swordplay, `玉女素心剑` Jade Maiden Pure-Heart Sword, `金蛇剑法` Golden Snake Swordplay, `苗家剑法` Miao Family Swordplay, `六脉神剑` Six Meridians Divine Sword, `两仪剑法` Liangyi Swordplay, `玉女心经` Jade Maiden Heart Sutra.
+- **Fist / Palm**: `野球拳` Baseball Fist, `太极拳` Tai Chi Fist, `降龙十八掌` Eighteen Dragon-Subduing Palms, `黯然销魂掌` Sorrowful Heartbreak Palm, `九阳神功` Nine Yang Divine Skill, `九阴真经` Nine Yin True Sutra, `乾坤大挪移` Great Shift of Heaven and Earth, `天山折梅手` Tianshan Plum-Plucking Hand, `天山六阳掌` Tianshan Six Yang Palms, `蛤蟆功` Toad Style, `化功大法` Power-Dissolving Art, `北冥神功` Beiming Divine Skill, `吸星大法` Star-Absorbing Great Art, `神照经` Divine Illumination Sutra, `太玄经` Taixuan Sutra, `铁掌` Iron Palm, `化骨绵掌` Bone-Dissolving Soft Palm.
+- **Sword**: `华山剑法` Mount Hua Swordplay, `独孤九剑` Dugu Nine Swords, `辟邪剑法` Evil-Warding Swordplay, `太极剑法` Tai Chi Swordplay, `玉女素心剑` Jade Maiden Pure-Heart Sword, `金蛇剑法` Golden Snake Swordplay, `苗家剑法` Miao Family Swordplay, `六脉神剑` Six Meridians Divine Sword, `两仪剑法` Liangyi Swordplay, `玉女心经` Jade Maiden Heart Sutra, `玄铁剑法` Dark Iron Swordplay.
 - **Sabre / Staff / Special**: `胡家刀法` Hu Family Sabre Technique, `狂风刀法` Wild Wind Sabre Technique, `血刀大法` Blood Blade Skill, `火焰刀` Flaming Blade, `霹雳刀法` Thunderbolt Sabre Technique, `夫妻刀法` Husband-and-Wife Sabre Technique, `打狗棒法` Dog-Beating Staff Technique, `葵花宝典` Sunflower Manual, `一阳指` One Yang Finger, `弹指神通` Flicking Finger Divine Power, `凌波微步` Lingbo Weibu, `左右互搏` Left-Right Combat, `医疗术` Healing Arts, `解毒术` Antidote Arts, `五毒秘术` Five Venoms Secret Art.
-- **Signature Equipment & Key Items**: `倚天剑` Heaven Sword, `屠龙刀` Dragon Sabre, `玄铁重剑` Dark Iron Heavy Sword, `打狗棒` Dog-Beating Staff, `金蛇剑` Golden Snake Sword, `冷月宝刀` Cold Moon Treasure Sabre, `血刀` Blood Sabre, `鳄嘴剪` Crocodile-Bill Shears, `软猬甲` Soft Hedgehog Armour, `乌蚕衣` Black Silkworm Armour, `金丝背心` Golden Thread Vest, `闯王军刀` Dashing Prince's Sabre, `赏善罚恶令` Reward-Good-Punish-Evil Tokens, `英雄帖` Heroes' Invitation, `断肠草` Heartbreak Grass, `高昌残卷` Gaochang Fragment, `船契` Boat Deed, `圣堂金钥` Golden Key of the Sacred Hall.
+- **Signature Equipment & Key Items**: `倚天剑` Heaven Sword, `屠龙刀` Dragon Sabre, `玄铁重剑` Dark Iron Heavy Sword, `圣火令` Sacred Flame Tablets, `君子剑` Gentleman's Sword, `淑女剑` Lady's Sword, `打狗棒` Dog-Beating Staff, `金蛇剑` Golden Snake Sword, `冷月宝刀` Cold Moon Treasure Sabre, `血刀` Blood Sabre, `鳄嘴剪` Crocodile-Bill Shears, `软猬甲` Soft Hedgehog Armour, `乌蚕衣` Black Silkworm Armour, `鳄皮护甲` Crocodile-Hide Armour, `金丝背心` Golden Thread Vest, `闯王军刀` Dashing Prince's Sabre, `赏善罚恶令` Reward-Good-Punish-Evil Tokens, `英雄帖` Heroes' Invitation, `断肠草` Heartbreak Grass, `高昌残卷` Gaochang Fragment, `船契` Boat Deed, `圣堂金钥` Golden Key of the Sacred Hall.
 
 ## Traditional Chinese (`s2twp`) Verification Notes
 
