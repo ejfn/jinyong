@@ -1064,7 +1064,7 @@ export class GameRenderer {
             facing: unit.facing,
             time,
             isActive: Boolean(active && active.uid === unit.uid),
-            isPlayer: unit.id === 'hero',
+            isPlayer: unit.id === 'xiao_xiami' || unit.id === 'hero',
             inBattle: true,
             lunge: unit.lunge || 0,
             hpRatio: unit.hp / Math.max(1, unit.maxHp),
