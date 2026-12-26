@@ -274,9 +274,9 @@ export const BALANCE = {
       reserveBaseScore: 60,
       rivalAffinityBonus: 50,
       t1PromotionMultiplier: {
-        hp: 1.35,
-        atk: 1.08,
-        def: 1.10,
+        hp: 1.25,
+        atk: 1.03,
+        def: 1.05,
       },
       pools: {
         huashan_summit_righteous: {
