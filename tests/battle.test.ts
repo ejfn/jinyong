@@ -30,8 +30,9 @@ test('baseball fist spikes dramatically from Lv.9 to Lv.10 and leads all Lv.10 s
   const lv9 = getSkillPowerAtLevel(SKILLS.baseball_fist, 9);
   const lv10 = getSkillPowerAtLevel(SKILLS.baseball_fist, 10);
   assert.ok(lv1 < 40);
-  assert.ok(lv9 < 200);
-  assert.equal(lv10, 2000);
+  assert.equal(lv9, 190);
+  assert.equal(lv10, 1900);
+  assert.equal(lv10, lv9 * 10);
   const maxOtherLv10 = Math.max(
     ...Object.values(SKILLS)
       .filter((s) => s.id !== 'baseball_fist')
