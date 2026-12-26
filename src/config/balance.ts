@@ -229,8 +229,10 @@ export const BALANCE = {
     fastTravelBaseFee: 20,
     /** 每格曼哈顿/欧氏距离递增费用（两） */
     fastTravelFeePerTile: 1.0,
-    /** 驿马速达封顶价（两） */
+    /** 驿马速达封顶价（两，1–2 人基础价） */
     fastTravelMaxFee: 90,
+    /** 按出战人数（1..6）映射驿马费率倍率：1–2 人 1×、3–4 人 2×、5–6 人 3× */
+    fastTravelPartyFeeMultiplier: [1, 1, 2, 2, 3, 3] as readonly number[],
     /** 「驿马兼程」过场时长（毫秒） */
     fastTravelTransitionMs: 1000,
   },
@@ -501,14 +503,24 @@ export function calculateMultiBossSkillExpMultiplier(
 }
 
 /**
- * 计算驿马速达费用：距离 <= 0（当前位置）免费，否则钳制在 [起步价, 封顶价] 内并取整。
+ * 按队伍人数返回驿马费率倍率（1–2 人 1×、3–4 人 2×、5–6 人 3×）。
  */
-export function calculateFastTravelFee(distanceTiles: number): number {
+export function getFastTravelPartyMultiplier(partySize: number): number {
+  const table = BALANCE.travel.fastTravelPartyFeeMultiplier;
+  const idx = clamp(Math.floor(partySize || 1), 1, table.length) - 1;
+  return table[idx];
+}
+
+/**
+ * 计算驿马速达费用：距离 <= 0（当前位置）免费，否则先钳制在 [起步价, 封顶价] 内并按队伍人数倍率倍增。
+ */
+export function calculateFastTravelFee(distanceTiles: number, partySize = 1): number {
   if (!Number.isFinite(distanceTiles) || distanceTiles <= 0) return 0;
   const raw = Math.round(
     BALANCE.travel.fastTravelBaseFee + distanceTiles * BALANCE.travel.fastTravelFeePerTile
   );
-  return clamp(raw, BALANCE.travel.fastTravelBaseFee, BALANCE.travel.fastTravelMaxFee);
+  const baseFee = clamp(raw, BALANCE.travel.fastTravelBaseFee, BALANCE.travel.fastTravelMaxFee);
+  return baseFee * getFastTravelPartyMultiplier(partySize);
 }
 
 /**
