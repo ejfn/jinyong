@@ -47,7 +47,7 @@
           <div class="char-preview-col">
             <div id="create-portrait" class="portrait-frame lg"></div>
             <label class="field-label" for="player-name-input" data-i18n="ui.hero_s_name">少俠姓名</label>
-            <input id="player-name-input" class="wuxia-input" type="text" maxlength="16" value="小虾米" />
+            <input id="player-name-input" class="wuxia-input" type="text" maxlength="16" value="小蝦米" />
             <p class="hint-text" data-i18n="ui.low_aptitude_45_unlocks_the_peerless_left_ri">資質較低（<45）可修習絕世奇功「左右互搏」；資質較高則修煉各類秘籍事半功倍。</p>
           </div>
           <div class="char-stats-col">
@@ -67,27 +67,27 @@
     <div id="hud-layer" class="hidden">
       <div class="hud-top-bar">
         <div class="hud-location-card">
-          <div class="hud-loc-name" id="hud-location-name">小虾米居</div>
+          <div class="hud-loc-name" id="hud-location-name">小蝦米居</div>
           <div class="hud-coords" id="hud-coords">(40, 42)</div>
           <div class="hud-badges">
-            <span class="mini-pill" id="hud-books-pill">天书 0/14</span>
-            <span class="mini-pill gold" id="hud-silver-pill">银 200</span>
+            <span class="mini-pill" id="hud-books-pill">天書 0/14</span>
+            <span class="mini-pill gold" id="hud-silver-pill">銀 200</span>
             <span class="mini-pill" id="hud-morality-pill">道德 50</span>
             <span class="mini-pill boat hidden" id="hud-boat-pill" data-i18n="ui.boat_ready">舟楫已備</span>
           </div>
         </div>
         <div class="hud-quick-actions">
-          <button id="hud-btn-menu" class="hud-btn" type="button" title="選單 (Esc/C)" data-i18n="ui.menu"-title="選單 (Esc/C)" data-i18n>選單</button>
-          <button id="hud-btn-books" class="hud-btn" type="button" title="天書圖鑑 (J)" data-i18n="ui.books"-title="天書圖鑑 (J)" data-i18n>天書</button>
-          <button id="hud-btn-save" class="hud-btn" type="button" title="存檔讀檔 (L)" data-i18n="ui.save"-title="存檔讀檔 (L)" data-i18n>存取</button>
-          <button id="hud-btn-audio" class="hud-btn" type="button" title="開關音效 (B)" data-i18n="ui.sfx_on"-title="開關音效 (B)">音開</button>
+          <button id="hud-btn-menu" class="hud-btn" type="button" title="選單 (Esc/C)" data-i18n-title="ui.menu_esc_c" data-i18n="ui.menu">選單</button>
+          <button id="hud-btn-books" class="hud-btn" type="button" title="天書圖鑑 (J)" data-i18n-title="ui.heavenly_books_j" data-i18n="ui.books">天書</button>
+          <button id="hud-btn-save" class="hud-btn" type="button" title="存檔讀檔 (L)" data-i18n-title="ui.save_load_l" data-i18n="ui.save">存取</button>
+          <button id="hud-btn-audio" class="hud-btn" type="button" title="開關音效 (B)" data-i18n-title="ui.toggle_sfx_b">音開</button>
         </div>
       </div>
 
       <!-- Minimap -->
-      <div id="minimap-wrap" class="minimap-wrap" title="點選開啟江湖地圖 (M)" data-i18n="ui.world_map"-title="點選開啟江湖地圖 (M)">
+      <div id="minimap-wrap" class="minimap-wrap" title="點選開啟江湖地圖 (M)" data-i18n-title="ui.click_to_open_world_map_m">
         <canvas id="minimap-canvas" width="128" height="128"></canvas>
-        <div class="minimap-caption" id="minimap-caption" data-i18n>江湖輿圖</div>
+        <div class="minimap-caption" id="minimap-caption" data-i18n="ui.world_map_2">江湖輿圖</div>
       </div>
 
       <!-- Party Mini-Strip -->
@@ -127,8 +127,8 @@
     <div id="battle-result-screen" class="overlay-screen hidden">
       <div class="scroll-modal compact-modal">
         <div class="modal-header">
-          <span class="seal-inline" id="battle-result-seal">胜</span>
-          <h2 id="battle-result-title">战斗胜利</h2>
+          <span class="seal-inline" id="battle-result-seal">勝</span>
+          <h2 id="battle-result-title">戰鬥勝利</h2>
         </div>
         <div id="battle-result-body" class="result-body"></div>
         <div class="modal-actions center">
@@ -143,7 +143,7 @@
         <div id="dialogue-portrait" class="portrait-frame md"></div>
         <div class="dialogue-content">
           <div class="dialogue-speaker-row">
-            <span id="dialogue-speaker" class="dialogue-speaker">南贤</span>
+            <span id="dialogue-speaker" class="dialogue-speaker">南賢</span>
             <span id="dialogue-role" class="dialogue-role"></span>
           </div>
           <div id="dialogue-text" class="dialogue-text"></div>
@@ -179,15 +179,15 @@
           <h2 data-i18n="ui.controls_jianghu_guide">江湖操作與攻略指南</h2>
         </div>
         <div class="guide-body">
-          <p data-i18n="ui.main_goal_journey_across_28_famed_sects_and"-html><strong>核心目標：</strong>遍歷大江南北 28 處名勝門派，蒐集「飛雪連天射白鹿，笑書神俠倚碧鴛」十四部天書，登華山論劍，入聖堂歸鄉！</p>
+          <p data-i18n-html="ui.main_goal_journey_across_28_famed_sects_and"><strong>核心目標：</strong>遍歷大江南北 28 處名勝門派，蒐集「飛雪連天射白鹿，笑書神俠倚碧鴛」十四部天書，登華山論劍，入聖堂歸鄉！</p>
           <ul>
-            <li data-i18n="ui.movement_interaction_click_the_ground_to_wal"-html><strong>移動互動：</strong>點選地面行走，點選人物、寶箱或地標互動（鍵盤亦支援 <code>WASD / 方向鍵</code> 與 <code>空格</code>）。</li>
-            <li data-i18n="ui.secret_of_aptitude_aptitude_below_45_can_lea"-html><strong>資質奧秘：</strong>資質低於 <code>45</code> 可學「左右互搏」（每回合連擊兩次）；資質越高，秘籍修煉升級越快。</li>
-            <li data-i18n="ui.legend_of_baseball_fist_modest_at_first_yet"-html><strong>野球拳傳說：</strong>起始威力平平，但只要堅持修煉至 <code>10 級</code>，威力暴漲至絕世神功！</li>
-            <li data-i18n="ui.morality_chivalrous_deeds_raise_morality_unl"-html><strong>道德值：</strong>行俠仗義提升道德（可招募郭靖、胡斐、張無忌等俠士）；亦可走邪派路線體驗不同奇遇。</li>
-            <li data-i18n="ui.wang_yuyan_s_aura_steeped_in_every_martial_a"-html><strong>王語嫣光環：</strong>熟讀天下武學，上陣時為我方全體提供 <code>+15%</code> 攻擊與防禦加成。</li>
-            <li data-i18n="ui.grandmaster_duels_mount_hua_duel_grandmaster"-html><strong>宗師對決與華山論劍：</strong>武林宗師氣血渾厚、招式凌厲；華山論劍終局為地獄難度（邪派線尤甚），建議集結強力隊友協同應戰！</li>
-            <li data-i18n="ui.desktop_shortcuts_c_esc_menu_i_bag_j_books_m"-html><strong>桌面快捷鍵：</strong><code>C/Esc</code> 選單、<code>I</code> 背包、<code>J</code> 天書、<code>M</code> 地圖、<code>L</code> 存取、<code>B</code> 切換音效。</li>
+            <li data-i18n-html="ui.movement_interaction_click_the_ground_to_wal"><strong>移動互動：</strong>點選地面行走，點選人物、寶箱或地標互動（鍵盤亦支援 <code>WASD / 方向鍵</code> 與 <code>空格</code>）。</li>
+            <li data-i18n-html="ui.secret_of_aptitude_aptitude_below_45_can_lea"><strong>資質奧秘：</strong>資質低於 <code>45</code> 可學「左右互搏」（每回合連擊兩次）；資質越高，秘籍修煉升級越快。</li>
+            <li data-i18n-html="ui.legend_of_baseball_fist_modest_at_first_yet"><strong>野球拳傳說：</strong>起始威力平平，但只要堅持修煉至 <code>10 級</code>，威力暴漲至絕世神功！</li>
+            <li data-i18n-html="ui.morality_chivalrous_deeds_raise_morality_unl"><strong>道德值：</strong>行俠仗義提升道德（可招募郭靖、胡斐、張無忌等俠士）；亦可走邪派路線體驗不同奇遇。</li>
+            <li data-i18n-html="ui.wang_yuyan_s_aura_steeped_in_every_martial_a"><strong>王語嫣光環：</strong>熟讀天下武學，上陣時為我方全體提供 <code>+15%</code> 攻擊與防禦加成。</li>
+            <li data-i18n-html="ui.grandmaster_duels_mount_hua_duel_grandmaster"><strong>宗師對決與華山論劍：</strong>武林宗師氣血渾厚、招式凌厲；華山論劍終局為地獄難度（邪派線尤甚），建議集結強力隊友協同應戰！</li>
+            <li data-i18n-html="ui.desktop_shortcuts_c_esc_menu_i_bag_j_books_m"><strong>桌面快捷鍵：</strong><code>C/Esc</code> 選單、<code>I</code> 背包、<code>J</code> 天書、<code>M</code> 地圖、<code>L</code> 存取、<code>B</code> 切換音效。</li>
           </ul>
         </div>
         <div class="modal-actions center">

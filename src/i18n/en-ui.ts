@@ -31,7 +31,6 @@ export const EN_UI: Record<string, string> = {
   "ui.books": "Books",
   "ui.save": "Save",
   "ui.sfx_on": "SFX On",
-  "ui.world_map": "\n        <canvas id=\"minimap-canvas\" width=\"128\" height=\"128\"></canvas>\n        <div class=\"minimap-caption\" id=\"minimap-caption\" data-i18n>World Map",
   "ui.sparring": "Sparring",
   "ui.choose_an_action": "Choose an action",
   "ui.move": "Move",

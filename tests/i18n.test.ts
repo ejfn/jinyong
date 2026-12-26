@@ -225,5 +225,23 @@ test('EN and zh-Hant dictionaries use pure ASCII keys, have no empty entries, an
     assert.ok(ASCII_KEY_RE.test(key), `Non-ASCII key in ZH_HANT: ${key}`);
     assert.ok(val.trim().length > 0, `Empty zh-Hant translation for: ${key}`);
     assert.ok(key in EN, `ZH_HANT key missing from EN: ${key}`);
+    assert.ok(!/<(?:canvas|div)\b/i.test(val), `Unexpected layout HTML in ZH_HANT["${key}"]`);
+    assert.ok(!/<(?:canvas|div)\b/i.test(EN[key]), `Unexpected layout HTML in EN["${key}"]`);
   }
+});
+
+test('index.html data-i18n attributes are well-formed and never overwrite container DOM', () => {
+  const html = fs.readFileSync(path.resolve('index.html'), 'utf8');
+  assert.equal(html.match(/data-i18n="[^"]+"-/g), null, 'Malformed data-i18n="..."-<suffix> attribute in index.html');
+  assert.equal(html.match(/\bdata-i18n(?:-[a-z-]+)?(?=\s|>)/g), null, 'Bare data-i18n attribute without key value in index.html');
+  assert.match(
+    html,
+    /<div id="minimap-wrap"[^>]*data-i18n-title="ui\.click_to_open_world_map_m"[^>]*>/,
+    'minimap-wrap must use data-i18n-title (never data-i18n which would wipe minimap-canvas)'
+  );
+  assert.doesNotMatch(
+    html,
+    /<div id="minimap-wrap"[^>]*\bdata-i18n="/,
+    'minimap-wrap must not have data-i18n attribute'
+  );
 });
