@@ -1,4 +1,4 @@
-/** English UI dictionary: Simplified Chinese source string -> English. Terms follow docs/i18n-glossary.md. */
+/** English UI dictionary: canonical source string -> English (see Localization Style Guide in AGENTS.md). */
 export const EN_UI: Record<string, string> = {
   "拳掌": "Fist",
   "御剑": "Sword",
