@@ -63,7 +63,7 @@ test('getFastTravelInfo enforces hub, discovered, boat, current-location, and si
   const shaolin = LOCATION_MAP.shaolin_temple;
   const undisc = getFastTravelInfo(gs, shaolin);
   assert.equal(undisc.available, false);
-  assert.equal(undisc.reason, t('尚未探访，暂未通驿'));
+  assert.equal(undisc.reason, t('尚未探訪，暫未通驛'));
 
   // Discovered cave / summit are not relay hubs
   gs.discoveredLocations.push('chuangwang_cave', 'huashan_summit', 'taohua_island');
@@ -95,7 +95,7 @@ test('getFastTravelInfo enforces hub, discovered, boat, current-location, and si
 });
 
 test('getPathfindInfo blocks islands without boat deed and allows undiscovered mainland', () => {
-  const gs = createNewGameState('游侠');
+  const gs = createNewGameState('遊俠');
   gs.hasBoat = false;
   assert.equal(getPathfindInfo(gs, LOCATION_MAP.shaolin_temple).available, true);
   const islandLocked = getPathfindInfo(gs, LOCATION_MAP.taohua_island);
@@ -135,7 +135,7 @@ test('computeOverworldRoute reaches every mainland landmark without boat and eve
 });
 
 test('deserializeState migrates v1 80x80 overworldPos to v2 120x120 with safe terrain fallback', () => {
-  const gs = createNewGameState('迁移侠');
+  const gs = createNewGameState('遷移俠');
   const v1Land = JSON.parse(serializeState(gs)) as Record<string, unknown>;
   v1Land.version = 1;
   v1Land.hasBoat = false;
@@ -167,7 +167,7 @@ test('deserializeState migrates v1 80x80 overworldPos to v2 120x120 with safe te
 
 test('bidirectional island fast-travel guard, inland river exclusion, and strict dock-only boarding/landing', () => {
   // 1. Bidirectional fast-travel block: leaving an island or open sea cannot use Post-Horse Relay
-  const islandGs = createNewGameState('孤岛侠');
+  const islandGs = createNewGameState('孤島俠');
   islandGs.hasBoat = true;
   islandGs.silver = 1000;
   islandGs.discoveredLocations = ['xiaoxiami_home', 'heluo_inn', 'taohua_island'];
@@ -176,7 +176,7 @@ test('bidirectional island fast-travel guard, inland river exclusion, and strict
   assert.equal(getFastTravelInfo(islandGs, LOCATION_MAP.heluo_inn).available, false);
   assert.equal(
     getFastTravelInfo(islandGs, LOCATION_MAP.heluo_inn).reason,
-    t('身处海外，需乘船返航中原方可用驿马')
+    t('身處海外，需乘船返航中原方可用驛馬')
   );
   islandGs.mode = 'overworld';
   islandGs.overworldPos = { x: LOCATION_MAP.taohua_island.x, y: LOCATION_MAP.taohua_island.y };

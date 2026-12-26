@@ -61,7 +61,7 @@ export type NpcLocationInfo = {
 export const NPC_MIGRATION_RULES: readonly NpcMigrationRule[] = [
   {
     npcId: 'npc_yang_guo',
-    name: '杨过',
+    name: '楊過',
     homeSceneId: 'jueqing_valley',
     stages: [
       {
@@ -70,13 +70,13 @@ export const NPC_MIGRATION_RULES: readonly NpcMigrationRule[] = [
         x: 6,
         y: 6,
         eventId: 'book_10_event',
-        whereaboutsNote: '绝情谷事了后已携重剑赴西南「神雕剑冢」凭吊独孤前辈，仍可前往相邀。',
+        whereaboutsNote: '絕情谷事了後已攜重劍赴西南「神鵰劍冢」憑弔獨孤前輩，仍可前往相邀。',
       },
     ],
   },
   {
     npcId: 'npc_duan_yu',
-    name: '段誉',
+    name: '段譽',
     homeSceneId: 'yuelai_inn',
     stages: [
       {
@@ -85,13 +85,13 @@ export const NPC_MIGRATION_RULES: readonly NpcMigrationRule[] = [
         x: 5,
         y: 6,
         eventId: 'recruit_duan_yu',
-        whereaboutsNote: '燕子坞风波平息后已赴西南「无量山洞」重访玉像，仍可前往相邀。',
+        whereaboutsNote: '燕子塢風波平息後已赴西南「無量山洞」重訪玉像，仍可前往相邀。',
       },
     ],
   },
   {
     npcId: 'npc_xuzhu',
-    name: '虚竹',
+    name: '虛竹',
     homeSceneId: 'shaolin_temple',
     stages: [
       {
@@ -100,13 +100,13 @@ export const NPC_MIGRATION_RULES: readonly NpcMigrationRule[] = [
         x: 5,
         y: 6,
         eventId: 'recruit_xuzhu',
-        whereaboutsNote: '破珍珑棋局后已移居「擂鼓山」继承逍遥派，仍可前往相邀。',
+        whereaboutsNote: '破珍瓏棋局後已移居「擂鼓山」繼承逍遙派，仍可前往相邀。',
       },
     ],
   },
   {
     npcId: 'npc_linghu',
-    name: '令狐冲',
+    name: '令狐沖',
     homeSceneId: 'siguo_cliff',
     stages: [
       {
@@ -115,7 +115,7 @@ export const NPC_MIGRATION_RULES: readonly NpcMigrationRule[] = [
         x: 5,
         y: 6,
         eventId: 'recruit_linghu',
-        whereaboutsNote: '黑木崖大战后已返「华山派」饮酒论剑，仍可前往相邀。',
+        whereaboutsNote: '黑木崖大戰後已返「華山派」飲酒論劍，仍可前往相邀。',
       },
     ],
   },
@@ -130,13 +130,13 @@ export const NPC_MIGRATION_RULES: readonly NpcMigrationRule[] = [
         x: 12,
         y: 9,
         eventId: 'hong_qigong_trial',
-        whereaboutsNote: '在河洛客栈指点完后辈，已闻香移步「悦来客栈」大快朵颐，仍可前往切磋。',
+        whereaboutsNote: '在河洛客棧指點完後輩，已聞香移步「悅來客棧」大快朵頤，仍可前往切磋。',
       },
     ],
   },
   {
     npcId: 'npc_tian_guinong',
-    name: '田归农',
+    name: '田歸農',
     homeSceneId: 'chuangwang_cave',
     stages: [
       {
@@ -144,7 +144,7 @@ export const NPC_MIGRATION_RULES: readonly NpcMigrationRule[] = [
         sceneId: null,
         x: 0,
         y: 0,
-        whereaboutsNote: '已败于闯王宝藏，遁走无踪。',
+        whereaboutsNote: '已敗於闖王寶藏，遁走無蹤。',
       },
     ],
   },
@@ -158,7 +158,7 @@ export const NPC_MIGRATION_RULES: readonly NpcMigrationRule[] = [
         sceneId: null,
         x: 0,
         y: 0,
-        whereaboutsNote: '已败于唐诗山洞，销声匿迹。',
+        whereaboutsNote: '已敗於唐詩山洞，銷聲匿跡。',
       },
     ],
   },
@@ -172,13 +172,13 @@ export const NPC_MIGRATION_RULES: readonly NpcMigrationRule[] = [
         sceneId: null,
         x: 0,
         y: 0,
-        whereaboutsNote: '已败于神龙岛，不知所踪。',
+        whereaboutsNote: '已敗於神龍島，不知所蹤。',
       },
     ],
   },
   {
     npcId: 'npc_dongfang',
-    name: '东方不败',
+    name: '東方不敗',
     homeSceneId: 'heimu_cliff',
     stages: [
       {
@@ -186,7 +186,7 @@ export const NPC_MIGRATION_RULES: readonly NpcMigrationRule[] = [
         sceneId: null,
         x: 0,
         y: 0,
-        whereaboutsNote: '已败于黑木崖，从此退隐江湖。',
+        whereaboutsNote: '已敗於黑木崖，從此退隱江湖。',
       },
     ],
   },
@@ -200,7 +200,7 @@ export const NPC_MIGRATION_RULES: readonly NpcMigrationRule[] = [
         sceneId: null,
         x: 0,
         y: 0,
-        whereaboutsNote: '阴谋败露后逃离光明顶，下落不明。',
+        whereaboutsNote: '陰謀敗露後逃離光明頂，下落不明。',
       },
     ],
   },
@@ -215,13 +215,13 @@ export const NPC_MIGRATION_RULES: readonly NpcMigrationRule[] = [
         sceneId: null,
         x: 0,
         y: 0,
-        whereaboutsNote: '见少侠声名鹊起，已功成离去不再摆新手擂台。',
+        whereaboutsNote: '見少俠聲名鵲起，已功成離去不再擺新手擂臺。',
       },
     ],
   },
   {
     npcId: 'npc_saodi_monk',
-    name: '扫地僧',
+    name: '掃地僧',
     homeSceneId: 'shaolin_temple',
     stages: [
       {
@@ -229,13 +229,13 @@ export const NPC_MIGRATION_RULES: readonly NpcMigrationRule[] = [
         sceneId: null,
         x: 0,
         y: 0,
-        whereaboutsNote: '深居藏经阁参禅未现，待根基深厚或虚竹同行方可得见。',
+        whereaboutsNote: '深居藏經閣參禪未現，待根基深厚或虛竹同行方可得見。',
       },
     ],
   },
   {
     npcId: 'npc_feng_qingyang',
-    name: '风清扬',
+    name: '風清揚',
     homeSceneId: 'siguo_cliff',
     stages: [
       {
@@ -243,7 +243,7 @@ export const NPC_MIGRATION_RULES: readonly NpcMigrationRule[] = [
         sceneId: null,
         x: 0,
         y: 0,
-        whereaboutsNote: '隐居思过崖深处不见外客，待火候成熟或令狐冲引荐方可相见。',
+        whereaboutsNote: '隱居思過崖深處不見外客，待火候成熟或令狐沖引薦方可相見。',
       },
     ],
   },
@@ -348,7 +348,7 @@ export function getNpcCurrentLocation(npcId: string, state: NpcQueryState): NpcL
       npcId,
       name: base.npc.name,
       sceneId: null,
-      sceneName: '同行队伍',
+      sceneName: '同行隊伍',
       coord: null,
       inParty: true,
       migrated: false,
@@ -363,7 +363,7 @@ export function getNpcCurrentLocation(npcId: string, state: NpcQueryState): NpcL
       npcId,
       name: base.npc.name,
       sceneId: stage.sceneId,
-      sceneName: stage.sceneId ? getSceneDisplayName(stage.sceneId) : '行踪未明',
+      sceneName: stage.sceneId ? getSceneDisplayName(stage.sceneId) : '行蹤未明',
       coord: stage.sceneId ? getSceneWorldCoord(stage.sceneId) : null,
       inParty: false,
       migrated: true,

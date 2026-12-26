@@ -66,7 +66,7 @@ export function resolveSpeakerVisual(step: DialogueStep): { name: string; title:
     return { name: e.name, title: e.title || '', portrait: e.portrait || DEFAULT_PORTRAIT };
   }
   return {
-    name: step.speaker || '小虾米',
+    name: step.speaker || '小蝦米',
     title: '',
     portrait: DEFAULT_PORTRAIT,
   };
@@ -135,13 +135,13 @@ export class EventRunner {
         }
         case 'choice': {
           const lastSpeaker = this.lastSpeakerInfo || {
-            speaker: '抉择',
+            speaker: '抉擇',
             role: '',
             portrait: NPC_PROFILES.nanxian.portrait,
           };
-          const basePrompt = t(step.prompt || '你将如何应对？');
+          const basePrompt = t(step.prompt || '你將如何應對？');
           const promptText = step.showSilver
-            ? t('{prompt}（当前银两：{n} 两）', { prompt: basePrompt, n: state.silver })
+            ? t('{prompt}（當前銀兩：{n} 兩）', { prompt: basePrompt, n: state.silver })
             : basePrompt;
           this.handlers.showDialogue({
             speaker: lastSpeaker.speaker,
@@ -214,7 +214,7 @@ export class EventRunner {
           const item = ITEMS_RECORD[step.itemId];
           this.handlers.playSfx?.(item?.type === 'book' ? 'book' : 'chest');
           this.handlers.showToast(
-            t('获得「{item}」×{qty}', { item: item ? t(item.name) : step.itemId, qty: step.qty || 1 }),
+            t('獲得「{item}」×{qty}', { item: item ? t(item.name) : step.itemId, qty: step.qty || 1 }),
             item?.type === 'book' ? 'book' : ''
           );
           this.handlers.onStateChange();
@@ -230,7 +230,7 @@ export class EventRunner {
           this.handlers.playSfx?.('book');
           const bookDef = ITEMS_RECORD[step.bookId];
           this.handlers.showToast(
-            t('天书入手：《{book}》', { book: bookDef ? t(bookDef.name) : step.bookId }),
+            t('天書入手：《{book}》', { book: bookDef ? t(bookDef.name) : step.bookId }),
             'book'
           );
           this.handlers.onStateChange();
@@ -251,7 +251,7 @@ export class EventRunner {
           const res = recruitCompanion(state, step.companionId);
           if (res.ok) {
             this.handlers.playSfx?.('levelup');
-            this.handlers.showToast(t('{name}加入队伍！', { name: t(res.member.name) }));
+            this.handlers.showToast(t('{name}加入隊伍！', { name: t(res.member.name) }));
             this.insertFront(step.onSuccess || []);
           } else {
             this.handlers.showToast(res.reason);
@@ -269,7 +269,7 @@ export class EventRunner {
         case 'giveBoat': {
           state.hasBoat = true;
           this.handlers.playSfx?.('chest');
-          this.handlers.showToast(t('已获得渡海舟楫！可乘船前往东海诸岛。'));
+          this.handlers.showToast(t('已獲得渡海舟楫！可乘船前往東海諸島。'));
           this.handlers.onStateChange();
           break;
         }
@@ -305,13 +305,13 @@ export class EventRunner {
             portrait: visual.portrait,
           };
           const text = rumor
-            ? t('【{tier} · {book}】{text}\n（消息来源：{source}）', {
+            ? t('【{tier} · {book}】{text}\n（訊息來源：{source}）', {
                 tier: t(rumor.tierLabel),
                 book: t(rumor.book.name),
                 text: t(rumor.text),
                 source: t(rumor.book.rumorSource),
               })
-            : t('十四部天书已悉数现世！江湖中人都在传言，华山圣堂的时空之门即将开启！');
+            : t('十四部天書已悉數現世！江湖中人都在傳言，華山聖堂的時空之門即將開啟！');
           this.handlers.showDialogue({
             ...this.lastSpeakerInfo,
             text,
@@ -337,7 +337,7 @@ export class EventRunner {
           if (res.ok) {
             this.handlers.playSfx?.('chest');
             this.handlers.showToast(
-              t('已购得《{book}》精准情报，已同步至天书图鉴！', { book: t(res.book.name) })
+              t('已購得《{book}》精準情報，已同步至天書圖鑑！', { book: t(res.book.name) })
             );
             this.handlers.onStateChange();
             const coordStr = res.coord ? `(${res.coord.x}, ${res.coord.y})` : '';
@@ -356,19 +356,19 @@ export class EventRunner {
             if (pendingWithIntel.length > 0) {
               const names = pendingWithIntel.map((b) => t('《{name}》', { name: t(b.name) })).join(t('、'));
               text = step.tier
-                ? t('该档位尚未入手的天书情报（{books}）你早已买过啦，打开「天书图鉴」即可重温，不必再破费银两！', {
+                ? t('該檔位尚未入手的天書情報（{books}）你早已買過啦，開啟「天書圖鑑」即可重溫，不必再破費銀兩！', {
                     books: names,
                   })
-                : t('其余尚未入手的天书情报（{books}）你早已买过啦，打开「天书图鉴」即可重温，不必再破费银两！', {
+                : t('其餘尚未入手的天書情報（{books}）你早已買過啦，開啟「天書圖鑑」即可重溫，不必再破費銀兩！', {
                     books: names,
                   });
             } else {
               text = step.tier
-                ? t('该档位天书你已全部集齐，无需再破费银两啦！')
-                : t('十四部天书你已全部集齐，无需再破费银两啦！');
+                ? t('該檔位天書你已全部集齊，無需再破費銀兩啦！')
+                : t('十四部天書你已全部集齊，無需再破費銀兩啦！');
             }
           } else {
-            text = t('这份情报作价 {price} 两银子，少侠囊中还差 {n} 两，攒够了再来吧。', {
+            text = t('這份情報作價 {price} 兩銀子，少俠囊中還差 {n} 兩，攢夠了再來吧。', {
               price: res.price || 0,
               n: res.shortfall || 0,
             });
@@ -407,7 +407,7 @@ export class EventRunner {
                     });
                   })
                   .join('\n')
-              : t('眼下江湖诸位豪杰皆仍在故地未动，待你历练更深、破开天书或门派迷局后，自会有新的去向传闻。');
+              : t('眼下江湖諸位豪傑皆仍在故地未動，待你歷練更深、破開天書或門派迷局後，自會有新的去向傳聞。');
           this.handlers.showDialogue({
             ...this.lastSpeakerInfo,
             text,
@@ -504,7 +504,7 @@ const BOOK_TIER_ORDER: Record<BookTier, number> = { early: 0, mid: 1, late: 2 };
 export const BOOK_TIER_LABELS: Record<BookTier, string> = {
   early: '前期',
   mid: '中期',
-  late: '后期',
+  late: '後期',
 };
 
 export function getMoralityRoute(morality: number): MoralityRoute {
@@ -579,7 +579,7 @@ export function getBookJournalEntries(state: GameState): BookJournalEntry[] {
     if (b.relatedNpcId) {
       const npcLoc = getNpcCurrentLocation(b.relatedNpcId, state);
       if (npcLoc && npcLoc.migrated && !npcLoc.inParty) {
-        relatedNpcNote = t('人物去向：{name}已迁至「{scene}」', {
+        relatedNpcNote = t('人物去向：{name}已遷至「{scene}」', {
           name: t(npcLoc.name),
           scene: t(npcLoc.sceneName),
         });

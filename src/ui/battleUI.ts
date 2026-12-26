@@ -181,12 +181,12 @@ export class BattleUI {
       const mpPct = Math.round((showUnit.mp / Math.max(1, showUnit.maxMp)) * 100);
       const teamBadge =
         showUnit.team === 'enemy'
-          ? `<span class="team-badge enemy">${t('敌方')}</span>`
+          ? `<span class="team-badge enemy">${t('敵方')}</span>`
           : `<span class="team-badge ally">${t('我方')}</span>`;
       const closeBtn = inspectedUnit
-        ? `<button type="button" class="battle-unit-close" id="btn-battle-close-inspect" title="${t('返回当前')}">✕</button>`
+        ? `<button type="button" class="battle-unit-close" id="btn-battle-close-inspect" title="${t('返回當前')}">✕</button>`
         : '';
-      const alignLabel = t(ALIGNMENTS[showUnit.alignment]?.label || '调和');
+      const alignLabel = t(ALIGNMENTS[showUnit.alignment]?.label || '調和');
 
       this.unitCardEl.innerHTML = `
         <div class="battle-unit-head">
@@ -202,17 +202,17 @@ export class BattleUI {
         </div>
         <div class="battle-unit-bars">
           <div class="battle-bar-group hp">
-            <div class="battle-bar-row"><span>${t('气血')}</span><span>${showUnit.hp}/${showUnit.maxHp}</span></div>
+            <div class="battle-bar-row"><span>${t('氣血')}</span><span>${showUnit.hp}/${showUnit.maxHp}</span></div>
             <div class="bar-track"><div class="bar-fill hp" style="width:${hpPct}%"></div></div>
           </div>
           <div class="battle-bar-group mp">
-            <div class="battle-bar-row"><span>${t('内力')}</span><span>${showUnit.mp}/${showUnit.maxMp}</span></div>
+            <div class="battle-bar-row"><span>${t('內力')}</span><span>${showUnit.mp}/${showUnit.maxMp}</span></div>
             <div class="bar-track"><div class="bar-fill mp" style="width:${mpPct}%"></div></div>
           </div>
         </div>
         <div class="battle-unit-details">
           ${showUnit.poisonLevel > 0 ? `<div style="color:#6ee07e;margin-top:4px">${t('中毒 {n}', { n: showUnit.poisonLevel })}</div>` : ''}
-          ${hasZuoyouHubo(showUnit) ? `<div style="color:#ffd166;margin-top:3px">${t('✦ 左右互搏（双连击）')}</div>` : ''}
+          ${hasZuoyouHubo(showUnit) ? `<div style="color:#ffd166;margin-top:3px">${t('✦ 左右互搏（雙連擊）')}</div>` : ''}
         </div>
       `;
 
@@ -235,19 +235,19 @@ export class BattleUI {
     this.btnItem.disabled = !isPlayerTurn;
     this.btnRest.disabled = !isPlayerTurn;
     this.btnAuto.classList.toggle('active', battle.autoBattle);
-    this.btnAuto.textContent = battle.autoBattle ? t('托管中') : t('托管');
+    this.btnAuto.textContent = battle.autoBattle ? t('託管中') : t('託管');
 
     if (battle.phase === 'move') {
       this.hintEl.textContent =
-        isPlayerTurn && active ? t('{name}：选择移动或出招', { name: t(active.name) }) : t('敌方行动中…');
+        isPlayerTurn && active ? t('{name}：選擇移動或出招', { name: t(active.name) }) : t('敵方行動中…');
     } else if (battle.phase === 'skill_target') {
       const sk = battle.selectedSkillId ? SKILLS_RECORD[battle.selectedSkillId] : undefined;
-      this.hintEl.textContent = t('选择「{name}」目标', { name: sk ? t(sk.name) : t('武功') });
+      this.hintEl.textContent = t('選擇「{name}」目標', { name: sk ? t(sk.name) : t('武功') });
     } else if (battle.phase === 'item_target') {
       const it = battle.selectedItemId ? ITEMS_RECORD[battle.selectedItemId] : undefined;
-      this.hintEl.textContent = t('选择「{name}」目标', { name: it ? t(it.name) : t('物品') });
+      this.hintEl.textContent = t('選擇「{name}」目標', { name: it ? t(it.name) : t('物品') });
     } else {
-      this.hintEl.textContent = battle.autoBattle ? t('自动托管战斗中…') : t('回合演算中…');
+      this.hintEl.textContent = battle.autoBattle ? t('自動託管戰鬥中…') : t('回合演算中…');
     }
 
     if (isPlayerTurn && active && this.popoverMode === 'skills') {
@@ -268,17 +268,17 @@ export class BattleUI {
         const noMp = active.mp < sk.mpCost;
         const val =
           sk.category === 'medical'
-            ? t('治疗 {n}', { n: getSkillHealAtLevel(sk, entry.level) })
+            ? t('治療 {n}', { n: getSkillHealAtLevel(sk, entry.level) })
             : t('威力 {n}', { n: getSkillPowerAtLevel(sk, entry.level) });
         const selected = highlightedSkillId === sk.id ? 'selected' : '';
         return `<button type="button" class="pop-opt ${selected}" data-skill="${sk.id}" ${noMp ? 'disabled' : ''}>
           <div class="t">${t(sk.name)} Lv.${entry.level}</div>
-          <div>${t('{val} · 内力 {mp} · 射程 {range}', { val, mp: sk.mpCost, range: sk.range })}</div>
+          <div>${t('{val} · 內力 {mp} · 射程 {range}', { val, mp: sk.mpCost, range: sk.range })}</div>
         </button>`;
       })
       .join('');
 
-    this.popoverEl.innerHTML = opts || `<div class="hint-text">${t('无可用武功')}</div>`;
+    this.popoverEl.innerHTML = opts || `<div class="hint-text">${t('無可用武功')}</div>`;
     this.popoverEl.classList.remove('hidden');
 
     this.popoverEl.querySelectorAll<HTMLButtonElement>('[data-skill]').forEach((btn) => {
@@ -303,12 +303,12 @@ export class BattleUI {
         if (!def) return '';
         return `<button type="button" class="pop-opt" data-item="${def.id}">
           <div class="t">${t(def.name)} ×${entry.qty}</div>
-          <div>${def.type === 'throwing' ? t('暗器 射程{range} 伤{dmg}', { range: def.range, dmg: def.damage }) : t(def.description)}</div>
+          <div>${def.type === 'throwing' ? t('暗器 射程{range} 傷{dmg}', { range: def.range, dmg: def.damage }) : t(def.description)}</div>
         </button>`;
       })
       .join('');
 
-    this.popoverEl.innerHTML = opts || `<div class="hint-text">${t('背包中无战斗可用丹药或暗器')}</div>`;
+    this.popoverEl.innerHTML = opts || `<div class="hint-text">${t('背包中無戰鬥可用丹藥或暗器')}</div>`;
     this.popoverEl.classList.remove('hidden');
 
     this.popoverEl.querySelectorAll<HTMLButtonElement>('[data-item]').forEach((btn) => {
@@ -330,17 +330,17 @@ export function showBattleResultModal(result: BattleResult, onContinue: (res: Ba
   const btn = byId<HTMLButtonElement>('btn-battle-continue');
 
   if (result.outcome === 'victory') {
-    seal.textContent = t('胜');
-    title.textContent = t('战斗胜利！');
+    seal.textContent = t('勝');
+    title.textContent = t('戰鬥勝利！');
     const lines = [
       ...(result.rewards || []).map((r) => `<p style="color:var(--gold-bright)">• ${r}</p>`),
       ...(result.growth || []).map((g) => `<p style="color:#a8f0cd">▲ ${g}</p>`),
     ];
-    body.innerHTML = lines.length > 0 ? lines.join('') : `<p>${t('战斗胜利！')}</p>`;
+    body.innerHTML = lines.length > 0 ? lines.join('') : `<p>${t('戰鬥勝利！')}</p>`;
   } else {
-    seal.textContent = t('败');
-    title.textContent = t('暂避锋芒');
-    body.innerHTML = `<p>${t('胜败乃兵家常事！全队已恢复五成气血内力，可去客栈休整或修炼秘籍后再战。')}</p>`;
+    seal.textContent = t('敗');
+    title.textContent = t('暫避鋒芒');
+    body.innerHTML = `<p>${t('勝敗乃兵家常事！全隊已恢復五成氣血內力，可去客棧休整或修煉秘籍後再戰。')}</p>`;
   }
 
   screen.classList.remove('hidden');

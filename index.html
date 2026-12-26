@@ -11,7 +11,7 @@
 </head>
 <body>
   <div id="app">
-    <canvas id="game-canvas" aria-label="金庸群侠传游戏画布" data-i18n-aria-label="金庸群侠传游戏画布"></canvas>
+    <canvas id="game-canvas" aria-label="金庸群俠傳遊戲畫布" data-i18n-aria-label="金庸群俠傳遊戲畫布"></canvas>
 
     <!-- Title Screen Overlay -->
     <div id="title-screen" class="overlay-screen">
@@ -21,17 +21,17 @@
           <button class="lang-btn" data-lang="zh-Hant" type="button">中文</button>
           <button class="lang-btn" data-lang="en" type="button">English</button>
         </div>
-        <div class="seal-badge" data-i18n>江湖重现</div>
-        <h1 class="game-title" data-i18n>金庸群侠传</h1>
-        <p class="game-subtitle" data-i18n>飞雪连天射白鹿 · 笑书神侠倚碧鸳</p>
+        <div class="seal-badge" data-i18n>江湖重現</div>
+        <h1 class="game-title" data-i18n>金庸群俠傳</h1>
+        <p class="game-subtitle" data-i18n>飛雪連天射白鹿 · 笑書神俠倚碧鴛</p>
         <div class="title-actions">
           <button id="btn-new-game" class="wuxia-btn primary" type="button" data-i18n>初入江湖</button>
-          <button id="btn-continue" class="wuxia-btn" type="button" data-i18n>再续前缘</button>
+          <button id="btn-continue" class="wuxia-btn" type="button" data-i18n>再續前緣</button>
           <button id="btn-guide" class="wuxia-btn ghost" type="button" data-i18n>江湖指南</button>
         </div>
         <div class="title-footer">
-          <span data-i18n>十四天书 · 华山论剑 · 圣堂归途</span>
-          <span class="title-tribute" data-i18n>谨以此作致敬 1996 年河洛工作室经典《金庸群侠传》。</span>
+          <span data-i18n>十四天書 · 華山論劍 · 聖堂歸途</span>
+          <span class="title-tribute" data-i18n>謹以此作致敬 1996 年河洛工作室經典《金庸群俠傳》。</span>
         </div>
       </div>
     </div>
@@ -41,14 +41,14 @@
       <div class="scroll-modal char-create-modal">
         <div class="modal-header">
           <span class="seal-inline" data-i18n>拜帖</span>
-          <h2 data-i18n>初入江湖 · 角色创建</h2>
+          <h2 data-i18n>初入江湖 · 角色建立</h2>
         </div>
         <div class="char-create-body">
           <div class="char-preview-col">
             <div id="create-portrait" class="portrait-frame lg"></div>
-            <label class="field-label" for="player-name-input" data-i18n>少侠姓名</label>
+            <label class="field-label" for="player-name-input" data-i18n>少俠姓名</label>
             <input id="player-name-input" class="wuxia-input" type="text" maxlength="16" value="小虾米" />
-            <p class="hint-text" data-i18n>资质较低（&lt;45）可修习绝世奇功「左右互搏」；资质较高则修炼各类秘籍事半功倍。</p>
+            <p class="hint-text" data-i18n>資質較低（&lt;45）可修習絕世奇功「左右互搏」；資質較高則修煉各類秘籍事半功倍。</p>
           </div>
           <div class="char-stats-col">
             <div class="stat-grid" id="create-stats-grid"></div>
@@ -56,7 +56,7 @@
           </div>
         </div>
         <div class="modal-actions char-create-footer">
-          <button id="btn-reroll" class="wuxia-btn" type="button" data-i18n>重新掷骰</button>
+          <button id="btn-reroll" class="wuxia-btn" type="button" data-i18n>重新擲骰</button>
           <button id="btn-start-journey" class="wuxia-btn primary" type="button" data-i18n>踏入江湖</button>
           <button id="btn-back-title" class="wuxia-btn ghost" type="button" data-i18n>返回</button>
         </div>
@@ -67,27 +67,27 @@
     <div id="hud-layer" class="hidden">
       <div class="hud-top-bar">
         <div class="hud-location-card">
-          <div class="hud-loc-name" id="hud-location-name">小虾米居</div>
+          <div class="hud-loc-name" id="hud-location-name">小蝦米居</div>
           <div class="hud-coords" id="hud-coords">(40, 42)</div>
           <div class="hud-badges">
-            <span class="mini-pill" id="hud-books-pill">天书 0/14</span>
-            <span class="mini-pill gold" id="hud-silver-pill">银 200</span>
+            <span class="mini-pill" id="hud-books-pill">天書 0/14</span>
+            <span class="mini-pill gold" id="hud-silver-pill">銀 200</span>
             <span class="mini-pill" id="hud-morality-pill">道德 50</span>
-            <span class="mini-pill boat hidden" id="hud-boat-pill" data-i18n>舟楫已备</span>
+            <span class="mini-pill boat hidden" id="hud-boat-pill" data-i18n>舟楫已備</span>
           </div>
         </div>
         <div class="hud-quick-actions">
-          <button id="hud-btn-menu" class="hud-btn" type="button" title="菜单 (Esc/C)" data-i18n-title="菜单 (Esc/C)" data-i18n>菜单</button>
-          <button id="hud-btn-books" class="hud-btn" type="button" title="天书图鉴 (J)" data-i18n-title="天书图鉴 (J)" data-i18n>天书</button>
-          <button id="hud-btn-save" class="hud-btn" type="button" title="存档读档 (L)" data-i18n-title="存档读档 (L)" data-i18n>存取</button>
-          <button id="hud-btn-audio" class="hud-btn" type="button" title="开关音效 (B)" data-i18n-title="开关音效 (B)">音开</button>
+          <button id="hud-btn-menu" class="hud-btn" type="button" title="選單 (Esc/C)" data-i18n-title="選單 (Esc/C)" data-i18n>選單</button>
+          <button id="hud-btn-books" class="hud-btn" type="button" title="天書圖鑑 (J)" data-i18n-title="天書圖鑑 (J)" data-i18n>天書</button>
+          <button id="hud-btn-save" class="hud-btn" type="button" title="存檔讀檔 (L)" data-i18n-title="存檔讀檔 (L)" data-i18n>存取</button>
+          <button id="hud-btn-audio" class="hud-btn" type="button" title="開關音效 (B)" data-i18n-title="開關音效 (B)">音開</button>
         </div>
       </div>
 
       <!-- Minimap -->
-      <div id="minimap-wrap" class="minimap-wrap" title="点击打开江湖地图 (M)" data-i18n-title="点击打开江湖地图 (M)">
+      <div id="minimap-wrap" class="minimap-wrap" title="點選開啟江湖地圖 (M)" data-i18n-title="點選開啟江湖地圖 (M)">
         <canvas id="minimap-canvas" width="128" height="128"></canvas>
-        <div class="minimap-caption" id="minimap-caption" data-i18n>江湖舆图</div>
+        <div class="minimap-caption" id="minimap-caption" data-i18n>江湖輿圖</div>
       </div>
 
       <!-- Party Mini-Strip -->
@@ -97,7 +97,7 @@
     <!-- Battle HUD -->
     <div id="battle-hud" class="hidden">
       <div class="battle-title-block hidden" aria-hidden="true">
-        <div id="battle-name" class="battle-name" data-i18n>切磋比试</div>
+        <div id="battle-name" class="battle-name" data-i18n>切磋比試</div>
         <div id="battle-turn-info" class="battle-turn-info">第 1 回合</div>
       </div>
 
@@ -111,13 +111,13 @@
       <div id="battle-popover" class="battle-popover hidden"></div>
 
       <div class="battle-bottom-bar">
-        <div id="battle-phase-hint" class="battle-phase-hint" data-i18n>请选择行动</div>
+        <div id="battle-phase-hint" class="battle-phase-hint" data-i18n>請選擇行動</div>
         <div class="battle-actions">
-          <button id="b-btn-move" class="wuxia-btn sm" type="button" data-i18n>移动</button>
+          <button id="b-btn-move" class="wuxia-btn sm" type="button" data-i18n>移動</button>
           <button id="b-btn-skill" class="wuxia-btn sm primary" type="button" data-i18n>武功</button>
           <button id="b-btn-item" class="wuxia-btn sm" type="button" data-i18n>物品</button>
           <button id="b-btn-rest" class="wuxia-btn sm" type="button" data-i18n>休息</button>
-          <button id="b-btn-auto" class="wuxia-btn sm ghost" type="button" data-i18n>托管</button>
+          <button id="b-btn-auto" class="wuxia-btn sm ghost" type="button" data-i18n>託管</button>
           <button id="b-btn-retreat" class="wuxia-btn sm danger" type="button" data-i18n>撤退</button>
         </div>
       </div>
@@ -127,12 +127,12 @@
     <div id="battle-result-screen" class="overlay-screen hidden">
       <div class="scroll-modal compact-modal">
         <div class="modal-header">
-          <span class="seal-inline" id="battle-result-seal">胜</span>
-          <h2 id="battle-result-title">战斗胜利</h2>
+          <span class="seal-inline" id="battle-result-seal">勝</span>
+          <h2 id="battle-result-title">戰鬥勝利</h2>
         </div>
         <div id="battle-result-body" class="result-body"></div>
         <div class="modal-actions center">
-          <button id="btn-battle-continue" class="wuxia-btn primary" type="button" data-i18n>继续江湖</button>
+          <button id="btn-battle-continue" class="wuxia-btn primary" type="button" data-i18n>繼續江湖</button>
         </div>
       </div>
     </div>
@@ -143,12 +143,12 @@
         <div id="dialogue-portrait" class="portrait-frame md"></div>
         <div class="dialogue-content">
           <div class="dialogue-speaker-row">
-            <span id="dialogue-speaker" class="dialogue-speaker">南贤</span>
+            <span id="dialogue-speaker" class="dialogue-speaker">南賢</span>
             <span id="dialogue-role" class="dialogue-role"></span>
           </div>
           <div id="dialogue-text" class="dialogue-text"></div>
           <div id="dialogue-choices" class="dialogue-choices hidden"></div>
-          <div id="dialogue-next-hint" class="dialogue-next-hint" data-i18n>继续 ▸</div>
+          <div id="dialogue-next-hint" class="dialogue-next-hint" data-i18n>繼續 ▸</div>
         </div>
       </div>
     </div>
@@ -158,14 +158,14 @@
       <div class="scroll-modal main-menu-modal">
         <div class="menu-header-bar">
           <div class="menu-tabs" id="menu-tabs">
-            <button class="menu-tab active" data-tab="party" type="button" data-i18n>队伍状态</button>
+            <button class="menu-tab active" data-tab="party" type="button" data-i18n>隊伍狀態</button>
             <button class="menu-tab" data-tab="inventory" type="button" data-i18n>物品背包</button>
-            <button class="menu-tab" data-tab="martial" type="button" data-i18n>武功修炼</button>
-            <button class="menu-tab" data-tab="books" type="button" data-i18n>天书图鉴</button>
-            <button class="menu-tab" data-tab="map" type="button" data-i18n>江湖地图</button>
-            <button class="menu-tab" data-tab="save" type="button" data-i18n>存档读档</button>
+            <button class="menu-tab" data-tab="martial" type="button" data-i18n>武功修煉</button>
+            <button class="menu-tab" data-tab="books" type="button" data-i18n>天書圖鑑</button>
+            <button class="menu-tab" data-tab="map" type="button" data-i18n>江湖地圖</button>
+            <button class="menu-tab" data-tab="save" type="button" data-i18n>存檔讀檔</button>
           </div>
-          <button id="btn-close-menu" class="close-btn" type="button" aria-label="关闭菜单" data-i18n-aria-label="关闭菜单">✕</button>
+          <button id="btn-close-menu" class="close-btn" type="button" aria-label="關閉選單" data-i18n-aria-label="關閉選單">✕</button>
         </div>
         <div id="menu-body" class="menu-body"></div>
       </div>
@@ -176,18 +176,18 @@
       <div class="scroll-modal compact-modal">
         <div class="modal-header">
           <span class="seal-inline" data-i18n>秘籍</span>
-          <h2 data-i18n>江湖操作与攻略指南</h2>
+          <h2 data-i18n>江湖操作與攻略指南</h2>
         </div>
         <div class="guide-body">
-          <p data-i18n-html><strong>核心目标：</strong>遍历大江南北 28 处名胜门派，搜集「飞雪连天射白鹿，笑书神侠倚碧鸳」十四部天书，登华山论剑，入圣堂归乡！</p>
+          <p data-i18n-html><strong>核心目標：</strong>遍歷大江南北 28 處名勝門派，蒐集「飛雪連天射白鹿，笑書神俠倚碧鴛」十四部天書，登華山論劍，入聖堂歸鄉！</p>
           <ul>
-            <li data-i18n-html><strong>移动交互：</strong>点击地面行走，点击人物、宝箱或地标交互（键盘亦支持 <code>WASD / 方向键</code> 与 <code>空格</code>）。</li>
-            <li data-i18n-html><strong>资质奥秘：</strong>资质低于 <code>45</code> 可学「左右互搏」（每回合连击两次）；资质越高，秘籍修炼升级越快。</li>
-            <li data-i18n-html><strong>野球拳传说：</strong>起始威力平平，但只要坚持修炼至 <code>10 级</code>，威力暴涨至绝世神功！</li>
-            <li data-i18n-html><strong>道德值：</strong>行侠仗义提升道德（可招募郭靖、胡斐、张无忌等侠士）；亦可走邪派路线体验不同奇遇。</li>
-            <li data-i18n-html><strong>王语嫣光环：</strong>熟读天下武学，上阵时为我方全体提供 <code>+15%</code> 攻击与防御加成。</li>
-            <li data-i18n-html><strong>宗师对决与华山论剑：</strong>武林宗师气血浑厚、招式凌厉；华山论剑终局为地狱难度（邪派线尤甚），建议集结强力队友协同应战！</li>
-            <li data-i18n-html><strong>桌面快捷键：</strong><code>C/Esc</code> 菜单、<code>I</code> 背包、<code>J</code> 天书、<code>M</code> 地图、<code>L</code> 存取、<code>B</code> 切换音效。</li>
+            <li data-i18n-html><strong>移動互動：</strong>點選地面行走，點選人物、寶箱或地標互動（鍵盤亦支援 <code>WASD / 方向鍵</code> 與 <code>空格</code>）。</li>
+            <li data-i18n-html><strong>資質奧秘：</strong>資質低於 <code>45</code> 可學「左右互搏」（每回合連擊兩次）；資質越高，秘籍修煉升級越快。</li>
+            <li data-i18n-html><strong>野球拳傳說：</strong>起始威力平平，但只要堅持修煉至 <code>10 級</code>，威力暴漲至絕世神功！</li>
+            <li data-i18n-html><strong>道德值：</strong>行俠仗義提升道德（可招募郭靖、胡斐、張無忌等俠士）；亦可走邪派路線體驗不同奇遇。</li>
+            <li data-i18n-html><strong>王語嫣光環：</strong>熟讀天下武學，上陣時為我方全體提供 <code>+15%</code> 攻擊與防禦加成。</li>
+            <li data-i18n-html><strong>宗師對決與華山論劍：</strong>武林宗師氣血渾厚、招式凌厲；華山論劍終局為地獄難度（邪派線尤甚），建議集結強力隊友協同應戰！</li>
+            <li data-i18n-html><strong>桌面快捷鍵：</strong><code>C/Esc</code> 選單、<code>I</code> 背包、<code>J</code> 天書、<code>M</code> 地圖、<code>L</code> 存取、<code>B</code> 切換音效。</li>
           </ul>
         </div>
         <div class="modal-actions center">
@@ -200,18 +200,18 @@
     <div id="ending-screen" class="overlay-screen hidden">
       <div class="scroll-modal ending-modal">
         <div class="ending-header">
-          <div class="seal-badge" data-i18n>圣堂圆满</div>
+          <div class="seal-badge" data-i18n>聖堂圓滿</div>
           <h2 class="game-title sm ending-title">
-            <span class="ending-title-part" data-i18n>十四天书齐</span>
+            <span class="ending-title-part" data-i18n>十四天書齊</span>
             <span class="ending-title-sep" aria-hidden="true">·</span>
-            <span class="ending-title-part" data-i18n>功成归故里</span>
+            <span class="ending-title-part" data-i18n>功成歸故里</span>
           </h2>
           <div class="ending-divider" aria-hidden="true"></div>
         </div>
         <div id="ending-summary" class="ending-summary"></div>
         <div class="modal-actions center ending-actions">
-          <button id="btn-ending-continue" class="wuxia-btn" type="button" data-i18n>重返江湖游历</button>
-          <button id="btn-ending-new" class="wuxia-btn primary" type="button" data-i18n>再开新局</button>
+          <button id="btn-ending-continue" class="wuxia-btn" type="button" data-i18n>重返江湖遊歷</button>
+          <button id="btn-ending-new" class="wuxia-btn primary" type="button" data-i18n>再開新局</button>
         </div>
       </div>
     </div>

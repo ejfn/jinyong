@@ -54,16 +54,16 @@ export function buildScenes(): Record<string, SceneDef> {
     addProps(g, TILES.ALTAR, [[7, 2]]);
     scenes.xiaoxiami_home = {
       id: 'xiaoxiami_home',
-      name: '小虾米居',
+      name: '小蝦米居',
       width: 14, height: 14,
       spawn: { x: 7, y: 9 },
       exit: { x: 7, y: 13 },
       grid: g,
       chests: [
-        { id: 'chest_home_starter', x: 10, y: 3, silver: 150, items: [{ id: 'zhixue_cao', qty: 3 }, { id: 'xiaohuan_dan', qty: 2 }, { id: 'manual_huashan_sword', qty: 1 }], moralityDelta: 0, label: '旧木箱', owner: 'unowned', stealing: false },
+        { id: 'chest_home_starter', x: 10, y: 3, silver: 150, items: [{ id: 'zhixue_cao', qty: 3 }, { id: 'xiaohuan_dan', qty: 2 }, { id: 'manual_huashan_sword', qty: 1 }], moralityDelta: 0, label: '舊木箱', owner: 'unowned', stealing: false },
       ],
       npcs: [
-        { id: 'npc_home_altar', name: '家传木牌', profile: 'stone_statue', x: 7, y: 3, eventId: 'home_rest_event' },
+        { id: 'npc_home_altar', name: '家傳木牌', profile: 'stone_statue', x: 7, y: 3, eventId: 'home_rest_event' },
       ],
     };
   }
@@ -74,7 +74,7 @@ export function buildScenes(): Record<string, SceneDef> {
     addProps(g, TILES.STONE_FLOOR, [[5, 3], [6, 3], [7, 3], [8, 3], [6, 4], [7, 4]]);
     scenes.nanxian_house = {
       id: 'nanxian_house',
-      name: '南贤居',
+      name: '南賢居',
       width: 14, height: 14,
       spawn: { x: 7, y: 11 },
       exit: { x: 7, y: 13 },
@@ -83,7 +83,7 @@ export function buildScenes(): Record<string, SceneDef> {
         { id: 'chest_nanxian', x: 11, y: 9, silver: 100, items: [{ id: 'yuzhen_san', qty: 2 }], moralityDelta: -2, label: '竹筐', owner: 'civilian', stealing: true, unlockFlag: 'nanxian_met' },
       ],
       npcs: [
-        { id: 'npc_nanxian', name: '南贤', profile: 'nanxian', x: 7, y: 4, eventId: 'nanxian_talk' },
+        { id: 'npc_nanxian', name: '南賢', profile: 'nanxian', x: 7, y: 4, eventId: 'nanxian_talk' },
       ],
     };
   }
@@ -94,13 +94,13 @@ export function buildScenes(): Record<string, SceneDef> {
     addPillars(g, [[4, 4], [11, 4], [4, 9], [11, 9]]);
     scenes.heluo_inn = {
       id: 'heluo_inn',
-      name: '河洛客栈',
+      name: '河洛客棧',
       width: 16, height: 14,
       spawn: { x: 8, y: 11 },
       exit: { x: 8, y: 13 },
       grid: g,
       chests: [
-        { id: 'chest_heluo', x: 13, y: 2, silver: 120, items: [{ id: 'feihuang_shi', qty: 8 }], moralityDelta: -2, label: '柜台暗格', owner: 'civilian', stealing: true },
+        { id: 'chest_heluo', x: 13, y: 2, silver: 120, items: [{ id: 'feihuang_shi', qty: 8 }], moralityDelta: -2, label: '櫃檯暗格', owner: 'civilian', stealing: true },
       ],
       npcs: [
         { id: 'npc_heluo_innkeeper', name: '店小二', profile: 'innkeeper', x: 8, y: 3, eventId: 'inn_rest_heluo' },
@@ -117,7 +117,7 @@ export function buildScenes(): Record<string, SceneDef> {
     addPillars(g, [[3, 4], [12, 4]]);
     scenes.fuwei_agency = {
       id: 'fuwei_agency',
-      name: '福威镖局',
+      name: '福威鏢局',
       width: 16, height: 14,
       spawn: { x: 8, y: 11 },
       exit: { x: 8, y: 13 },
@@ -144,12 +144,12 @@ export function buildScenes(): Record<string, SceneDef> {
       exit: { x: 9, y: 15 },
       grid: g,
       chests: [
-        { id: 'chest_shaolin', x: 2, y: 3, silver: 0, items: [{ id: 'jiuhua_pill', qty: 2 }, { id: 'xiaohuan_dan', qty: 4 }], moralityDelta: -3, label: '藏经阁箱', owner: 'sect', stealing: true, unlockFlag: 'shaolin_spar_won', unlockCompanionId: 'xu_zhu' },
+        { id: 'chest_shaolin', x: 2, y: 3, silver: 0, items: [{ id: 'jiuhua_pill', qty: 2 }, { id: 'xiaohuan_dan', qty: 4 }], moralityDelta: -3, label: '藏經閣箱', owner: 'sect', stealing: true, unlockFlag: 'shaolin_spar_won', unlockCompanionId: 'xu_zhu' },
       ],
       npcs: [
         { id: 'npc_shaolin_monk', name: '知客僧', profile: 'monk_guide', x: 9, y: 5, eventId: 'shaolin_event' },
-        { id: 'npc_xuzhu', name: '虚竹', companionId: 'xu_zhu', x: 5, y: 7, eventId: 'recruit_xuzhu' },
-        { id: 'npc_saodi_monk', name: '扫地僧', enemyProfile: 'saodi_monk', x: 13, y: 7, eventId: 'saodi_spar_event' },
+        { id: 'npc_xuzhu', name: '虛竹', companionId: 'xu_zhu', x: 5, y: 7, eventId: 'recruit_xuzhu' },
+        { id: 'npc_saodi_monk', name: '掃地僧', enemyProfile: 'saodi_monk', x: 13, y: 7, eventId: 'saodi_spar_event' },
       ],
     };
   }
@@ -161,7 +161,7 @@ export function buildScenes(): Record<string, SceneDef> {
     addPillars(g, [[4, 5], [12, 5]]);
     scenes.wudang_mountain = {
       id: 'wudang_mountain',
-      name: '武当山',
+      name: '武當山',
       width: 16, height: 16,
       spawn: { x: 8, y: 13 },
       exit: { x: 8, y: 15 },
@@ -170,7 +170,7 @@ export function buildScenes(): Record<string, SceneDef> {
         { id: 'chest_wudang', x: 13, y: 3, silver: 120, items: [{ id: 'manual_taiji_sword', qty: 1 }, { id: 'manual_wudang_sword', qty: 1 }], moralityDelta: -2, label: '真武箱匣', owner: 'sect', stealing: true, unlockFlag: 'wudang_spar_won' },
       ],
       npcs: [
-        { id: 'npc_zhang_sanfeng', name: '张三丰', enemyProfile: 'zhang_sanfeng', x: 8, y: 5, eventId: 'wudang_event' },
+        { id: 'npc_zhang_sanfeng', name: '張三丰', enemyProfile: 'zhang_sanfeng', x: 8, y: 5, eventId: 'wudang_event' },
       ],
     };
   }
@@ -180,16 +180,16 @@ export function buildScenes(): Record<string, SceneDef> {
     const g = createRoom(16, 14, TILES.STONE_FLOOR, TILES.WALL, TILES.GRASS);
     scenes.huashan_sect = {
       id: 'huashan_sect',
-      name: '华山派',
+      name: '華山派',
       width: 16, height: 14,
       spawn: { x: 8, y: 11 },
       exit: { x: 8, y: 13 },
       grid: g,
       chests: [
-        { id: 'chest_huashan', x: 2, y: 2, silver: 160, items: [{ id: 'yuzhen_san', qty: 3 }], moralityDelta: -2, label: '练剑箱', owner: 'sect', stealing: true, unlockFlag: 'recruited_linghu', unlockCompanionId: 'linghu_chong' },
+        { id: 'chest_huashan', x: 2, y: 2, silver: 160, items: [{ id: 'yuzhen_san', qty: 3 }], moralityDelta: -2, label: '練劍箱', owner: 'sect', stealing: true, unlockFlag: 'recruited_linghu', unlockCompanionId: 'linghu_chong' },
       ],
       npcs: [
-        { id: 'npc_huashan_guide', name: '华山弟子', profile: 'huashan_disciple', x: 8, y: 5, eventId: 'huashan_sect_event' },
+        { id: 'npc_huashan_guide', name: '華山弟子', profile: 'huashan_disciple', x: 8, y: 5, eventId: 'huashan_sect_event' },
       ],
     };
   }
@@ -199,15 +199,15 @@ export function buildScenes(): Record<string, SceneDef> {
     const g = createRoom(14, 14, TILES.STONE_FLOOR, TILES.MOUNTAIN);
     scenes.siguo_cliff = {
       id: 'siguo_cliff',
-      name: '思过崖',
+      name: '思過崖',
       width: 14, height: 14,
       spawn: { x: 7, y: 11 },
       exit: { x: 7, y: 13 },
       grid: g,
       chests: [],
       npcs: [
-        { id: 'npc_linghu', name: '令狐冲', companionId: 'linghu_chong', x: 5, y: 5, eventId: 'recruit_linghu' },
-        { id: 'npc_feng_qingyang', name: '风清扬', enemyProfile: 'feng_qingyang', x: 9, y: 4, eventId: 'feng_qingyang_event' },
+        { id: 'npc_linghu', name: '令狐沖', companionId: 'linghu_chong', x: 5, y: 5, eventId: 'recruit_linghu' },
+        { id: 'npc_feng_qingyang', name: '風清揚', enemyProfile: 'feng_qingyang', x: 9, y: 4, eventId: 'feng_qingyang_event' },
       ],
     };
   }
@@ -217,7 +217,7 @@ export function buildScenes(): Record<string, SceneDef> {
     const g = createRoom(16, 14, TILES.WOOD_FLOOR, TILES.WALL);
     scenes.yuelai_inn = {
       id: 'yuelai_inn',
-      name: '悦来客栈',
+      name: '悅來客棧',
       width: 16, height: 14,
       spawn: { x: 8, y: 11 },
       exit: { x: 8, y: 13 },
@@ -226,7 +226,7 @@ export function buildScenes(): Record<string, SceneDef> {
       npcs: [
         { id: 'npc_yuelai_inn', name: '店小二', profile: 'innkeeper', x: 8, y: 3, eventId: 'inn_rest_yuelai' },
         { id: 'npc_tian_boguang', name: '田伯光', companionId: 'tian_boguang', x: 12, y: 6, eventId: 'recruit_tian_boguang' },
-        { id: 'npc_duan_yu', name: '段誉', companionId: 'duan_yu', x: 4, y: 6, eventId: 'recruit_duan_yu' },
+        { id: 'npc_duan_yu', name: '段譽', companionId: 'duan_yu', x: 4, y: 6, eventId: 'recruit_duan_yu' },
       ],
     };
   }
@@ -238,7 +238,7 @@ export function buildScenes(): Record<string, SceneDef> {
     addProps(g, TILES.STONE_FLOOR, [[6, 2], [7, 2], [8, 2], [9, 2], [10, 2], [11, 2], [6, 3], [7, 3], [8, 3], [9, 3], [10, 3], [11, 3]]);
     scenes.yanziwu = {
       id: 'yanziwu',
-      name: '燕子坞',
+      name: '燕子塢',
       width: 18, height: 16,
       spawn: { x: 9, y: 13 },
       exit: { x: 9, y: 15 },
@@ -247,8 +247,8 @@ export function buildScenes(): Record<string, SceneDef> {
         { id: 'chest_yanziwu', x: 14, y: 11, silver: 240, items: [{ id: 'manual_beiming', qty: 1 }, { id: 'ezui_jian', qty: 1 }], moralityDelta: 0, label: '琅嬛玉匣', owner: 'villain', stealing: false },
       ],
       npcs: [
-        { id: 'npc_murong_fu', name: '慕容复', enemyProfile: 'murong_fu', x: 9, y: 3, eventId: 'book_04_event' },
-        { id: 'npc_wang_yuyan', name: '王语嫣', companionId: 'wang_yuyan', x: 4, y: 10, eventId: 'recruit_wang_yuyan' },
+        { id: 'npc_murong_fu', name: '慕容復', enemyProfile: 'murong_fu', x: 9, y: 3, eventId: 'book_04_event' },
+        { id: 'npc_wang_yuyan', name: '王語嫣', companionId: 'wang_yuyan', x: 4, y: 10, eventId: 'recruit_wang_yuyan' },
       ],
     };
   }
@@ -265,10 +265,10 @@ export function buildScenes(): Record<string, SceneDef> {
       exit: { x: 7, y: 13 },
       grid: g,
       chests: [
-        { id: 'chest_leigu', x: 3, y: 3, silver: 0, items: [{ id: 'manual_lingbo', qty: 1 }, { id: 'manual_tianshan_liuyang', qty: 1 }], moralityDelta: -2, label: '珍珑棋匣', owner: 'sect', stealing: true, unlockFlag: 'leigu_done' },
+        { id: 'chest_leigu', x: 3, y: 3, silver: 0, items: [{ id: 'manual_lingbo', qty: 1 }, { id: 'manual_tianshan_liuyang', qty: 1 }], moralityDelta: -2, label: '珍瓏棋匣', owner: 'sect', stealing: true, unlockFlag: 'leigu_done' },
       ],
       npcs: [
-        { id: 'npc_su_xinghe', name: '苏星河', profile: 'su_xinghe', x: 7, y: 5, eventId: 'leigu_event' },
+        { id: 'npc_su_xinghe', name: '蘇星河', profile: 'su_xinghe', x: 7, y: 5, eventId: 'leigu_event' },
       ],
     };
   }
@@ -279,16 +279,16 @@ export function buildScenes(): Record<string, SceneDef> {
     addProps(g, TILES.WOOD_FLOOR, [[5, 3], [6, 3], [7, 3], [8, 3], [5, 4], [6, 4], [7, 4], [8, 4]]);
     scenes.yaowang_valley = {
       id: 'yaowang_valley',
-      name: '药王庄',
+      name: '藥王莊',
       width: 14, height: 14,
       spawn: { x: 7, y: 11 },
       exit: { x: 7, y: 13 },
       grid: g,
       chests: [
-        { id: 'chest_yaowang', x: 11, y: 4, silver: 0, items: [{ id: 'manual_healing', qty: 1 }, { id: 'manual_detox_art', qty: 1 }, { id: 'jiedu_san', qty: 4 }], moralityDelta: -2, label: '药橱', owner: 'civilian', stealing: true, unlockFlag: 'recruited_cheng_lingsu', unlockCompanionId: 'cheng_lingsu' },
+        { id: 'chest_yaowang', x: 11, y: 4, silver: 0, items: [{ id: 'manual_healing', qty: 1 }, { id: 'manual_detox_art', qty: 1 }, { id: 'jiedu_san', qty: 4 }], moralityDelta: -2, label: '藥櫥', owner: 'civilian', stealing: true, unlockFlag: 'recruited_cheng_lingsu', unlockCompanionId: 'cheng_lingsu' },
       ],
       npcs: [
-        { id: 'npc_cheng_lingsu', name: '程灵素', companionId: 'cheng_lingsu', x: 7, y: 4, eventId: 'recruit_cheng_lingsu' },
+        { id: 'npc_cheng_lingsu', name: '程靈素', companionId: 'cheng_lingsu', x: 7, y: 4, eventId: 'recruit_cheng_lingsu' },
       ],
     };
   }
@@ -298,7 +298,7 @@ export function buildScenes(): Record<string, SceneDef> {
     const g = createRoom(16, 14, TILES.WOOD_FLOOR, TILES.WALL, TILES.SNOW);
     scenes.miaorenfeng_home = {
       id: 'miaorenfeng_home',
-      name: '苗人凤居',
+      name: '苗人鳳居',
       width: 16, height: 14,
       spawn: { x: 8, y: 11 },
       exit: { x: 8, y: 13 },
@@ -307,7 +307,7 @@ export function buildScenes(): Record<string, SceneDef> {
         { id: 'chest_miao', x: 13, y: 8, silver: 150, items: [{ id: 'manual_hujia', qty: 1 }, { id: 'manual_miaojia_sword', qty: 1 }], moralityDelta: -2, label: '雪狐箱', owner: 'civilian', stealing: true, unlockFlag: 'book_01_done' },
       ],
       npcs: [
-        { id: 'npc_miao_renfeng', name: '苗人凤', enemyProfile: 'miao_renfeng', x: 8, y: 5, eventId: 'book_01_event' },
+        { id: 'npc_miao_renfeng', name: '苗人鳳', enemyProfile: 'miao_renfeng', x: 8, y: 5, eventId: 'book_01_event' },
       ],
     };
   }
@@ -318,16 +318,16 @@ export function buildScenes(): Record<string, SceneDef> {
     addProps(g, TILES.STONE_FLOOR, [[6, 4], [7, 4], [8, 4], [9, 4], [6, 5], [7, 5], [8, 5], [9, 5]]);
     scenes.chuangwang_cave = {
       id: 'chuangwang_cave',
-      name: '闯王宝藏',
+      name: '闖王寶藏',
       width: 16, height: 14,
       spawn: { x: 8, y: 11 },
       exit: { x: 8, y: 13 },
       grid: g,
       chests: [
-        { id: 'chest_chuangwang', x: 3, y: 3, silver: 600, items: [{ id: 'wucan_cloth', qty: 1 }, { id: 'shengsheng_pill', qty: 2 }], moralityDelta: 0, label: '黄金宝箱', owner: 'cave', stealing: false },
+        { id: 'chest_chuangwang', x: 3, y: 3, silver: 600, items: [{ id: 'wucan_cloth', qty: 1 }, { id: 'shengsheng_pill', qty: 2 }], moralityDelta: 0, label: '黃金寶箱', owner: 'cave', stealing: false },
       ],
       npcs: [
-        { id: 'npc_tian_guinong', name: '田归农', enemyProfile: 'tian_guinong', x: 8, y: 4, eventId: 'book_02_event' },
+        { id: 'npc_tian_guinong', name: '田歸農', enemyProfile: 'tian_guinong', x: 8, y: 4, eventId: 'book_02_event' },
       ],
     };
   }
@@ -337,7 +337,7 @@ export function buildScenes(): Record<string, SceneDef> {
     const g = createRoom(16, 14, TILES.STONE_FLOOR, TILES.MOUNTAIN);
     scenes.tangshi_cave = {
       id: 'tangshi_cave',
-      name: '唐诗山洞',
+      name: '唐詩山洞',
       width: 16, height: 14,
       spawn: { x: 8, y: 11 },
       exit: { x: 8, y: 13 },
@@ -347,7 +347,7 @@ export function buildScenes(): Record<string, SceneDef> {
       ],
       npcs: [
         { id: 'npc_xuedao', name: '血刀老祖', enemyProfile: 'xuedao_laozu', x: 8, y: 4, eventId: 'book_03_event' },
-        { id: 'npc_di_yun', name: '狄云', companionId: 'di_yun', x: 5, y: 6, eventId: 'recruit_di_yun' },
+        { id: 'npc_di_yun', name: '狄雲', companionId: 'di_yun', x: 5, y: 6, eventId: 'recruit_di_yun' },
       ],
     };
   }
@@ -365,11 +365,11 @@ export function buildScenes(): Record<string, SceneDef> {
       exit: { x: 9, y: 15 },
       grid: g,
       chests: [
-        { id: 'chest_heimu', x: 15, y: 3, silver: 350, items: [{ id: 'manual_sunflower', qty: 1 }], moralityDelta: 0, label: '日月宝匣', owner: 'villain', stealing: false },
+        { id: 'chest_heimu', x: 15, y: 3, silver: 350, items: [{ id: 'manual_sunflower', qty: 1 }], moralityDelta: 0, label: '日月寶匣', owner: 'villain', stealing: false },
         { id: 'chest_heimu_secret', x: 2, y: 3, silver: 260, items: [{ id: 'manual_xixing', qty: 1 }], moralityDelta: 0, label: '吸星暗匣', owner: 'villain', stealing: false },
       ],
       npcs: [
-        { id: 'npc_dongfang', name: '东方不败', enemyProfile: 'dongfang_bubai', x: 9, y: 4, eventId: 'book_08_event' },
+        { id: 'npc_dongfang', name: '東方不敗', enemyProfile: 'dongfang_bubai', x: 9, y: 4, eventId: 'book_08_event' },
       ],
     };
   }
@@ -380,7 +380,7 @@ export function buildScenes(): Record<string, SceneDef> {
     addProps(g, TILES.STONE_FLOOR, [[6, 3], [7, 3], [8, 3], [9, 3], [7, 4], [8, 4]]);
     scenes.gaochang_maze = {
       id: 'gaochang_maze',
-      name: '高昌迷宫',
+      name: '高昌迷宮',
       width: 16, height: 14,
       spawn: { x: 8, y: 11 },
       exit: { x: 8, y: 13 },
@@ -389,7 +389,7 @@ export function buildScenes(): Record<string, SceneDef> {
         { id: 'chest_gaochang', x: 2, y: 4, silver: 380, items: [{ id: 'goat_scroll', qty: 1 }, { id: 'jiuhua_pill', qty: 2 }, { id: 'epi_armor', qty: 1 }], moralityDelta: 0, label: '西域古匣', owner: 'cave', stealing: false },
       ],
       npcs: [
-        { id: 'npc_gaochang_guard', name: '高昌守卫', enemyProfile: 'gaochang_guardian', x: 8, y: 4, eventId: 'book_06_event' },
+        { id: 'npc_gaochang_guard', name: '高昌守衛', enemyProfile: 'gaochang_guardian', x: 8, y: 4, eventId: 'book_06_event' },
       ],
     };
   }
@@ -406,7 +406,7 @@ export function buildScenes(): Record<string, SceneDef> {
       exit: { x: 8, y: 13 },
       grid: g,
       chests: [
-        { id: 'chest_hui', x: 13, y: 3, silver: 220, items: [{ id: 'tianwang_pill', qty: 1 }], moralityDelta: -2, label: '大漠宝箱', owner: 'civilian', stealing: true, unlockFlag: 'book_09_done' },
+        { id: 'chest_hui', x: 13, y: 3, silver: 220, items: [{ id: 'tianwang_pill', qty: 1 }], moralityDelta: -2, label: '大漠寶箱', owner: 'civilian', stealing: true, unlockFlag: 'book_09_done' },
       ],
       npcs: [
         { id: 'npc_kasli', name: '香香公主', profile: 'kasli', x: 8, y: 4, eventId: 'book_09_event' },
@@ -420,17 +420,17 @@ export function buildScenes(): Record<string, SceneDef> {
     addProps(g, TILES.ALTAR, [[9, 2]]);
     scenes.bright_peak = {
       id: 'bright_peak',
-      name: '光明顶',
+      name: '光明頂',
       width: 18, height: 16,
       spawn: { x: 9, y: 13 },
       exit: { x: 9, y: 15 },
       grid: g,
       chests: [
-        { id: 'chest_bright_peak', x: 2, y: 3, silver: 300, items: [{ id: 'manual_qiankun', qty: 1 }, { id: 'manual_jiuyang', qty: 1 }], moralityDelta: -3, label: '明教圣匣', owner: 'sect', stealing: true, unlockFlag: 'book_12_done', unlockCompanionId: 'zhang_wuji' },
+        { id: 'chest_bright_peak', x: 2, y: 3, silver: 300, items: [{ id: 'manual_qiankun', qty: 1 }, { id: 'manual_jiuyang', qty: 1 }], moralityDelta: -3, label: '明教聖匣', owner: 'sect', stealing: true, unlockFlag: 'book_12_done', unlockCompanionId: 'zhang_wuji' },
       ],
       npcs: [
         { id: 'npc_cheng_kun', name: '成昆', enemyProfile: 'cheng_kun', x: 9, y: 4, eventId: 'book_12_event' },
-        { id: 'npc_zhang_wuji', name: '张无忌', companionId: 'zhang_wuji', x: 5, y: 8, eventId: 'recruit_zhang_wuji' },
+        { id: 'npc_zhang_wuji', name: '張無忌', companionId: 'zhang_wuji', x: 5, y: 8, eventId: 'recruit_zhang_wuji' },
       ],
     };
   }
@@ -441,18 +441,18 @@ export function buildScenes(): Record<string, SceneDef> {
     addProps(g, TILES.WOOD_FLOOR, [[6, 4], [7, 4], [8, 4], [9, 4]]);
     scenes.jueqing_valley = {
       id: 'jueqing_valley',
-      name: '绝情谷',
+      name: '絕情谷',
       width: 16, height: 14,
       spawn: { x: 8, y: 11 },
       exit: { x: 8, y: 13 },
       grid: g,
       chests: [
-        { id: 'chest_jueqing', x: 3, y: 3, silver: 0, items: [{ id: 'duanchang_herb', qty: 1 }, { id: 'jinsi_vest', qty: 1 }], moralityDelta: 0, label: '花丛药匣', owner: 'unowned', stealing: false },
-        { id: 'chest_jueqing_swords', x: 12, y: 3, silver: 0, items: [{ id: 'junzi_jian', qty: 1 }, { id: 'shunv_jian', qty: 1 }, { id: 'manual_anran_palm', qty: 1 }, { id: 'manual_yunv_sword', qty: 1 }, { id: 'manual_yunv_heart', qty: 1 }], moralityDelta: -3, label: '剑室玉匣', owner: 'sect', stealing: true, unlockFlag: 'book_10_done', unlockCompanionId: 'xiao_longnv' },
+        { id: 'chest_jueqing', x: 3, y: 3, silver: 0, items: [{ id: 'duanchang_herb', qty: 1 }, { id: 'jinsi_vest', qty: 1 }], moralityDelta: 0, label: '花叢藥匣', owner: 'unowned', stealing: false },
+        { id: 'chest_jueqing_swords', x: 12, y: 3, silver: 0, items: [{ id: 'junzi_jian', qty: 1 }, { id: 'shunv_jian', qty: 1 }, { id: 'manual_anran_palm', qty: 1 }, { id: 'manual_yunv_sword', qty: 1 }, { id: 'manual_yunv_heart', qty: 1 }], moralityDelta: -3, label: '劍室玉匣', owner: 'sect', stealing: true, unlockFlag: 'book_10_done', unlockCompanionId: 'xiao_longnv' },
       ],
       npcs: [
-        { id: 'npc_yang_guo', name: '杨过', companionId: 'yang_guo', x: 6, y: 5, eventId: 'book_10_event' },
-        { id: 'npc_xiaolongnv', name: '小龙女', companionId: 'xiao_longnv', x: 10, y: 5, eventId: 'recruit_xiaolongnv' },
+        { id: 'npc_yang_guo', name: '楊過', companionId: 'yang_guo', x: 6, y: 5, eventId: 'book_10_event' },
+        { id: 'npc_xiaolongnv', name: '小龍女', companionId: 'xiao_longnv', x: 10, y: 5, eventId: 'recruit_xiaolongnv' },
       ],
     };
   }
@@ -481,7 +481,7 @@ export function buildScenes(): Record<string, SceneDef> {
     const g = createRoom(14, 14, TILES.STONE_FLOOR, TILES.WALL);
     scenes.pili_hall = {
       id: 'pili_hall',
-      name: '霹雳堂',
+      name: '霹靂堂',
       width: 14, height: 14,
       spawn: { x: 7, y: 11 },
       exit: { x: 7, y: 13 },
@@ -502,7 +502,7 @@ export function buildScenes(): Record<string, SceneDef> {
     addProps(g, TILES.PORTAL, [[8, 13]]);
     scenes.taohua_island = {
       id: 'taohua_island',
-      name: '桃花岛',
+      name: '桃花島',
       width: 16, height: 14,
       spawn: { x: 8, y: 11 },
       exit: { x: 8, y: 13 },
@@ -512,9 +512,9 @@ export function buildScenes(): Record<string, SceneDef> {
       ],
       npcs: [
         { id: 'npc_guo_jing', name: '郭靖', companionId: 'guo_jing', x: 6, y: 5, eventId: 'book_05_event' },
-        { id: 'npc_huang_rong', name: '黄蓉', companionId: 'huang_rong', x: 10, y: 5, eventId: 'recruit_huang_rong' },
+        { id: 'npc_huang_rong', name: '黃蓉', companionId: 'huang_rong', x: 10, y: 5, eventId: 'recruit_huang_rong' },
         { id: 'npc_zhou_botong', name: '周伯通', profile: 'zhou_botong', x: 13, y: 8, eventId: 'zuoyou_event' },
-        { id: 'npc_huang_yaoshi', name: '黄药师', enemyProfile: 'huang_yaoshi', x: 12, y: 4, eventId: 'huang_yaoshi_trial' },
+        { id: 'npc_huang_yaoshi', name: '黃藥師', enemyProfile: 'huang_yaoshi', x: 12, y: 4, eventId: 'huang_yaoshi_trial' },
       ],
     };
   }
@@ -525,13 +525,13 @@ export function buildScenes(): Record<string, SceneDef> {
     addProps(g, TILES.PORTAL, [[8, 13]]);
     scenes.shenlong_island = {
       id: 'shenlong_island',
-      name: '神龙岛',
+      name: '神龍島',
       width: 16, height: 14,
       spawn: { x: 8, y: 11 },
       exit: { x: 8, y: 13 },
       grid: g,
       chests: [
-        { id: 'chest_shenlong', x: 13, y: 3, silver: 360, items: [{ id: 'bingpo_needle', qty: 6 }, { id: 'manual_poison', qty: 1 }], moralityDelta: 0, label: '五龙匣', owner: 'villain', stealing: false },
+        { id: 'chest_shenlong', x: 13, y: 3, silver: 360, items: [{ id: 'bingpo_needle', qty: 6 }, { id: 'manual_poison', qty: 1 }], moralityDelta: 0, label: '五龍匣', owner: 'villain', stealing: false },
       ],
       npcs: [
         { id: 'npc_hong_antong', name: '洪安通', enemyProfile: 'hong_antong', x: 8, y: 4, eventId: 'book_07_event' },
@@ -545,7 +545,7 @@ export function buildScenes(): Record<string, SceneDef> {
     addProps(g, TILES.PORTAL, [[8, 13]]);
     scenes.xiake_island = {
       id: 'xiake_island',
-      name: '侠客岛',
+      name: '俠客島',
       width: 16, height: 14,
       spawn: { x: 8, y: 11 },
       exit: { x: 8, y: 13 },
@@ -554,7 +554,7 @@ export function buildScenes(): Record<string, SceneDef> {
         { id: 'chest_xiake', x: 3, y: 3, silver: 500, items: [{ id: 'manual_taixuan', qty: 1 }], moralityDelta: 0, label: '石壁秘匣', owner: 'cave', stealing: false },
       ],
       npcs: [
-        { id: 'npc_longmu', name: '龙岛主', enemyProfile: 'longmu_master', x: 8, y: 4, eventId: 'book_11_event' },
+        { id: 'npc_longmu', name: '龍島主', enemyProfile: 'longmu_master', x: 8, y: 4, eventId: 'book_11_event' },
       ],
     };
   }
@@ -565,16 +565,16 @@ export function buildScenes(): Record<string, SceneDef> {
     addProps(g, TILES.PORTAL, [[7, 13]]);
     scenes.binghuo_island = {
       id: 'binghuo_island',
-      name: '冰火岛',
+      name: '冰火島',
       width: 14, height: 14,
       spawn: { x: 7, y: 11 },
       exit: { x: 7, y: 13 },
       grid: g,
       chests: [
-        { id: 'chest_binghuo', x: 11, y: 3, silver: 250, items: [{ id: 'tulong_dao', qty: 1 }], moralityDelta: -2, label: '火山宝匣', owner: 'civilian', stealing: true, unlockFlag: 'binghuo_done' },
+        { id: 'chest_binghuo', x: 11, y: 3, silver: 250, items: [{ id: 'tulong_dao', qty: 1 }], moralityDelta: -2, label: '火山寶匣', owner: 'civilian', stealing: true, unlockFlag: 'binghuo_done' },
       ],
       npcs: [
-        { id: 'npc_xie_xun', name: '谢逊', profile: 'xie_xun', x: 7, y: 4, eventId: 'binghuo_event' },
+        { id: 'npc_xie_xun', name: '謝遜', profile: 'xie_xun', x: 7, y: 4, eventId: 'binghuo_event' },
       ],
     };
   }
@@ -585,16 +585,16 @@ export function buildScenes(): Record<string, SceneDef> {
     addProps(g, TILES.PORTAL, [[7, 13]]);
     scenes.yuanyang_island = {
       id: 'yuanyang_island',
-      name: '鸳鸯岛',
+      name: '鴛鴦島',
       width: 14, height: 14,
       spawn: { x: 7, y: 11 },
       exit: { x: 7, y: 13 },
       grid: g,
       chests: [
-        { id: 'chest_yuanyang', x: 11, y: 3, silver: 220, items: [{ id: 'jiuhua_pill', qty: 2 }], moralityDelta: -2, label: '鸳鸯宝箱', owner: 'civilian', stealing: true, unlockFlag: 'book_14_done' },
+        { id: 'chest_yuanyang', x: 11, y: 3, silver: 220, items: [{ id: 'jiuhua_pill', qty: 2 }], moralityDelta: -2, label: '鴛鴦寶箱', owner: 'civilian', stealing: true, unlockFlag: 'book_14_done' },
       ],
       npcs: [
-        { id: 'npc_yuanyang', name: '萧中慧', enemyProfile: 'yuanyang_guard', x: 7, y: 4, eventId: 'book_14_event' },
+        { id: 'npc_yuanyang', name: '蕭中慧', enemyProfile: 'yuanyang_guard', x: 7, y: 4, eventId: 'book_14_event' },
       ],
     };
   }
@@ -606,16 +606,16 @@ export function buildScenes(): Record<string, SceneDef> {
     addPillars(g, [[4, 5], [12, 5], [4, 10], [12, 10]]);
     scenes.huashan_summit = {
       id: 'huashan_summit',
-      name: '华山圣堂',
+      name: '華山聖堂',
       width: 16, height: 16,
       spawn: { x: 8, y: 13 },
       exit: { x: 8, y: 15 },
       grid: g,
       chests: [
-        { id: 'chest_summit', x: 2, y: 3, silver: 0, items: [{ id: 'tianwang_pill', qty: 3 }], moralityDelta: 0, label: '论剑补给', owner: 'unowned', stealing: false },
+        { id: 'chest_summit', x: 2, y: 3, silver: 0, items: [{ id: 'tianwang_pill', qty: 3 }], moralityDelta: 0, label: '論劍補給', owner: 'unowned', stealing: false },
       ],
       npcs: [
-        { id: 'npc_sacred_door', name: '圣堂石碑', profile: 'stone_statue', x: 8, y: 4, eventId: 'sacred_hall_event' },
+        { id: 'npc_sacred_door', name: '聖堂石碑', profile: 'stone_statue', x: 8, y: 4, eventId: 'sacred_hall_event' },
       ],
     };
   }
@@ -626,14 +626,14 @@ export function buildScenes(): Record<string, SceneDef> {
     addProps(g, TILES.STONE_FLOOR, [[5, 3], [6, 3], [7, 3], [8, 3], [6, 4], [7, 4]]);
     scenes.beichou_house = {
       id: 'beichou_house',
-      name: '北丑居',
+      name: '北醜居',
       width: 14, height: 14,
       spawn: { x: 7, y: 11 },
       exit: { x: 7, y: 13 },
       grid: g,
       chests: [],
       npcs: [
-        { id: 'npc_beichou', name: '北丑', profile: 'beichou', x: 7, y: 4, eventId: 'beichou_talk' },
+        { id: 'npc_beichou', name: '北醜', profile: 'beichou', x: 7, y: 4, eventId: 'beichou_talk' },
       ],
     };
   }
@@ -645,13 +645,13 @@ export function buildScenes(): Record<string, SceneDef> {
     addPillars(g, [[4, 5], [12, 5]]);
     scenes.xueshan_sect = {
       id: 'xueshan_sect',
-      name: '大轮寺',
+      name: '大輪寺',
       width: 16, height: 14,
       spawn: { x: 8, y: 11 },
       exit: { x: 8, y: 13 },
       grid: g,
       chests: [
-        { id: 'chest_xueshan', x: 12, y: 3, silver: 260, items: [{ id: 'manual_blood_blade', qty: 1 }, { id: 'heiyu_ointment', qty: 1 }], moralityDelta: -3, label: '密宗经匣', owner: 'sect', stealing: true, unlockFlag: 'xueshan_spar_won' },
+        { id: 'chest_xueshan', x: 12, y: 3, silver: 260, items: [{ id: 'manual_blood_blade', qty: 1 }, { id: 'heiyu_ointment', qty: 1 }], moralityDelta: -3, label: '密宗經匣', owner: 'sect', stealing: true, unlockFlag: 'xueshan_spar_won' },
       ],
       npcs: [
         { id: 'npc_xueshan_guide', name: '知客僧', profile: 'monk_guide', x: 8, y: 5, eventId: 'xueshan_sect_event' },
@@ -670,7 +670,7 @@ export function buildScenes(): Record<string, SceneDef> {
       exit: { x: 7, y: 13 },
       grid: g,
       chests: [
-        { id: 'chest_motian', x: 11, y: 4, silver: 260, items: [{ id: 'manual_shenzhao', qty: 1 }, { id: 'manual_miaojia_sword', qty: 1 }], moralityDelta: 0, label: '玄铁石匣', owner: 'cave', stealing: false },
+        { id: 'chest_motian', x: 11, y: 4, silver: 260, items: [{ id: 'manual_shenzhao', qty: 1 }, { id: 'manual_miaojia_sword', qty: 1 }], moralityDelta: 0, label: '玄鐵石匣', owner: 'cave', stealing: false },
       ],
       npcs: [
         { id: 'npc_motian_stele', name: '石崖刻字', profile: 'stone_statue', x: 7, y: 4, eventId: 'motian_cliff_event' },
@@ -685,16 +685,16 @@ export function buildScenes(): Record<string, SceneDef> {
     addProps(g, TILES.ALTAR, [[8, 3]]);
     scenes.shendiao_cave = {
       id: 'shendiao_cave',
-      name: '神雕剑冢',
+      name: '神鵰劍冢',
       width: 16, height: 14,
       spawn: { x: 8, y: 11 },
       exit: { x: 8, y: 13 },
       grid: g,
       chests: [
-        { id: 'chest_shendiao', x: 12, y: 4, silver: 300, items: [{ id: 'manual_xuantie_sword', qty: 1 }, { id: 'jiuhua_pill', qty: 1 }], moralityDelta: 0, label: '独孤剑匣', owner: 'cave', stealing: false },
+        { id: 'chest_shendiao', x: 12, y: 4, silver: 300, items: [{ id: 'manual_xuantie_sword', qty: 1 }, { id: 'jiuhua_pill', qty: 1 }], moralityDelta: 0, label: '獨孤劍匣', owner: 'cave', stealing: false },
       ],
       npcs: [
-        { id: 'npc_shendiao_stele', name: '剑冢石碑', profile: 'stone_statue', x: 8, y: 4, eventId: 'shendiao_cave_event' },
+        { id: 'npc_shendiao_stele', name: '劍冢石碑', profile: 'stone_statue', x: 8, y: 4, eventId: 'shendiao_cave_event' },
       ],
     };
   }
@@ -704,7 +704,7 @@ export function buildScenes(): Record<string, SceneDef> {
     const g = createRoom(14, 14, TILES.STONE_FLOOR, TILES.MOUNTAIN, TILES.FLOWER);
     scenes.wuliang_cave = {
       id: 'wuliang_cave',
-      name: '无量山洞',
+      name: '無量山洞',
       width: 14, height: 14,
       spawn: { x: 7, y: 11 },
       exit: { x: 7, y: 13 },
@@ -724,17 +724,17 @@ export function buildScenes(): Record<string, SceneDef> {
     addProps(g, TILES.PORTAL, [[8, 13]]);
     scenes.lingshe_island = {
       id: 'lingshe_island',
-      name: '灵蛇岛',
+      name: '靈蛇島',
       width: 16, height: 14,
       spawn: { x: 8, y: 11 },
       exit: { x: 8, y: 13 },
       grid: g,
       chests: [
-        { id: 'chest_lingshe', x: 12, y: 4, silver: 320, items: [{ id: 'tianwang_pill', qty: 1 }, { id: 'heiyu_ointment', qty: 2 }], moralityDelta: 0, label: '灵蛇暗匣', owner: 'cave', stealing: false },
+        { id: 'chest_lingshe', x: 12, y: 4, silver: 320, items: [{ id: 'tianwang_pill', qty: 1 }, { id: 'heiyu_ointment', qty: 2 }], moralityDelta: 0, label: '靈蛇暗匣', owner: 'cave', stealing: false },
       ],
       npcs: [
-        { id: 'npc_lingshe_stele', name: '灵蛇古碑', profile: 'stone_statue', x: 8, y: 4, eventId: 'lingshe_island_event' },
-        { id: 'npc_persian_envoy', name: '波斯风云使', enemyProfile: 'persian_envoy', x: 6, y: 6, eventId: 'lingshe_persian_event' },
+        { id: 'npc_lingshe_stele', name: '靈蛇古碑', profile: 'stone_statue', x: 8, y: 4, eventId: 'lingshe_island_event' },
+        { id: 'npc_persian_envoy', name: '波斯風雲使', enemyProfile: 'persian_envoy', x: 6, y: 6, eventId: 'lingshe_persian_event' },
       ],
     };
   }

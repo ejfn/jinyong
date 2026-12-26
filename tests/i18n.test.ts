@@ -4,7 +4,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { DEFAULT_LANG, LANGS, initLang, getLang, setLang, onLangChange, t, tIn, hasTranslation } from '../src/i18n/index.ts';
 import { EN } from '../src/i18n/en.ts';
-import { ZH_HANT } from '../src/i18n/zh-hant.ts';
 import { storageGet, storageRemove, storageSet } from '../src/core/state.ts';
 import { LOCATIONS } from '../src/data/overworld.ts';
 import { SCENES } from '../src/data/scenes.ts';
@@ -161,45 +160,42 @@ test('default language is Traditional Chinese (zh-Hant), zh-Hans migrates, and s
   const off = onLangChange((lang) => seen.push(lang));
   setLang('en');
   assert.equal(getLang(), 'en');
-  assert.equal(t('天书 {n}/14', { n: 7 }), 'Books 7/14');
+  assert.equal(t('天書 {n}/14', { n: 7 }), 'Books 7/14');
   setLang('zh-Hant');
-  assert.equal(t('天书 {n}/14', { n: 7 }), '天書 7/14');
+  assert.equal(t('天書 {n}/14', { n: 7 }), '天書 7/14');
   off();
 
   assert.deepEqual(seen, ['en', 'zh-Hant']);
 });
 
-test('official Jin Yong English titles and Traditional Chinese proper nouns match glossary', () => {
-  assert.equal(tIn('en', '金庸群侠传'), 'Heroes of Jin Yong');
-  assert.equal(tIn('en', '射雕英雄传'), 'The Legend of the Condor Heroes');
-  assert.equal(tIn('en', '神雕侠侣'), 'The Return of the Condor Heroes');
-  assert.equal(tIn('en', '倚天屠龙记'), 'The Heaven Sword and Dragon Sabre');
-  assert.equal(tIn('en', '天龙八部'), 'Demi-Gods and Semi-Devils');
+test('official Jin Yong English titles and Traditional Chinese source keys match style guide', () => {
+  assert.equal(tIn('en', '金庸群俠傳'), 'Heroes of Jin Yong');
+  assert.equal(tIn('en', '射鵰英雄傳'), 'The Legend of the Condor Heroes');
+  assert.equal(tIn('en', '神鵰俠侶'), 'The Return of the Condor Heroes');
+  assert.equal(tIn('en', '倚天屠龍記'), 'The Heaven Sword and Dragon Sabre');
+  assert.equal(tIn('en', '天龍八部'), 'Demi-Gods and Semi-Devils');
   assert.equal(tIn('en', '笑傲江湖'), 'The Smiling, Proud Wanderer');
-  assert.equal(tIn('en', '鹿鼎记'), 'The Deer and the Cauldron');
-  assert.equal(tIn('en', '小虾米'), 'Xiao Xiami');
+  assert.equal(tIn('en', '鹿鼎記'), 'The Deer and the Cauldron');
+  assert.equal(tIn('en', '小蝦米'), 'Xiao Xiami');
 
-  assert.equal(tIn('zh-Hant', '射雕英雄传'), '射鵰英雄傳');
-  assert.equal(tIn('zh-Hant', '神雕侠侣'), '神鵰俠侶');
-  assert.equal(tIn('zh-Hant', '慕容复'), '慕容復');
-  assert.equal(tIn('zh-Hant', '令狐冲'), '令狐沖');
+  assert.equal(tIn('zh-Hant', '射鵰英雄傳'), '射鵰英雄傳');
+  assert.equal(tIn('zh-Hant', '神鵰俠侶'), '神鵰俠侶');
+  assert.equal(tIn('zh-Hant', '慕容復'), '慕容復');
+  assert.equal(tIn('zh-Hant', '令狐沖'), '令狐沖');
   assert.equal(tIn('zh-Hant', '乾坤大挪移'), '乾坤大挪移');
-  assert.equal(tIn('zh-Hant', '圣堂金钥'), '聖堂金鑰');
-  assert.equal(tIn('zh-Hant', '复制存档代码'), '複製存檔代碼');
+  assert.equal(tIn('zh-Hant', '聖堂金鑰'), '聖堂金鑰');
+  assert.equal(tIn('zh-Hant', '複製存檔代碼'), '複製存檔代碼');
 });
 
-test('100% of game data, events, UI, and HTML source strings are translated in en and zh-Hant', () => {
+test('100% of game data, events, UI, and HTML source strings are translated in en', () => {
   const keys = collectAllSourceKeys();
   assert.ok(keys.size >= 900, `expected >= 900 keys, got ${keys.size}`);
 
   const missingEn: string[] = [];
-  const missingHant: string[] = [];
   for (const k of keys) {
     if (!hasTranslation('en', k)) missingEn.push(k);
-    if (!hasTranslation('zh-Hant', k)) missingHant.push(k);
   }
   assert.deepEqual(missingEn, [], `Missing EN keys: ${missingEn.slice(0, 10).join(', ')}`);
-  assert.deepEqual(missingHant, [], `Missing zh-Hant keys: ${missingHant.slice(0, 10).join(', ')}`);
 });
 
 test('EN dictionary has no empty entries, no leftover CJK, and preserves placeholders', () => {
@@ -212,15 +208,6 @@ test('EN dictionary has no empty entries, no leftover CJK, and preserves placeho
       placeholders(val),
       placeholders(key),
       `Placeholder mismatch in EN for "${key}": "${val}"`
-    );
-  }
-
-  for (const [key, val] of Object.entries(ZH_HANT)) {
-    assert.ok(val.trim().length > 0, `Empty zh-Hant translation for: ${key}`);
-    assert.deepEqual(
-      placeholders(val),
-      placeholders(key),
-      `Placeholder mismatch in zh-Hant for "${key}": "${val}"`
     );
   }
 });

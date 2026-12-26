@@ -1,11 +1,9 @@
 import { storageGet, storageSet } from '../core/state.ts';
 import { EN } from './en.ts';
-import { ZH_HANT } from './zh-hant.ts';
 
 /**
  * Lightweight zero-dependency i18n.
- * Source-of-truth strings in code/data are Simplified Chinese keys; the UI displays Traditional Chinese (zh-Hant) or English (en).
- * Saves keep canonical dictionary keys so switching languages never breaks compatibility.
+ * Source-of-truth strings in code/data are Traditional Chinese (zh-Hant); English (en) maps zh-Hant keys -> English.
  */
 export type Lang = 'zh-Hant' | 'en';
 
@@ -17,11 +15,6 @@ export const LANGS: readonly { id: Lang; label: string }[] = [
 export const DEFAULT_LANG: Lang = 'zh-Hant';
 const STORAGE_KEY = 'jinyong.lang';
 const HTML_LANG: Record<Lang, string> = { 'zh-Hant': 'zh-Hant-TW', en: 'en' };
-
-const TABLES: Record<Lang, Readonly<Record<string, string>>> = {
-  'zh-Hant': ZH_HANT,
-  en: EN,
-};
 
 export type TParams = Record<string, string | number>;
 
@@ -76,18 +69,17 @@ function fill(text: string, params?: TParams): string {
 
 /** Translate a source string. `{name}` placeholders are filled from params. */
 export function t(src: string, params?: TParams): string {
-  return fill(TABLES[current][src] ?? src, params);
+  return fill(current === 'en' ? (EN[src] ?? src) : src, params);
 }
 
 /** Translate with an explicit language (used by tests and tooling). */
 export function tIn(lang: Lang, src: string, params?: TParams): string {
-  return fill(TABLES[lang][src] ?? src, params);
+  return fill(lang === 'en' ? (EN[src] ?? src) : src, params);
 }
 
 /** Whether a source string has a dictionary entry for the language. */
 export function hasTranslation(lang: Lang, src: string): boolean {
-  const table = TABLES[lang];
-  return table !== undefined && src in table;
+  return lang === 'en' ? src in EN : src.length > 0;
 }
 
 /** Apply `data-i18n` (text), `data-i18n-html`, `data-i18n-title`, `data-i18n-aria-label`, and `data-i18n-placeholder` in static HTML. */

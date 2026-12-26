@@ -75,7 +75,7 @@ test('rollStarterStats stays within balanced bounds', () => {
 });
 
 test('manual cultivation levels baseball fist up to Lv.10 with stat growth', () => {
-  const gs = createNewGameState('勤修侠', { maxHp: 60, hp: 60, maxMp: 60, mp: 60, atk: 25, def: 20, spd: 25, aptitude: 90 });
+  const gs = createNewGameState('勤修俠', { maxHp: 60, hp: 60, maxMp: 60, mp: 60, atk: 25, def: 20, spd: 25, aptitude: 90 });
   const hero = gs.party[0];
   const res = equipManual(hero, 'manual_baseball');
   assert.equal(res.ok, true);
@@ -91,14 +91,14 @@ test('manual cultivation levels baseball fist up to Lv.10 with stat growth', () 
 });
 
 test('zuoyou manual enforces aptitude < 45 requirement', () => {
-  const smart = createNewGameState('聪明侠', { aptitude: 80 }).party[0];
-  const honest = createNewGameState('憨厚侠', { aptitude: 36 }).party[0];
+  const smart = createNewGameState('聰明俠', { aptitude: 80 }).party[0];
+  const honest = createNewGameState('憨厚俠', { aptitude: 36 }).party[0];
   assert.equal(equipManual(smart, 'manual_zuoyou').ok, false);
   assert.equal(equipManual(honest, 'manual_zuoyou').ok, true);
 });
 
 test('equipment bonuses and save/load serialization roundtrip', () => {
-  const gs = createNewGameState('侠客');
+  const gs = createNewGameState('俠客');
   addItemToInventory(gs, 'tulong_dao', 1);
   const res = equipGear(gs, gs.party[0], 'tulong_dao');
   assert.equal(res.ok, true);
@@ -106,12 +106,12 @@ test('equipment bonuses and save/load serialization roundtrip', () => {
 
   const json = serializeState(gs);
   const restored = deserializeState(json);
-  assert.equal(restored.playerName, '侠客');
+  assert.equal(restored.playerName, '俠客');
   assert.equal(restored.party[0].equippedWeapon, 'tulong_dao');
 });
 
 test('unequipGear returns weapon and armor to inventory and handles empty slots', () => {
-  const gs = createNewGameState('卸甲侠');
+  const gs = createNewGameState('卸甲俠');
   const hero = gs.party[0];
   hero.equippedWeapon = null;
   hero.equippedArmor = null;
@@ -138,7 +138,7 @@ test('unequipGear returns weapon and armor to inventory and handles empty slots'
 });
 
 test('Huang Rong can be recruited even after full-party attempt, dismissal, or stale flag', () => {
-  const gs = createNewGameState('小虾米');
+  const gs = createNewGameState('小蝦米');
   // Fill party to MAX_PARTY_SIZE (6) including Guo Jing
   for (const id of ['hu_fei', 'duan_yu', 'wang_yuyan', 'linghu_chong', 'guo_jing']) {
     assert.equal(recruitCompanion(gs, id).ok, true);
@@ -194,7 +194,7 @@ test('Huang Rong can be recruited even after full-party attempt, dismissal, or s
 });
 
 test('deserializeState migrates legacy saves without sparringWins and preserves valid counts', () => {
-  const gs = createNewGameState('老存档侠');
+  const gs = createNewGameState('老存檔俠');
   const legacyObj: Record<string, unknown> = JSON.parse(serializeState(gs));
   delete legacyObj.sparringWins;
 
@@ -223,7 +223,7 @@ test('early companions are recruitable immediately while top-tier companions enf
   }
 
   // Wang Yuyan requires book_04_done OR duan_yu in party
-  const wangFresh = createNewGameState('独行侠');
+  const wangFresh = createNewGameState('獨行俠');
   const wangBlocked = runEvent(EVENTS.recruit_wang_yuyan, wangFresh);
   assert.equal(wangFresh.party.some((m) => m.id === 'wang_yuyan'), false);
   assert.ok(wangBlocked.seenTexts.some((t) => t.includes('段公子')));
@@ -231,7 +231,7 @@ test('early companions are recruitable immediately while top-tier companions enf
   runEvent(EVENTS.recruit_wang_yuyan, wangFresh);
   assert.equal(wangFresh.party.some((m) => m.id === 'wang_yuyan'), true);
 
-  const wangByFlag = createNewGameState('破局侠');
+  const wangByFlag = createNewGameState('破局俠');
   wangByFlag.flags.book_04_done = true;
   runEvent(EVENTS.recruit_wang_yuyan, wangByFlag);
   assert.equal(wangByFlag.party.some((m) => m.id === 'wang_yuyan'), true);
@@ -246,7 +246,7 @@ test('early companions are recruitable immediately while top-tier companions enf
   assert.equal(linghuGs.party.some((m) => m.id === 'linghu_chong'), true);
 
   // Xu Zhu requires xuZhuMinMorality
-  const xuzhuGs = createNewGameState('善心侠');
+  const xuzhuGs = createNewGameState('善心俠');
   xuzhuGs.morality = BALANCE.recruitment.xuZhuMinMorality - 1;
   runEvent(EVENTS.recruit_xuzhu, xuzhuGs);
   assert.equal(xuzhuGs.party.some((m) => m.id === 'xu_zhu'), false);
@@ -255,7 +255,7 @@ test('early companions are recruitable immediately while top-tier companions enf
   assert.equal(xuzhuGs.party.some((m) => m.id === 'xu_zhu'), true);
 
   // Guo Jing is NOT recruited pre-battle, then requires book_05_done + morality + books
-  const guoGs = createNewGameState('北侠徒');
+  const guoGs = createNewGameState('北俠徒');
   const guoPre = runEvent(EVENTS.book_05_event, guoGs);
   assert.deepEqual(guoPre.battlesStarted, ['book_05_battle']);
   assert.equal(guoGs.party.some((m) => m.id === 'guo_jing'), false);
@@ -276,7 +276,7 @@ test('early companions are recruitable immediately while top-tier companions enf
   assert.equal(guoGs.party.some((m) => m.id === 'guo_jing'), true);
 
   // Huang Rong strictly requires Guo Jing in party (even after book_05_done)
-  const rongGs = createNewGameState('机灵鬼');
+  const rongGs = createNewGameState('機靈鬼');
   rongGs.flags.book_05_done = true;
   const rongRefused = runEvent(EVENTS.recruit_huang_rong, rongGs);
   assert.equal(rongGs.party.some((m) => m.id === 'huang_rong'), false);
@@ -307,7 +307,7 @@ test('early companions are recruitable immediately while top-tier companions enf
   assert.equal(zhangGs.party.some((m) => m.id === 'zhang_wuji'), true);
 
   // Yang Guo & Xiao Longnv are NOT pre-recruited and allow neutral/evil routes once books/flag are met
-  const shendiaoGs = createNewGameState('邪派侠');
+  const shendiaoGs = createNewGameState('邪派俠');
   shendiaoGs.morality = 25;
   const yangPre = runEvent(EVENTS.book_10_event, shendiaoGs);
   assert.deepEqual(yangPre.battlesStarted, ['book_10_battle']);
@@ -328,7 +328,7 @@ test('early companions are recruitable immediately while top-tier companions enf
 });
 
 test('applyExpAndCultivation clamps exp at MAX_LEVEL while still cultivating manuals', () => {
-  const gs = createNewGameState('满级侠', { level: 30, exp: 2905, aptitude: 80 });
+  const gs = createNewGameState('滿級俠', { level: 30, exp: 2905, aptitude: 80 });
   const hero = gs.party[0];
   equipManual(hero, 'manual_baseball');
   const bfBefore = hero.skills.find((s) => s.id === 'baseball_fist')!.exp;
@@ -356,7 +356,7 @@ test('calculateManualExpGain respects manualExpMultiplier and new manuals cultiv
     ['manual_shenzhao', 'shenzhao_jing'],
   ];
 
-  const gs = createNewGameState('博学侠', { aptitude: 85, maxHp: 120, hp: 120, maxMp: 100, mp: 100, atk: 40, def: 30 });
+  const gs = createNewGameState('博學俠', { aptitude: 85, maxHp: 120, hp: 120, maxMp: 100, mp: 100, atk: 40, def: 30 });
   const hero = gs.party[0];
   for (const [manualId, skillId] of pairs) {
     addItemToInventory(gs, manualId, 1);
@@ -384,7 +384,7 @@ test('calculateManualExpGain respects manualExpMultiplier and new manuals cultiv
   }
 
   // Legacy save without new skills still loads cleanly
-  const legacy = JSON.parse(serializeState(createNewGameState('旧档侠'))) as Record<string, unknown>;
+  const legacy = JSON.parse(serializeState(createNewGameState('舊檔俠'))) as Record<string, unknown>;
   const legacyRestored = deserializeState(JSON.stringify(legacy));
   assert.equal(legacyRestored.party[0].skills.some((s) => s.id === 'xuantie_sword'), false);
   assert.equal(getCultivatingSkillId(legacyRestored.party[0]), null);
@@ -403,8 +403,8 @@ test('low-level enemies decay skill exp, tiered exp curve scales steeply, and le
   assert.equal(calculateLowLevelSkillExpMultiplier(20, undefined), 1.0);
 
   // Equal-level enemy grants more manual exp than much weaker enemy
-  const a = createNewGameState('高战侠', { level: 18, aptitude: 70 }).party[0];
-  const b = createNewGameState('虐菜侠', { level: 18, aptitude: 70 }).party[0];
+  const a = createNewGameState('高戰俠', { level: 18, aptitude: 70 }).party[0];
+  const b = createNewGameState('虐菜俠', { level: 18, aptitude: 70 }).party[0];
   equipManual(a, 'manual_baseball');
   equipManual(b, 'manual_baseball');
   applyExpAndCultivation(a, 200, [], 18);
@@ -433,7 +433,7 @@ test('low-level enemies decay skill exp, tiered exp curve scales steeply, and le
   );
 
   // Legacy save with existing skill level/exp preserves them cleanly
-  const legacyGs = createNewGameState('旧档传承侠');
+  const legacyGs = createNewGameState('舊檔傳承俠');
   legacyGs.party[0].skills = [{ id: 'dragon_palm', level: 7, exp: 123 }];
   const restored = deserializeState(serializeState(legacyGs));
   assert.deepEqual(restored.party[0].skills, [{ id: 'dragon_palm', level: 7, exp: 123 }]);
@@ -455,7 +455,7 @@ test('low-level skill EXP decay differentiates normal, T1, and T0 tiers and logs
 
   // Lv.30 hero (apt=45, manual_taixuan) fighting repeated Saodi Monk (Lv.20 T0, victoryExp=360)
   // Full gain: (18 + 360 * 0.12) * (0.45 + 45 / 75) = 61.2 * 1.05 = 64.26 -> 64 EXP (not 10!)
-  const gsBoss = createNewGameState('悟玄侠', { level: 30, aptitude: 45 });
+  const gsBoss = createNewGameState('悟玄俠', { level: 30, aptitude: 45 });
   const bossHero = gsBoss.party[0];
   addItemToInventory(gsBoss, 'manual_taixuan', 1);
   assert.equal(equipManual(bossHero, 'manual_taixuan').ok, true);
@@ -468,13 +468,13 @@ test('low-level skill EXP decay differentiates normal, T1, and T0 tiers and logs
   assert.equal(taixuan.exp, 100 + 64);
   assert.ok(bossLogs.some((line) => line.includes('+64') && line.includes('7')));
   assert.equal(
-    bossLogs.some((line) => line.includes('经验 +') || line.includes('經驗 +') || line.includes('EXP (')),
+    bossLogs.some((line) => line.includes('經驗 +') || line.includes('經驗 +') || line.includes('EXP (')),
     false,
     'Lv.30 hero should not log character EXP progress'
   );
 
   // Sub-Lv.30 hero does NOT log character EXP when not leveling up, and logs concise level-up without fluff
-  const midHero = createNewGameState('成长侠', { level: 15, exp: 0, aptitude: 60 }).party[0];
+  const midHero = createNewGameState('成長俠', { level: 15, exp: 0, aptitude: 60 }).party[0];
   const noLevelLogs: string[] = [];
   applyExpAndCultivation(midHero, 100, noLevelLogs, 15);
   assert.equal(noLevelLogs.length, 0, 'sub-Lv.30 hero without level-up or manual should emit no logs');
@@ -484,13 +484,13 @@ test('low-level skill EXP decay differentiates normal, T1, and T0 tiers and logs
   assert.ok(midHero.level > 15);
   assert.ok(levelUpLogs.some((line) => line.includes(`Lv.${midHero.level}`)));
   assert.equal(
-    levelUpLogs.some((line) => line.includes('气血内力大增') || line.includes('氣血內力大增') || line.includes('surged')),
+    levelUpLogs.some((line) => line.includes('氣血內力大增') || line.includes('氣血內力大增') || line.includes('surged')),
     false,
     'character level-up log should not include filler fluff'
   );
 
   // Skill Lv.10 breakthrough logs concisely without mastery fluff
-  const maxSkillGs = createNewGameState('大成侠', { level: 30, aptitude: 60 });
+  const maxSkillGs = createNewGameState('大成俠', { level: 30, aptitude: 60 });
   const maxSkillHero = maxSkillGs.party[0];
   addItemToInventory(maxSkillGs, 'manual_taixuan', 1);
   assert.equal(equipManual(maxSkillHero, 'manual_taixuan').ok, true);
@@ -503,14 +503,14 @@ test('low-level skill EXP decay differentiates normal, T1, and T0 tiers and logs
   assert.ok(breakthroughLogs.some((line) => line.includes('10')));
   assert.equal(
     breakthroughLogs.some(
-      (line) => line.includes('神功大成') || line.includes('威力暴涨') || line.includes('威力暴漲') || line.includes('Mastery')
+      (line) => line.includes('神功大成') || line.includes('威力暴漲') || line.includes('威力暴漲') || line.includes('Mastery')
     ),
     false,
     'Lv.10 skill breakthrough log should not include filler fluff'
   );
 
   // T1 grandmaster at Lv.30 vs Lv.16 gives 0.8x (0.8 * 64.26 -> 51), strictly between normal and T0
-  const gsT1 = createNewGameState('问招侠', { level: 30, aptitude: 45 });
+  const gsT1 = createNewGameState('問招俠', { level: 30, aptitude: 45 });
   const t1Hero = gsT1.party[0];
   addItemToInventory(gsT1, 'manual_taixuan', 1);
   assert.equal(equipManual(t1Hero, 'manual_taixuan').ok, true);
@@ -522,7 +522,7 @@ test('low-level skill EXP decay differentiates normal, T1, and T0 tiers and logs
   assert.ok(t1Gain > 10 && t1Gain < 64, `expected T1 gain in (10, 64), got ${t1Gain}`);
 
   // Non-boss weak foe still decays steeply without verbose weak-foe copy
-  const gsWeak = createNewGameState('闲游侠', { level: 30, aptitude: 45 });
+  const gsWeak = createNewGameState('閒遊俠', { level: 30, aptitude: 45 });
   const weakHero = gsWeak.party[0];
   addItemToInventory(gsWeak, 'manual_taixuan', 1);
   assert.equal(equipManual(weakHero, 'manual_taixuan').ok, true);
@@ -537,7 +537,7 @@ test('low-level skill EXP decay differentiates normal, T1, and T0 tiers and logs
 });
 
 test('audioMuted persists across serialize/deserialize and defaults false for legacy saves', () => {
-  const gs = createNewGameState('静音测试侠');
+  const gs = createNewGameState('靜音測試俠');
   assert.equal(gs.audioMuted, false);
 
   gs.audioMuted = true;
@@ -551,7 +551,7 @@ test('audioMuted persists across serialize/deserialize and defaults false for le
 });
 
 test('yunv_heart and companion starting skill cultivation closure, legacy backfill, and statuses', () => {
-  const gs = createNewGameState('古墓传人测试', { aptitude: 40 });
+  const gs = createNewGameState('古墓傳人測試', { aptitude: 40 });
   assert.equal(recruitCompanion(gs, 'xiao_longnv').ok, true);
   assert.equal(recruitCompanion(gs, 'xu_zhu').ok, true);
   assert.equal(recruitCompanion(gs, 'cheng_lingsu').ok, true);
@@ -566,27 +566,27 @@ test('yunv_heart and companion starting skill cultivation closure, legacy backfi
   assert.deepEqual(getSkillCultivationStatus(gs, xln, 'yunv_heart'), {
     status: 'missing_manual',
     manualId: 'manual_yunv_heart',
-    manualName: '玉女心经',
+    manualName: '玉女心經',
   });
   assert.deepEqual(getSkillCultivationStatus(gs, xln, 'yunv_sword'), {
     status: 'missing_manual',
     manualId: 'manual_yunv_sword',
-    manualName: '玉女素心剑谱',
+    manualName: '玉女素心劍譜',
   });
   assert.deepEqual(getSkillCultivationStatus(gs, xuzhu, 'tianshan_zhemei'), {
     status: 'missing_manual',
     manualId: 'manual_tianshan_zhemei',
-    manualName: '天山折梅手图谱',
+    manualName: '天山折梅手圖譜',
   });
   assert.deepEqual(getSkillCultivationStatus(gs, cheng, 'detox_art'), {
     status: 'missing_manual',
     manualId: 'manual_detox_art',
-    manualName: '药王解毒经',
+    manualName: '藥王解毒經',
   });
   assert.deepEqual(getSkillCultivationStatus(gs, tian, 'kuangfeng_blade'), {
     status: 'missing_manual',
     manualId: 'manual_kuangfeng_blade',
-    manualName: '狂风刀谱',
+    manualName: '狂風刀譜',
   });
 
   // Pure innate-only skills report innate_only
@@ -653,13 +653,13 @@ test('yunv_heart and companion starting skill cultivation closure, legacy backfi
   assert.deepEqual(getSkillCultivationStatus(reimported, xlnMigrated, 'yunv_heart'), {
     status: 'ready',
     manualId: 'manual_yunv_heart',
-    manualName: '玉女心经',
+    manualName: '玉女心經',
   });
   assert.equal(equipManual(xlnMigrated, 'manual_yunv_heart').ok, true);
   assert.deepEqual(getSkillCultivationStatus(reimported, xlnMigrated, 'yunv_heart'), {
     status: 'cultivating',
     manualId: 'manual_yunv_heart',
-    manualName: '玉女心经',
+    manualName: '玉女心經',
   });
 
   const beforeHeart = xlnMigrated.skills.find((s) => s.id === 'yunv_heart')!;
@@ -699,4 +699,19 @@ test('yunv_heart and companion starting skill cultivation closure, legacy backfi
   const cleanedSave = deserializeState(serializeState(afterSave));
   const xlnCleaned = cleanedSave.party.find((m) => m.id === 'xiao_longnv')!;
   assert.equal(xlnCleaned.equippedManual, null);
+
+  // Legacy Simplified Chinese hero default name and companion names/titles upgrade to Traditional Chinese on deserialize
+  const legacyCn = createNewGameState('小虾米');
+  assert.equal(recruitCompanion(legacyCn, 'linghu_chong').ok, true);
+  legacyCn.playerName = '小虾米';
+  legacyCn.party[0].name = '小虾米';
+  const lhc = legacyCn.party.find((m) => m.id === 'linghu_chong')!;
+  lhc.name = '令狐冲';
+  lhc.title = '逍遥剑仙';
+  const upgraded = deserializeState(serializeState(legacyCn));
+  assert.equal(upgraded.playerName, '小蝦米');
+  assert.equal(upgraded.party[0].name, '小蝦米');
+  const lhcUpgraded = upgraded.party.find((m) => m.id === 'linghu_chong')!;
+  assert.equal(lhcUpgraded.name, '令狐沖');
+  assert.equal(lhcUpgraded.title, '逍遙劍仙');
 });

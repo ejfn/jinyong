@@ -34,8 +34,8 @@ test('baseball fist spikes dramatically from Lv.9 to Lv.10', () => {
   assert.equal(lv10, 950);
 });
 
-test('turn order sorts living units by SPD (轻功)', () => {
-  const gs = createNewGameState('测试侠', { maxHp: 120, hp: 120, maxMp: 80, mp: 80, atk: 30, def: 20, spd: 95, aptitude: 40 });
+test('turn order sorts living units by SPD (輕功)', () => {
+  const gs = createNewGameState('測試俠', { maxHp: 120, hp: 120, maxMp: 80, mp: 80, atk: 30, def: 20, spd: 95, aptitude: 40 });
   const battle = createBattleState(gs, BATTLES.sparring_heluo);
   const active = getActiveUnit(battle);
   assert.ok(active);
@@ -67,7 +67,7 @@ test('Wang Yuyan passive aura boosts ally ATK and DEF by 15%', () => {
 });
 
 test('healing, antidote, AI turn, and victory rewards work', () => {
-  const gs = createNewGameState('医仙', { maxHp: 250, hp: 250, maxMp: 180, mp: 180, atk: 140, def: 50, spd: 80, aptitude: 60 });
+  const gs = createNewGameState('醫仙', { maxHp: 250, hp: 250, maxMp: 180, mp: 180, atk: 140, def: 50, spd: 80, aptitude: 60 });
   gs.party[0].skills.push({ id: 'healing_art', level: 5, exp: 0 });
   gs.party[0].equippedManual = 'manual_baseball';
   addItemToInventory(gs, 'jiedu_san', 2);
@@ -96,7 +96,7 @@ test('healing, antidote, AI turn, and victory rewards work', () => {
 });
 
 test('sparring_heluo decays silver and consumables while granting steady repeat EXP', () => {
-  const gs = createNewGameState('练拳侠');
+  const gs = createNewGameState('練拳俠');
   gs.silver = 0;
   const baseHerb = getItemQty(gs, 'zhixue_cao');
   const basePill = getItemQty(gs, 'xiaohuan_dan');
@@ -138,7 +138,7 @@ test('sparring_heluo decays silver and consumables while granting steady repeat 
 });
 
 test('wudang_spar awards manual_taiji_fist only on first clear', () => {
-  const gs = createNewGameState('悟道侠');
+  const gs = createNewGameState('悟道俠');
   gs.silver = 0;
 
   const winWudang = () => {
@@ -160,9 +160,9 @@ test('wudang_spar awards manual_taiji_fist only on first clear', () => {
   assert.equal(r2.exp, 285);
   assert.equal(r2.silver, 150);
   assert.equal(getItemQty(gs, 'manual_taiji_fist'), 1);
-  assert.equal(r2.rewards.some((msg) => msg.includes('太极拳经')), false);
-  assert.equal(r2.rewards.some((msg) => msg.includes('仅首次胜出发放')), false);
-  assert.equal(r2.rewards.some((msg) => msg.includes('按次调整')), false);
+  assert.equal(r2.rewards.some((msg) => msg.includes('太極拳經')), false);
+  assert.equal(r2.rewards.some((msg) => msg.includes('僅首次勝出發放')), false);
+  assert.equal(r2.rewards.some((msg) => msg.includes('按次調整')), false);
 
   // Legacy save that already has sparringWins > 0 but is missing a newly-added manual still recovers it once
   gs.sparringWins.zhou_botong_spar = 2;
@@ -180,7 +180,7 @@ test('wudang_spar awards manual_taiji_fist only on first clear', () => {
 });
 
 test('non-sparring battles keep full rewards and do not record sparringWins', () => {
-  const gs = createNewGameState('正道侠');
+  const gs = createNewGameState('正道俠');
   gs.silver = 0;
   const b = createBattleState(gs, BATTLES.book_01_battle);
   for (const e of getLivingUnits(b, 'enemy')) e.hp = 0;
@@ -193,7 +193,7 @@ test('non-sparring battles keep full rewards and do not record sparringWins', ()
 });
 
 test('T0/T1 bosses take full uncapped damage from skills and throwing items', () => {
-  const gs = createNewGameState('破天侠', {
+  const gs = createNewGameState('破天俠', {
     level: 25,
     maxHp: 500,
     hp: 500,
@@ -232,7 +232,7 @@ test('T0/T1 bosses take full uncapped damage from skills and throwing items', ()
     const totalDealt = res.hits.reduce((sum, h) => sum + (h.dmg || 0), 0);
     assert.equal(hpBefore - saodi.hp, Math.min(hpBefore, totalDealt));
     assert.ok((res.hits[0]?.dmg || 0) > 1000, 'first strike must apply full uncapped damage');
-    assert.equal(battle.logs.some((line) => line.includes('宗师护体')), false);
+    assert.equal(battle.logs.some((line) => line.includes('宗師護體')), false);
 
     // Throwing item deals exact full damage to T0 boss
     saodi.maxHp = 500;
@@ -240,15 +240,15 @@ test('T0/T1 bosses take full uncapped damage from skills and throwing items', ()
     const bombRes = executeBattleItem(battle, hero, 'pili_bomb', saodi.x, saodi.y);
     assert.equal(bombRes.ok, true);
     assert.ok(500 - saodi.hp > 0);
-    assert.equal(battle.logs.some((line) => line.includes('宗师护体')), false);
+    assert.equal(battle.logs.some((line) => line.includes('宗師護體')), false);
   } finally {
     Math.random = origRandom;
   }
 });
 
 test('sparring boss scales upward with collected books and average party level', () => {
-  const lowGs = createNewGameState('初试侠', { level: 3, maxHp: 120, hp: 120 });
-  const highGs = createNewGameState('宗师侠', { level: 20, maxHp: 400, hp: 400 });
+  const lowGs = createNewGameState('初試俠', { level: 3, maxHp: 120, hp: 120 });
+  const highGs = createNewGameState('宗師俠', { level: 20, maxHp: 400, hp: 400 });
   highGs.collectedBooks = ['book_01', 'book_02', 'book_03', 'book_04', 'book_05', 'book_06'];
 
   const lowScale = computeSparringBossScale(lowGs);
@@ -267,7 +267,7 @@ test('sparring boss scales upward with collected books and average party level',
   assert.ok(zHigh.def > zLow.def);
 
   // Huashan Summit version must always remain strictly stronger than everyday sparring even at max level
-  const maxGs = createNewGameState('满级侠', { level: 30, maxHp: 600, hp: 600 });
+  const maxGs = createNewGameState('滿級俠', { level: 30, maxHp: 600, hp: 600 });
   maxGs.collectedBooks = Array.from({ length: 14 }, (_, i) => `book_${String(i + 1).padStart(2, '0')}`);
   const bMaxSpar = createBattleState(maxGs, BATTLES.wudang_spar);
   const bSummit = createBattleState(maxGs, BATTLES.huashan_summit_battle);
@@ -306,7 +306,7 @@ test('upgraded AI chooses AoE target that hits multiple clustered allies', () =>
 });
 
 test('rememberUnitBattleSkill persists per-character selection across battles while auto-battle decides freely', () => {
-  const gs = createNewGameState('忘忧侠', { maxMp: 120, mp: 120, atk: 60 });
+  const gs = createNewGameState('忘憂俠', { maxMp: 120, mp: 120, atk: 60 });
   gs.party[0].skills = [
     { id: 'baseball_fist', level: 1, exp: 0 },
     { id: 'dragon_palm', level: 5, exp: 0 },
@@ -352,7 +352,7 @@ test('rememberUnitBattleSkill persists per-character selection across battles wh
 });
 
 test('weapon-skill synergy boosts matching skill damage and applies uncapped to T0 boss', () => {
-  const gs = createNewGameState('持棒侠', {
+  const gs = createNewGameState('持棒俠', {
     level: 10,
     maxHp: 300,
     hp: 300,
@@ -414,7 +414,7 @@ test('weapon-skill synergy boosts matching skill damage and applies uncapped to 
 });
 
 test('ruanwei_armor reflects damage on skill hits, ignores medical/throwing, and stops lethal double strike', () => {
-  const gs = createNewGameState('甲胄侠', { maxHp: 300, hp: 300, maxMp: 160, mp: 160, atk: 50, def: 40, spd: 80 });
+  const gs = createNewGameState('甲冑俠', { maxHp: 300, hp: 300, maxMp: 160, mp: 160, atk: 50, def: 40, spd: 80 });
   gs.party[0].equippedArmor = 'ruanwei_armor';
   gs.party[0].skills.push({ id: 'healing_art', level: 3, exp: 0 });
   addItemToInventory(gs, 'feihuang_shi', 1);
@@ -469,7 +469,7 @@ test('ruanwei_armor reflects damage on skill hits, ignores medical/throwing, and
 });
 
 test('Yang Guo and Xiaolongnv trigger Twin Swords Synergy only when both are alive on the same team', () => {
-  const gs = createNewGameState('旁观侠');
+  const gs = createNewGameState('旁觀俠');
   const yang = createCharacterInstance(COMPANIONS.yang_guo);
   const longnv = createCharacterInstance(COMPANIONS.xiao_longnv);
   gs.party.push(yang, longnv);
@@ -509,7 +509,7 @@ test('Yang Guo and Xiaolongnv trigger Twin Swords Synergy only when both are ali
 });
 
 test('legacy save JSON without new weapon/armor fields deserializes cleanly and equips new gear', () => {
-  const fresh = createNewGameState('旧档侠');
+  const fresh = createNewGameState('舊檔俠');
   const legacyJson = serializeState(fresh);
   const loaded = deserializeState(legacyJson);
   assert.equal(loaded.party[0].equippedWeapon, null);
@@ -525,7 +525,7 @@ test('legacy save JSON without new weapon/armor fields deserializes cleanly and 
 });
 
 test('xuantie_sword synergizes with xuantie_jian, xixing_dafa drains MP, and shenzhao_jing self-heals', () => {
-  const gs = createNewGameState('宗师侠', {
+  const gs = createNewGameState('宗師俠', {
     level: 10,
     maxHp: 400,
     hp: 250,
@@ -578,7 +578,7 @@ test('xuantie_sword synergizes with xuantie_jian, xixing_dafa drains MP, and she
 });
 
 test('resolveSummitEnemies avoids mirror clashes, matches rivals, and promotes T1 reserves to T0', () => {
-  const defaultGs = createNewGameState('默认侠');
+  const defaultGs = createNewGameState('預設俠');
   assert.deepEqual(
     resolveSummitEnemies(defaultGs, 'huashan_summit_righteous'),
     ['dongfang_bubai', 'ouyang_feng', 'jinlun_fawang']
@@ -593,8 +593,8 @@ test('resolveSummitEnemies avoids mirror clashes, matches rivals, and promotes T
   );
 
   // Qiao Feng in party -> excluded from evil & neutral routes, replaced cleanly with 3 unique bosses
-  const qiaoPartyGs = createNewGameState('乔帮主盟友');
-  qiaoPartyGs.party.push(createCharacterInstance({ id: 'qiao_feng', name: '乔峰' }));
+  const qiaoPartyGs = createNewGameState('喬幫主盟友');
+  qiaoPartyGs.party.push(createCharacterInstance({ id: 'qiao_feng', name: '喬峰' }));
   const evilNoQiao = resolveSummitEnemies(qiaoPartyGs, 'huashan_summit_evil');
   assert.equal(evilNoQiao.length, 3);
   assert.equal(new Set(evilNoQiao).size, 3);
@@ -605,14 +605,14 @@ test('resolveSummitEnemies avoids mirror clashes, matches rivals, and promotes T
   assert.equal(neutralNoQiao.includes('qiao_feng'), false);
 
   // Qiao Feng in roster (dismissed) -> still excluded (no mirror clash)
-  const qiaoRosterGs = createNewGameState('名册侠');
-  qiaoRosterGs.roster.qiao_feng = createCharacterInstance({ id: 'qiao_feng', name: '乔峰' });
+  const qiaoRosterGs = createNewGameState('名冊俠');
+  qiaoRosterGs.roster.qiao_feng = createCharacterInstance({ id: 'qiao_feng', name: '喬峰' });
   assert.equal(resolveSummitEnemies(qiaoRosterGs, 'huashan_summit_evil').includes('qiao_feng'), false);
   assert.equal(resolveSummitEnemies(qiaoRosterGs, 'huashan_summit_battle').includes('qiao_feng'), false);
 
   // Rival affinity pulls in Feng Qingyang (T1 reserve) on evil route when Linghu Chong is in party
-  const rivalGs = createNewGameState('宿敌侠');
-  rivalGs.party.push(createCharacterInstance({ id: 'qiao_feng', name: '乔峰' }));
+  const rivalGs = createNewGameState('宿敵俠');
+  rivalGs.party.push(createCharacterInstance({ id: 'qiao_feng', name: '喬峰' }));
   rivalGs.party.push(createCharacterInstance(COMPANIONS.linghu_chong));
   const evilRival = resolveSummitEnemies(rivalGs, 'huashan_summit_evil');
   assert.equal(evilRival.includes('qiao_feng'), false);
@@ -629,25 +629,25 @@ test('resolveSummitEnemies avoids mirror clashes, matches rivals, and promotes T
   assert.equal(fengUnit.def, Math.round(ENEMIES.feng_qingyang.def * sm.def * pm.def));
 
   // Righteous route rival: Zhang Wuji brings Cheng Kun when a core boss is excluded
-  const wujiGs = createNewGameState('明教侠');
+  const wujiGs = createNewGameState('明教俠');
   wujiGs.party.push(createCharacterInstance(COMPANIONS.zhang_wuji));
   const rightRival = resolveSummitEnemies(wujiGs, 'huashan_summit_righteous');
   assert.equal(rightRival.length, 3);
   assert.equal(rightRival.includes('cheng_kun'), true);
 
   // Dynamic summit boss count tiers: 1-2 -> 3, 3 -> 4, 4 -> 5, 5-6 -> 6
-  const twoPartyGs = createNewGameState('双人侠');
+  const twoPartyGs = createNewGameState('雙人俠');
   twoPartyGs.party.push(createCharacterInstance(COMPANIONS.hu_fei));
   assert.equal(resolveSummitEnemies(twoPartyGs, 'huashan_summit_righteous').length, 3);
 
-  const threePartyGs = createNewGameState('三人侠');
+  const threePartyGs = createNewGameState('三人俠');
   threePartyGs.party.push(
     createCharacterInstance(COMPANIONS.hu_fei),
     createCharacterInstance(COMPANIONS.linghu_chong)
   );
   assert.equal(resolveSummitEnemies(threePartyGs, 'huashan_summit_righteous').length, 4);
 
-  const fourPartyGs = createNewGameState('四人侠');
+  const fourPartyGs = createNewGameState('四人俠');
   fourPartyGs.party.push(
     createCharacterInstance(COMPANIONS.hu_fei),
     createCharacterInstance(COMPANIONS.linghu_chong),
@@ -657,7 +657,7 @@ test('resolveSummitEnemies avoids mirror clashes, matches rivals, and promotes T
   assert.equal(fourBosses.length, 5);
   assert.equal(new Set(fourBosses).size, 5);
 
-  const fivePartyGs = createNewGameState('五人侠');
+  const fivePartyGs = createNewGameState('五人俠');
   fivePartyGs.party.push(
     createCharacterInstance(COMPANIONS.hu_fei),
     createCharacterInstance(COMPANIONS.linghu_chong),
@@ -666,7 +666,7 @@ test('resolveSummitEnemies avoids mirror clashes, matches rivals, and promotes T
   );
   assert.equal(resolveSummitEnemies(fivePartyGs, 'huashan_summit_evil').length, 6);
 
-  const sixPartyGs = createNewGameState('满编侠');
+  const sixPartyGs = createNewGameState('滿編俠');
   sixPartyGs.party.push(
     createCharacterInstance(COMPANIONS.hu_fei),
     createCharacterInstance(COMPANIONS.linghu_chong),
@@ -684,7 +684,7 @@ test('resolveSummitEnemies avoids mirror clashes, matches rivals, and promotes T
 });
 
 test('skill damage scales steeply by level and tier, and T0 boss hits hard without one-shotting endgame hero', () => {
-  const gs = createNewGameState('宗师侠', {
+  const gs = createNewGameState('宗師俠', {
     level: 25,
     maxHp: 550,
     hp: 550,

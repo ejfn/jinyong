@@ -18,6 +18,7 @@ import {
   WALKABLE_LAND,
 } from './constants.ts';
 import { ITEMS } from '../data/items.ts';
+import { COMPANIONS } from '../data/characters.ts';
 import { BALANCE } from '../config/balance.ts';
 import { LOCATION_MAP, OVERWORLD_GRID, isNavigableSeaWater } from '../data/overworld.ts';
 
@@ -98,7 +99,7 @@ export function createCharacterInstance(
   return {
     id: template.id,
     name: overrides.name || template.name,
-    title: template.title || '江湖少侠',
+    title: template.title || '江湖少俠',
     isHero: Boolean(template.isHero),
     alignment: template.alignment || 'neutral',
     passiveAura: template.passiveAura || null,
@@ -135,7 +136,7 @@ export function createCharacterInstance(
 
 export function createNewGameState(playerName?: string, starterStats?: Partial<StarterStats>): GameState {
   const stats = starterStats || rollStarterStats();
-  const cleanName = (playerName || '小虾米').trim().slice(0, 8) || '小虾米';
+  const cleanName = (playerName || '小蝦米').trim().slice(0, 8) || '小蝦米';
 
   const hero = createCharacterInstance(
     {
@@ -251,7 +252,7 @@ export function deserializeState(json: string): GameState {
     !Array.isArray(parsed.party) ||
     parsed.party.length === 0
   ) {
-    throw new Error('存档数据格式无效');
+    throw new Error('存檔資料格式無效');
   }
   const raw = parsed as Partial<GameState> & { version?: unknown; overworldPos?: { x?: number; y?: number }; hasBoat?: unknown };
   const fromVersion = typeof raw.version === 'number' && Number.isFinite(raw.version) ? raw.version : 1;
@@ -292,6 +293,22 @@ export function deserializeState(json: string): GameState {
     ...state.party,
     ...(state.roster && typeof state.roster === 'object' ? Object.values(state.roster) : []),
   ];
+
+  // Upgrade legacy Simplified Chinese hero default name & companion names/titles to canonical Traditional Chinese
+  if (state.playerName === '小虾米') {
+    state.playerName = '小蝦米';
+  }
+  const companionsRecord = COMPANIONS as Record<string, { name: string; title: string } | undefined>;
+  for (const m of allMembers) {
+    if (m.id === 'xiao_xiami' && m.name === '小虾米') {
+      m.name = '小蝦米';
+    }
+    const def = companionsRecord[m.id];
+    if (def) {
+      m.name = def.name;
+      m.title = def.title;
+    }
+  }
   const ownedGear = new Set<string>();
   for (const inv of state.inventory || []) {
     if (inv && typeof inv.id === 'string' && inv.qty > 0) ownedGear.add(inv.id);
@@ -425,12 +442,12 @@ export function getSaveSlotSummaries(): SaveSlotSummary[] {
   for (let i = 0; i < SAVE_SLOTS; i++) {
     const data = loadGameFromSlot(i);
     if (!data) {
-      summaries.push({ slot: i, empty: true, label: i === 0 ? '自动存档' : `存档位 ${i}` });
+      summaries.push({ slot: i, empty: true, label: i === 0 ? '自動存檔' : `存檔位 ${i}` });
     } else {
       summaries.push({
         slot: i,
         empty: false,
-        label: i === 0 ? '自动存档' : `存档位 ${i}`,
+        label: i === 0 ? '自動存檔' : `存檔位 ${i}`,
         playerName: data.playerName,
         books: (data.collectedBooks || []).length,
         morality: data.morality ?? BALANCE.morality.initial,

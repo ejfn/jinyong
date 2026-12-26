@@ -145,7 +145,7 @@ test('evaluateChestMorality enforces owner rules, unlock flags, and companion ex
     return ch;
   };
 
-  const gs = createNewGameState('正气侠');
+  const gs = createNewGameState('正氣俠');
 
   // Unowned / cave / villain chests never deduct morality
   for (const [sceneId, chestId] of [
@@ -195,7 +195,7 @@ test('evaluateChestMorality enforces owner rules, unlock flags, and companion ex
     unlockedByOwner: true,
   });
 
-  const gsFlagOnly = createNewGameState('闯阵侠');
+  const gsFlagOnly = createNewGameState('闖陣俠');
   gsFlagOnly.flags.shaolin_spar_won = true;
   assert.deepEqual(evaluateChestMorality(gsFlagOnly, shaolinChest), {
     isStealing: false,
@@ -246,7 +246,7 @@ test('all battles, skills, manuals, and companions cross-reference cleanly', () 
 
 test('all weapons and armors have valid synergy/reflect specs and obtainable sources', () => {
   const obtainable = new Set<string>();
-  const startGs = createNewGameState('核验侠');
+  const startGs = createNewGameState('核驗俠');
   for (const inv of startGs.inventory) obtainable.add(inv.id);
   for (const c of Object.values(COMPANIONS_RECORD)) {
     if (c.equippedWeapon) obtainable.add(c.equippedWeapon);
@@ -401,7 +401,7 @@ test('all 14 books have valid tier, rumor, and rumorSource across early/mid/late
 });
 
 test('Beichou paid intel links to Book Journal, blocks duplicates, and migrates legacy saves', () => {
-  const gs = createNewGameState('买报侠');
+  const gs = createNewGameState('買報俠');
   gs.silver = 50;
   const earlyPrice = getBookIntelPrice('early');
 
@@ -444,7 +444,7 @@ test('Beichou paid intel links to Book Journal, blocks duplicates, and migrates 
   assert.deepEqual(migrated.unlockedIntel, []);
 
   // Beichou rare goods have no purchase limit and stay open until Back is selected
-  const shopGs = createNewGameState('采办侠');
+  const shopGs = createNewGameState('採辦俠');
   shopGs.silver = 1000;
   let currentDlg: DialogueShowOptions | null = null;
   const shopToasts: string[] = [];
@@ -472,7 +472,7 @@ test('Beichou paid intel links to Book Journal, blocks duplicates, and migrates 
   };
   const getCurrentDlg = (): DialogueShowOptions | null => currentDlg;
   let menu = advanceToChoice();
-  const enterShop = menu.choices!.find((c) => c.label.includes('选购北丑稀货'));
+  const enterShop = menu.choices!.find((c) => c.label.includes('選購北醜稀貨'));
   assert.ok(enterShop);
   currentDlg = null;
   enterShop.onSelect();
@@ -548,7 +548,7 @@ test('NPC dynamic migration rules stay valid, collision-free, and sync with rumo
   }
 
   // Legacy / fresh state without migration flags keeps NPCs at home
-  const gs = createNewGameState('寻人侠');
+  const gs = createNewGameState('尋人俠');
   assert.ok(getSceneNpcs('jueqing_valley', gs).some((n) => n.id === 'npc_yang_guo'));
   assert.equal(getSceneNpcs('shendiao_cave', gs).some((n) => n.id === 'npc_yang_guo'), false);
   assert.equal(getMigratedWhereaboutsSummary(gs).length, 0);
@@ -564,7 +564,7 @@ test('NPC dynamic migration rules stay valid, collision-free, and sync with rumo
   assert.ok(yangLoc && yangLoc.migrated && !yangLoc.inParty && yangLoc.sceneId === 'shendiao_cave');
   assert.ok(getMigratedWhereaboutsSummary(gs).some((info) => info.npcId === 'npc_yang_guo'));
   const book10 = getBookJournalEntries(gs).find((b) => b.id === 'book_10');
-  assert.ok(book10?.relatedNpcNote?.includes(t('神雕剑冢')));
+  assert.ok(book10?.relatedNpcNote?.includes(t('神鵰劍冢')));
 
   // showWhereabouts event displays migrated NPC destination
   let whereaboutsText = '';
@@ -577,8 +577,8 @@ test('NPC dynamic migration rules stay valid, collision-free, and sync with rumo
     openEnding: () => {},
     onStateChange: () => {},
   });
-  runner.run([{ type: 'showWhereabouts', speaker: '南贤', profile: 'nanxian' }], gs);
-  assert.ok(whereaboutsText.includes(t('杨过')) && whereaboutsText.includes(t('神雕剑冢')));
+  runner.run([{ type: 'showWhereabouts', speaker: '南賢', profile: 'nanxian' }], gs);
+  assert.ok(whereaboutsText.includes(t('楊過')) && whereaboutsText.includes(t('神鵰劍冢')));
 
   // Recruiting Yang Guo hides him from shendiao_cave and marks him inParty
   assert.equal(recruitCompanion(gs, 'yang_guo').ok, true);
@@ -610,7 +610,7 @@ test('key items duanchang_herb and goat_scroll close loops, new protagonists rec
   };
 
   // duanchang_herb cure loop on book_10_event
-  const herbGs = createNewGameState('药师侠');
+  const herbGs = createNewGameState('藥師俠');
   herbGs.flags.book_10_done = true;
   addItemToInventory(herbGs, 'duanchang_herb', 1);
   const moralBefore = herbGs.morality;
@@ -621,7 +621,7 @@ test('key items duanchang_herb and goat_scroll close loops, new protagonists rec
   assert.ok(getItemQty(herbGs, 'tianwang_pill') >= 1);
 
   // goat_scroll vault loop on book_06_event
-  const scrollGs = createNewGameState('探秘侠');
+  const scrollGs = createNewGameState('探秘俠');
   scrollGs.flags.book_06_done = true;
   addItemToInventory(scrollGs, 'goat_scroll', 1);
   runFirst(EVENTS.book_06_event, scrollGs);
@@ -630,7 +630,7 @@ test('key items duanchang_herb and goat_scroll close loops, new protagonists rec
   assert.ok(getItemQty(scrollGs, 'heiyu_ointment') >= 2);
 
   // Recruit, dismiss, and re-recruit all 3 new protagonists
-  const crewGs = createNewGameState('群侠盟主');
+  const crewGs = createNewGameState('群俠盟主');
   for (const id of ['yuan_chengzhi', 'di_yun', 'shi_potian'] as const) {
     assert.equal(recruitCompanion(crewGs, id).ok, true, `Failed to recruit ${id}`);
     assert.equal(crewGs.party.some((m) => m.id === id), true);
@@ -639,7 +639,7 @@ test('key items duanchang_herb and goat_scroll close loops, new protagonists rec
   }
 
   // Hong Qigong migrates from heluo_inn to yuelai_inn after trial win
-  const trialGs = createNewGameState('试招侠');
+  const trialGs = createNewGameState('試招俠');
   assert.ok(getSceneNpcs('heluo_inn', trialGs).some((n) => n.id === 'npc_hong_qigong'));
   trialGs.flags.hong_qigong_trial_won = true;
   assert.equal(getSceneNpcs('heluo_inn', trialGs).some((n) => n.id === 'npc_hong_qigong'), false);
@@ -655,7 +655,7 @@ test('defeated bosses leave scenes, legacy cleared saves receive backfilled gear
     ['heimu_cliff', 'npc_dongfang', 'book_08_done'],
     ['bright_peak', 'npc_cheng_kun', 'book_12_done'],
   ] as const;
-  const gsAfter = createNewGameState('清场侠');
+  const gsAfter = createNewGameState('清場俠');
   for (const [sceneId, npcId, flag] of bossRules) {
     assert.ok(getSceneNpcs(sceneId, gsAfter).some((n) => n.id === npcId), `${npcId} should appear before defeat`);
     gsAfter.flags[flag] = true;
@@ -667,7 +667,7 @@ test('defeated bosses leave scenes, legacy cleared saves receive backfilled gear
   }
 
   // 2. Legacy v1 cleared save backfill: signature gear, lingshe_island discovery, and 6 new unopened chests
-  const legacy = createNewGameState('老侠客');
+  const legacy = createNewGameState('老俠客');
   legacy.version = 1;
   legacy.endingReached = true;
   legacy.party[0].level = 30;
@@ -716,7 +716,7 @@ test('defeated bosses leave scenes, legacy cleared saves receive backfilled gear
   }
 
   // 3. Yang Guo already in party can still be cured at Condor Sword Tomb stele
-  const cureGs = createNewGameState('解毒侠');
+  const cureGs = createNewGameState('解毒俠');
   cureGs.party.push(createCharacterInstance(COMPANIONS.yang_guo));
   addItemToInventory(cureGs, 'duanchang_herb', 1);
   const moralBefore = cureGs.morality;
@@ -765,7 +765,7 @@ test('Jiumozhi does not overlap between Yanziwu and Xueshan Sect, and Taohua duo
       currentDlg = null;
       if (dlg.choices && dlg.choices.length > 0) {
         for (const c of dlg.choices) labels.push(c.label);
-        const preferred = dlg.choices.find((c) => c.label.includes('联手')) || dlg.choices[0];
+        const preferred = dlg.choices.find((c) => c.label.includes('聯手')) || dlg.choices[0];
         preferred.onSelect();
       } else if (dlg.onAdvance) {
         dlg.onAdvance();
@@ -775,41 +775,41 @@ test('Jiumozhi does not overlap between Yanziwu and Xueshan Sect, and Taohua duo
   };
 
   // Before book_04_done: Xueshan spars guardian monk (no Jiumozhi)
-  const beforeGs = createNewGameState('雪山侠');
+  const beforeGs = createNewGameState('雪山俠');
   const beforeRes = runChoices(EVENTS.xueshan_sect_event, beforeGs);
   assert.deepEqual(beforeRes.battles, ['xueshan_monk_spar']);
   assert.equal(BATTLES.xueshan_monk_spar.enemies.includes('jiumozhi'), false);
 
   // After book_04_done: Jiumozhi has returned to Xueshan Sect
-  const afterGs = createNewGameState('雪山侠');
+  const afterGs = createNewGameState('雪山俠');
   afterGs.flags.book_04_done = true;
   const afterRes = runChoices(EVENTS.xueshan_sect_event, afterGs);
   assert.deepEqual(afterRes.battles, ['xueshan_spar']);
   assert.equal(BATTLES.xueshan_spar.enemies.includes('jiumozhi'), true);
 
   // Taohua Island solo trials remain available (once matched); too weak politely declines; duo trial unlocks mid-late game
-  const weakTaohua = createNewGameState('初入侠');
+  const weakTaohua = createNewGameState('初入俠');
   const weakRes = runChoices(EVENTS.huang_yaoshi_trial, weakTaohua);
   assert.deepEqual(weakRes.battles, []);
 
-  const earlyTaohua = createNewGameState('桃花侠');
+  const earlyTaohua = createNewGameState('桃花俠');
   earlyTaohua.flags.book_05_done = true;
   earlyTaohua.party[0].level = 10;
   const earlyRes = runChoices(EVENTS.huang_yaoshi_trial, earlyTaohua);
   assert.deepEqual(earlyRes.battles, ['huang_yaoshi_trial']);
 
-  const lateTaohua = createNewGameState('绝顶侠');
+  const lateTaohua = createNewGameState('絕頂俠');
   lateTaohua.flags.book_05_done = true;
   lateTaohua.flags.huang_yaoshi_trial_won = true;
   lateTaohua.collectedBooks = BOOKS.slice(0, 6).map((b) => b.id);
   const lateRes = runChoices(EVENTS.huang_yaoshi_trial, lateTaohua);
   assert.deepEqual(lateRes.battles, ['taohua_duo_trial']);
-  assert.ok(lateRes.labels.some((l) => l.includes('东邪') && l.includes('赐教')));
+  assert.ok(lateRes.labels.some((l) => l.includes('東邪') && l.includes('賜教')));
   assert.deepEqual(BATTLES.taohua_duo_trial.enemies, ['huang_yaoshi', 'zhou_botong']);
 });
 
 test('sparring tier gates politely decline mismatched levels and allow bond companion bypasses', () => {
-  const fresh = createNewGameState('新丁侠');
+  const fresh = createNewGameState('新丁俠');
   assert.equal(evaluateSparringGate(fresh, 'sparring_heluo'), 'allowed');
   assert.equal(evaluateSparringGate(fresh, 'shaolin_spar'), 'allowed');
   assert.equal(evaluateSparringGate(fresh, 'hong_qigong_trial'), 'too_weak');
@@ -828,7 +828,7 @@ test('sparring tier gates politely decline mismatched levels and allow bond comp
   assert.equal(getSceneNpcs('siguo_cliff', fresh).some((n) => n.id === 'npc_feng_qingyang'), false);
 
   // Bond companions unlock grandmaster spars early & reveal reclusive masters
-  const bondGs = createNewGameState('羁绊侠');
+  const bondGs = createNewGameState('羈絆俠');
   bondGs.flags.book_05_done = true;
   bondGs.party.push(
     createCharacterInstance(COMPANIONS.guo_jing),
@@ -843,7 +843,7 @@ test('sparring tier gates politely decline mismatched levels and allow bond comp
   assert.equal(getSceneNpcs('siguo_cliff', bondGs).some((n) => n.id === 'npc_feng_qingyang'), true);
 
   // High-level cleared save: low-tier spars return too_strong & novice sparrer retires, all grandmasters visible & allowed
-  const masterGs = createNewGameState('绝顶宗师');
+  const masterGs = createNewGameState('絕頂宗師');
   masterGs.party[0].level = 30;
   masterGs.collectedBooks = BOOKS.map((b) => b.id);
   masterGs.flags = { shaolin_spar_won: true, book_05_done: true };
@@ -891,7 +891,7 @@ test('morality routes branch Huashan Summit endgame and book rumors follow tier 
   assert.equal(getMoralityRoute(25), 'evil');
 
   const runSummit = (morality: number): string[] => {
-    const gs = createNewGameState('终局侠');
+    const gs = createNewGameState('終局俠');
     gs.morality = morality;
     gs.collectedBooks = BOOKS.map((b) => b.id);
     const battles: string[] = [];
@@ -922,11 +922,11 @@ test('morality routes branch Huashan Summit endgame and book rumors follow tier 
 
   // Verify stele announcement text matches exact spawned bosses (with Qiao Feng in party)
   const checkAnnouncement = (morality: number, withQiaoFeng: boolean): void => {
-    const gs = createNewGameState('核验侠');
+    const gs = createNewGameState('核驗俠');
     gs.morality = morality;
     gs.collectedBooks = BOOKS.map((b) => b.id);
     if (withQiaoFeng) {
-      gs.party.push(createCharacterInstance({ id: 'qiao_feng', name: '乔峰' }));
+      gs.party.push(createCharacterInstance({ id: 'qiao_feng', name: '喬峰' }));
     }
     let steleText = '';
     let battleId = '';
@@ -973,7 +973,7 @@ test('morality routes branch Huashan Summit endgame and book rumors follow tier 
   checkAnnouncement(25, true);
 
   // Rumor ordering prioritizes early -> mid -> late, and showRumor runs cleanly
-  const gs = createNewGameState('打听侠');
+  const gs = createNewGameState('打聽俠');
   const first = getNextBookRumor(gs);
   assert.ok(first && first.book.tier === 'early');
   gs.collectedBooks = BOOKS.filter((b) => b.tier === 'early').map((b) => b.id);
@@ -998,7 +998,7 @@ test('morality routes branch Huashan Summit endgame and book rumors follow tier 
 });
 
 test('repeatable Shaolin and Heluo inn donations increase morality', () => {
-  const gs = createNewGameState('行善侠');
+  const gs = createNewGameState('行善俠');
   gs.morality = 45;
   gs.silver = 200;
 
@@ -1027,7 +1027,7 @@ test('repeatable Shaolin and Heluo inn donations increase morality', () => {
     }
   };
 
-  runChoiceByLabel(EVENTS.inn_rest_heluo, '周济');
+  runChoiceByLabel(EVENTS.inn_rest_heluo, '周濟');
   assert.equal(gs.morality, 47);
   assert.equal(gs.silver, 160);
 

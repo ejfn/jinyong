@@ -32,5 +32,4 @@ npm run dev
 | `npm run typecheck` | TypeScript 嚴格型別檢查 |
 | `npm test` | 執行單元測試、地圖完整性與多語言校驗 |
 | `npm run build` | 型別檢查並建置 GitHub Pages 產物（`dist/`） |
-| `npm run i18n:hant` | 透過 OpenCC 重新產生繁體中文字典 |
 | `npm run preview` | 預覽建置後的 `dist/` |
