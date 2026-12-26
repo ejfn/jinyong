@@ -1772,10 +1772,7 @@ export const EVENTS = {
                     {
                       type: 'spendSilver',
                       amount: BALANCE.intel.rareGoods.tianwangPillPrice,
-                      onSuccess: [
-                        { type: 'giveItem', itemId: 'tianwang_pill', qty: 2 },
-                        { type: 'toast', text: 'ev.beichou_talk.toast_9' },
-                      ],
+                      onSuccess: [{ type: 'giveItem', itemId: 'tianwang_pill', qty: 2 }],
                       onFail: [{ type: 'toast', text: 'ev.beichou_talk.toast_10' }],
                     },
                   ],
@@ -1786,10 +1783,7 @@ export const EVENTS = {
                     {
                       type: 'spendSilver',
                       amount: BALANCE.intel.rareGoods.shengshengPillPrice,
-                      onSuccess: [
-                        { type: 'giveItem', itemId: 'shengsheng_pill', qty: 2 },
-                        { type: 'toast', text: 'ev.beichou_talk.toast_12' },
-                      ],
+                      onSuccess: [{ type: 'giveItem', itemId: 'shengsheng_pill', qty: 2 }],
                       onFail: [{ type: 'toast', text: 'ev.beichou_talk.toast_10' }],
                     },
                   ],
@@ -1800,10 +1794,7 @@ export const EVENTS = {
                     {
                       type: 'spendSilver',
                       amount: BALANCE.intel.rareGoods.piliBombPackPrice,
-                      onSuccess: [
-                        { type: 'giveItem', itemId: 'pili_bomb', qty: 6 },
-                        { type: 'toast', text: 'ev.beichou_talk.toast_15' },
-                      ],
+                      onSuccess: [{ type: 'giveItem', itemId: 'pili_bomb', qty: 6 }],
                       onFail: [{ type: 'toast', text: 'ev.beichou_talk.toast_10' }],
                     },
                   ],
@@ -1814,10 +1805,7 @@ export const EVENTS = {
                     {
                       type: 'spendSilver',
                       amount: BALANCE.intel.rareGoods.bingpoNeedlePackPrice,
-                      onSuccess: [
-                        { type: 'giveItem', itemId: 'bingpo_needle', qty: 6 },
-                        { type: 'toast', text: 'ev.beichou_talk.toast_18' },
-                      ],
+                      onSuccess: [{ type: 'giveItem', itemId: 'bingpo_needle', qty: 6 }],
                       onFail: [{ type: 'toast', text: 'ev.beichou_talk.toast_10' }],
                     },
                   ],
