@@ -240,13 +240,13 @@ export const BALANCE = {
     taohuaDuoMinBooks: 6,
     /** 华山论剑终局战（arena: 'summit'）属性倍率（已按 3~6 位动态人数调平） */
     huashanSummitMultiplier: {
-      hp: 1.18,
-      atk: 1.06,
-      def: 1.08,
+      hp: 1.45,
+      atk: 1.20,
+      def: 1.20,
     },
     /** 切磋 Boss 随已收集天书数轻微上浮系数 */
     sparringScalePerBook: {
-      hp: 0.01,
+      hp: 0.012,
       atk: 0.006,
       def: 0.006,
     },
@@ -258,9 +258,9 @@ export const BALANCE = {
     },
     /** 切磋 Boss 动态缩放封顶倍率（防止满级反被惩罚，且始终低于华山论剑倍率） */
     sparringScaleMaxMultiplier: {
-      hp: 1.12,
-      atk: 1.04,
-      def: 1.04,
+      hp: 1.32,
+      atk: 1.14,
+      def: 1.14,
     },
     /** 切磋 Boss 等级上浮起算等级 */
     sparringScaleBaseLevel: 5,
@@ -274,9 +274,9 @@ export const BALANCE = {
       reserveBaseScore: 60,
       rivalAffinityBonus: 50,
       t1PromotionMultiplier: {
-        hp: 1.35,
-        atk: 1.08,
-        def: 1.10,
+        hp: 1.25,
+        atk: 1.03,
+        def: 1.05,
       },
       pools: {
         huashan_summit_righteous: {
