@@ -258,9 +258,9 @@ export const BALANCE = {
     },
     /** 切磋 Boss 动态缩放封顶倍率（防止满级反被惩罚，且始终低于华山论剑倍率） */
     sparringScaleMaxMultiplier: {
-      hp: 1.20,
-      atk: 1.08,
-      def: 1.08,
+      hp: 1.28,
+      atk: 1.12,
+      def: 1.12,
     },
     /** 切磋 Boss 等级上浮起算等级 */
     sparringScaleBaseLevel: 5,
