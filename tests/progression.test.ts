@@ -571,24 +571,40 @@ test('yunv_heart and companion starting skill cultivation closure, legacy backfi
   const blocked = getSkillCultivationStatus(gs, gs.party[0], 'dugu_nine_swords');
   assert.equal(blocked.status, 'aptitude_blocked');
 
-  // Legacy JSON save that already opened chests / cleared boss trials / recruited Tian Boguang backfills all new manuals
+  // Legacy JSON save that already opened chests / cleared boss trials / recruited Tian Boguang backfills all missing manuals (including #60 manuals like manual_jiuyin)
   gs.openedChests.push(
     'chest_jueqing_swords',
     'chest_wudang',
     'chest_wuliang',
-    'chest_yaowang'
+    'chest_yaowang',
+    'chest_leigu',
+    'chest_miao',
+    'chest_tangshi'
   );
   gs.flags.huang_yaoshi_trial_won = true;
   gs.flags.shaolin_spar_won = true;
+  gs.flags.book_03_done = true;
+  gs.flags.book_08_done = true;
+  gs.flags.book_10_done = true;
+  gs.sparringWins.zhou_botong_spar = 1;
   const migrated = deserializeState(serializeState(gs));
   for (const mid of [
     'manual_yunv_heart',
+    'manual_yunv_sword',
+    'manual_anran_palm',
     'manual_wudang_sword',
     'manual_tianshan_zhemei',
+    'manual_tianshan_liuyang',
     'manual_tanzhi_finger',
     'manual_detox_art',
     'manual_yinyang_palm',
     'manual_kuangfeng_blade',
+    'manual_jiuyin',
+    'manual_blood_blade',
+    'manual_xixing',
+    'manual_xuantie_sword',
+    'manual_miaojia_sword',
+    'manual_shenzhao',
   ]) {
     assert.equal(
       migrated.inventory.filter((i) => i.id === mid).length,

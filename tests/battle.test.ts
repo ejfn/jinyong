@@ -163,6 +163,20 @@ test('wudang_spar awards manual_taiji_fist only on first clear', () => {
   assert.equal(r2.rewards.some((msg) => msg.includes('太极拳经')), false);
   assert.equal(r2.rewards.some((msg) => msg.includes('仅首次胜出发放')), false);
   assert.equal(r2.rewards.some((msg) => msg.includes('按次调整')), false);
+
+  // Legacy save that already has sparringWins > 0 but is missing a newly-added manual still recovers it once
+  gs.sparringWins.zhou_botong_spar = 2;
+  assert.equal(getItemQty(gs, 'manual_jiuyin'), 0);
+  const bZhou1 = createBattleState(gs, BATTLES.zhou_botong_spar);
+  for (const e of getLivingUnits(bZhou1, 'enemy')) e.hp = 0;
+  assert.equal(checkBattleOutcome(bZhou1), 'victory');
+  assert.equal(getItemQty(gs, 'manual_jiuyin'), 1);
+  assert.equal(gs.flags.zhou_botong_spar_won, true);
+
+  const bZhou2 = createBattleState(gs, BATTLES.zhou_botong_spar);
+  for (const e of getLivingUnits(bZhou2, 'enemy')) e.hp = 0;
+  assert.equal(checkBattleOutcome(bZhou2), 'victory');
+  assert.equal(getItemQty(gs, 'manual_jiuyin'), 1);
 });
 
 test('non-sparring battles keep full rewards and do not record sparringWins', () => {

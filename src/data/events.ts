@@ -65,6 +65,7 @@ export const BATTLES = {
     silverReward: 220,
     expReward: 300,
     isSparring: true,
+    onVictoryFlags: ['zhou_botong_spar_won'],
     firstClearDrops: [{ id: 'manual_jiuyin', qty: 1 }],
     drops: [{ id: 'yuzhen_san', qty: 2 }],
   },
