@@ -503,7 +503,7 @@ function executeOpenChest(chest: ChestDef, evalRes: ChestMoralityEval): void {
     parts.push(t('ui.morality_delta', { delta: `${evalRes.moralityDelta > 0 ? '+' : ''}${evalRes.moralityDelta}` }));
   }
   audio.sfx('chest');
-  const sep = getLang() === 'en' ? ', ' : 'ui.text';
+  const sep = t('ui.text');
   showToast(
     t('ui.opened_label_items', {
       label: t(chest.label || 'ui.chest'),
