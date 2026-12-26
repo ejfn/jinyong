@@ -17,6 +17,7 @@ import {
   calculateLowLevelSkillExpMultiplier,
   getSkillExpForNextLevel,
 } from '../config/balance.ts';
+import type { BossTier } from '../config/balance.ts';
 import { clamp } from '../core/rng.ts';
 import { t } from '../i18n/index.ts';
 
@@ -222,7 +223,8 @@ export function applyExpAndCultivation(
   char: CharacterInstance,
   expGain: number,
   logs: string[] = [],
-  enemyLevel?: number
+  enemyLevel?: number,
+  bossTier?: BossTier
 ): { realExp: number; leveledUp: number } {
   const aptBonus =
     BALANCE.progression.aptitudeExpBase + (char.aptitude || 50) / BALANCE.progression.aptitudeExpDivisor;
@@ -267,7 +269,7 @@ export function applyExpAndCultivation(
       if (skillEntry && skillEntry.level < MAX_SKILL_LEVEL) {
         const skDef = (SKILLS as Record<string, SkillDef | undefined>)[manual.skillId];
         const tier = skDef?.tier ?? 'common';
-        const decay = calculateLowLevelSkillExpMultiplier(char.level, enemyLevel);
+        const decay = calculateLowLevelSkillExpMultiplier(char.level, enemyLevel, bossTier);
         const mGain = calculateManualExpGain(
           manual.expPerBattle,
           expGain,
@@ -291,8 +293,8 @@ export function applyExpAndCultivation(
           }
         }
         char.manualLevel = skillEntry.level;
+        const skName = t(skDef?.name || manual.name);
         if (skillLeveled) {
-          const skName = t(skDef?.name || manual.name);
           const extra =
             skillEntry.level === 10 && (manual.skillId === 'baseball_fist' || tier === 'supreme')
               ? t('（神功大成！威力暴涨！）')
@@ -304,6 +306,23 @@ export function applyExpAndCultivation(
               lv: skillEntry.level,
               extra,
             })
+          );
+        } else if (mGain > 0 && skillEntry.level < MAX_SKILL_LEVEL) {
+          const remain = Math.max(0, getSkillExpForNextLevel(skillEntry.level, tier) - skillEntry.exp);
+          logs.push(
+            decay < 1
+              ? t('{char}修炼「{skill}」+{gain}（对手偏弱，还差 {remain}）', {
+                  char: t(char.name),
+                  skill: skName,
+                  gain: mGain,
+                  remain,
+                })
+              : t('{char}修炼「{skill}」+{gain}（还差 {remain}）', {
+                  char: t(char.name),
+                  skill: skName,
+                  gain: mGain,
+                  remain,
+                })
           );
         }
       }

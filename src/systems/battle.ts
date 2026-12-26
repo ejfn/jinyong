@@ -1084,9 +1084,14 @@ function finalizeVictory(battle: BattleState): void {
   const enemyUnits = battle.units.filter((u) => u.team === 'enemy');
   const maxEnemyLevel =
     enemyUnits.length > 0 ? Math.max(...enemyUnits.map((u) => u.level || 1)) : undefined;
+  const highestBossTier = enemyUnits.some((u) => u.bossTier === 'T0')
+    ? 'T0'
+    : enemyUnits.some((u) => u.bossTier === 'T1')
+      ? 'T1'
+      : undefined;
   const growthLogs: string[] = [];
   for (const member of gs.party) {
-    applyExpAndCultivation(member, victoryExp, growthLogs, maxEnemyLevel);
+    applyExpAndCultivation(member, victoryExp, growthLogs, maxEnemyLevel, highestBossTier);
   }
 
   battle.logs.unshift(t('战斗胜利！获得经验 {exp}', { exp: victoryExp }));

@@ -84,31 +84,53 @@ test('BALANCE invariants hold across morality, sparring, travel, bosses, and pro
       getSkillExpForNextLevel(5, 'elite') < getSkillExpForNextLevel(5, 'supreme')
   );
 
-  // Power curve & stepped damage multiplier invariants
+  // Power curve & stepped damage multiplier invariants (strictly convex marginal gains + Lv.10 capstone jump)
+  const assertConvex = (label: string, values: readonly number[]): void => {
+    const eps = 1e-9;
+    for (let i = 1; i < values.length; i++) {
+      assert.ok(values[i] > values[i - 1], `${label} must be strictly increasing`);
+    }
+    for (let i = 2; i < values.length; i++) {
+      const prevDelta = values[i - 1] - values[i - 2];
+      const currDelta = values[i] - values[i - 1];
+      assert.ok(
+        currDelta + eps >= prevDelta,
+        `${label} must have non-decreasing marginal gains at index ${i} (${prevDelta.toFixed(4)} -> ${currDelta.toFixed(4)})`
+      );
+    }
+  };
+
+  assertConvex('skillLevelExpTable', progression.skillLevelExpTable);
   assert.equal(progression.skillPowerCurve.length, 10);
   assert.ok(progression.skillPowerCurve[9] > 1.0, 'Lv.10 skill power curve should spike past 1.0');
-  for (let i = 1; i < progression.skillPowerCurve.length; i++) {
-    assert.ok(progression.skillPowerCurve[i] > progression.skillPowerCurve[i - 1]);
-  }
+  assertConvex('skillPowerCurve', progression.skillPowerCurve);
+  assert.ok(
+    progression.skillPowerCurve[9] - progression.skillPowerCurve[8] >
+      progression.skillPowerCurve[8] - progression.skillPowerCurve[7],
+    'skillPowerCurve Lv.10 capstone jump must exceed Lv.8->9'
+  );
   for (const tier of ['common', 'elite', 'supreme'] as const) {
     const table = combat.skillLevelDamageMultiplier[tier];
     assert.equal(table.length, 10);
-    for (let i = 1; i < table.length; i++) {
-      assert.ok(table[i] > table[i - 1]);
-    }
+    assertConvex(`skillLevelDamageMultiplier.${tier}`, table);
+    assert.ok(
+      table[9] - table[8] > table[8] - table[7],
+      `skillLevelDamageMultiplier.${tier} Lv.10 capstone jump must exceed Lv.8->9`
+    );
   }
   assert.ok(
     getSkillLevelDamageMultiplier(10, 'common') < getSkillLevelDamageMultiplier(10, 'elite') &&
       getSkillLevelDamageMultiplier(10, 'elite') < getSkillLevelDamageMultiplier(10, 'supreme')
   );
 
-  // Low-level enemy skill exp decay invariants
-  assert.ok(progression.lowLevelSkillExpDecay.safeGap >= 0);
-  assert.ok(progression.lowLevelSkillExpDecay.decayPerLevel > 0);
-  assert.ok(
-    progression.lowLevelSkillExpDecay.minMultiplier > 0 &&
-      progression.lowLevelSkillExpDecay.minMultiplier < 1
-  );
+  // Low-level enemy skill exp decay invariants (normal < T1 < T0)
+  const decay = progression.lowLevelSkillExpDecay;
+  assert.ok(decay.normal.safeGap >= 0 && decay.normal.decayPerLevel > 0);
+  assert.ok(decay.normal.minMultiplier > 0 && decay.normal.minMultiplier < 1);
+  assert.ok(decay.T1.safeGap > decay.normal.safeGap);
+  assert.ok(decay.T1.minMultiplier > decay.normal.minMultiplier && decay.T1.minMultiplier < 1);
+  assert.equal(decay.T0.minMultiplier, 1.0);
+  assert.equal(decay.T0.decayPerLevel, 0);
   assert.equal(calculateLowLevelSkillExpMultiplier(10, undefined), 1.0);
 
   assert.ok(
