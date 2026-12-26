@@ -246,7 +246,7 @@ export const BALANCE = {
     },
     /** 切磋 Boss 随已收集天书数轻微上浮系数 */
     sparringScalePerBook: {
-      hp: 0.01,
+      hp: 0.012,
       atk: 0.006,
       def: 0.006,
     },
@@ -258,9 +258,9 @@ export const BALANCE = {
     },
     /** 切磋 Boss 动态缩放封顶倍率（防止满级反被惩罚，且始终低于华山论剑倍率） */
     sparringScaleMaxMultiplier: {
-      hp: 1.28,
-      atk: 1.12,
-      def: 1.12,
+      hp: 1.32,
+      atk: 1.14,
+      def: 1.14,
     },
     /** 切磋 Boss 等级上浮起算等级 */
     sparringScaleBaseLevel: 5,
