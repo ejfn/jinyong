@@ -188,18 +188,18 @@ export const EN_EVENTS: Record<string, string> = {
   "ev.zuoyou_event.line_6":
     "What fun, what fun! I'll gift you my own Left-Right Combat! Clever folks can't grasp it though—only an honest simpleton with Aptitude below 45 can master it!",
   "ev.book_01_event.line_2":
-    "Carry the Dashing King's Sabre north to Dashing King's Treasure, and you will find the next Heavenly Book.",
+    "Carry Li Zicheng's Sabre north to Li Zicheng's Vault, and you will find the next Heavenly Book.",
   "ev.book_01_event.line_4":
-    "That vile quack Yan Ji stole secrets concerning Brother Hu and me, and even plotted to poison me! If you defeat Yan Ji on my behalf, I shall gift you The Young Flying Fox and the Dashing King's Sabre!",
+    "That vile quack Yan Ji stole secrets concerning Brother Hu and me, and even plotted to poison me! If you defeat Yan Ji on my behalf, I shall gift you The Young Flying Fox and Li Zicheng's Sabre!",
   "ev.book_01_event.opt_5": "Capture Yan Ji for Hero Miao!",
   "ev.book_01_event.opt_6": "Leave for now",
   "ev.book_02_event.speaker_1": "Cavern Stone Wall",
   "ev.book_02_event.line_2":
     "Fox Volant of the Snowy Mountain is already in your possession.",
   "ev.book_02_event.line_4":
-    "Hmph! Hoping to claim Dashing King's Treasure and Fox Volant of the Snowy Mountain? Ask my sword first—I am Tian Guinong!",
+    "Hmph! Hoping to claim Li Zicheng's Vault and Fox Volant of the Snowy Mountain? Ask my sword first—I am Tian Guinong!",
   "ev.book_02_event.line_6":
-    "Without the Dashing King's Sabre, none may unlock Dashing King's Treasure! (Hint: Obtain the sabre at Miao Renfeng's Home first.)",
+    "Without Li Zicheng's Sabre, none may unlock Li Zicheng's Vault! (Hint: Obtain the sabre at Miao Renfeng's Home first.)",
   "ev.book_03_event.speaker_1": "Stone Wall",
   "ev.book_03_event.line_2":
     "The Blood Blade Patriarch is defeated, and A Deadly Secret has been claimed.",

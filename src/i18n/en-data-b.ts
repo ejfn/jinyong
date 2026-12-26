@@ -9,10 +9,10 @@ export const EN_DATA_B: Record<string, string> = {
   "book.book_02.char": 'II',
   "char.hu_fei.title": 'Fox Volant of the Snowy Mountain',
   "book.book_02.rumor":
-    'Deep in the northern Snow Mountains lingers the legend of Li the Dashing King\'s treasure. It is said only one bearing his old military sabre as a token can unseal the snowbound cavern gate.',
+    'Deep in the northern Snow Mountains lingers the legend of Li Zicheng\'s treasure. It is said only one bearing his old military sabre as a token can unseal the snowbound cavern gate.',
   "book.book_02.rumor_source": 'Nanxian\'s Abode · Secret Chronicle Fragment',
   "book.book_02.hint":
-    'Obtain the Dashing King\'s Sabre, then head north to Dashing King\'s Treasure to investigate.',
+    'Obtain Li Zicheng\'s Sabre, then head north to Li Zicheng\'s Vault to investigate.',
   "book.book_03.char": 'III',
   "book.book_03.name": 'A Deadly Secret',
   "book.book_03.rumor":
@@ -98,9 +98,9 @@ export const EN_DATA_B: Record<string, string> = {
   "book.book_14.hint":
     'Visit Mandarin Duck Island in the East Sea to fathom the benevolent Husband-and-Wife Sabre Technique.',
   "book.book_01.intel":
-    "Go to Miao Renfeng's Home and defeat the wicked doctor Yan Ji to obtain The Young Flying Fox and Dashing King's Sabre; unlocking the Snow Fox Chest yields the Hu Family Sabre and Miao Family Sword manuals.",
+    "Go to Miao Renfeng's Home and defeat the wicked doctor Yan Ji to obtain The Young Flying Fox and Li Zicheng's Sabre; unlocking the Snow Fox Chest yields the Hu Family Sabre and Miao Family Sword manuals.",
   "book.book_02.intel":
-    "Obtain Dashing King's Sabre at Miao Renfeng's Home first, then head north to Dashing King's Treasure and break Tian Guinong's ambush.",
+    "Obtain Li Zicheng's Sabre at Miao Renfeng's Home first, then head north to Li Zicheng's Vault and break Tian Guinong's ambush.",
   "book.book_03.intel":
     'Venture into Tang Poetry Cave in the northern snow mountains and defeat Blood Blade Patriarch for the book and Blood Sabre Sutra; the Buddha compartment also hides the Blood Sabre and Divine Illumination Sutra.',
   "book.book_04.intel":
@@ -136,7 +136,7 @@ export const EN_DATA_B: Record<string, string> = {
   "mig.npc_hong_qigong.0":
     'After sparring at Heluo Inn, he followed the aroma of good food over to Yuelai Inn—you may still test your skills with him there.',
   "mig.npc_tian_guinong.0":
-    'Defeated at Dashing King\'s Treasure and vanished without a trace.',
+    'Defeated at Li Zicheng\'s Vault and vanished without a trace.',
   "mig.npc_xuedao.0":
     'Defeated at Tang Poetry Cave and disappeared from sight.',
   "mig.npc_hong_antong.0":
@@ -370,7 +370,7 @@ export const EN_DATA_B: Record<string, string> = {
   "battle.xueshan_monk_spar.name": 'Great Wheel Monastery · Tibetan Monk Trial',
   "battle.taohua_duo_trial.name": 'Peach Blossom Island · Eastern Heretic & Old Urchin Duo',
   "battle.book_01_battle.name": 'Miao Renfeng\'s Residence · Quack Doctor Yan Ji',
-  "battle.book_02_battle.name": 'Dashing King\'s Treasure · Heavenly Dragon Ambush',
+  "battle.book_02_battle.name": 'Li Zicheng\'s Vault · Heavenly Dragon Ambush',
   "battle.book_03_battle.name": 'Tang Poetry Cave · Blood Blade Patriarch',
   "battle.book_04_battle.name": 'Swallow Villa · Showdown with Murong Fu',
   "battle.book_05_battle.name": 'Peach Blossom Island · Western Venom\'s Intrusion',
