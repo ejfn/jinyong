@@ -437,3 +437,17 @@ test('low-level enemies decay skill exp, tiered exp curve scales steeply, and le
   const restored = deserializeState(serializeState(legacyGs));
   assert.deepEqual(restored.party[0].skills, [{ id: 'dragon_palm', level: 7, exp: 123 }]);
 });
+
+test('audioMuted persists across serialize/deserialize and defaults false for legacy saves', () => {
+  const gs = createNewGameState('静音测试侠');
+  assert.equal(gs.audioMuted, false);
+
+  gs.audioMuted = true;
+  const restored = deserializeState(serializeState(gs));
+  assert.equal(restored.audioMuted, true);
+
+  const legacy = JSON.parse(serializeState(gs)) as Record<string, unknown>;
+  delete legacy.audioMuted;
+  const legacyRestored = deserializeState(JSON.stringify(legacy));
+  assert.equal(legacyRestored.audioMuted, false);
+});

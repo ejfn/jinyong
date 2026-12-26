@@ -64,14 +64,18 @@ class WuxiaAudio {
     }
   }
 
-  toggleMute(): boolean {
-    this.muted = !this.muted;
+  setMuted(muted: boolean): boolean {
+    this.muted = muted;
     if (this.muted) {
       this.stopBgmTimer();
     } else if (this.currentTheme) {
       this.playBgm(this.currentTheme);
     }
     return this.muted;
+  }
+
+  toggleMute(): boolean {
+    return this.setMuted(!this.muted);
   }
 
   stopBgmTimer(): void {

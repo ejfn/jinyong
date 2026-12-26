@@ -187,6 +187,7 @@ const menuUI = new MenuUI({
     hudLayer.classList.remove('hidden');
     snapCameraToPlayer();
     refreshHud();
+    applySavedAudioMute(gameState);
     audio.playBgm(gameState.mode === 'overworld' ? 'overworld' : 'scene');
   },
   pathfindTo: (locId) => pathfindToLocation(locId),
@@ -1090,8 +1091,14 @@ function syncAudioBtnLabel(): void {
   byId('hud-btn-audio').textContent = audio.muted ? t('音关') : t('音开');
 }
 
+function applySavedAudioMute(state: GameState): void {
+  audio.setMuted(Boolean(state.audioMuted));
+  syncAudioBtnLabel();
+}
+
 function toggleAudio(): void {
-  audio.toggleMute();
+  const muted = audio.toggleMute();
+  if (gameState) gameState.audioMuted = muted;
   syncAudioBtnLabel();
 }
 
@@ -1161,11 +1168,13 @@ byId('btn-start-journey').addEventListener('click', () => {
   const rawName = byId<HTMLInputElement>('player-name-input').value.trim();
   const name = !rawName || rawName === '小虾米' || rawName === t('小虾米') ? '小虾米' : rawName;
   gameState = createNewGameState(name, starterStats);
+  gameState.audioMuted = audio.muted;
   saveGameToSlot(0, gameState);
   charCreateScreen.classList.add('hidden');
   hudLayer.classList.remove('hidden');
   snapCameraToPlayer();
   refreshHud();
+  syncAudioBtnLabel();
   audio.playBgm('scene');
   showToast(t('欢迎踏入江湖！先打开右方旧木箱，再往南出门拜访南贤。'));
 });
@@ -1186,6 +1195,7 @@ byId('btn-continue').addEventListener('click', () => {
     hudLayer.classList.remove('hidden');
     snapCameraToPlayer();
     refreshHud();
+    applySavedAudioMute(gameState);
     audio.playBgm(gameState.mode === 'overworld' ? 'overworld' : 'scene');
     showToast(t('继续存档：{name}', { name: t(gameState.playerName) }));
   }

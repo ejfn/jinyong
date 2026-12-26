@@ -299,6 +299,7 @@ export type GameState = {
   inventory: InventoryEntry[];
   endingReached: boolean;
   activeEndingStats: Record<string, unknown> | null;
+  audioMuted?: boolean;
 };
 
 export type SaveSlotSummary =
