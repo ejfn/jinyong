@@ -1229,4 +1229,5 @@ export const ZH_HANT: Record<string, string> = {
   "ui.save_slot_1": "存檔位 1",
   "ui.save_slot_2": "存檔位 2",
   "ui.save_slot_3": "存檔位 3",
+  "ui.all_bag_manuals_learned": "行囊中現有秘籍均已掌握，未滿級武學可直接於上方繼續修煉。",
 };
