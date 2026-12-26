@@ -753,38 +753,38 @@ test('multi-boss T0/T1 battles award diminishing bonus EXP and skill cultivation
   );
 
   // Dual T1 (e.g. Huang Yaoshi Lv.16 + Zhou Botong Lv.15):
-  // Lv.30 decay is 0.80 (Lv.16) and 0.75 (Lv.15) -> 0.80 * 1.0 + 0.75 * 0.5 = 1.175 (> solo T0 1.0)
+  // Lv.30 decay is 0.80 (Lv.16) and 0.75 (Lv.15) -> 0.80 * 1.0 + 0.75 * 0.35 = 1.0625 (> solo T0 1.0)
   const duoT1 = [
     { level: 16, bossTier: 'T1' as const },
     { level: 15, bossTier: 'T1' as const },
   ];
-  assert.equal(calculateMultiBossExpMultiplier(duoT1), 1.5);
-  assert.equal(calculateMultiBossSkillExpMultiplier(30, duoT1), 1.175);
+  assert.equal(calculateMultiBossExpMultiplier(duoT1), 1.35);
+  assert.equal(calculateMultiBossSkillExpMultiplier(30, duoT1), 1.0625);
 
-  // T0 + T1 sorted highest-first regardless of input order: 1.0 * 1.0 + 0.75 * 0.5 = 1.375 at Lv.30
+  // T0 + T1 sorted highest-first regardless of input order: 1.0 * 1.0 + 0.75 * 0.35 = 1.2625 at Lv.30
   const mixedAsc = [
     { level: 15, bossTier: 'T1' as const },
     { level: 18, bossTier: 'T0' as const },
   ];
   const mixedDesc = [mixedAsc[1], mixedAsc[0]];
-  assert.equal(calculateMultiBossExpMultiplier(mixedAsc), 1.5);
-  assert.equal(calculateMultiBossSkillExpMultiplier(30, mixedAsc), 1.375);
-  assert.equal(calculateMultiBossSkillExpMultiplier(30, mixedDesc), 1.375);
+  assert.equal(calculateMultiBossExpMultiplier(mixedAsc), 1.35);
+  assert.equal(calculateMultiBossSkillExpMultiplier(30, mixedAsc), 1.2625);
+  assert.equal(calculateMultiBossSkillExpMultiplier(30, mixedDesc), 1.2625);
 
-  // 3x T0 -> 1.75x; 8x T0 capped at 2.0x
+  // 3x T0 -> 1 + 0.35 + 0.1225 = 1.4725; 8x T0 capped at <= 1.6x
   const trioT0 = [
     { level: 19, bossTier: 'T0' as const },
     { level: 19, bossTier: 'T0' as const },
     { level: 20, bossTier: 'T0' as const },
   ];
-  assert.equal(calculateMultiBossExpMultiplier(trioT0), 1.75);
-  assert.equal(calculateMultiBossSkillExpMultiplier(30, trioT0), 1.75);
+  assert.equal(calculateMultiBossExpMultiplier(trioT0), 1.4725);
+  assert.equal(calculateMultiBossSkillExpMultiplier(30, trioT0), 1.4725);
   const eightT0 = Array.from({ length: 8 }, () => ({ level: 20, bossTier: 'T0' as const }));
   assert.ok(calculateMultiBossExpMultiplier(eightT0) <= BALANCE.progression.multiBossExpBonus.maxMultiplier);
-  assert.ok(calculateMultiBossExpMultiplier(eightT0) > 1.95);
+  assert.ok(calculateMultiBossExpMultiplier(eightT0) > 1.5);
   assert.ok(calculateMultiBossSkillExpMultiplier(30, eightT0) <= BALANCE.progression.multiBossExpBonus.maxMultiplier);
 
-  // End-to-end battle victory: taohua_duo_trial (2x T1) gives 1.5x expReward and more skill EXP than solo huang_yaoshi_trial
+  // End-to-end battle victory: taohua_duo_trial (2x T1) gives 1.35x expReward and more skill EXP than solo huang_yaoshi_trial
   const gsDuo = createNewGameState('雙絕俠', { level: 30, aptitude: 70, maxHp: 900, hp: 900, maxMp: 500, mp: 500, atk: 300 });
   const gsSolo = createNewGameState('單挑俠', { level: 30, aptitude: 70, maxHp: 900, hp: 900, maxMp: 500, mp: 500, atk: 300 });
   addItemToInventory(gsDuo, 'manual_jiuyin', 1);
@@ -811,7 +811,7 @@ test('multi-boss T0/T1 battles award diminishing bonus EXP and skill cultivation
   const bSolo = winBattle(gsSolo, 'huang_yaoshi_trial');
   assert.equal(bDuo.result?.outcome, 'victory');
   assert.equal(bSolo.result?.outcome, 'victory');
-  assert.equal(bDuo.result?.exp, Math.round(560 * 1.5));
+  assert.equal(bDuo.result?.exp, Math.round(560 * 1.35));
   assert.equal(bSolo.result?.exp, 360);
   const skDuo = gsDuo.party[0].skills.find((s) => s.id === 'jiuyin_zhenjing')!;
   const skSolo = gsSolo.party[0].skills.find((s) => s.id === 'jiuyin_zhenjing')!;

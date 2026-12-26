@@ -1096,6 +1096,7 @@ function finalizeVictory(battle: BattleState): void {
 
   const enemyUnits = battle.units.filter((u) => u.team === 'enemy');
   const enemyProfiles = enemyUnits.map((u) => ({ level: u.level || 1, bossTier: u.bossTier }));
+  const baseVictoryExp = victoryExp;
   const multiBossMult = calculateMultiBossExpMultiplier(enemyProfiles);
   if (multiBossMult > 1) {
     victoryExp = Math.round(victoryExp * multiBossMult);
@@ -1109,7 +1110,15 @@ function finalizeVictory(battle: BattleState): void {
       : undefined;
   const growthLogs: string[] = [];
   for (const member of gs.party) {
-    applyExpAndCultivation(member, victoryExp, growthLogs, maxEnemyLevel, highestBossTier, enemyProfiles);
+    applyExpAndCultivation(
+      member,
+      victoryExp,
+      growthLogs,
+      maxEnemyLevel,
+      highestBossTier,
+      enemyProfiles,
+      baseVictoryExp
+    );
   }
 
   battle.logs.unshift(t('ui.victory'));
