@@ -704,53 +704,31 @@ export class MenuUI {
       })
       .join('');
 
-    const manuals = state.inventory.filter((i) => ITEMS_RECORD[i.id]?.type === 'manual');
+    const learnedSkillIds = new Set((member.skills || []).map((s) => s.id));
+    const allBagManuals = state.inventory.filter((i) => ITEMS_RECORD[i.id]?.type === 'manual');
+    const manuals = allBagManuals.filter((i) => {
+      const m = ITEMS_RECORD[i.id];
+      return m?.type === 'manual' && !learnedSkillIds.has(m.skillId);
+    });
     const manualsHtml = manuals
       .map((entry) => {
         const m = ITEMS_RECORD[entry.id];
         if (!m || m.type !== 'manual') return '';
         const sk = SKILLS_RECORD[m.skillId];
-        const learned = (member.skills || []).find((s) => s.id === m.skillId);
-        const isMaxed = Boolean(learned && learned.level >= MAX_SKILL_LEVEL);
-        const isCurrent = !isMaxed && member.equippedManual === m.id;
         const equipCheck = canEquipManual(member, m.id);
-        let manualProgressHtml = '';
-        if (isMaxed) {
-          manualProgressHtml = `<div class="item-desc maxed-progress">${t('ui.mastered_max_lv')}</div>`;
-        } else if (learned) {
-          const curExp = learned.exp || 0;
-          const needExp = getSkillExpForNextLevel(learned.level, sk?.tier ?? 'common');
-          const remainExp = Math.max(0, needExp - curExp);
-          manualProgressHtml = `<div class="item-desc${isCurrent ? ' cultivating-progress' : ''}">${t(
-            'ui.lv_lv_next_exp_exp_need_remain_left',
-            { lv: learned.level, exp: curExp, need: needExp, remain: remainExp }
-          )}</div>`;
-        } else {
-          const needExp = getSkillExpForNextLevel(1, sk?.tier ?? 'common');
-          manualProgressHtml = `<div class="item-desc">${t('ui.unlearned_lv_1_2_needs_need_exp', {
-            need: needExp,
-          })}</div>`;
-        }
-        const statusTag = isCurrent
-          ? `<span class="item-tag cultivating-badge">${t('ui.training')}</span>`
-          : isMaxed
-            ? `<span class="item-tag maxed-badge">${t('ui.max')}</span>`
-            : !equipCheck.ok
-              ? `<span class="item-tag warn-badge">${t('ui.locked')}</span>`
-              : `<span class="item-tag">${t('ui.trainable')}</span>`;
-        const blockedHint =
-          !isCurrent && !isMaxed && !equipCheck.ok
-            ? `<div class="item-desc status-warn">${t('ui.cannot_train_reason', { reason: equipCheck.reason })}</div>`
-            : '';
-        const btnDisabled = isMaxed || (!isCurrent && !equipCheck.ok);
-        const btnLabel = isCurrent
-          ? t('ui.training_2')
-          : isMaxed
-            ? t('ui.max')
-            : !equipCheck.ok
-              ? equipCheck.reason
-              : t('ui.set_manual');
-        return `<div class="item-card${isCurrent ? ' cultivating' : isMaxed ? ' maxed' : ''}">
+        const needExp = getSkillExpForNextLevel(1, sk?.tier ?? 'common');
+        const manualProgressHtml = `<div class="item-desc">${t('ui.unlearned_lv_1_2_needs_need_exp', {
+          need: needExp,
+        })}</div>`;
+        const statusTag = !equipCheck.ok
+          ? `<span class="item-tag warn-badge">${t('ui.locked')}</span>`
+          : `<span class="item-tag">${t('ui.trainable')}</span>`;
+        const blockedHint = !equipCheck.ok
+          ? `<div class="item-desc status-warn">${t('ui.cannot_train_reason', { reason: equipCheck.reason })}</div>`
+          : '';
+        const btnDisabled = !equipCheck.ok;
+        const btnLabel = !equipCheck.ok ? equipCheck.reason : t('ui.set_manual');
+        return `<div class="item-card">
           <div class="item-card-top">
             <span class="item-name">${t(m.name)}</span>
             ${statusTag}
@@ -758,12 +736,16 @@ export class MenuUI {
           ${manualProgressHtml}
           ${blockedHint}
           <div class="item-desc">${t(m.description)}</div>
-          <button type="button" class="wuxia-btn sm ${isCurrent || btnDisabled ? 'ghost' : 'primary'}" data-train="${m.id}" ${btnDisabled ? 'disabled' : ''}>
+          <button type="button" class="wuxia-btn sm ${btnDisabled ? 'ghost' : 'primary'}" data-train="${m.id}" ${btnDisabled ? 'disabled' : ''}>
             ${btnLabel}
           </button>
         </div>`;
       })
       .join('');
+    const emptyManualsHint =
+      allBagManuals.length > 0
+        ? t('ui.all_bag_manuals_learned')
+        : t('ui.no_manuals_yet_find_them_in_chests_sects_or');
 
     this.body.innerHTML = `
       <div class="menu-split">
@@ -775,7 +757,7 @@ export class MenuUI {
           </div>
           <div class="panel-card">
             <div class="panel-title">${t('ui.bag_manuals_gain_exp_automatically_on_battle')}</div>
-            <div class="item-grid">${manualsHtml || `<div class="hint-text">${t('ui.no_manuals_yet_find_them_in_chests_sects_or')}</div>`}</div>
+            <div class="item-grid">${manualsHtml || `<div class="hint-text">${emptyManualsHint}</div>`}</div>
           </div>
         </div>
       </div>
