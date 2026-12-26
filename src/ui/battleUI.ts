@@ -333,9 +333,6 @@ export function showBattleResultModal(result: BattleResult, onContinue: (res: Ba
     seal.textContent = t('胜');
     title.textContent = t('战斗胜利！');
     const lines = [
-      ...(result.showCharacterExp
-        ? [`<p>${t('每人基础经验 <strong>+{exp}</strong>', { exp: result.exp })}</p>`]
-        : []),
       ...(result.rewards || []).map((r) => `<p style="color:var(--gold-bright)">• ${r}</p>`),
       ...(result.growth || []).map((g) => `<p style="color:#a8f0cd">▲ ${g}</p>`),
     ];

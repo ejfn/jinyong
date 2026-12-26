@@ -196,7 +196,7 @@ export const EN_UI: Record<string, string> = {
   "背包中无战斗可用丹药或暗器": "No usable elixirs or Hidden Weapons in bag",
   "胜": "WIN",
   "战斗胜利！": "Victory!",
-  "每人基础经验 <strong>+{exp}</strong>": "Base EXP <strong>+{exp}</strong> each",
+  "{char} 经验 +{exp}（距 Lv.{next} 差 {remain}）": "{char} +{exp} EXP ({remain} to Lv.{next})",
   "{char}修炼「{skill}」+{gain}（还差 {remain}）": "{char} trained {skill} +{gain} ({remain} to next)",
   "{char}修炼「{skill}」+{gain}（对手偏弱，还差 {remain}）": "{char} trained {skill} +{gain} (weak foe, {remain} to next)",
   "败": "LOSS",

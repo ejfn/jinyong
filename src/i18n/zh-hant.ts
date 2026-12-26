@@ -196,7 +196,7 @@ export const ZH_HANT: Record<string, string> = {
   "背包中无战斗可用丹药或暗器": "背包中無戰鬥可用丹藥或暗器",
   "胜": "勝",
   "战斗胜利！": "戰鬥勝利！",
-  "每人基础经验 <strong>+{exp}</strong>": "每人基礎經驗 <strong>+{exp}</strong>",
+  "{char} 经验 +{exp}（距 Lv.{next} 差 {remain}）": "{char} 經驗 +{exp}（距 Lv.{next} 差 {remain}）",
   "{char}修炼「{skill}」+{gain}（还差 {remain}）": "{char}修煉「{skill}」+{gain}（還差 {remain}）",
   "{char}修炼「{skill}」+{gain}（对手偏弱，还差 {remain}）": "{char}修煉「{skill}」+{gain}（對手偏弱，還差 {remain}）",
   "败": "敗",

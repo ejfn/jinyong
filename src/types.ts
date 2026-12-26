@@ -588,7 +588,6 @@ export type BattleResult =
       outcome: 'victory';
       silver: number;
       exp: number;
-      showCharacterExp?: boolean;
       rewards: string[];
       growth: string[];
       openEndingAfter: boolean;

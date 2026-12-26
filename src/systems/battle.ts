@@ -12,7 +12,7 @@ import type {
   SkillDef,
   TileId,
 } from '../types.ts';
-import { BATTLE_GRID_SIZE, MAX_LEVEL, TILES } from '../core/constants.ts';
+import { BATTLE_GRID_SIZE, TILES } from '../core/constants.ts';
 import { getReachableTiles, reconstructReachablePath, getAffectedTiles, manhattan, tileKey } from '../core/iso.ts';
 import { SKILLS, getSkillPowerAtLevel, getSkillHealAtLevel } from '../data/skills.ts';
 import { ITEMS } from '../data/items.ts';
@@ -1089,7 +1089,6 @@ function finalizeVictory(battle: BattleState): void {
     : enemyUnits.some((u) => u.bossTier === 'T1')
       ? 'T1'
       : undefined;
-  const showCharacterExp = gs.party.some((m) => m.level < MAX_LEVEL);
   const growthLogs: string[] = [];
   for (const member of gs.party) {
     applyExpAndCultivation(member, victoryExp, growthLogs, maxEnemyLevel, highestBossTier);
@@ -1100,7 +1099,6 @@ function finalizeVictory(battle: BattleState): void {
     outcome: 'victory',
     silver: silverEarned,
     exp: victoryExp,
-    showCharacterExp,
     rewards: rewardLogs,
     growth: growthLogs,
     openEndingAfter: Boolean(def.openEndingAfter),

@@ -466,6 +466,17 @@ test('low-level skill EXP decay differentiates normal, T1, and T0 tiers and logs
   assert.equal(taixuan.level, 6);
   assert.equal(taixuan.exp, 100 + 64);
   assert.ok(bossLogs.some((line) => line.includes('+64') && !line.includes('對手偏弱') && !line.includes('对手偏弱')));
+  assert.equal(
+    bossLogs.some((line) => line.includes('经验 +') || line.includes('經驗 +') || line.includes('EXP (')),
+    false,
+    'Lv.30 hero should not log character EXP progress'
+  );
+
+  // Sub-Lv.30 hero logs concise actual character EXP when not leveling up
+  const midHero = createNewGameState('成长侠', { level: 15, exp: 0, aptitude: 60 }).party[0];
+  const midLogs: string[] = [];
+  applyExpAndCultivation(midHero, 100, midLogs, 15);
+  assert.ok(midLogs.some((line) => line.includes('Lv.16')));
 
   // T1 grandmaster at Lv.30 vs Lv.16 gives 0.8x (0.8 * 64.26 -> 51), strictly between normal and T0
   const gsT1 = createNewGameState('问招侠', { level: 30, aptitude: 45 });
