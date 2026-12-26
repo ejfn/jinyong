@@ -182,6 +182,7 @@ export function createNewGameState(playerName?: string, starterStats?: Partial<S
     ],
     endingReached: false,
     activeEndingStats: null,
+    audioMuted: false,
   };
 }
 
@@ -268,6 +269,7 @@ export function deserializeState(json: string): GameState {
   const unlockedIntel: string[] = Array.isArray(rawIntel)
     ? Array.from(new Set(rawIntel.filter((x): x is string => typeof x === 'string' && x.length > 0)))
     : [];
+  const audioMuted = Boolean((parsed as { audioMuted?: unknown }).audioMuted);
 
   const state: GameState = {
     ...(parsed as GameState),
@@ -275,6 +277,7 @@ export function deserializeState(json: string): GameState {
     overworldPos,
     unlockedIntel,
     sparringWins,
+    audioMuted,
   };
 
   // Backfill Spirit Snake Island discovery for legacy saves that already met Nanxian
