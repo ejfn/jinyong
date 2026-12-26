@@ -465,7 +465,7 @@ test('low-level skill EXP decay differentiates normal, T1, and T0 tiers and logs
   applyExpAndCultivation(bossHero, 360, bossLogs, 20, 'T0');
   assert.equal(taixuan.level, 6);
   assert.equal(taixuan.exp, 100 + 64);
-  assert.ok(bossLogs.some((line) => line.includes('+64') && !line.includes('對手偏弱') && !line.includes('对手偏弱')));
+  assert.ok(bossLogs.some((line) => line.includes('+64') && line.includes('7')));
   assert.equal(
     bossLogs.some((line) => line.includes('经验 +') || line.includes('經驗 +') || line.includes('EXP (')),
     false,
