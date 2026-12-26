@@ -1466,6 +1466,11 @@ html, body {
   text-overflow: ellipsis;
 }
 
+html[lang="en"] .map-loc-actions .wuxia-btn.sm {
+  font-size: 11px;
+  padding: 4px 4px;
+}
+
 /* Battle HUD */
 #battle-hud {
   position: absolute;

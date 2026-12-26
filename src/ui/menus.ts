@@ -910,11 +910,15 @@ export class MenuUI {
             ? t('ui.relay_fee', { fee: ft.fee })
             : ft.shortfall > 0
               ? t('ui.need_n', { n: ft.shortfall })
-              : !loc.fastTravelHub
-                ? t('ui.no_relay_2')
-                : !discovered
-                  ? t('ui.unvisited_2')
-                  : t('ui.no_relay_2');
+              : loc.requiresBoat && !loc.fastTravelHub
+                ? t('ui.overseas_no_relay')
+                : !loc.fastTravelHub
+                  ? t('ui.no_relay_2')
+                  : !discovered
+                    ? t('ui.unvisited_2')
+                    : onIslandOrSea
+                      ? t('ui.overseas_no_relay')
+                      : t('ui.no_relay_2');
         const isSel = loc.id === selectedLoc.id;
         return `<div class="map-loc-card ${discovered ? 'discovered' : ''} ${isSel ? 'selected' : ''}" data-select-loc="${loc.id}">
         <div class="item-card-top">
