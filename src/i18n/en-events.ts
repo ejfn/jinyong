@@ -16,17 +16,17 @@ export const EN_EVENTS: Record<string, string> = {
   "ev.nanxian_talk.line_20":
     "Young hero, you are awake at last! You hail from another world—only by gathering all fourteen Heavenly Books and ascending to Mount Hua Sacred Hall can you return to your homeland.",
   "ev.nanxian_talk.line_22":
-    "I gift you this Boat Deed and a Reward-Good-Punish-Evil Token. With them, you may sail the East Sea to Peach Blossom, Divine Dragon, Spirit Snake, Xiake, Mandarin Duck, and Ice and Fire Islands! First, visit Heluo Inn next door and ask Hu Fei to join you.",
+    "I gift you this Ship Deed and a Reward-Good-Punish-Evil Token. With them, you may sail the East Sea to Peach Blossom, Divine Dragon, Spirit Snake, Xiake, Mandarin Duck, and Ice and Fire Islands! First, visit Heluo Inn next door and ask Hu Fei to join you.",
   "ev.nanxian_talk.opt_7": "Ask about martial cultivation",
   "ev.nanxian_talk.line_9":
     "Equipping and leveling different manuals in battle permanently builds different foundations: internal arts like Taixuan Sutra, Nine Yang Divine Skill, Great Shift of Heaven and Earth, and Beiming Divine Skill strengthen Vitality, Internal Energy, and defense, while fist, weapon, and lightness manuals hone attack, speed, and mastery.",
   "ev.inn_rest_heluo.line_2":
-    "Stopping for a meal or staying the night, honoured guest? Just 20 taels of silver will leave you in fine spirits! Hero Hu over there seems to be waiting for someone of destiny.",
+    "Stopping for a meal or staying the night, honoured guest? Just 20 gold will leave you in fine spirits! Hero Hu over there seems to be waiting for someone of destiny.",
   "ev.inn_rest_heluo.opt_3": "Stay the night (20 taels)",
   "ev.inn_rest_heluo.toast_4":
     "A peaceful night's rest—Vitality and Internal Energy are fully restored!",
   "ev.inn_rest_heluo.line_6":
-    "Honoured guest, it seems you don't have enough silver.",
+    "Honoured guest, it seems you don't have enough gold.",
   "ev.inn_rest_heluo.opt_7": "Aid destitute wanderers (40 taels, Morality +2)",
   "ev.inn_rest_heluo.line_9":
     "What a righteous and generous heart! These down-on-their-luck wanderers will never forget your kindness.",
@@ -38,10 +38,10 @@ export const EN_EVENTS: Record<string, string> = {
     "Yuelai Inn is famed across the four seas! 20 taels for a night's stay restores the whole party's Vitality and Internal Energy.",
   "ev.inn_rest_yuelai.opt_3": "Stay the night (20 taels)",
   "ev.inn_rest_yuelai.toast_4": "In high spirits and fully restored!",
-  "ev.inn_rest_yuelai.line_6": "Not enough silver, honoured guest.",
+  "ev.inn_rest_yuelai.line_6": "Not enough gold, honoured guest.",
   "ev.inn_rest_yuelai.opt_13": "Leave",
   "ev.sparring_heluo.line_2":
-    "Fine martial bearing, young hero! Care for a bout of sparring? Great practice, and there's a silver prize too!",
+    "Fine martial bearing, young hero! Care for a bout of sparring? Great practice, and there's a gold prize too!",
   "ev.sparring_heluo.opt_3": "Let's spar!",
   "ev.sparring_heluo.opt_4": "Another time",
   "ev.recruit_hu_fei.line_2":
@@ -300,22 +300,22 @@ export const EN_EVENTS: Record<string, string> = {
   "ev.nanxian_talk.line_12":
     "Your righteous qi shines bright—you now walk the Righteous path. At the Mount Hua Duel, villains like Dongfang Bubai will unite against you. For exact intel, visit Beichou's Abode to the north.",
   "ev.nanxian_talk.line_14":
-    "Your deeds are ruthless—you now tread the Evil path. At the summit of Mount Hua, righteous heroes will besiege you. If you have silver to spare, visit Beichou's Abode for exact intel and rare elixirs.",
+    "Your deeds are ruthless—you now tread the Evil path. At the summit of Mount Hua, righteous heroes will besiege you. If you have gold to spare, visit Beichou's Abode for exact intel and rare elixirs.",
   "ev.nanxian_talk.line_16":
     "You stand between good and evil on the Neutral path (Morality ≥60 is Righteous, <40 is Evil). For exact Heavenly Book coordinates and clues, buy intel at Beichou's Abode in the north.",
   "ev.beichou_talk.line_2":
     "Heh heh! That old coot at Nanxian's Abode watches the Central Plains, while the frozen secrets of the Northlands belong to me—Beichou! Fair prices, no haggling!",
-  "ev.beichou_talk.opt_3": "Buy Early-Tier Book Intel (80 silver)",
-  "ev.beichou_talk.opt_4": "Buy Mid-Tier Book Intel (140 silver)",
-  "ev.beichou_talk.opt_5": "Buy Late-Tier Book Intel (220 silver)",
+  "ev.beichou_talk.opt_3": "Buy Early-Tier Book Intel (80 gold)",
+  "ev.beichou_talk.opt_4": "Buy Mid-Tier Book Intel (140 gold)",
+  "ev.beichou_talk.opt_5": "Buy Late-Tier Book Intel (220 gold)",
   "ev.beichou_talk.opt_6": "Browse Beichou's Rare Goods",
   "ev.beichou_talk.prompt_7":
     "Northland rarities and hidden weapons, always in stock—fair prices, no haggling!",
-  "ev.beichou_talk.opt_8": "Celestial Life-Saving Pill ×2 (260 silver)",
-  "ev.beichou_talk.toast_10": "Not enough silver—I don't sell on credit!",
-  "ev.beichou_talk.opt_11": "Life-Renewing Creation Pill ×2 (220 silver)",
-  "ev.beichou_talk.opt_14": "Thunderclap Bomb ×6 (180 silver)",
-  "ev.beichou_talk.opt_17": "Ice-Soul Silver Needle ×6 (140 silver)",
+  "ev.beichou_talk.opt_8": "Celestial Life-Saving Pill ×2 (260 gold)",
+  "ev.beichou_talk.toast_10": "Not enough gold—I don't sell on credit!",
+  "ev.beichou_talk.opt_11": "Life-Renewing Creation Pill ×2 (220 gold)",
+  "ev.beichou_talk.opt_14": "Thunderclap Bomb ×6 (180 gold)",
+  "ev.beichou_talk.opt_17": "Ice-Soul Silver Needle ×6 (140 gold)",
   "ev.beichou_talk.opt_20": "Back",
   "ev.beichou_talk.opt_21": "Hear a free rumor",
   "ev.nanxian_talk.opt_17": "Ask about heroes' whereabouts",
