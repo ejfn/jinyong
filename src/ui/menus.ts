@@ -639,6 +639,7 @@ export class MenuUI {
               : t('威力 {n}', { n: getSkillPowerAtLevel(sk, entry.level) });
         const status = getSkillCultivationStatus(state, member, entry.id);
         const isCultivating = status.status === 'cultivating';
+        const isMaxed = status.status === 'maxed';
         const curExp = entry.exp || 0;
         const needExp = getSkillExpForNextLevel(entry.level, sk.tier ?? 'common');
         const remainExp = Math.max(0, needExp - curExp);
@@ -655,10 +656,10 @@ export class MenuUI {
             break;
           case 'maxed':
             badgeHtml = `<span class="item-tag maxed-badge">${t('已满级')}</span>`;
-            progressHtml = `<div class="item-desc cultivating-progress">${t('已臻化境（满级）')}</div>`;
+            progressHtml = `<div class="item-desc maxed-progress">${t('已臻化境（满级）')}</div>`;
             break;
           case 'ready':
-            badgeHtml = `<span class="item-tag synergy-match-badge">${t('可修炼')}</span>`;
+            badgeHtml = `<span class="item-tag">${t('可修炼')}</span>`;
             progressHtml = `<div class="item-desc">${t(
               '秘籍《{manual}》已在行囊 · 经验 {exp}/{need}（还差 {remain}）',
               { manual: t(status.manualName), exp: curExp, need: needExp, remain: remainExp }
@@ -690,7 +691,7 @@ export class MenuUI {
             }</div>`;
             break;
         }
-        return `<div class="item-card${isCultivating ? ' cultivating' : ''}">
+        return `<div class="item-card${isCultivating ? ' cultivating' : isMaxed ? ' maxed' : ''}">
           <div class="item-card-top">
             <span class="item-name">${t(sk.name)}${badgeHtml ? ` ${badgeHtml}` : ''}</span>
             <span class="item-tag">Lv.${entry.level}/10 · ${t(SKILL_CATEGORIES[sk.category]?.label || '')}</span>
@@ -708,14 +709,14 @@ export class MenuUI {
       .map((entry) => {
         const m = ITEMS_RECORD[entry.id];
         if (!m || m.type !== 'manual') return '';
-        const isCurrent = member.equippedManual === m.id;
         const sk = SKILLS_RECORD[m.skillId];
         const learned = (member.skills || []).find((s) => s.id === m.skillId);
         const isMaxed = Boolean(learned && learned.level >= MAX_SKILL_LEVEL);
+        const isCurrent = !isMaxed && member.equippedManual === m.id;
         const equipCheck = canEquipManual(member, m.id);
         let manualProgressHtml = '';
         if (isMaxed) {
-          manualProgressHtml = `<div class="item-desc cultivating-progress">${t('已臻化境（满级）')}</div>`;
+          manualProgressHtml = `<div class="item-desc maxed-progress">${t('已臻化境（满级）')}</div>`;
         } else if (learned) {
           const curExp = learned.exp || 0;
           const needExp = getSkillExpForNextLevel(learned.level, sk?.tier ?? 'common');
@@ -741,7 +742,7 @@ export class MenuUI {
           !isCurrent && !isMaxed && !equipCheck.ok
             ? `<div class="item-desc status-warn">${t('不可修炼：{reason}', { reason: equipCheck.reason })}</div>`
             : '';
-        const btnDisabled = !isCurrent && (isMaxed || !equipCheck.ok);
+        const btnDisabled = isMaxed || (!isCurrent && !equipCheck.ok);
         const btnLabel = isCurrent
           ? t('正在修炼')
           : isMaxed
@@ -749,7 +750,7 @@ export class MenuUI {
             : !equipCheck.ok
               ? equipCheck.reason
               : t('设为修炼秘籍');
-        return `<div class="item-card${isCurrent ? ' cultivating' : ''}">
+        return `<div class="item-card${isCurrent ? ' cultivating' : isMaxed ? ' maxed' : ''}">
           <div class="item-card-top">
             <span class="item-name">${t(m.name)}</span>
             ${statusTag}

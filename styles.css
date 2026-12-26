@@ -1146,6 +1146,12 @@ html, body {
   box-shadow: 0 0 0 1px rgba(242, 200, 102, 0.25) inset;
 }
 
+.item-card.maxed {
+  border-color: rgba(88, 196, 134, 0.55);
+  background: rgba(46, 125, 84, 0.14);
+  box-shadow: 0 0 0 1px rgba(114, 218, 158, 0.18) inset;
+}
+
 .item-tag.cultivating-badge {
   font-size: 12px;
   margin-left: 4px;
@@ -1167,8 +1173,8 @@ html, body {
 .item-tag.maxed-badge {
   font-size: 12px;
   margin-left: 4px;
-  background: rgba(186, 144, 54, 0.34);
-  color: var(--gold-bright);
+  background: rgba(46, 148, 96, 0.85);
+  color: #eafff2;
   font-weight: 600;
   vertical-align: middle;
 }
@@ -1193,6 +1199,11 @@ html, body {
 
 .cultivating-progress {
   color: var(--gold-bright);
+}
+
+.maxed-progress {
+  color: #7ee2a8;
+  font-weight: 600;
 }
 
 .status-warn {

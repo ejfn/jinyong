@@ -32,6 +32,7 @@ export const BATTLES = {
     expReward: 220,
     isSparring: true,
     onVictoryFlags: ['shaolin_spar_won'],
+    firstClearDrops: [{ id: 'manual_yinyang_palm', qty: 1 }],
     drops: [{ id: 'xiaohuan_dan', qty: 3 }],
   },
   wudang_spar: {
@@ -87,7 +88,7 @@ export const BATTLES = {
     silverReward: 280,
     expReward: 360,
     isSparring: true,
-    firstClearDrops: [{ id: 'jiuhua_pill', qty: 3 }],
+    firstClearDrops: [{ id: 'manual_tanzhi_finger', qty: 1 }, { id: 'jiuhua_pill', qty: 3 }],
     drops: [{ id: 'jiuhua_pill', qty: 1 }],
     onVictoryFlags: ['huang_yaoshi_trial_won'],
   },

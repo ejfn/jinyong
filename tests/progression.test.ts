@@ -571,15 +571,15 @@ test('yunv_heart and companion starting skill cultivation closure, legacy backfi
   const blocked = getSkillCultivationStatus(gs, gs.party[0], 'dugu_nine_swords');
   assert.equal(blocked.status, 'aptitude_blocked');
 
-  // Legacy JSON save that already opened chests / recruited Tian Boguang automatically backfills all new manuals
+  // Legacy JSON save that already opened chests / cleared boss trials / recruited Tian Boguang backfills all new manuals
   gs.openedChests.push(
     'chest_jueqing_swords',
     'chest_wudang',
-    'chest_leigu',
-    'chest_taohua',
-    'chest_yaowang',
-    'chest_motian'
+    'chest_wuliang',
+    'chest_yaowang'
   );
+  gs.flags.huang_yaoshi_trial_won = true;
+  gs.flags.shaolin_spar_won = true;
   const migrated = deserializeState(serializeState(gs));
   for (const mid of [
     'manual_yunv_heart',
@@ -637,7 +637,20 @@ test('yunv_heart and companion starting skill cultivation closure, legacy backfi
     beforeSword
   );
 
-  // Maxed Lv.10 skill reports maxed
-  xlnAfter.skills.find((s) => s.id === 'yunv_heart')!.level = 10;
+  // Reaching Lv.10 automatically stops cultivating the manual and blocks re-equipping it
+  const heartEntry = xlnAfter.skills.find((s) => s.id === 'yunv_heart')!;
+  heartEntry.level = 9;
+  heartEntry.exp = getSkillExpForNextLevel(9, 'elite') - 1;
+  applyExpAndCultivation(xlnAfter, 260, [], 15, 'T1');
+  assert.equal(heartEntry.level, 10);
+  assert.equal(heartEntry.exp, 0);
+  assert.equal(xlnAfter.equippedManual, null, 'maxed skill should stop cultivating automatically');
   assert.equal(getSkillCultivationStatus(afterSave, xlnAfter, 'yunv_heart').status, 'maxed');
+  assert.equal(equipManual(xlnAfter, 'manual_yunv_heart').ok, false, 'cannot re-equip a maxed manual');
+
+  // Legacy save with a maxed manual still equipped clears equippedManual on deserialize
+  xlnAfter.equippedManual = 'manual_yunv_heart';
+  const cleanedSave = deserializeState(serializeState(afterSave));
+  const xlnCleaned = cleanedSave.party.find((m) => m.id === 'xiao_longnv')!;
+  assert.equal(xlnCleaned.equippedManual, null);
 });

@@ -118,6 +118,7 @@ test('all scenes have valid walkable spawn and exit portals', () => {
     for (const npc of sc.npcs || []) {
       assert.ok(EVENTS_RECORD[npc.eventId], `NPC ${npc.id} in ${sc.id} missing event ${npc.eventId}`);
     }
+    assert.ok((sc.chests || []).length <= 2, `Scene ${sc.id} has ${(sc.chests || []).length} chests (max 2)`);
     for (const ch of sc.chests || []) {
       assert.ok(VALID_CHEST_OWNERS.has(ch.owner), `Chest ${ch.id} invalid owner ${ch.owner}`);
       if (ch.owner === 'unowned' || ch.owner === 'villain' || ch.owner === 'cave') {

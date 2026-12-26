@@ -11,11 +11,13 @@ import { clamp, randInt } from './rng.ts';
 import {
   CURRENT_SAVE_VERSION,
   LEGACY_OVERWORLD_SIZE,
+  MAX_SKILL_LEVEL,
   OVERWORLD_SIZE,
   SAVE_KEY_PREFIX,
   SAVE_SLOTS,
   WALKABLE_LAND,
 } from './constants.ts';
+import { ITEMS } from '../data/items.ts';
 import { BALANCE } from '../config/balance.ts';
 import { LOCATION_MAP, OVERWORLD_GRID, isNavigableSeaWater } from '../data/overworld.ts';
 
@@ -326,13 +328,21 @@ export function deserializeState(json: string): GameState {
   const manualChestBackfill: { chestId: string; itemId: string }[] = [
     { chestId: 'chest_jueqing_swords', itemId: 'manual_yunv_heart' },
     { chestId: 'chest_wudang', itemId: 'manual_wudang_sword' },
-    { chestId: 'chest_leigu', itemId: 'manual_tianshan_zhemei' },
-    { chestId: 'chest_taohua', itemId: 'manual_tanzhi_finger' },
+    { chestId: 'chest_wuliang', itemId: 'manual_tianshan_zhemei' },
     { chestId: 'chest_yaowang', itemId: 'manual_detox_art' },
-    { chestId: 'chest_motian', itemId: 'manual_yinyang_palm' },
   ];
   for (const rule of manualChestBackfill) {
     if (openedChests.has(rule.chestId) && !ownedManuals.has(rule.itemId)) {
+      state.inventory.push({ id: rule.itemId, qty: 1 });
+      ownedManuals.add(rule.itemId);
+    }
+  }
+  const manualFlagBackfill: { flag: string; itemId: string }[] = [
+    { flag: 'huang_yaoshi_trial_won', itemId: 'manual_tanzhi_finger' },
+    { flag: 'shaolin_spar_won', itemId: 'manual_yinyang_palm' },
+  ];
+  for (const rule of manualFlagBackfill) {
+    if (state.flags?.[rule.flag] && !ownedManuals.has(rule.itemId)) {
       state.inventory.push({ id: rule.itemId, qty: 1 });
       ownedManuals.add(rule.itemId);
     }
@@ -342,6 +352,20 @@ export function deserializeState(json: string): GameState {
   if (hasTianBoguang && !ownedManuals.has('manual_kuangfeng_blade')) {
     state.inventory.push({ id: 'manual_kuangfeng_blade', qty: 1 });
     ownedManuals.add('manual_kuangfeng_blade');
+  }
+
+  // Stop cultivating manuals whose skill has already reached MAX_SKILL_LEVEL
+  const itemsRecord = ITEMS as Record<string, { type?: string; skillId?: string } | undefined>;
+  for (const m of allMembers) {
+    if (!m.equippedManual) continue;
+    const manual = itemsRecord[m.equippedManual];
+    if (manual?.type === 'manual' && manual.skillId) {
+      const sk = (m.skills || []).find((s) => s.id === manual.skillId);
+      if (sk && sk.level >= MAX_SKILL_LEVEL) {
+        sk.exp = 0;
+        m.equippedManual = null;
+      }
+    }
   }
 
   return state;

@@ -117,6 +117,10 @@ export function getItemQty(state: GameState, itemId: string): number {
 export function canEquipManual(char: CharacterInstance, manualId: string): ActionResult {
   const item = ITEMS_RECORD[manualId];
   if (!item || item.type !== 'manual') return { ok: false, reason: t('不是武学秘籍') };
+  const learned = (char.skills || []).find((s) => s.id === item.skillId);
+  if (learned && learned.level >= MAX_SKILL_LEVEL) {
+    return { ok: false, reason: t('该武学已满级，无需继续修炼') };
+  }
   if (item.minAptitude !== undefined && char.aptitude < item.minAptitude) {
     return { ok: false, reason: t('需要资质 ≥ {n}', { n: item.minAptitude }) };
   }
@@ -334,7 +338,10 @@ export function applyExpAndCultivation(
     const manual = ITEMS_RECORD[char.equippedManual];
     if (manual && manual.type === 'manual') {
       const skillEntry = char.skills.find((s) => s.id === manual.skillId);
-      if (skillEntry && skillEntry.level < MAX_SKILL_LEVEL) {
+      if (skillEntry && skillEntry.level >= MAX_SKILL_LEVEL) {
+        skillEntry.exp = 0;
+        char.equippedManual = null;
+      } else if (skillEntry && skillEntry.level < MAX_SKILL_LEVEL) {
         const skDef = (SKILLS as Record<string, SkillDef | undefined>)[manual.skillId];
         const tier = skDef?.tier ?? 'common';
         const decay = calculateLowLevelSkillExpMultiplier(char.level, enemyLevel, bossTier);
@@ -361,6 +368,10 @@ export function applyExpAndCultivation(
           }
         }
         char.manualLevel = skillEntry.level;
+        if (skillEntry.level >= MAX_SKILL_LEVEL) {
+          skillEntry.exp = 0;
+          char.equippedManual = null;
+        }
         const skName = t(skDef?.name || manual.name);
         if (skillLeveled) {
           const extra =

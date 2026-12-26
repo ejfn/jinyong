@@ -139,6 +139,7 @@ export const EN_UI: Record<string, string> = {
   "获得银两 +{n}": "Gained Silver +{n}",
   "获得 {item} ×{qty}": "Obtained {item} x{qty}",
   "不是武学秘籍": "Not a martial arts manual",
+  "该武学已满级，无需继续修炼": "Already at max level—no further training needed",
   "需要资质 ≥ {n}": "Requires Aptitude >= {n}",
   "需要资质 < {n}": "Requires Aptitude < {n}",
   "已卸下秘籍": "Manual unequipped",
