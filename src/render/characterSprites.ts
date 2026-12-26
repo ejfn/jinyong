@@ -227,8 +227,22 @@ export function resolveCharacterSpriteKey(
   // Protagonist
   if (n.includes('xiao_xiami')) return 'hero';
 
-  // Monuments / plaques
-  if (n.includes('stele') || n.includes('sign') || n.includes('plaque') || n.includes('wall') || n.includes('inscription')) return 'stele';
+  // Monuments / plaques / stone steles
+  if (
+    n.includes('stele') ||
+    n.includes('stone_statue') ||
+    n.includes('home_altar') ||
+    n.includes('altar') ||
+    n.includes('sign') ||
+    n.includes('plaque') ||
+    n.includes('wall') ||
+    n.includes('inscription') ||
+    n === 'ev.book_02_event.speaker_1' ||
+    n === 'ev.book_03_event.speaker_1' ||
+    n === 'ev.book_07_event.speaker_1'
+  ) {
+    return 'stele';
+  }
 
   // 15 Companions (each unique, matched by immutable ASCII ID/key)
   if (n.includes('hu_fei')) return 'hero_blade';
@@ -262,10 +276,10 @@ export function resolveCharacterSpriteKey(
   if (n.includes('lin_pingzhi')) return 'lin_pingzhi';
   if (n.includes('xiangxiang') || n.includes('kasli')) return 'kasli';
   if (n.includes('yuan_chengzhi')) return 'yuan_chengzhi';
-  if (n.includes('xiao_zhonghui')) return 'xiao_zhonghui';
+  if (n.includes('xiao_zhonghui') || n.includes('yuanyang_guard')) return 'xiao_zhonghui';
   if (n.includes('long_master') || n.includes('longmu')) return 'long_master';
   if (n.includes('mu_master')) return 'mu_master';
-  if (n.includes('kong_bala')) return 'kong_bala';
+  if (n.includes('kong_bala') || n.includes('pili_master')) return 'kong_bala';
 
   // Named Villains & Bosses (each unique)
   if (n.includes('dongfang')) return 'villain_boss';
@@ -283,16 +297,16 @@ export function resolveCharacterSpriteKey(
   if (n.includes('cheng_kun')) return 'cheng_kun';
   if (n.includes('tian_guinong')) return 'tian_guinong';
   if (n.includes('yan_ji')) return 'yan_ji';
-  if (n.includes('zhaohui')) return 'zhaohui';
+  if (n.includes('zhaohui') || n.includes('desert_general')) return 'zhaohui';
   if (n.includes('persian')) return 'persian_envoy';
 
   // Generic inn staff, sect guides, disciples, bandits
   if (n.includes('innkeeper') || n.includes('waiter')) return 'waiter';
   if (n.includes('monk') || n.includes('shaolin')) return 'shaolin_monk';
-  if (n.includes('wudang') || n.includes('taoist')) return 'taoist';
+  if (n.includes('wudang') || n.includes('taoist') || n.includes('dao_guide')) return 'taoist';
   if (n.includes('bandit') || n.includes('rogue')) return 'bandit';
-  if (n.includes('bully')) return 'hero_fist';
-  if (n.includes('disciple') || n.includes('guard') || n.includes('ming')) return 'sect_disciple';
+  if (n.includes('sparrer')) return 'hero_fist';
+  if (n.includes('disciple') || n.includes('guard') || n.includes('ming') || n.includes('bully') || n.includes('doctor')) return 'sect_disciple';
 
   // Fallback by portrait metadata
   if (portrait) {

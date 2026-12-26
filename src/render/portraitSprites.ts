@@ -210,10 +210,10 @@ export function resolvePortraitKey(name: string, portrait?: Partial<PortraitSpec
   if (n.includes('lin_pingzhi')) return 'lin_pingzhi';
   if (n.includes('xiangxiang') || n.includes('kasli')) return 'kasli';
   if (n.includes('yuan_chengzhi')) return 'yuan_chengzhi';
-  if (n.includes('xiao_zhonghui')) return 'xiao_zhonghui';
+  if (n.includes('xiao_zhonghui') || n.includes('yuanyang_guard')) return 'xiao_zhonghui';
   if (n.includes('long_master') || n.includes('longmu')) return 'long_master';
   if (n.includes('mu_master')) return 'mu_master';
-  if (n.includes('kong_bala')) return 'kong_bala';
+  if (n.includes('kong_bala') || n.includes('pili_master')) return 'kong_bala';
 
   // Named Villains & Bosses
   if (n.includes('dongfang')) return 'dongfang';
@@ -231,18 +231,24 @@ export function resolvePortraitKey(name: string, portrait?: Partial<PortraitSpec
   if (n.includes('cheng_kun')) return 'cheng_kun';
   if (n.includes('tian_guinong')) return 'tian_guinong';
   if (n.includes('yan_ji')) return 'yan_ji';
-  if (n.includes('zhaohui')) return 'zhaohui';
+  if (n.includes('zhaohui') || n.includes('desert_general')) return 'zhaohui';
   if (n.includes('persian')) return 'persian_envoy';
 
   // Monuments, stone steles & wooden plaques
   if (
     n.includes('stele') ||
+    n.includes('stone_statue') ||
+    n.includes('home_altar') ||
+    n.includes('altar') ||
     n.includes('sign') ||
     n.includes('plaque') ||
     n.includes('wall') ||
     n.includes('inscription') ||
     n.includes('heimu') ||
-    n.includes('bright_peak')
+    n.includes('bright_peak') ||
+    n === 'ev.book_02_event.speaker_1' ||
+    n === 'ev.book_03_event.speaker_1' ||
+    n === 'ev.book_07_event.speaker_1'
   ) {
     return 'stele';
   }
@@ -250,9 +256,9 @@ export function resolvePortraitKey(name: string, portrait?: Partial<PortraitSpec
   // Generic inn staff, sect guides, disciples, guards, bandits
   if (n.includes('innkeeper') || n.includes('waiter')) return 'innkeeper';
   if (n.includes('monk') || n.includes('shaolin')) return 'shaolin_monk';
-  if (n.includes('wudang') || n.includes('taoist')) return 'zhang_sanfeng';
-  if (n.includes('disciple') || n.includes('guard') || n.includes('ming')) return 'sect_disciple';
-  if (n.includes('bandit') || n.includes('bully') || n.includes('rogue')) return 'rogue';
+  if (n.includes('wudang') || n.includes('taoist') || n.includes('dao_guide')) return 'zhang_sanfeng';
+  if (n.includes('disciple') || n.includes('guard') || n.includes('ming') || n.includes('bully') || n.includes('doctor')) return 'sect_disciple';
+  if (n.includes('bandit') || n.includes('sparrer') || n.includes('rogue')) return 'rogue';
 
   // Fallback by portrait metadata
   if (portrait) {

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import module from 'node:module';
 import path from 'node:path';
 import { OVERWORLD_SIZE, TILES, WALKABLE_LAND, WALKABLE_WATER } from '../src/core/constants.ts';
 import { BALANCE } from '../src/config/balance.ts';
@@ -1366,4 +1367,64 @@ test('shenghuo_ling is unique to Spirit Snake Island first clear', () => {
     true,
     'lingshe_persian_battle should drop shenghuo_ling on first clear'
   );
+});
+
+test('all steles, plaques, named NPCs, and enemies resolve to exact character sprites and portraits', async () => {
+  module.registerHooks({
+    load(url, context, nextLoad) {
+      if (url.endsWith('.png') || url.endsWith('.jpg')) {
+        return { format: 'module', shortCircuit: true, source: 'export default "";' };
+      }
+      return nextLoad(url, context);
+    },
+  });
+  const { resolveCharacterSpriteKey } = await import('../src/render/characterSprites.ts');
+  const { resolvePortraitKey } = await import('../src/render/portraitSprites.ts');
+
+  // Every stele/plaque NPC across all scenes must render as stele (never a human)
+  const steleNpcIds = [
+    'npc_home_altar',
+    'npc_sacred_door',
+    'npc_motian_stele',
+    'npc_shendiao_stele',
+    'npc_wuliang_stele',
+    'npc_lingshe_stele',
+  ];
+  for (const sc of Object.values(SCENES)) {
+    for (const npc of sc.npcs || []) {
+      if (steleNpcIds.includes(npc.id)) {
+        assert.equal(resolveCharacterSpriteKey(npc.name), 'stele', `${npc.id} (${npc.name}) must use stele sprite`);
+        assert.equal(resolvePortraitKey(npc.name), 'stele', `${npc.id} (${npc.name}) must use stele portrait`);
+      }
+    }
+  }
+
+  // Every stele/wall dialogue speaker must resolve to stele portrait
+  for (const sp of [
+    'char.stone_statue.name',
+    'npc.npc_home_altar.name',
+    'ev.book_02_event.speaker_1',
+    'ev.book_03_event.speaker_1',
+    'ev.book_07_event.speaker_1',
+    'loc.bright_peak.name',
+    'loc.heimu_cliff.name',
+  ]) {
+    assert.equal(resolvePortraitKey(sp), 'stele', `speaker ${sp} must use stele portrait`);
+  }
+
+  // Named characters whose profile/enemy key differs from personal name
+  assert.equal(resolveCharacterSpriteKey('char.pili_master.name'), 'kong_bala');
+  assert.equal(resolvePortraitKey('char.pili_master.name'), 'kong_bala');
+  assert.equal(resolveCharacterSpriteKey('char.yuanyang_guard.name'), 'xiao_zhonghui');
+  assert.equal(resolvePortraitKey('char.yuanyang_guard.name'), 'xiao_zhonghui');
+  assert.equal(resolveCharacterSpriteKey('char.desert_general.name'), 'zhaohui');
+  assert.equal(resolvePortraitKey('char.desert_general.name'), 'zhaohui');
+  assert.equal(resolveCharacterSpriteKey('char.dao_guide.name'), 'taoist');
+  assert.equal(resolvePortraitKey('char.dao_guide.name'), 'zhang_sanfeng');
+  assert.equal(resolveCharacterSpriteKey('npc.npc_heluo_sparrer.name'), 'hero_fist');
+  assert.equal(resolvePortraitKey('npc.npc_heluo_sparrer.name'), 'rogue');
+  assert.equal(resolveCharacterSpriteKey('char.bully.name'), 'sect_disciple');
+  assert.equal(resolvePortraitKey('char.bully.name'), 'sect_disciple');
+  assert.equal(resolveCharacterSpriteKey('char.doctor.name'), 'sect_disciple');
+  assert.equal(resolvePortraitKey('char.doctor.name'), 'sect_disciple');
 });
