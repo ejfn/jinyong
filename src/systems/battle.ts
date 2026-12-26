@@ -28,6 +28,7 @@ import {
 } from './progression.ts';
 import {
   BALANCE,
+  calculateMultiBossExpMultiplier,
   getSkillLevelDamageMultiplier,
   getSparringDecayMultiplier,
   getSummitTeamSize,
@@ -1094,6 +1095,13 @@ function finalizeVictory(battle: BattleState): void {
   }
 
   const enemyUnits = battle.units.filter((u) => u.team === 'enemy');
+  const enemyProfiles = enemyUnits.map((u) => ({ level: u.level || 1, bossTier: u.bossTier }));
+  const multiBossMult = calculateMultiBossExpMultiplier(enemyProfiles);
+  if (multiBossMult > 1) {
+    victoryExp = Math.round(victoryExp * multiBossMult);
+    const pct = Math.round((multiBossMult - 1) * 100);
+    rewardLogs.push(t('ui.multi_boss_exp_bonus_pct', { pct }));
+  }
   const maxEnemyLevel =
     enemyUnits.length > 0 ? Math.max(...enemyUnits.map((u) => u.level || 1)) : undefined;
   const highestBossTier = enemyUnits.some((u) => u.bossTier === 'T0')
@@ -1103,7 +1111,7 @@ function finalizeVictory(battle: BattleState): void {
       : undefined;
   const growthLogs: string[] = [];
   for (const member of gs.party) {
-    applyExpAndCultivation(member, victoryExp, growthLogs, maxEnemyLevel, highestBossTier);
+    applyExpAndCultivation(member, victoryExp, growthLogs, maxEnemyLevel, highestBossTier, enemyProfiles);
   }
 
   battle.logs.unshift(t('ui.victory'));

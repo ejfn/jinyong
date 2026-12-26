@@ -20,10 +20,13 @@ import {
   dismissCompanion,
 } from '../src/systems/progression.ts';
 import { EventRunner } from '../src/systems/quest.ts';
-import { EVENTS } from '../src/data/events.ts';
+import { advanceTurn, createBattleState, executeSkill } from '../src/systems/battle.ts';
+import { BATTLES, EVENTS } from '../src/data/events.ts';
 import {
   BALANCE,
   calculateLowLevelSkillExpMultiplier,
+  calculateMultiBossExpMultiplier,
+  calculateMultiBossSkillExpMultiplier,
   getSkillExpForNextLevel,
 } from '../src/config/balance.ts';
 import type { DialogueShowOptions, EventStep, GameState } from '../src/types.ts';
@@ -732,4 +735,91 @@ test('yunv_heart and companion starting skill cultivation closure, legacy backfi
   assert.equal(migratedLegacy.party[0].title, 'char.xiao_xiami.title');
   assert.equal(migratedLegacy.party[1].name, 'char.linghu_chong.name');
   assert.equal(migratedLegacy.party[1].title, 'char.linghu_chong.title');
+});
+
+test('multi-boss T0/T1 battles award diminishing bonus EXP and skill cultivation from highest to lowest', () => {
+  // Normal mobs never stack: take highest-level normal enemy just like before
+  assert.equal(calculateMultiBossExpMultiplier([{ level: 5 }, { level: 12 }]), 1.0);
+  assert.equal(
+    calculateMultiBossSkillExpMultiplier(20, [{ level: 5 }, { level: 12 }]),
+    calculateLowLevelSkillExpMultiplier(20, 12, undefined)
+  );
+
+  // Single T1 + normal minion does NOT trigger multi-boss bonus
+  assert.equal(calculateMultiBossExpMultiplier([{ level: 15, bossTier: 'T1' }, { level: 6 }]), 1.0);
+  assert.equal(
+    calculateMultiBossSkillExpMultiplier(30, [{ level: 15, bossTier: 'T1' }, { level: 6 }]),
+    calculateLowLevelSkillExpMultiplier(30, 15, 'T1')
+  );
+
+  // Dual T1 (e.g. Huang Yaoshi Lv.16 + Zhou Botong Lv.15):
+  // Lv.30 decay is 0.80 (Lv.16) and 0.75 (Lv.15) -> 0.80 * 1.0 + 0.75 * 0.5 = 1.175 (> solo T0 1.0)
+  const duoT1 = [
+    { level: 16, bossTier: 'T1' as const },
+    { level: 15, bossTier: 'T1' as const },
+  ];
+  assert.equal(calculateMultiBossExpMultiplier(duoT1), 1.5);
+  assert.equal(calculateMultiBossSkillExpMultiplier(30, duoT1), 1.175);
+
+  // T0 + T1 sorted highest-first regardless of input order: 1.0 * 1.0 + 0.75 * 0.5 = 1.375 at Lv.30
+  const mixedAsc = [
+    { level: 15, bossTier: 'T1' as const },
+    { level: 18, bossTier: 'T0' as const },
+  ];
+  const mixedDesc = [mixedAsc[1], mixedAsc[0]];
+  assert.equal(calculateMultiBossExpMultiplier(mixedAsc), 1.5);
+  assert.equal(calculateMultiBossSkillExpMultiplier(30, mixedAsc), 1.375);
+  assert.equal(calculateMultiBossSkillExpMultiplier(30, mixedDesc), 1.375);
+
+  // 3x T0 -> 1.75x; 8x T0 capped at 2.0x
+  const trioT0 = [
+    { level: 19, bossTier: 'T0' as const },
+    { level: 19, bossTier: 'T0' as const },
+    { level: 20, bossTier: 'T0' as const },
+  ];
+  assert.equal(calculateMultiBossExpMultiplier(trioT0), 1.75);
+  assert.equal(calculateMultiBossSkillExpMultiplier(30, trioT0), 1.75);
+  const eightT0 = Array.from({ length: 8 }, () => ({ level: 20, bossTier: 'T0' as const }));
+  assert.ok(calculateMultiBossExpMultiplier(eightT0) <= BALANCE.progression.multiBossExpBonus.maxMultiplier);
+  assert.ok(calculateMultiBossExpMultiplier(eightT0) > 1.95);
+  assert.ok(calculateMultiBossSkillExpMultiplier(30, eightT0) <= BALANCE.progression.multiBossExpBonus.maxMultiplier);
+
+  // End-to-end battle victory: taohua_duo_trial (2x T1) gives 1.5x expReward and more skill EXP than solo huang_yaoshi_trial
+  const gsDuo = createNewGameState('雙絕俠', { level: 30, aptitude: 70, maxHp: 900, hp: 900, maxMp: 500, mp: 500, atk: 300 });
+  const gsSolo = createNewGameState('單挑俠', { level: 30, aptitude: 70, maxHp: 900, hp: 900, maxMp: 500, mp: 500, atk: 300 });
+  addItemToInventory(gsDuo, 'manual_jiuyin', 1);
+  addItemToInventory(gsSolo, 'manual_jiuyin', 1);
+  equipManual(gsDuo.party[0], 'manual_jiuyin');
+  equipManual(gsSolo.party[0], 'manual_jiuyin');
+
+  const winBattle = (gs: GameState, battleId: 'taohua_duo_trial' | 'huang_yaoshi_trial') => {
+    const b = createBattleState(gs, BATTLES[battleId]);
+    const heroUnit = b.units.find((u) => u.team === 'ally')!;
+    const foes = b.units.filter((u) => u.team === 'enemy');
+    for (let i = 0; i < foes.length; i++) {
+      foes[i].hp = 1;
+      if (i > 0) foes[i].hp = 0;
+    }
+    heroUnit.x = foes[0].x;
+    heroUnit.y = Math.max(0, foes[0].y - 1);
+    executeSkill(b, heroUnit, 'baseball_fist', foes[0].x, foes[0].y);
+    advanceTurn(b);
+    return b;
+  };
+
+  const bDuo = winBattle(gsDuo, 'taohua_duo_trial');
+  const bSolo = winBattle(gsSolo, 'huang_yaoshi_trial');
+  assert.equal(bDuo.result?.outcome, 'victory');
+  assert.equal(bSolo.result?.outcome, 'victory');
+  assert.equal(bDuo.result?.exp, Math.round(560 * 1.5));
+  assert.equal(bSolo.result?.exp, 360);
+  assert.ok(
+    bDuo.result!.rewards.some((r) => r.includes('+50%')),
+    `expected multi-boss bonus log in rewards, got: ${JSON.stringify(bDuo.result!.rewards)}`
+  );
+  const skDuo = gsDuo.party[0].skills.find((s) => s.id === 'jiuyin_zhenjing')!;
+  const skSolo = gsSolo.party[0].skills.find((s) => s.id === 'jiuyin_zhenjing')!;
+  const duoProgress = skDuo.level * 1000 + skDuo.exp;
+  const soloProgress = skSolo.level * 1000 + skSolo.exp;
+  assert.ok(duoProgress > soloProgress, `expected duo skill gain (${duoProgress}) > solo (${soloProgress})`);
 });

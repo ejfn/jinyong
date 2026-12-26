@@ -16,8 +16,10 @@ import { MAX_PARTY_SIZE, MAX_LEVEL, MAX_SKILL_LEVEL, ZUOYOU_HUBO_MAX_APTITUDE } 
 import {
   BALANCE,
   calculateLowLevelSkillExpMultiplier,
+  calculateMultiBossSkillExpMultiplier,
   getSkillExpForNextLevel,
 } from '../config/balance.ts';
+import type { EnemyExpProfile } from '../config/balance.ts';
 import type { BossTier } from '../config/balance.ts';
 import { clamp } from '../core/rng.ts';
 import { t } from '../i18n/index.ts';
@@ -286,7 +288,8 @@ export function applyExpAndCultivation(
   expGain: number,
   logs: string[] = [],
   enemyLevel?: number,
-  bossTier?: BossTier
+  bossTier?: BossTier,
+  enemies?: readonly EnemyExpProfile[]
 ): { realExp: number; leveledUp: number } {
   const aptBonus =
     BALANCE.progression.aptitudeExpBase + (char.aptitude || 50) / BALANCE.progression.aptitudeExpDivisor;
@@ -334,7 +337,10 @@ export function applyExpAndCultivation(
       } else if (skillEntry && skillEntry.level < MAX_SKILL_LEVEL) {
         const skDef = (SKILLS as Record<string, SkillDef | undefined>)[manual.skillId];
         const tier = skDef?.tier ?? 'common';
-        const decay = calculateLowLevelSkillExpMultiplier(char.level, enemyLevel, bossTier);
+        const decay =
+          enemies && enemies.length > 0
+            ? calculateMultiBossSkillExpMultiplier(char.level, enemies)
+            : calculateLowLevelSkillExpMultiplier(char.level, enemyLevel, bossTier);
         const mGain = calculateManualExpGain(
           manual.expPerBattle,
           expGain,

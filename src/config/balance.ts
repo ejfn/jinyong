@@ -136,6 +136,11 @@ export const BALANCE = {
       /** T0 顶峰宗师（全游戏最高档位）：不衰减（恒 1.0） */
       T0: { safeGap: 99, decayPerLevel: 0, minMultiplier: 1.0 },
     },
+    /** 多宗师（仅限 T0 / T1）经验叠加规则：由高到低排序，第 1 位 1.0，其后逐位乘以 decayRatio，总倍率封顶 maxMultiplier */
+    multiBossExpBonus: {
+      decayRatio: 0.5,
+      maxMultiplier: 2.0,
+    },
     /** BattleDef 未指定 expReward 时的默认胜利经验 */
     defaultVictoryExp: 100,
   },
@@ -439,6 +444,60 @@ export function calculateLowLevelSkillExpMultiplier(
   if (gap <= cfg.safeGap) return 1.0;
   const raw = 1.0 - (gap - cfg.safeGap) * cfg.decayPerLevel;
   return Math.max(cfg.minMultiplier, Number(raw.toFixed(4)));
+}
+
+export type EnemyExpProfile = {
+  level: number;
+  bossTier?: BossTier;
+};
+
+function sortBossProfilesDesc(enemies: readonly EnemyExpProfile[]): EnemyExpProfile[] {
+  const tierRank = (tier?: BossTier): number => (tier === 'T0' ? 2 : tier === 'T1' ? 1 : 0);
+  return enemies
+    .filter((e) => e.bossTier === 'T0' || e.bossTier === 'T1')
+    .sort((a, b) => tierRank(b.bossTier) - tierRank(a.bossTier) || (b.level || 1) - (a.level || 1));
+}
+
+/**
+ * 计算多宗师（仅限 T0 / T1）人物胜利经验倍率：
+ * 0 或 1 名宗师返回 1.0；多名宗师按 T0 > T1 > 等级从高到低排序，权重 1 + 0.5 + 0.25 + ...，封顶 maxMultiplier。
+ */
+export function calculateMultiBossExpMultiplier(enemies: readonly EnemyExpProfile[]): number {
+  const bosses = sortBossProfilesDesc(enemies);
+  if (bosses.length <= 1) return 1.0;
+  const { decayRatio, maxMultiplier } = BALANCE.progression.multiBossExpBonus;
+  let total = 0;
+  let weight = 1.0;
+  for (let i = 0; i < bosses.length; i++) {
+    total += weight;
+    weight *= decayRatio;
+  }
+  return Math.min(maxMultiplier, Number(total.toFixed(4)));
+}
+
+/**
+ * 计算敌方阵容对武学修炼经验的综合倍率：
+ * - 若存在 T0 / T1 宗师：由高到低排序，每位宗师按自身档位与等级计算衰减倍率并乘以递减权重（1, 0.5, 0.25...）叠加，封顶 maxMultiplier；
+ * - 若全为普通敌：取最高等级普通敌的单体衰减倍率。
+ */
+export function calculateMultiBossSkillExpMultiplier(
+  charLevel: number,
+  enemies: readonly EnemyExpProfile[]
+): number {
+  if (enemies.length === 0) return 1.0;
+  const bosses = sortBossProfilesDesc(enemies);
+  if (bosses.length === 0) {
+    const maxNormalLevel = Math.max(...enemies.map((e) => e.level || 1));
+    return calculateLowLevelSkillExpMultiplier(charLevel, maxNormalLevel, undefined);
+  }
+  const { decayRatio, maxMultiplier } = BALANCE.progression.multiBossExpBonus;
+  let total = 0;
+  let weight = 1.0;
+  for (const boss of bosses) {
+    total += calculateLowLevelSkillExpMultiplier(charLevel, boss.level, boss.bossTier) * weight;
+    weight *= decayRatio;
+  }
+  return Math.min(maxMultiplier, Number(total.toFixed(4)));
 }
 
 /**
