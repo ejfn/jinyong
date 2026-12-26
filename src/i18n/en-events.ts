@@ -10,7 +10,7 @@ export const EN_EVENTS: Record<string, string> = {
     "The fourteen Heavenly Books lie scattered across the realm; open the Heavenly Books Compendium anytime to review clues and rumours. Remember: if you train your Baseball Fist diligently to Level 10, its might is unrivalled under heaven!",
   "ev.nanxian_talk.opt_3": "Ask Senior to restore our inner breath",
   "ev.nanxian_talk.toast_4":
-    "The Southern Sage channels his breath to harmonize your meridians. The entire party is fully restored!",
+    "Nanxian channels his breath to harmonize your meridians. The entire party is fully restored!",
   "ev.nanxian_talk.opt_5": "Ask about Heavenly Book rumours",
   "ev.nanxian_talk.opt_18": "Take leave",
   "ev.nanxian_talk.line_20":
@@ -45,9 +45,9 @@ export const EN_EVENTS: Record<string, string> = {
   "ev.sparring_heluo.opt_3": "Let's spar!",
   "ev.sparring_heluo.opt_4": "Another time",
   "ev.recruit_hu_fei.line_2":
-    "Ready whenever you are—Miao Renfeng's Residence lies just south of the northern snowfields!",
+    "Ready whenever you are—Miao Renfeng's Home lies just south of the northern snowfields!",
   "ev.recruit_hu_fei.line_4":
-    "I am Hu Fei. Hearing that you seek the fourteen Heavenly Books and champion justice, I would gladly accompany you north to Miao Renfeng's Residence to uncover the truth of my late father's past!",
+    "I am Hu Fei. Hearing that you seek the fourteen Heavenly Books and champion justice, I would gladly accompany you north to Miao Renfeng's Home to uncover the truth of my late father's past!",
   "ev.recruit_hu_fei.opt_5": "Splendid! Join us, Brother Hu!",
   "ev.recruit_hu_fei.opt_6": "Perhaps later",
   "ev.recruit_duan_yu.line_2":
@@ -80,17 +80,17 @@ export const EN_EVENTS: Record<string, string> = {
   "ev.recruit_xuzhu.line_8":
     "Amitabha. I am grateful for your kind offer, benefactor, but the Abbot instructed me to travel only with heroes of deep virtue (Requires Morality ≥ 60).",
   "ev.recruit_linghu.line_2":
-    "With Dugu Nine Swords in hand, what is there to fear on Black Wood Cliff!",
+    "With Dugu Nine Swords in hand, what is there to fear on Blackwood Cliff!",
   "ev.recruit_linghu.line_4":
-    "Haha! I've been cooped up on Sin-Contemplation Cliff far too long—I'm itching for a drinking companion to head up Black Wood Cliff and test Dongfang Bubai!",
+    "Haha! I've been cooped up on Repentance Cliff far too long—I'm itching for a drinking companion to head up Blackwood Cliff and test Dongfang Bubai!",
   "ev.recruit_linghu.opt_5": "Join us at once, Brother Linghu!",
   "ev.recruit_linghu.opt_6": "Wait a moment",
   "ev.recruit_linghu.line_8":
-    "Haha! Sin-Contemplation Cliff is dull enough, true, but before we storm Black Wood Cliff together I need to see what you're made of—find at least 2 Heavenly Books, then come drink and ride with me!",
+    "Haha! Repentance Cliff is dull enough, true, but before we storm Blackwood Cliff together I need to see what you're made of—find at least 2 Heavenly Books, then come drink and ride with me!",
   "ev.recruit_cheng_lingsu.line_2":
     "My medicine pouch is packed and ready whenever you are.",
   "ev.recruit_cheng_lingsu.line_4":
-    "I am Cheng Lingsu of Medicine King Lodge. The jianghu is treacherous—let me travel with you to tend to wounds and rare poisons.",
+    "I am Cheng Lingsu of Apothecary Manor. The jianghu is treacherous—let me travel with you to tend to wounds and rare poisons.",
   "ev.recruit_cheng_lingsu.opt_5": "Thank you, Miss Cheng!",
   "ev.recruit_cheng_lingsu.opt_6": "I'll visit another day",
   "ev.recruit_zhang_wuji.line_2":
@@ -153,7 +153,7 @@ export const EN_EVENTS: Record<string, string> = {
   "ev.wudang_event.opt_3": "Seek guidance from Master Zhang!",
   "ev.wudang_event.opt_4": "Another day",
   "ev.huashan_sect_event.line_2":
-    "Senior Brother Linghu is confined on Sin-Contemplation Cliff to the west, where Senior Feng also imparts swordplay. Once you gather all fourteen Heavenly Books, head north to Mount Hua Sacred Hall—yet the Mount Hua Duel pits you against grandmasters fighting as one, and walking the sinister path makes it deadlier still. Be sure to bring formidable allies!",
+    "Senior Brother Linghu is confined on Repentance Cliff to the west, where Senior Feng also imparts swordplay. Once you gather all fourteen Heavenly Books, head north to Mount Hua Sacred Hall—yet the Mount Hua Duel pits you against grandmasters fighting as one, and walking the sinister path makes it deadlier still. Be sure to bring formidable allies!",
   "ev.feng_qingyang_event.line_2":
     "You wish to learn Dugu Nine Swords? Take a few of my strokes first!",
   "ev.feng_qingyang_event.opt_3": "Please enlighten me, Senior!",
@@ -161,7 +161,7 @@ export const EN_EVENTS: Record<string, string> = {
   "ev.feng_qingyang_event.line_6":
     "A martial artist must stay flexible: manual cultivation progress is awarded after each victory, regardless of which move you cast in battle. Equip the manual you wish to train, and feel free to finish fights with your strongest art!",
   "ev.feng_qingyang_event.line_8":
-    "Furthermore, training lightness manuals such as Micro-Steps over the Waves permanently raises Speed—giving earlier turns and longer battle movement (up to 6 tiles). Even at max level you can keep mastering manuals; Heluo Inn, Shaolin Temple, Peach Blossom Island, Sin-Contemplation Cliff, and Wudang Mountain all offer repeatable sparring.",
+    "Furthermore, training lightness manuals such as Micro-Steps over the Waves permanently raises Speed—giving earlier turns and longer battle movement (up to 6 tiles). Even at max level you can keep mastering manuals; Heluo Inn, Shaolin Temple, Peach Blossom Island, Repentance Cliff, and Wudang Mountain all offer repeatable sparring.",
   "ev.feng_qingyang_event.opt_9": "Withdraw for now",
   "ev.leigu_event.line_2":
     "The supreme arts of the Carefree Sect are vast and profound—use them wisely, young hero.",
@@ -179,7 +179,7 @@ export const EN_EVENTS: Record<string, string> = {
     "Haha! Since you braved the seas to reach Ice and Fire Island, the Dragon Sabre rests in the chest beside me. Look after Wuji for this old man!",
   "ev.saodi_spar_event.line_2":
     "Amitabha. Your martial arts have reached fine accomplishment, benefactor. Should you wish to test Chan through combat and exchange blows, this humble monk is always ready.",
-  "ev.saodi_spar_event.opt_3": "Seek guidance from the Sweeping Monk!",
+  "ev.saodi_spar_event.opt_3": "Seek guidance from the Sweeper Monk!",
   "ev.saodi_spar_event.opt_4": "Amitabha, I shall not disturb you",
   "ev.zuoyou_event.line_2":
     "Draw a square with the left hand, a circle with the right—heehee! Come trade a few moves with this Old Urchin for fun!",
@@ -188,27 +188,27 @@ export const EN_EVENTS: Record<string, string> = {
   "ev.zuoyou_event.line_6":
     "What fun, what fun! I'll gift you my own Left-Right Combat! Clever folks can't grasp it though—only an honest simpleton with Aptitude below 45 can master it!",
   "ev.book_01_event.line_2":
-    "Carry the Dashing Prince's Sabre north to Dashing Prince's Treasure, and you will find the next Heavenly Book.",
+    "Carry Li Zicheng's Sabre north to Li Zicheng's Vault, and you will find the next Heavenly Book.",
   "ev.book_01_event.line_4":
-    "That vile quack Yan Ji stole secrets concerning Brother Hu and me, and even plotted to poison me! If you defeat Yan Ji on my behalf, I shall gift you The Young Flying Fox and the Dashing Prince's Sabre!",
+    "That vile quack Yan Ji stole secrets concerning Brother Hu and me, and even plotted to poison me! If you defeat Yan Ji on my behalf, I shall gift you The Young Flying Fox and Li Zicheng's Sabre!",
   "ev.book_01_event.opt_5": "Capture Yan Ji for Hero Miao!",
   "ev.book_01_event.opt_6": "Leave for now",
   "ev.book_02_event.speaker_1": "Cavern Stone Wall",
   "ev.book_02_event.line_2":
     "Fox Volant of the Snowy Mountain is already in your possession.",
   "ev.book_02_event.line_4":
-    "Hmph! Hoping to claim Dashing Prince's Treasure and Fox Volant of the Snowy Mountain? Ask my sword first—I am Tian Guinong!",
+    "Hmph! Hoping to claim Li Zicheng's Vault and Fox Volant of the Snowy Mountain? Ask my sword first—I am Tian Guinong!",
   "ev.book_02_event.line_6":
-    "Without the Dashing Prince's Sabre, none may unlock Dashing Prince's Treasure! (Hint: Obtain the sabre at Miao Renfeng's Residence first.)",
+    "Without Li Zicheng's Sabre, none may unlock Li Zicheng's Vault! (Hint: Obtain the sabre at Miao Renfeng's Home first.)",
   "ev.book_03_event.speaker_1": "Stone Wall",
   "ev.book_03_event.line_2":
-    "The Blood Blade Old Ancestor is defeated, and A Deadly Secret has been claimed.",
+    "The Blood Blade Patriarch is defeated, and A Deadly Secret has been claimed.",
   "ev.book_03_event.line_4":
     "Kekehek! A Deadly Secret in Tang Poetry Cave belongs to this Old Ancestor! Try to snatch it and pay with your life!",
   "ev.book_03_event.opt_5": "Vanquish the fiend!",
   "ev.book_04_event.line_2": "So be it... such is the will of Heaven.",
   "ev.book_04_event.line_4":
-    "The restoration of Great Yan is within reach! You dare try to take Demi-Gods and Semi-Devils? Neither I nor the Illustrious King of the Great Wheel will allow it!",
+    "The restoration of Great Yan is within reach! You dare try to take Demi-Gods and Semi-Devils? Neither I nor the Great Wheel Wisdom King will allow it!",
   "ev.book_04_event.opt_5": "Shatter his obsession!",
   "ev.book_04_event.opt_6": "Regroup first",
   "ev.book_05_event.line_2":
@@ -241,7 +241,7 @@ export const EN_EVENTS: Record<string, string> = {
   "ev.book_08_event.line_2":
     "Laughing proudly across the jianghu—the melody fades, the crowd disperses.",
   "ev.book_08_event.line_4":
-    "The sun rises in the East; I alone am undefeated! Few ever reach Black Wood Cliff—survive my embroidery needle, and The Smiling, Proud Wanderer is yours!",
+    "The sun rises in the East; I alone am undefeated! Few ever reach Blackwood Cliff—survive my embroidery needle, and The Smiling, Proud Wanderer is yours!",
   "ev.book_08_event.opt_5": "Fight with all you have!",
   "ev.book_08_event.opt_6": "Let me prepare",
   "ev.book_09_event.line_2": "Thank you for your boundless kindness, young hero!",
@@ -295,23 +295,23 @@ export const EN_EVENTS: Record<string, string> = {
   "ev.sacred_hall_event.line_14":
     "The fourteen Heavenly Books are not yet all gathered, and the Sacred Hall's doors remain sealed.\nContinue roaming the jianghu to collect all fourteen Heavenly Books before ascending to the summit of Mount Hua!",
   "ui.heh_heh_that_old_coot_at_southern_sage_s_abo":
-    "Heh heh! That old coot at Southern Sage's Abode watches the Central Plains, while the frozen secrets of the Northlands belong to me—the Northern Fool!",
+    "Heh heh! That old coot at Nanxian's Abode watches the Central Plains, while the frozen secrets of the Northlands belong to me—Beichou!",
   "ev.nanxian_talk.opt_10": "Ask about the righteous vs. evil path",
   "ev.nanxian_talk.line_12":
-    "Your righteous qi shines bright—you now walk the Righteous path. At the Mount Hua Duel, villains like Dongfang Bubai will unite against you. For exact intel, visit the Northern Fool's Abode to the north.",
+    "Your righteous qi shines bright—you now walk the Righteous path. At the Mount Hua Duel, villains like Dongfang Bubai will unite against you. For exact intel, visit Beichou's Abode to the north.",
   "ev.nanxian_talk.line_14":
-    "Your deeds are ruthless—you now tread the Evil path. At the summit of Mount Hua, righteous heroes will besiege you. If you have silver to spare, visit the Northern Fool's Abode for exact intel and rare elixirs.",
+    "Your deeds are ruthless—you now tread the Evil path. At the summit of Mount Hua, righteous heroes will besiege you. If you have silver to spare, visit Beichou's Abode for exact intel and rare elixirs.",
   "ev.nanxian_talk.line_16":
-    "You stand between good and evil on the Neutral path (Morality ≥60 is Righteous, <40 is Evil). For exact Heavenly Book coordinates and clues, buy intel at the Northern Fool's Abode in the north.",
+    "You stand between good and evil on the Neutral path (Morality ≥60 is Righteous, <40 is Evil). For exact Heavenly Book coordinates and clues, buy intel at Beichou's Abode in the north.",
   "ev.beichou_talk.line_2":
-    "Heh heh! That old coot at Southern Sage's Abode watches the Central Plains, while the frozen secrets of the Northlands belong to me—the Northern Fool! Fair prices, no haggling!",
+    "Heh heh! That old coot at Nanxian's Abode watches the Central Plains, while the frozen secrets of the Northlands belong to me—Beichou! Fair prices, no haggling!",
   "ev.beichou_talk.opt_3": "Buy Early-Tier Book Intel (80 silver)",
   "ev.beichou_talk.opt_4": "Buy Mid-Tier Book Intel (140 silver)",
   "ev.beichou_talk.opt_5": "Buy Late-Tier Book Intel (220 silver)",
-  "ev.beichou_talk.opt_6": "Browse Northern Fool's Rare Goods",
+  "ev.beichou_talk.opt_6": "Browse Beichou's Rare Goods",
   "ev.beichou_talk.prompt_7":
     "Northland rarities and hidden weapons, always in stock—fair prices, no haggling!",
-  "ev.beichou_talk.opt_8": "Heavenly King Life-Saving Pill ×2 (260 silver)",
+  "ev.beichou_talk.opt_8": "Celestial Life-Saving Pill ×2 (260 silver)",
   "ev.beichou_talk.toast_10": "Not enough silver—I don't sell on credit!",
   "ev.beichou_talk.opt_11": "Life-Renewing Creation Pill ×2 (220 silver)",
   "ev.beichou_talk.opt_14": "Thunderclap Bomb ×6 (180 silver)",
@@ -330,7 +330,7 @@ export const EN_EVENTS: Record<string, string> = {
   "ev.sparring_heluo.line_6":
     "Haha! Your name shakes the martial world now—how could I embarrass myself with my meager skills? Save your strength for the grandmasters!",
   "ev.shaolin_event.line_17":
-    "Amitabha. You have reached the pinnacle, benefactor, and the Arhat Formation can teach you no more. To test your Zen through combat, seek the Sweeping Monk in the Sutra Library.",
+    "Amitabha. You have reached the pinnacle, benefactor, and the Arhat Formation can teach you no more. To test your Zen through combat, seek the Sweeper Monk in the Sutra Library.",
   "ev.wudang_event.line_6":
     "Boundless Heavens! Your foundation is still young, and my Tai Chi might injure you. Return once your party averages Lv.12 or you hold 4 Heavenly Books.",
   "ev.feng_qingyang_event.line_11":
@@ -344,7 +344,7 @@ export const EN_EVENTS: Record<string, string> = {
   "ev.xueshan_sect_event.opt_3": "Seek instruction from the Dharma King!",
   "ev.xueshan_sect_event.opt_4": "Take leave for now",
   "ev.shendiao_cave_event.line_4":
-    "I didn't expect you'd bring Heartbreak Grass while we revisited the Sword Tomb! The Passion Flower poison is purged—please accept this Heavenly King Life-Saving Pill!",
+    "I didn't expect you'd bring Heartbreak Grass while we revisited the Sword Tomb! The Passion Flower poison is purged—please accept this Celestial Life-Saving Pill!",
   "ev.motian_cliff_event.line_2":
     "Mist shrouds these sheer cliffs; faint traces of the Dark Iron Token linger at the peak, awaiting a fated wanderer.",
   "ev.shendiao_cave_event.line_2":
@@ -360,7 +360,7 @@ export const EN_EVENTS: Record<string, string> = {
   "ev.book_06_event.line_2":
     "The entire Gaochang vault has been gifted to you—fair winds on your journey!",
   "ev.book_10_event.line_2":
-    "Thank you for finding Heartbreak Grass, brother! The Passion Flower poison is purged—accept this Heavenly King Life-Saving Pill!",
+    "Thank you for finding Heartbreak Grass, brother! The Passion Flower poison is purged—accept this Celestial Life-Saving Pill!",
   "ev.book_13_event.line_8":
     "Your sword intent is razor-sharp—you have my admiration! Once you gather at least 3 Heavenly Books, I will join your journey!",
   "ev.book_13_event.line_4":
@@ -385,11 +385,11 @@ export const EN_EVENTS: Record<string, string> = {
   "ev.recruit_di_yun.line_2":
     "With the Divine Illumination Sutra guarding me, I'll do everything I can to help you!",
   "ev.recruit_di_yun.line_10":
-    "The Blood Blade Old Ancestor is merciless—please rid the snow mountains of that fiend first!",
+    "The Blood Blade Patriarch is merciless—please rid the snow mountains of that fiend first!",
   "ev.recruit_di_yun.line_8":
     "I despise schemers and cheats. Walk a straighter path before calling on me (requires Morality ≥ 55).",
   "ev.recruit_di_yun.line_4":
-    "Thank you for slaying the Blood Blade Old Ancestor! Di Yun will follow you down the mountain to repay this debt!",
+    "Thank you for slaying the Blood Blade Patriarch! Di Yun will follow you down the mountain to repay this debt!",
   "ev.recruit_di_yun.opt_5": "Invite Brother Di to join!",
   "ev.recruit_di_yun.opt_6": "Part ways for now",
   "ev.recruit_shi_potian.line_2":

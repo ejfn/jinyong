@@ -1,4 +1,5 @@
 import type { VfxEvent, VfxType } from '../types.ts';
+import { getLang } from '../i18n/index.ts';
 
 type ActiveEffect = {
   type: VfxType;
@@ -203,7 +204,10 @@ export class EffectsManager {
       ctx.translate(t.sx, t.sy - p * 40);
       ctx.scale(scale, scale);
       ctx.globalAlpha = alpha;
-      ctx.font = '18px "WuxiaBrush", "WuxiaKaiti", serif';
+      ctx.font =
+        getLang() === 'en'
+          ? '600 17px "EB Garamond", Georgia, serif'
+          : '18px "WuxiaBrush", "WuxiaKaiti", serif';
       ctx.textAlign = 'center';
       ctx.lineWidth = 3.6;
       ctx.strokeStyle = '#120b07';

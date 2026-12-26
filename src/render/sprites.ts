@@ -4,7 +4,57 @@ import {
   resolveCharacterSpriteKey,
 } from './characterSprites.ts';
 import { PORTRAIT_URLS, resolvePortraitKey } from './portraitSprites.ts';
-import { t } from '../i18n/index.ts';
+import { getLang, t } from '../i18n/index.ts';
+
+function getNameplateFont(): string {
+  if (getLang() === 'en') {
+    return '600 13px "EB Garamond", Georgia, "LXGW WenKai TC", serif';
+  }
+  return 'bold 12px "LXGW WenKai TC", "WuxiaKaiti", "EB Garamond", Georgia, serif';
+}
+
+function wrapNameplateLines(label: string): string[] {
+  if (getLang() !== 'en' || label.length <= 14 || !label.includes(' ')) {
+    return [label];
+  }
+  const words = label.split(' ');
+  let bestSplit = 1;
+  let bestScore = Infinity;
+  for (let i = 1; i < words.length; i++) {
+    const line1 = words.slice(0, i).join(' ');
+    const line2 = words.slice(i).join(' ');
+    const score = Math.max(line1.length, line2.length);
+    if (score < bestScore) {
+      bestScore = score;
+      bestSplit = i;
+    }
+  }
+  return [words.slice(0, bestSplit).join(' '), words.slice(bestSplit).join(' ')];
+}
+
+function drawNameplate(
+  ctx: CanvasRenderingContext2D,
+  name: string,
+  x: number,
+  bottomY: number,
+  fillStyle: string,
+  lineWidth: number,
+  strokeStyle: string
+): void {
+  const label = t(name);
+  const lines = wrapNameplateLines(label);
+  const lineHeight = 13;
+  ctx.font = getNameplateFont();
+  ctx.textAlign = 'center';
+  ctx.lineWidth = lineWidth;
+  ctx.strokeStyle = strokeStyle;
+  ctx.fillStyle = fillStyle;
+  for (let i = 0; i < lines.length; i++) {
+    const ly = bottomY - (lines.length - 1 - i) * lineHeight;
+    ctx.strokeText(lines[i], x, ly);
+    ctx.fillText(lines[i], x, ly);
+  }
+}
 
 export type SpriteDrawOptions = {
   facing?: Facing;
@@ -107,14 +157,7 @@ export function drawCharacterSprite(
     }
 
     if (name) {
-      const label = t(name);
-      ctx.font = 'bold 12px "LXGW WenKai TC", "WuxiaKaiti", "EB Garamond", Georgia, serif';
-      ctx.textAlign = 'center';
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = 'rgba(10, 6, 4, 0.9)';
-      ctx.strokeText(label, x, y - 52 + rock);
-      ctx.fillStyle = '#f7e6bf';
-      ctx.fillText(label, x, y - 52 + rock);
+      drawNameplate(ctx, name, x, y - 52 + rock, '#f7e6bf', 3, 'rgba(10, 6, 4, 0.9)');
     }
     return;
   }
@@ -233,15 +276,16 @@ export function drawCharacterSprite(
   }
 
   if (name) {
-    const label = t(name);
-    ctx.font = 'bold 12px "LXGW WenKai TC", "WuxiaKaiti", "EB Garamond", Georgia, serif';
-    ctx.textAlign = 'center';
-    ctx.lineWidth = 3.2;
-    ctx.strokeStyle = 'rgba(10, 6, 4, 0.92)';
     const labelY = hpRatio !== null ? bodyY - 62 : bodyY - 52;
-    ctx.strokeText(label, x, labelY);
-    ctx.fillStyle = team === 'enemy' ? '#ffc4bc' : '#f7e6bf';
-    ctx.fillText(label, x, labelY);
+    drawNameplate(
+      ctx,
+      name,
+      x,
+      labelY,
+      team === 'enemy' ? '#ffc4bc' : '#f7e6bf',
+      3.2,
+      'rgba(10, 6, 4, 0.92)'
+    );
   }
 }
 
