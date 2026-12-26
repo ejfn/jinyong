@@ -1452,7 +1452,7 @@ html, body {
 
 .map-loc-actions {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, 1fr);
   gap: 5px;
   margin-top: 2px;
 }
@@ -1464,11 +1464,6 @@ html, body {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-html[lang="en"] .map-loc-actions .wuxia-btn.sm {
-  font-size: 11px;
-  padding: 4px 4px;
 }
 
 /* Battle HUD */
