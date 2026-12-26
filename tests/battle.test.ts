@@ -736,3 +736,21 @@ test('skill damage scales steeply by level and tier, and T0 boss hits hard witho
     Math.random = origRandom;
   }
 });
+
+test('Huashan Summit drops sacred_key only on first clear and never duplicates key items', () => {
+  const gs = createNewGameState('华山侠');
+  const b1 = createBattleState(gs, BATTLES.huashan_summit_righteous);
+  for (const u of b1.units) {
+    if (u.team === 'enemy') u.hp = 0;
+  }
+  assert.equal(checkBattleOutcome(b1), 'victory');
+  assert.equal(getItemQty(gs, 'sacred_key'), 1);
+
+  // Repeat victory (same or different summit variant) must not grant a duplicate sacred_key
+  const b2 = createBattleState(gs, BATTLES.huashan_summit_evil);
+  for (const u of b2.units) {
+    if (u.team === 'enemy') u.hp = 0;
+  }
+  assert.equal(checkBattleOutcome(b2), 'victory');
+  assert.equal(getItemQty(gs, 'sacred_key'), 1);
+});
