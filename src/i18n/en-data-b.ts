@@ -30,7 +30,7 @@ export const EN_DATA_B: Record<string, string> = {
   "book.book_05.char": 'V',
   "book.book_05.name": 'The Legend of the Condor Heroes',
   "book.book_05.rumor":
-    'Beyond the East Sea lies a wondrous island carpeted in falling blossoms, reachable only with a Boat Deed. Word is the Old Venom of White Camel Mountain has been landing there repeatedly to stir up trouble.',
+    'Beyond the East Sea lies a wondrous island carpeted in falling blossoms, reachable only with a Ship Deed. Word is the Old Venom of White Camel Mountain has been landing there repeatedly to stir up trouble.',
   "book.book_05.rumor_source": 'Nanxian\'s Abode · Seafaring Tidings',
   "book.book_05.hint":
     'Sail east to Peach Blossom Island to enter the contest and seek out Guo Jing and Huang Rong.',
@@ -93,7 +93,7 @@ export const EN_DATA_B: Record<string, string> = {
   "book.book_14.char": 'XIV',
   "book.book_14.name": 'Mandarin Duck Blades',
   "book.book_14.rumor":
-    'Near the East Sea coast rests a tranquil isle where a heroine practises a paired sabre art embodying "the benevolent have no rival"—ideal for young heroes who have just earned a Boat Deed to land and spar.',
+    'Near the East Sea coast rests a tranquil isle where a heroine practises a paired sabre art embodying "the benevolent have no rival"—ideal for young heroes who have just earned a Ship Deed to land and spar.',
   "book.book_14.rumor_source": 'Heluo Inn · Boatman\'s Word',
   "book.book_14.hint":
     'Visit Mandarin Duck Island in the East Sea to fathom the benevolent Husband-and-Wife Sabre Technique.',
@@ -106,7 +106,7 @@ export const EN_DATA_B: Record<string, string> = {
   "book.book_04.intel":
     'Head to Swallow Villa on Lake Tai and defeat Murong Fu and Jiumozhi for the book; bring Duan Yu or clear the fight to recruit Wang Yuyan. The jade casket holds the Beiming Divine Skill.',
   "book.book_05.intel":
-    'Sail east to Peach Blossom Island with the Boat Deed and drive off Ouyang Feng and his son for the book; afterward, meeting morality and book requirements recruits Guo Jing, who unlocks Huang Rong.',
+    'Sail east to Peach Blossom Island with the Ship Deed and drive off Ouyang Feng and his son for the book; afterward, meeting morality and book requirements recruits Guo Jing, who unlocks Huang Rong.',
   "book.book_06.intel":
     'Enter Gaochang Labyrinth in the western desert and defeat the Desert Guardians for the book; the stone casket also holds the Gaochang Fragment and Crocodile-Hide Armour.',
   "book.book_07.intel":
@@ -124,7 +124,7 @@ export const EN_DATA_B: Record<string, string> = {
   "book.book_13.intel":
     'Visit Golden Snake Cave in the southwest and best Yuan Chengzhi for the book; the Golden Snake Casket holds the Golden Snake Sword and Secret Manual.',
   "book.book_14.intel":
-    'Sail to nearby Mandarin Duck Island with the Boat Deed and best Xiao Zhonghui to earn the book—an ideal first island trial early on.',
+    'Sail to nearby Mandarin Duck Island with the Ship Deed and best Xiao Zhonghui to earn the book—an ideal first island trial early on.',
   "mig.npc_yang_guo.0":
     'After Heartless Valley, he took his heavy sword to Condor Sword Tomb in the southwest to honor Dugu Qiubai—you may still recruit him there.',
   "mig.npc_duan_yu.0":

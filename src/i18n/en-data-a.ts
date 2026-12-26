@@ -262,7 +262,7 @@ export const EN_DATA_A: Record<string, string> = {
   "item.duanchang_herb.desc": 'Rare herb of Heartless Valley capable of curing Passion Flower poison.',
   "item.goat_scroll.name": 'Gaochang Fragment',
   "item.goat_scroll.desc": 'A parchment map leading to the treasure vault of Gaochang Labyrinth.',
-  "item.boat_deed.name": 'Boat Deed',
+  "item.boat_deed.name": 'Ship Deed',
   "item.boat_deed.desc": 'Maritime deed gifted by Nanxian, allowing you to sail to the islands.',
   "item.sacred_key.name": 'Golden Key of the Sacred Hall',
   "item.sacred_key.desc": 'Unlocks the homeward gate of Mount Hua Sacred Hall once all fourteen Heavenly Books are gathered.',
