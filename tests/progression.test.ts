@@ -397,7 +397,7 @@ test('low-level enemies decay skill exp, tiered exp curve scales steeply, and le
   assert.ok(calculateLowLevelSkillExpMultiplier(10, 4) < 1.0);
   assert.equal(
     calculateLowLevelSkillExpMultiplier(30, 2),
-    BALANCE.progression.lowLevelSkillExpDecay.minMultiplier
+    BALANCE.progression.lowLevelSkillExpDecay.normal.minMultiplier
   );
   assert.equal(calculateLowLevelSkillExpMultiplier(20, undefined), 1.0);
 
@@ -436,6 +436,73 @@ test('low-level enemies decay skill exp, tiered exp curve scales steeply, and le
   legacyGs.party[0].skills = [{ id: 'dragon_palm', level: 7, exp: 123 }];
   const restored = deserializeState(serializeState(legacyGs));
   assert.deepEqual(restored.party[0].skills, [{ id: 'dragon_palm', level: 7, exp: 123 }]);
+});
+
+test('low-level skill EXP decay differentiates normal, T1, and T0 tiers and logs progress', () => {
+  // T0 grandmaster (e.g. Saodi Monk Lv.20): never decays even at Lv.30
+  assert.equal(calculateLowLevelSkillExpMultiplier(30, 20, 'T0'), 1.0);
+  // T1 grandmaster (e.g. Hong Qigong Lv.16): full within safeGap=10, -5%/level beyond (floor 0.70)
+  assert.equal(calculateLowLevelSkillExpMultiplier(26, 16, 'T1'), 1.0);
+  assert.equal(calculateLowLevelSkillExpMultiplier(28, 16, 'T1'), 0.9);
+  assert.equal(calculateLowLevelSkillExpMultiplier(30, 16, 'T1'), 0.8);
+  assert.equal(
+    calculateLowLevelSkillExpMultiplier(30, 13, 'T1'),
+    BALANCE.progression.lowLevelSkillExpDecay.T1.minMultiplier
+  );
+  // Normal non-boss foe: steep decay down to 0.15
+  assert.equal(calculateLowLevelSkillExpMultiplier(30, 20), 0.15);
+
+  // Lv.30 hero (apt=45, manual_taixuan) fighting repeated Saodi Monk (Lv.20 T0, victoryExp=360)
+  // Full gain: (18 + 360 * 0.12) * (0.45 + 45 / 75) = 61.2 * 1.05 = 64.26 -> 64 EXP (not 10!)
+  const gsBoss = createNewGameState('悟玄侠', { level: 30, aptitude: 45 });
+  const bossHero = gsBoss.party[0];
+  addItemToInventory(gsBoss, 'manual_taixuan', 1);
+  assert.equal(equipManual(bossHero, 'manual_taixuan').ok, true);
+  const taixuan = bossHero.skills.find((s) => s.id === 'taixuan_jing')!;
+  taixuan.level = 6;
+  taixuan.exp = 100;
+  const bossLogs: string[] = [];
+  applyExpAndCultivation(bossHero, 360, bossLogs, 20, 'T0');
+  assert.equal(taixuan.level, 6);
+  assert.equal(taixuan.exp, 100 + 64);
+  assert.ok(bossLogs.some((line) => line.includes('+64') && !line.includes('對手偏弱') && !line.includes('对手偏弱')));
+  assert.equal(
+    bossLogs.some((line) => line.includes('经验 +') || line.includes('經驗 +') || line.includes('EXP (')),
+    false,
+    'Lv.30 hero should not log character EXP progress'
+  );
+
+  // Sub-Lv.30 hero logs concise actual character EXP when not leveling up
+  const midHero = createNewGameState('成长侠', { level: 15, exp: 0, aptitude: 60 }).party[0];
+  const midLogs: string[] = [];
+  applyExpAndCultivation(midHero, 100, midLogs, 15);
+  assert.ok(midLogs.some((line) => line.includes('Lv.16')));
+
+  // T1 grandmaster at Lv.30 vs Lv.16 gives 0.8x (0.8 * 64.26 -> 51), strictly between normal and T0
+  const gsT1 = createNewGameState('问招侠', { level: 30, aptitude: 45 });
+  const t1Hero = gsT1.party[0];
+  addItemToInventory(gsT1, 'manual_taixuan', 1);
+  assert.equal(equipManual(t1Hero, 'manual_taixuan').ok, true);
+  const t1Skill = t1Hero.skills.find((s) => s.id === 'taixuan_jing')!;
+  t1Skill.level = 6;
+  t1Skill.exp = 100;
+  applyExpAndCultivation(t1Hero, 360, [], 16, 'T1');
+  const t1Gain = t1Skill.exp - 100;
+  assert.ok(t1Gain > 10 && t1Gain < 64, `expected T1 gain in (10, 64), got ${t1Gain}`);
+
+  // Non-boss weak foe still decays steeply without verbose weak-foe copy
+  const gsWeak = createNewGameState('闲游侠', { level: 30, aptitude: 45 });
+  const weakHero = gsWeak.party[0];
+  addItemToInventory(gsWeak, 'manual_taixuan', 1);
+  assert.equal(equipManual(weakHero, 'manual_taixuan').ok, true);
+  const weakSkill = weakHero.skills.find((s) => s.id === 'taixuan_jing')!;
+  weakSkill.level = 6;
+  weakSkill.exp = 100;
+  const weakLogs: string[] = [];
+  applyExpAndCultivation(weakHero, 360, weakLogs, 20);
+  const weakGain = weakSkill.exp - 100;
+  assert.ok(weakGain < t1Gain);
+  assert.ok(weakLogs.some((line) => line.includes(`+${weakGain}`)));
 });
 
 test('audioMuted persists across serialize/deserialize and defaults false for legacy saves', () => {

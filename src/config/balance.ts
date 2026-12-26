@@ -78,9 +78,9 @@ export const BALANCE = {
     yangLongSynergySkillIds: ['yunv_sword', 'yunv_heart', 'anran_palm'] as readonly string[],
     /** 不同品阶武学 Lv.1–10 阶梯式伤害倍率（非线性跃升，满级质变） */
     skillLevelDamageMultiplier: {
-      common: [1.0, 1.02, 1.04, 1.06, 1.08, 1.11, 1.14, 1.18, 1.22, 1.28] as readonly number[],
-      elite: [1.0, 1.02, 1.04, 1.07, 1.10, 1.14, 1.19, 1.25, 1.32, 1.42] as readonly number[],
-      supreme: [1.0, 1.02, 1.05, 1.08, 1.12, 1.18, 1.25, 1.34, 1.44, 1.60] as readonly number[],
+      common: [1.0, 1.01, 1.03, 1.05, 1.08, 1.11, 1.15, 1.20, 1.25, 1.32] as readonly number[],
+      elite: [1.0, 1.02, 1.04, 1.07, 1.10, 1.14, 1.19, 1.25, 1.32, 1.44] as readonly number[],
+      supreme: [1.0, 1.02, 1.05, 1.08, 1.12, 1.17, 1.24, 1.33, 1.44, 1.62] as readonly number[],
     },
   },
 
@@ -112,7 +112,7 @@ export const BALANCE = {
     manualDefaultExpPerBattle: 24,
     manualBattleExpScale: 0.12,
     /** 武功升级基础经验表（Lv.1→2 至 Lv.9→10）：1–5 平滑，6–10 陡增 */
-    skillLevelExpTable: [45, 60, 80, 105, 145, 195, 255, 335, 430] as readonly number[],
+    skillLevelExpTable: [45, 60, 80, 105, 140, 185, 245, 325, 430] as readonly number[],
     /** 不同品阶武学修炼经验倍率（神功难练，满级回报更高） */
     skillTierExpMultiplier: {
       common: 1.0,
@@ -120,18 +120,21 @@ export const BALANCE = {
       supreme: 1.35,
     },
     /** 武学威力非线性成长曲线（Lv.1–10），10 级提供显著质变 */
-    skillPowerCurve: [0.0, 0.08, 0.16, 0.25, 0.36, 0.49, 0.63, 0.78, 0.92, 1.10] as readonly number[],
+    skillPowerCurve: [0.0, 0.06, 0.13, 0.21, 0.31, 0.43, 0.57, 0.73, 0.91, 1.15] as readonly number[],
     /** 不同品阶武学满级威力上限倍率 */
     skillTierMaxPowerMultiplier: {
       common: 1.0,
       elite: 1.06,
       supreme: 1.15,
     },
-    /** 低级敌人武学经验衰减规则：levelGap = charLevel - enemyLevel */
+    /** 低级敌人武学经验衰减规则（按对手档位区分）：levelGap = charLevel - enemyLevel */
     lowLevelSkillExpDecay: {
-      safeGap: 3,
-      decayPerLevel: 0.15,
-      minMultiplier: 0.15,
+      /** 普通/一流敌人（非 Boss）：超过 safeGap 后每级 -15%，最低 15% */
+      normal: { safeGap: 3, decayPerLevel: 0.15, minMultiplier: 0.15 },
+      /** T1 宗师：宽容安全差（10 级内满额），超出后温和衰减（每级 -5%），保底 70% */
+      T1: { safeGap: 10, decayPerLevel: 0.05, minMultiplier: 0.7 },
+      /** T0 顶峰宗师（全游戏最高档位）：不衰减（恒 1.0） */
+      T0: { safeGap: 99, decayPerLevel: 0, minMultiplier: 1.0 },
     },
     /** BattleDef 未指定 expReward 时的默认胜利经验 */
     defaultVictoryExp: 100,
@@ -420,12 +423,18 @@ export function getSkillLevelDamageMultiplier(level: number, tier: SkillTier = '
 }
 
 /**
- * 计算低级敌人对武学修炼经验的衰减倍率。
- * 未传入 enemyLevel 时返回 1.0（保持向后兼容）。
+ * 计算低级敌人对武学修炼经验的衰减倍率（按 normal / T1 / T0 档位区分）。
+ * 未传入 enemyLevel 时返回 1.0；T0 顶峰宗师不衰减；T1 宗师温和衰减；普通怪严格衰减。
  */
-export function calculateLowLevelSkillExpMultiplier(charLevel: number, enemyLevel?: number): number {
+export function calculateLowLevelSkillExpMultiplier(
+  charLevel: number,
+  enemyLevel?: number,
+  bossTier?: BossTier
+): number {
   if (enemyLevel === undefined || !Number.isFinite(enemyLevel)) return 1.0;
-  const cfg = BALANCE.progression.lowLevelSkillExpDecay;
+  const cfg = bossTier
+    ? BALANCE.progression.lowLevelSkillExpDecay[bossTier]
+    : BALANCE.progression.lowLevelSkillExpDecay.normal;
   const gap = Math.max(0, (charLevel || 1) - enemyLevel);
   if (gap <= cfg.safeGap) return 1.0;
   const raw = 1.0 - (gap - cfg.safeGap) * cfg.decayPerLevel;

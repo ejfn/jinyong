@@ -333,11 +333,10 @@ export function showBattleResultModal(result: BattleResult, onContinue: (res: Ba
     seal.textContent = t('胜');
     title.textContent = t('战斗胜利！');
     const lines = [
-      `<p>${t('获得经验 <strong>+{exp}</strong> · 银两 <strong>+{silver}</strong>', { exp: result.exp, silver: result.silver })}</p>`,
       ...(result.rewards || []).map((r) => `<p style="color:var(--gold-bright)">• ${r}</p>`),
       ...(result.growth || []).map((g) => `<p style="color:#a8f0cd">▲ ${g}</p>`),
     ];
-    body.innerHTML = lines.join('');
+    body.innerHTML = lines.length > 0 ? lines.join('') : `<p>${t('战斗胜利！')}</p>`;
   } else {
     seal.textContent = t('败');
     title.textContent = t('暂避锋芒');

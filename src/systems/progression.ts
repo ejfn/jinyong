@@ -17,6 +17,7 @@ import {
   calculateLowLevelSkillExpMultiplier,
   getSkillExpForNextLevel,
 } from '../config/balance.ts';
+import type { BossTier } from '../config/balance.ts';
 import { clamp } from '../core/rng.ts';
 import { t } from '../i18n/index.ts';
 
@@ -222,7 +223,8 @@ export function applyExpAndCultivation(
   char: CharacterInstance,
   expGain: number,
   logs: string[] = [],
-  enemyLevel?: number
+  enemyLevel?: number,
+  bossTier?: BossTier
 ): { realExp: number; leveledUp: number } {
   const aptBonus =
     BALANCE.progression.aptitudeExpBase + (char.aptitude || 50) / BALANCE.progression.aptitudeExpDivisor;
@@ -257,6 +259,16 @@ export function applyExpAndCultivation(
   }
   if (leveledUp > 0) {
     logs.push(t('{char}等级提升至 Lv.{lv}！气血内力大增。', { char: t(char.name), lv: char.level }));
+  } else if (char.level < MAX_LEVEL) {
+    const remainCharExp = Math.max(0, expForNextLevel(char.level) - (char.exp || 0));
+    logs.push(
+      t('{char} 经验 +{exp}（距 Lv.{next} 差 {remain}）', {
+        char: t(char.name),
+        exp: realExp,
+        next: char.level + 1,
+        remain: remainCharExp,
+      })
+    );
   }
 
   // Cultivate equipped manual
@@ -267,7 +279,7 @@ export function applyExpAndCultivation(
       if (skillEntry && skillEntry.level < MAX_SKILL_LEVEL) {
         const skDef = (SKILLS as Record<string, SkillDef | undefined>)[manual.skillId];
         const tier = skDef?.tier ?? 'common';
-        const decay = calculateLowLevelSkillExpMultiplier(char.level, enemyLevel);
+        const decay = calculateLowLevelSkillExpMultiplier(char.level, enemyLevel, bossTier);
         const mGain = calculateManualExpGain(
           manual.expPerBattle,
           expGain,
@@ -291,8 +303,8 @@ export function applyExpAndCultivation(
           }
         }
         char.manualLevel = skillEntry.level;
+        const skName = t(skDef?.name || manual.name);
         if (skillLeveled) {
-          const skName = t(skDef?.name || manual.name);
           const extra =
             skillEntry.level === 10 && (manual.skillId === 'baseball_fist' || tier === 'supreme')
               ? t('（神功大成！威力暴涨！）')
@@ -303,6 +315,16 @@ export function applyExpAndCultivation(
               skill: skName,
               lv: skillEntry.level,
               extra,
+            })
+          );
+        } else if (mGain > 0 && skillEntry.level < MAX_SKILL_LEVEL) {
+          const remain = Math.max(0, getSkillExpForNextLevel(skillEntry.level, tier) - skillEntry.exp);
+          logs.push(
+            t('{char}修炼「{skill}」+{gain}（还差 {remain}）', {
+              char: t(char.name),
+              skill: skName,
+              gain: mGain,
+              remain,
             })
           );
         }
