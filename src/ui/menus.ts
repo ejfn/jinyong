@@ -868,13 +868,15 @@ export class MenuUI {
         ? t('ui.post_horse_relay_fee_silver', { fee: selFt.fee })
         : selFt.shortfall > 0
           ? t('ui.relay_need_n', { n: selFt.shortfall })
-          : !selectedLoc.fastTravelHub
-            ? t('ui.no_relay')
-            : !selDiscovered
-              ? t('ui.unvisited')
-              : onIslandOrSea
-                ? t('ui.overseas_no_relay')
-                : t('ui.no_relay');
+          : selectedLoc.requiresBoat && !selectedLoc.fastTravelHub
+            ? t('ui.overseas_no_relay')
+            : !selectedLoc.fastTravelHub
+              ? t('ui.no_relay')
+              : !selDiscovered
+                ? t('ui.unvisited')
+                : onIslandOrSea
+                  ? t('ui.overseas_no_relay')
+                  : t('ui.no_relay');
     const selDesc = !selPf.available
       ? t('ui.located_in_the_east_sea_obtain_the_boat_deed')
       : selInsideHere
@@ -908,13 +910,15 @@ export class MenuUI {
             ? t('ui.relay_fee', { fee: ft.fee })
             : ft.shortfall > 0
               ? t('ui.need_n', { n: ft.shortfall })
-              : !loc.fastTravelHub
-                ? t('ui.no_relay_2')
-                : !discovered
-                  ? t('ui.unvisited_2')
-                  : onIslandOrSea
-                    ? t('ui.overseas_no_relay')
-                    : t('ui.no_relay_2');
+              : loc.requiresBoat && !loc.fastTravelHub
+                ? t('ui.overseas_no_relay')
+                : !loc.fastTravelHub
+                  ? t('ui.no_relay_2')
+                  : !discovered
+                    ? t('ui.unvisited_2')
+                    : onIslandOrSea
+                      ? t('ui.overseas_no_relay')
+                      : t('ui.no_relay_2');
         const isSel = loc.id === selectedLoc.id;
         return `<div class="map-loc-card ${discovered ? 'discovered' : ''} ${isSel ? 'selected' : ''}" data-select-loc="${loc.id}">
         <div class="item-card-top">
