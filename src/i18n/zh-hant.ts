@@ -1088,6 +1088,7 @@ export const ZH_HANT: Record<string, string> = {
   "ui.out_of_attack_range": "超出攻擊範圍",
   "ui.out_of_hidden_weapon_range": "超出暗器射程",
   "ui.out_of_this_item": "物品已用盡",
+  "ui.overseas_no_relay": "海外無驛",
   "ui.overseas_sail_back_to_the_mainland_to_use_th": "身處海外，需乘船返航中原方可用驛馬",
   "ui.owned_property": "有主之物",
   "ui.party": "隊伍狀態",
