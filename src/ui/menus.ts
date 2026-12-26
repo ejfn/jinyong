@@ -28,7 +28,7 @@ import {
   expForNextLevel,
 } from '../systems/progression.ts';
 import { BOOK_TIER_LABELS, getBookJournalEntries, getMoralityRoute, getNextBookRumor } from '../systems/quest.ts';
-import { getFastTravelInfo, getPathfindInfo } from '../systems/travel.ts';
+import { getFastTravelInfo, getPathfindInfo, isPlayerOnIslandOrSea } from '../systems/travel.ts';
 import {
   getSaveSlotSummaries,
   saveGameToSlot,
@@ -850,6 +850,7 @@ export class MenuUI {
         ? LOCATIONS
         : LOCATIONS.filter((loc) => loc.region === this.mapRegionFilter);
 
+    const onIslandOrSea = isPlayerOnIslandOrSea(state);
     const selDiscovered = state.discoveredLocations.includes(selectedLoc.id);
     const selPf = getPathfindInfo(state, selectedLoc);
     const selFt = getFastTravelInfo(state, selectedLoc);
@@ -869,7 +870,11 @@ export class MenuUI {
           ? t('ui.relay_need_n', { n: selFt.shortfall })
           : !selectedLoc.fastTravelHub
             ? t('ui.no_relay')
-            : t('ui.unvisited');
+            : !selDiscovered
+              ? t('ui.unvisited')
+              : onIslandOrSea
+                ? t('ui.overseas_no_relay')
+                : t('ui.no_relay');
     const selDesc = !selPf.available
       ? t('ui.located_in_the_east_sea_obtain_the_boat_deed')
       : selInsideHere
@@ -905,7 +910,11 @@ export class MenuUI {
               ? t('ui.need_n', { n: ft.shortfall })
               : !loc.fastTravelHub
                 ? t('ui.no_relay_2')
-                : t('ui.unvisited_2');
+                : !discovered
+                  ? t('ui.unvisited_2')
+                  : onIslandOrSea
+                    ? t('ui.overseas_no_relay')
+                    : t('ui.no_relay_2');
         const isSel = loc.id === selectedLoc.id;
         return `<div class="map-loc-card ${discovered ? 'discovered' : ''} ${isSel ? 'selected' : ''}" data-select-loc="${loc.id}">
         <div class="item-card-top">

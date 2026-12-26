@@ -162,6 +162,7 @@ export const EN_UI: Record<string, string> = {
   "ui.boat_acquired_you_can_now_sail_to_the_east_s": "Boat acquired! You can now sail to the East Sea islands.",
   "ui.tier_book_text_source_source": "[{tier} · {book}] {text}\n(Source: {source})",
   "ui.all_14_heavenly_books_have_appeared_word_spr": "All 14 Heavenly Books have appeared! Word spreads across the jianghu that the gate of time at Mount Hua Sacred Hall is about to open!",
+  "ui.overseas_no_relay": "No Sea Relay",
   "ui.overseas_sail_back_to_the_mainland_to_use_th": "Overseas; sail back to the mainland to use the Post-Horse Relay",
   "ui.no_post_horse_relay_to_overseas_islands": "No Post-Horse Relay to overseas islands",
   "ui.no_post_horse_relay_to_hidden_caves": "No Post-Horse Relay to hidden caves",
