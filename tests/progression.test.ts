@@ -520,17 +520,19 @@ test('audioMuted persists across serialize/deserialize and defaults false for le
   assert.equal(legacyRestored.audioMuted, false);
 });
 
-test('yunv_heart cultivation closure, legacy save manual backfill, and skill cultivation statuses', () => {
+test('yunv_heart and companion starting skill cultivation closure, legacy backfill, and statuses', () => {
   const gs = createNewGameState('古墓传人测试', { aptitude: 40 });
   assert.equal(recruitCompanion(gs, 'xiao_longnv').ok, true);
   assert.equal(recruitCompanion(gs, 'xu_zhu').ok, true);
   assert.equal(recruitCompanion(gs, 'cheng_lingsu').ok, true);
+  assert.equal(recruitCompanion(gs, 'tian_boguang').ok, true);
 
   const xln = gs.party.find((m) => m.id === 'xiao_longnv')!;
   const xuzhu = gs.party.find((m) => m.id === 'xu_zhu')!;
   const cheng = gs.party.find((m) => m.id === 'cheng_lingsu')!;
+  const tian = gs.party.find((m) => m.id === 'tian_boguang')!;
 
-  // Without manual in bag, yunv_heart and yunv_sword both clearly report missing_manual
+  // Without manuals in bag, all companion starting skills clearly report missing_manual with target manual name
   assert.deepEqual(getSkillCultivationStatus(gs, xln, 'yunv_heart'), {
     status: 'missing_manual',
     manualId: 'manual_yunv_heart',
@@ -541,15 +543,26 @@ test('yunv_heart cultivation closure, legacy save manual backfill, and skill cul
     manualId: 'manual_yunv_sword',
     manualName: '玉女素心剑谱',
   });
-
-  // Companion innate-only skills distinguish sect vs character innate
   assert.deepEqual(getSkillCultivationStatus(gs, xuzhu, 'tianshan_zhemei'), {
-    status: 'innate_only',
-    scope: 'sect',
+    status: 'missing_manual',
+    manualId: 'manual_tianshan_zhemei',
+    manualName: '天山折梅手图谱',
   });
   assert.deepEqual(getSkillCultivationStatus(gs, cheng, 'detox_art'), {
+    status: 'missing_manual',
+    manualId: 'manual_detox_art',
+    manualName: '药王解毒经',
+  });
+  assert.deepEqual(getSkillCultivationStatus(gs, tian, 'kuangfeng_blade'), {
+    status: 'missing_manual',
+    manualId: 'manual_kuangfeng_blade',
+    manualName: '狂风刀谱',
+  });
+
+  // Pure innate-only skills report innate_only
+  assert.deepEqual(getSkillCultivationStatus(gs, gs.party[0], 'toad_gong'), {
     status: 'innate_only',
-    scope: 'character',
+    scope: 'enemy',
   });
 
   // Aptitude-gated manual reports aptitude_blocked when owned but condition unmet
@@ -558,15 +571,36 @@ test('yunv_heart cultivation closure, legacy save manual backfill, and skill cul
   const blocked = getSkillCultivationStatus(gs, gs.party[0], 'dugu_nine_swords');
   assert.equal(blocked.status, 'aptitude_blocked');
 
-  // Legacy JSON save that already opened chest_jueqing_swords & chest_wudang automatically backfills new manuals
-  gs.openedChests.push('chest_jueqing_swords', 'chest_wudang');
+  // Legacy JSON save that already opened chests / recruited Tian Boguang automatically backfills all new manuals
+  gs.openedChests.push(
+    'chest_jueqing_swords',
+    'chest_wudang',
+    'chest_leigu',
+    'chest_taohua',
+    'chest_yaowang',
+    'chest_motian'
+  );
   const migrated = deserializeState(serializeState(gs));
-  assert.equal(migrated.inventory.filter((i) => i.id === 'manual_yunv_heart').length, 1);
-  assert.equal(migrated.inventory.filter((i) => i.id === 'manual_wudang_sword').length, 1);
+  for (const mid of [
+    'manual_yunv_heart',
+    'manual_wudang_sword',
+    'manual_tianshan_zhemei',
+    'manual_tanzhi_finger',
+    'manual_detox_art',
+    'manual_yinyang_palm',
+    'manual_kuangfeng_blade',
+  ]) {
+    assert.equal(
+      migrated.inventory.filter((i) => i.id === mid).length,
+      1,
+      `expected backfilled manual ${mid}`
+    );
+  }
 
   // Re-importing does not duplicate backfilled manuals
   const reimported = deserializeState(serializeState(migrated));
   assert.equal(reimported.inventory.filter((i) => i.id === 'manual_yunv_heart').length, 1);
+  assert.equal(reimported.inventory.filter((i) => i.id === 'manual_kuangfeng_blade').length, 1);
 
   // Equip and cultivate yunv_heart independently from yunv_sword, and verify JSON roundtrip
   const xlnMigrated = reimported.party.find((m) => m.id === 'xiao_longnv')!;

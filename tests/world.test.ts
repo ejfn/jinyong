@@ -360,6 +360,15 @@ test('all weapons and armors have valid synergy/reflect specs and obtainable sou
       }
     }
   }
+
+  // Every skill carried by any recruitable companion must have an obtainable manual so it can be trained to Lv.10
+  for (const skillId of companionSkills) {
+    const sk = SKILLS_RECORD[skillId];
+    assert.ok(
+      sk?.manualId && obtainable.has(sk.manualId),
+      `Companion starting skill ${skillId} (${sk?.name ?? ''}) is missing an obtainable manual`
+    );
+  }
 });
 
 test('all 14 Heavenly Books (book_01..book_14) are obtainable from battles', () => {

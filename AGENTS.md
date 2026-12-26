@@ -57,7 +57,7 @@ Always run `npm run typecheck && npm test && npm run build` after non-trivial ed
 When adding or modifying locations, scenes, NPCs, chests, items, skills, companions, or battles:
 
 - Keep all cross-referenced IDs valid across `src/data/*.ts`.
-- Ensure every skill in `SKILLS` declares either a 1:1 obtainable `manualId` or explicit `innateOnly: true` + `innateScope` (`character` / `sect` / `enemy`) with an active carrier (no orphan skill IDs).
+- Ensure every skill in `SKILLS` declares either a 1:1 obtainable `manualId` or explicit `innateOnly: true` + `innateScope` (`character` / `sect` / `enemy`) with an active carrier (no orphan skill IDs), and every recruitable companion's starting skill has an obtainable manual.
 - Ensure every overworld landmark in `LOCATIONS` has a `TILES.LANDMARK` tile and matching `SCENES[loc.sceneId]`.
 - Ensure every scene has a walkable `spawn` and a `TILES.PORTAL` `exit`.
 - Ensure all 14 Heavenly Books (`book_01`–`book_14`) remain obtainable.

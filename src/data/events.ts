@@ -637,6 +637,7 @@ export const EVENTS = {
                       flag: 'recruited_tian_boguang',
                       onFalse: [
                         { type: 'changeMorality', delta: -5 },
+                        { type: 'giveItem', itemId: 'manual_kuangfeng_blade', qty: 1 },
                         { type: 'setFlag', flag: 'recruited_tian_boguang', value: true },
                       ],
                     },

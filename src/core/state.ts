@@ -323,15 +323,25 @@ export function deserializeState(json: string): GameState {
     if (m.equippedManual) ownedManuals.add(m.equippedManual);
   }
   const openedChests = new Set(Array.isArray(state.openedChests) ? state.openedChests : []);
-  const manualBackfill: { chestId: string; itemId: string }[] = [
+  const manualChestBackfill: { chestId: string; itemId: string }[] = [
     { chestId: 'chest_jueqing_swords', itemId: 'manual_yunv_heart' },
     { chestId: 'chest_wudang', itemId: 'manual_wudang_sword' },
+    { chestId: 'chest_leigu', itemId: 'manual_tianshan_zhemei' },
+    { chestId: 'chest_taohua', itemId: 'manual_tanzhi_finger' },
+    { chestId: 'chest_yaowang', itemId: 'manual_detox_art' },
+    { chestId: 'chest_motian', itemId: 'manual_yinyang_palm' },
   ];
-  for (const rule of manualBackfill) {
+  for (const rule of manualChestBackfill) {
     if (openedChests.has(rule.chestId) && !ownedManuals.has(rule.itemId)) {
       state.inventory.push({ id: rule.itemId, qty: 1 });
       ownedManuals.add(rule.itemId);
     }
+  }
+  const hasTianBoguang =
+    Boolean(state.flags?.recruited_tian_boguang) || allMembers.some((m) => m.id === 'tian_boguang');
+  if (hasTianBoguang && !ownedManuals.has('manual_kuangfeng_blade')) {
+    state.inventory.push({ id: 'manual_kuangfeng_blade', qty: 1 });
+    ownedManuals.add('manual_kuangfeng_blade');
   }
 
   return state;
