@@ -289,7 +289,8 @@ export function applyExpAndCultivation(
   logs: string[] = [],
   enemyLevel?: number,
   bossTier?: BossTier,
-  enemies?: readonly EnemyExpProfile[]
+  enemies?: readonly EnemyExpProfile[],
+  baseBattleExpForManual?: number
 ): { realExp: number; leveledUp: number } {
   const aptBonus =
     BALANCE.progression.aptitudeExpBase + (char.aptitude || 50) / BALANCE.progression.aptitudeExpDivisor;
@@ -343,7 +344,7 @@ export function applyExpAndCultivation(
             : calculateLowLevelSkillExpMultiplier(char.level, enemyLevel, bossTier);
         const mGain = calculateManualExpGain(
           manual.expPerBattle,
-          expGain,
+          baseBattleExpForManual ?? expGain,
           char.aptitude,
           BALANCE.progression.manualExpMultiplier,
           decay

@@ -138,8 +138,8 @@ export const BALANCE = {
     },
     /** 多宗师（仅限 T0 / T1）经验叠加规则：由高到低排序，第 1 位 1.0，其后逐位乘以 decayRatio，总倍率封顶 maxMultiplier */
     multiBossExpBonus: {
-      decayRatio: 0.5,
-      maxMultiplier: 2.0,
+      decayRatio: 0.35,
+      maxMultiplier: 1.6,
     },
     /** BattleDef 未指定 expReward 时的默认胜利经验 */
     defaultVictoryExp: 100,
