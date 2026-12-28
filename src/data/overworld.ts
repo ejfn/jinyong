@@ -86,11 +86,11 @@ function createIsland(
     }
   }
   if (dockY >= 0 && dockY < OVERWORLD_SIZE && dockX >= 0 && dockX < OVERWORLD_SIZE) {
-    // Route island path from the west dock around the building's 2x2 footprint to its south entrance
-    carveRoad(grid, dockX, dockY, cx - 2, dockY);
-    carveRoad(grid, cx - 2, dockY, cx - 2, cy + 1);
-    carveRoad(grid, cx - 2, cy + 1, cx, cy + 1);
-    carveRoad(grid, cx, cy + 1, cx, cy);
+    // Dead-straight east approach from west dock to the tile directly in front of the south-facing gate
+    carveRoad(grid, dockX, dockY, cx, dockY);
+    if (grid[dockY][cx] !== TILES.LANDMARK && grid[dockY][cx] !== TILES.DOCK && grid[dockY][cx] !== TILES.BRIDGE) {
+      grid[dockY][cx] = TILES.ROAD;
+    }
     grid[dockY][dockX] = TILES.DOCK;
     seaMask[dockY * OVERWORLD_SIZE + dockX] = 0;
     if (dockX - 1 >= 0 && grid[dockY][dockX - 1] !== TILES.DOCK && grid[dockY][dockX - 1] !== TILES.LANDMARK) {
@@ -274,13 +274,13 @@ function buildOverworldInternal(): { grid: Grid; seaMask: Uint8Array; mainlandMa
   grid[75][73] = TILES.FLOWER;
   seaMask[75 * S + 73] = 0;
 
-  // East Sea Islands (each with shoals, open dock, and carved approach path)
-  createIsland(grid, seaMask, 100, 64, 4, 4, 95, 64, TILES.FLOWER); // 桃花岛
-  createIsland(grid, seaMask, 102, 40, 4, 4, 97, 40, TILES.BAMBOO); // 神龙岛
-  createIsland(grid, seaMask, 106, 52, 4, 4, 101, 52, TILES.GRASS); // 灵蛇岛
-  createIsland(grid, seaMask, 106, 94, 4, 4, 101, 94, TILES.GRASS); // 侠客岛
-  createIsland(grid, seaMask, 104, 20, 4, 4, 99, 20, TILES.SNOW); // 冰火岛
-  createIsland(grid, seaMask, 96, 82, 4, 4, 91, 82, TILES.GRASS); // 鸳鸯岛
+  // East Sea Islands (each with shoals, open dock aligned straight to the south gate path)
+  createIsland(grid, seaMask, 100, 64, 4, 4, 95, 65, TILES.FLOWER); // 桃花岛
+  createIsland(grid, seaMask, 102, 40, 4, 4, 97, 41, TILES.BAMBOO); // 神龙岛
+  createIsland(grid, seaMask, 106, 52, 4, 4, 101, 53, TILES.GRASS); // 灵蛇岛
+  createIsland(grid, seaMask, 106, 94, 4, 4, 101, 95, TILES.GRASS); // 侠客岛
+  createIsland(grid, seaMask, 104, 20, 4, 4, 99, 21, TILES.SNOW); // 冰火岛
+  createIsland(grid, seaMask, 96, 82, 4, 4, 91, 83, TILES.GRASS); // 鸳鸯岛
 
   // Mountain backdrops behind Gaochang Maze & Chuangwang Treasure so cave entrances nestle into cliffs
   for (const [mx, my] of [
@@ -296,103 +296,73 @@ function buildOverworldInternal(): { grid: Grid; seaMask: Uint8Array; mainlandMa
     grid[my][mx] = TILES.MOUNTAIN;
   }
 
-  // Major roads offset from landmark 2x2 footprints so crossroads sit at the NW corner outside buildings
-  const CORNER_JUNCTION_IDS = new Set([
+  // Major roads offset 1 tile outside landmark 2x2 footprints so crossroads sit flush at the SE corner:
+  // - South-facing landmarks open directly onto y = loc.y + 1 at (loc.x, loc.y + 1)
+  // - East-facing inns (heluo_inn, yuelai_inn) open directly onto x = loc.x + 1 at (loc.x + 1, loc.y)
+  const setRoadTile = (tx: number, ty: number): void => {
+    if (tx < 0 || ty < 0 || tx >= S || ty >= S) return;
+    const tile = grid[ty][tx];
+    if (tile === TILES.WATER || tile === TILES.DEEP_WATER) {
+      grid[ty][tx] = TILES.BRIDGE;
+    } else if (tile !== TILES.LANDMARK && tile !== TILES.DOCK && tile !== TILES.BRIDGE) {
+      grid[ty][tx] = TILES.ROAD;
+    }
+  };
+
+  // Central Plains & East Sea corridor (straight lines and single L-bends, zero serpentine zigzags)
+  carveRoad(grid, 61, 64, 68, 64); // xiaoxiami_home (61,64) <-> heluo_inn (68,64)
+  carveRoad(grid, 53, 60, 53, 64); // nanxian_house (53,60) -> south to y=64
+  carveRoad(grid, 53, 64, 61, 64); // y=64 east past xiaoxiami_home south gate (60,64)
+  carveRoad(grid, 53, 60, 54, 60); // nanxian_house (53,60) -> east to x=54
+  carveRoad(grid, 54, 60, 54, 50); // north straight into shaolin_temple south gate (54,50)
+  carveRoad(grid, 53, 60, 48, 60); // nanxian_house (53,60) -> west past south gate (52,60)
+  carveRoad(grid, 48, 60, 48, 66); // south into wudang_mountain corner (48,66)
+  carveRoad(grid, 40, 51, 48, 51); // huashan_sect (40,51) -> east (north of leigu_mountain 45,53)
+  carveRoad(grid, 48, 51, 48, 66); // single straight N-S leg into wudang_mountain (48,66)
+  carveRoad(grid, 40, 51, 19, 51); // huashan_sect (40,51) -> west past south gate (39,51)
+  carveRoad(grid, 19, 51, 19, 57); // south into hui_tribe corner (19,57)
+  carveRoad(grid, 19, 57, 19, 68); // south along x=19 past bright_peak west side
+  carveRoad(grid, 19, 68, 24, 68); // east straight into bright_peak south gate (24,68)
+  carveRoad(grid, 68, 64, 68, 22); // straight N-S past heluo_inn (68,63) & yuelai_inn (68,50) east gates
+  carveRoad(grid, 68, 22, 69, 22); // turn right into beichou_house south gate (69,22)
+  carveRoad(grid, 63, 64, 63, 80); // straight N-S branch from y=64 to yaowang_valley (63,80)
+  carveRoad(grid, 63, 80, 74, 80); // south of Taihu Lake east to x=74
+  carveRoad(grid, 74, 80, 74, 87); // south into pili_hall corner (74,87)
+  carveRoad(grid, 74, 87, 74, 98); // straight south past fuwei_agency east side
+  carveRoad(grid, 74, 98, 69, 98); // west straight into fuwei_agency south gate (69,98)
+
+  // Stamp exact corner anchors & front-gate road tiles so every road-linked entrance opens straight onto TILES.ROAD
+  for (const id of [
     'xiaoxiami_home',
     'nanxian_house',
-    'heluo_inn',
-    'yuelai_inn',
     'wudang_mountain',
     'huashan_sect',
     'hui_tribe',
     'yaowang_valley',
     'pili_hall',
-  ]);
-  const EAST_FACING_INNS = new Set(['heluo_inn', 'yuelai_inn']);
-  const getRoadAnchor = (id: string): [number, number] | null => {
-    const loc = LOCATION_MAP[id];
-    if (!loc) return null;
-    if (CORNER_JUNCTION_IDS.has(id)) return [loc.x + 2, loc.y + 2];
-    return [loc.x, loc.y + 1];
-  };
-
-  const roadPairs = [
-    ['xiaoxiami_home', 'nanxian_house'],
-    ['xiaoxiami_home', 'heluo_inn'],
-    ['nanxian_house', 'wudang_mountain'],
-    ['nanxian_house', 'shaolin_temple'],
-    ['heluo_inn', 'yuelai_inn'],
-    ['heluo_inn', 'yaowang_valley'],
-    ['yaowang_valley', 'pili_hall'],
-    ['yuelai_inn', 'beichou_house'],
-    ['huashan_sect', 'hui_tribe'],
-  ];
-
-  for (const [aId, bId] of roadPairs) {
-    const a = getRoadAnchor(aId);
-    const b = getRoadAnchor(bId);
-    if (a && b) carveRoad(grid, a[0], a[1], b[0], b[1]);
-  }
-
-  // Explicitly route segments that would otherwise clip non-endpoint or terminus 2x2 footprints:
-  // - huashan_sect (41,52) -> wudang_mountain (49,67): dip south to y=55 to clear leigu_mountain (45,53)
-  carveRoad(grid, 41, 52, 41, 55);
-  carveRoad(grid, 41, 55, 49, 55);
-  carveRoad(grid, 49, 55, 49, 67);
-  // - pili_hall (75,88) -> fuwei_agency (69,98): approach from south-east to clear fuwei_agency's north edge
-  carveRoad(grid, 75, 88, 75, 98);
-  carveRoad(grid, 75, 98, 69, 98);
-  // - hui_tribe (20,58) -> bright_peak (24,68): run south along x=20 then east to bright_peak's south gate
-  carveRoad(grid, 20, 58, 20, 68);
-  carveRoad(grid, 20, 68, 24, 68);
-
-  // Short front entrance thresholds connecting each corner-nested landmark to its adjacent avenue
-  for (const id of CORNER_JUNCTION_IDS) {
+  ]) {
     const loc = LOCATION_MAP[id];
     if (!loc) continue;
-    const coords: [number, number][] = EAST_FACING_INNS.has(id)
-      ? [
-          [loc.x + 1, loc.y],
-          [loc.x + 2, loc.y],
-          [loc.x + 2, loc.y + 1],
-          [loc.x + 2, loc.y + 2],
-        ]
-      : [
-          [loc.x, loc.y + 1],
-          [loc.x, loc.y + 2],
-          [loc.x + 1, loc.y + 2],
-          [loc.x + 2, loc.y + 2],
-        ];
-    for (const [tx, ty] of coords) {
-      if (tx < 0 || ty < 0 || tx >= S || ty >= S) continue;
-      const tile = grid[ty][tx];
-      if (tile === TILES.WATER || tile === TILES.DEEP_WATER) {
-        grid[ty][tx] = TILES.BRIDGE;
-      } else if (tile !== TILES.LANDMARK && tile !== TILES.DOCK && tile !== TILES.BRIDGE) {
-        grid[ty][tx] = TILES.ROAD;
-      }
-    }
+    setRoadTile(loc.x, loc.y + 1);
+    setRoadTile(loc.x + 1, loc.y + 1);
   }
-
-  // Stamp terminus entrance tiles so dead-end roads connect straight into the gate without stubs
+  for (const id of ['heluo_inn', 'yuelai_inn']) {
+    const loc = LOCATION_MAP[id];
+    if (!loc) continue;
+    setRoadTile(loc.x + 1, loc.y);
+    setRoadTile(loc.x + 1, loc.y + 1);
+  }
   for (const id of ['shaolin_temple', 'fuwei_agency', 'beichou_house', 'bright_peak']) {
     const loc = LOCATION_MAP[id];
     if (!loc) continue;
-    const tx = loc.x;
-    const ty = loc.y + 1;
-    if (tx >= 0 && ty >= 0 && tx < S && ty < S) {
-      const tile = grid[ty][tx];
-      if (tile !== TILES.LANDMARK && tile !== TILES.DOCK && tile !== TILES.BRIDGE) {
-        grid[ty][tx] = TILES.ROAD;
-      }
-    }
+    setRoadTile(loc.x, loc.y + 1);
   }
 
-  // Three mainland harbors placed directly on the East Sea coastline & wired to offset road anchors
+  // Three mainland harbors placed directly on the East Sea coastline & wired straight to N-S arterials
   const harborScanStart = Math.round(S * 0.65);
-  MAINLAND_HARBORS[0] = placeMainlandDock(grid, seaMask, harborScanStart, 40, 69, 40);
-  MAINLAND_HARBORS[1] = placeMainlandDock(grid, seaMask, harborScanStart, 63, 69, 65);
-  MAINLAND_HARBORS[2] = placeMainlandDock(grid, seaMask, harborScanStart, 84, 75, 88);
+  MAINLAND_HARBORS[0] = placeMainlandDock(grid, seaMask, harborScanStart, 40, 68, 40);
+  MAINLAND_HARBORS[1] = placeMainlandDock(grid, seaMask, harborScanStart, 63, 68, 63);
+  MAINLAND_HARBORS[2] = placeMainlandDock(grid, seaMask, harborScanStart, 84, 74, 84);
 
   // Single mainland Taihu Lake ferry dock on the south shore (adjacent to the y=79 Jiangnan avenue)
   grid[78][73] = TILES.DOCK;

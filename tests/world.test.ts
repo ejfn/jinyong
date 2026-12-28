@@ -1240,16 +1240,18 @@ test('overworld connectivity, docks, 2x2 footprints, and exit tiles are all vali
     assert.ok(validExit, `${loc.id} has no valid walkable non-overlapping exit tile`);
   }
 
-  // Prevent adjacent parallel road "ladder" artifacts (2x2 blocks of road/bridge/dock/landmark)
+  // Prevent adjacent parallel road "ladder" artifacts (2x2 blocks of road/bridge/dock; excludes landmark sitting in an L-bend corner)
   const isRoadLike = (tile: number): boolean =>
     tile === TILES.ROAD || tile === TILES.BRIDGE || tile === TILES.DOCK || tile === TILES.LANDMARK;
+  const isRoadSurface = (tile: number): boolean =>
+    tile === TILES.ROAD || tile === TILES.BRIDGE || tile === TILES.DOCK;
   for (let y = 0; y < OVERWORLD_SIZE - 1; y++) {
     for (let x = 0; x < OVERWORLD_SIZE - 1; x++) {
       assert.equal(
-        isRoadLike(OVERWORLD_GRID[y][x]) &&
-          isRoadLike(OVERWORLD_GRID[y][x + 1]) &&
-          isRoadLike(OVERWORLD_GRID[y + 1][x]) &&
-          isRoadLike(OVERWORLD_GRID[y + 1][x + 1]),
+        isRoadSurface(OVERWORLD_GRID[y][x]) &&
+          isRoadSurface(OVERWORLD_GRID[y][x + 1]) &&
+          isRoadSurface(OVERWORLD_GRID[y + 1][x]) &&
+          isRoadSurface(OVERWORLD_GRID[y + 1][x + 1]),
         false,
         `2x2 road-like block (parallel road ladder) at (${x},${y})`
       );
@@ -1371,6 +1373,67 @@ test('overworld connectivity, docks, 2x2 footprints, and exit tiles are all vali
       ].filter(([dx, dy]) => isRoadLike(OVERWORLD_GRID[y + dy][x + dx])).length;
       assert.ok(deg >= 2, `Dead-end road stub at (${x},${y})`);
     }
+  }
+
+  // Anti-serpentine checks: no 2x2 solid road blobs and no tight S-bends (dist <= 3)
+  const isRoadOrBridge = (x: number, y: number): boolean =>
+    OVERWORLD_GRID[y]?.[x] === TILES.ROAD || OVERWORLD_GRID[y]?.[x] === TILES.BRIDGE;
+  const roadBends: [number, number][] = [];
+  for (let y = 1; y < OVERWORLD_SIZE - 1; y++) {
+    for (let x = 1; x < OVERWORLD_SIZE - 1; x++) {
+      assert.equal(
+        isRoadOrBridge(x, y) && isRoadOrBridge(x + 1, y) && isRoadOrBridge(x, y + 1) && isRoadOrBridge(x + 1, y + 1),
+        false,
+        `2x2 road blob at (${x},${y})`
+      );
+      if (!isRoadOrBridge(x, y)) continue;
+      const n = isRoadOrBridge(x, y - 1);
+      const s = isRoadOrBridge(x, y + 1);
+      const w = isRoadOrBridge(x - 1, y);
+      const e = isRoadOrBridge(x + 1, y);
+      const deg = (n ? 1 : 0) + (s ? 1 : 0) + (w ? 1 : 0) + (e ? 1 : 0);
+      if (deg === 2 && (n || s) && (w || e)) roadBends.push([x, y]);
+    }
+  }
+  for (let i = 0; i < roadBends.length; i++) {
+    for (let j = i + 1; j < roadBends.length; j++) {
+      const dist = Math.abs(roadBends[i][0] - roadBends[j][0]) + Math.abs(roadBends[i][1] - roadBends[j][1]);
+      assert.ok(dist > 3, `Tight serpentine road bend (dist ${dist}) between (${roadBends[i]}) and (${roadBends[j]})`);
+    }
+  }
+
+  // Every road-connected mainland landmark & East Sea island opens straight onto TILES.ROAD at its front gate
+  const eastFacingInns = new Set(['heluo_inn', 'yuelai_inn']);
+  for (const id of [
+    'xiaoxiami_home',
+    'nanxian_house',
+    'heluo_inn',
+    'yuelai_inn',
+    'wudang_mountain',
+    'huashan_sect',
+    'hui_tribe',
+    'yaowang_valley',
+    'pili_hall',
+    'shaolin_temple',
+    'fuwei_agency',
+    'beichou_house',
+    'bright_peak',
+    'taohua_island',
+    'shenlong_island',
+    'lingshe_island',
+    'xiake_island',
+    'binghuo_island',
+    'yuanyang_island',
+  ]) {
+    const loc = LOCATION_MAP[id];
+    assert.ok(loc, `Missing landmark ${id}`);
+    const frontX = eastFacingInns.has(id) ? loc.x + 1 : loc.x;
+    const frontY = eastFacingInns.has(id) ? loc.y : loc.y + 1;
+    assert.equal(
+      OVERWORLD_GRID[frontY][frontX],
+      TILES.ROAD,
+      `${id} front gate (${frontX},${frontY}) must face directly onto TILES.ROAD`
+    );
   }
 
   // Ensure landmarks have generous isometric screen-space separation (no overlapping buildings/plaques)
