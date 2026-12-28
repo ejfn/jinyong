@@ -281,16 +281,14 @@ html, body {
 }
 
 .title-tribute {
+  font-size: 11px;
   line-height: 1.5;
   opacity: 0.82;
   text-wrap: balance;
 }
 
-.title-disclaimer {
-  line-height: 1.45;
-  font-size: 11px;
-  opacity: 0.72;
-  text-wrap: balance;
+.title-tribute .nowrap {
+  white-space: nowrap;
 }
 
 /* Buttons */
@@ -2517,11 +2515,11 @@ html, body {
 }
 
 :root[data-lang="en"] .title-footer {
-  font-size: 13.5px;
+  font-size: 12px;
 }
 
-:root[data-lang="en"] .title-disclaimer {
-  font-size: 12px;
+:root[data-lang="en"] .title-tribute {
+  font-size: 11px;
 }
 
 :root[data-lang="en"] .wuxia-btn {

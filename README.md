@@ -4,11 +4,9 @@
 
 線上遊玩：<https://ejfn.github.io/jinyong/>
 
-## 免責聲明 / Disclaimer
+## 免責聲明
 
 本專案為非官方同人致敬與網頁重製實驗，**僅作學習、技術交流與玩法研究，不含商業營利或廣告變現**。小說角色、武學設定與相關著作權／商標歸原作者及各自權利方所有；程式碼與重繪素材按專案標示維護，不含原版閉源資源。
-
-This unofficial fan tribute is for **educational and non-commercial research only**. Literary IP, character names, and trademarks belong to their rights holders. The project does not bundle original closed-source assets.
 
 ## 遊戲特色
 
