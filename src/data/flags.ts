@@ -5,6 +5,7 @@
  */
 export const FLAGS = [
   'binghuo_done',
+  'binghuo_reunion_done',
   'book_01_done',
   'book_02_done',
   'book_03_done',
@@ -19,9 +20,12 @@ export const FLAGS = [
   'book_12_done',
   'book_13_done',
   'book_14_done',
+  'fallen_to_evil',
   'feng_qingyang_won',
   'fuwei_done',
+  'gaochang_discovered',
   'gaochang_secret_opened',
+  'hero_invite_given',
   'hong_qigong_trial_won',
   'huang_yaoshi_trial_won',
   'huashan_won',
@@ -45,10 +49,12 @@ export const FLAGS = [
   'recruited_yuan_chengzhi',
   'recruited_zhang_wuji',
   'saodi_spar_won',
+  'shangshan_token_given',
   'shaolin_blessing_done',
   'shaolin_spar_won',
   'taohua_duo_trial_won',
   'wudang_spar_won',
+  'wuliang_statue_seen',
   'xueshan_spar_won',
   'yang_guo_cured',
   'zhou_botong_spar_won',
@@ -56,6 +62,14 @@ export const FLAGS = [
 ] as const;
 
 export type FlagId = (typeof FLAGS)[number];
+
+/**
+ * Flags set directly by game systems (not event `setFlag` or battle `onVictoryFlags`).
+ */
+export const SYSTEM_PRODUCED_FLAGS = [
+  'fallen_to_evil',
+  'gaochang_discovered',
+] as const satisfies readonly FlagId[];
 
 /**
  * Flags read only by save migration, not produced by events or battles.

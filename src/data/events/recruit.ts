@@ -47,21 +47,39 @@ export const RECRUIT_EVENTS = {
       type: 'checkParty',
       companionId: 'duan_yu',
       onFalse: [
-        { type: 'dialogue', speaker: 'char.duan_yu.name', companionId: 'duan_yu', text: 'ev.recruit_duan_yu.line_4' },
         {
-          type: 'choice',
-          options: [
+          type: 'checkFlag',
+          flag: 'wuliang_statue_seen',
+          onFalse: [
+            { type: 'dialogue', speaker: 'char.duan_yu.name', companionId: 'duan_yu', text: 'ev.recruit_duan_yu.need_statue' },
+          ],
+          onTrue: [
             {
-              label: 'ev.recruit_duan_yu.opt_5',
-              actions: [
-                {
-                  type: 'recruit',
-                  companionId: 'duan_yu',
-                  onSuccess: [{ type: 'setFlag', flag: 'recruited_duan_yu', value: true }],
-                },
+              type: 'checkFlag',
+              flag: 'book_04_done',
+              onTrue: [
+                { type: 'dialogue', speaker: 'char.duan_yu.name', companionId: 'duan_yu', text: 'ev.recruit_duan_yu.after_yanziwu' },
+              ],
+              onFalse: [
+                { type: 'dialogue', speaker: 'char.duan_yu.name', companionId: 'duan_yu', text: 'ev.recruit_duan_yu.line_4' },
               ],
             },
-            { label: 'ev.home_rest_event.opt_6', actions: [] },
+            {
+              type: 'choice',
+              options: [
+                {
+                  label: 'ev.recruit_duan_yu.opt_5',
+                  actions: [
+                    {
+                      type: 'recruit',
+                      companionId: 'duan_yu',
+                      onSuccess: [{ type: 'setFlag', flag: 'recruited_duan_yu', value: true }],
+                    },
+                  ],
+                },
+                { label: 'ev.home_rest_event.opt_6', actions: [] },
+              ],
+            },
           ],
         },
       ],
@@ -213,7 +231,16 @@ export const RECRUIT_EVENTS = {
           type: 'checkBooks',
           count: BALANCE.recruitment.linghuMinBooks,
           onTrue: [
-            { type: 'dialogue', speaker: 'char.linghu_chong.name', companionId: 'linghu_chong', text: 'ev.recruit_linghu.line_4' },
+            {
+              type: 'checkFlag',
+              flag: 'book_08_done',
+              onTrue: [
+                { type: 'dialogue', speaker: 'char.linghu_chong.name', companionId: 'linghu_chong', text: 'ev.recruit_linghu.post_heimu' },
+              ],
+              onFalse: [
+                { type: 'dialogue', speaker: 'char.linghu_chong.name', companionId: 'linghu_chong', text: 'ev.recruit_linghu.line_4' },
+              ],
+            },
             {
               type: 'choice',
               options: [
@@ -232,11 +259,31 @@ export const RECRUIT_EVENTS = {
             },
           ],
           onFalse: [
-            { type: 'dialogue', speaker: 'char.linghu_chong.name', companionId: 'linghu_chong', text: 'ev.recruit_linghu.line_8' },
+            {
+              type: 'checkFlag',
+              flag: 'book_08_done',
+              onTrue: [
+                { type: 'dialogue', speaker: 'char.linghu_chong.name', companionId: 'linghu_chong', text: 'ev.recruit_linghu.post_heimu_short' },
+              ],
+              onFalse: [
+                { type: 'dialogue', speaker: 'char.linghu_chong.name', companionId: 'linghu_chong', text: 'ev.recruit_linghu.line_8' },
+              ],
+            },
           ],
         },
       ],
-      onTrue: [{ type: 'dialogue', speaker: 'char.linghu_chong.name', companionId: 'linghu_chong', text: 'ev.recruit_linghu.line_2' }],
+      onTrue: [
+        {
+          type: 'checkFlag',
+          flag: 'book_08_done',
+          onTrue: [
+            { type: 'dialogue', speaker: 'char.linghu_chong.name', companionId: 'linghu_chong', text: 'ev.recruit_linghu.post_heimu_party' },
+          ],
+          onFalse: [
+            { type: 'dialogue', speaker: 'char.linghu_chong.name', companionId: 'linghu_chong', text: 'ev.recruit_linghu.line_2' },
+          ],
+        },
+      ],
     },
   ],
 
@@ -364,6 +411,77 @@ export const RECRUIT_EVENTS = {
         },
       ],
       onTrue: [{ type: 'dialogue', speaker: 'char.huang_rong.name', companionId: 'huang_rong', text: 'ev.recruit_huang_rong.line_2' }],
+    },
+  ],
+
+  recruit_yang_guo: [
+    {
+      type: 'checkParty',
+      companionId: 'yang_guo',
+      onTrue: [{ type: 'dialogue', speaker: 'char.yang_guo.name', companionId: 'yang_guo', text: 'ev.book_10_event.line_4' }],
+      onFalse: [
+        {
+          type: 'checkFlag',
+          flag: 'book_10_done',
+          onFalse: [
+            { type: 'dialogue', speaker: 'char.yang_guo.name', companionId: 'yang_guo', text: 'ev.recruit_yang_guo.wait_jueqing' },
+          ],
+          onTrue: [
+            {
+              type: 'checkFlag',
+              flag: 'yang_guo_cured',
+              onFalse: [
+                {
+                  type: 'checkItem',
+                  itemId: 'duanchang_herb',
+                  onTrue: [
+                    { type: 'removeItem', itemId: 'duanchang_herb', qty: 1 },
+                    { type: 'setFlag', flag: 'yang_guo_cured', value: true },
+                    { type: 'changeMorality', delta: 3 },
+                    { type: 'giveItem', itemId: 'tianwang_pill', qty: 1 },
+                    { type: 'dialogue', speaker: 'char.yang_guo.name', companionId: 'yang_guo', text: 'ev.book_10_event.line_2' },
+                  ],
+                  onFalse: [
+                    { type: 'dialogue', speaker: 'char.yang_guo.name', companionId: 'yang_guo', text: 'ev.recruit_yang_guo.need_herb' },
+                  ],
+                },
+              ],
+            },
+            {
+              type: 'checkFlag',
+              flag: 'yang_guo_cured',
+              onTrue: [
+                {
+                  type: 'checkBooks',
+                  count: BALANCE.recruitment.yangGuoMinBooks,
+                  onFalse: [
+                    { type: 'dialogue', speaker: 'char.yang_guo.name', companionId: 'yang_guo', text: 'ev.book_10_event.line_10' },
+                  ],
+                  onTrue: [
+                    { type: 'dialogue', speaker: 'char.yang_guo.name', companionId: 'yang_guo', text: 'ev.book_10_event.line_6' },
+                    {
+                      type: 'choice',
+                      options: [
+                        {
+                          label: 'ev.book_10_event.opt_7',
+                          actions: [
+                            {
+                              type: 'recruit',
+                              companionId: 'yang_guo',
+                              onSuccess: [{ type: 'setFlag', flag: 'recruited_yang_guo', value: true }],
+                            },
+                          ],
+                        },
+                        { label: 'ev.book_10_event.opt_8', actions: [] },
+                      ],
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+      ],
     },
   ],
 

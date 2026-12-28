@@ -14,22 +14,6 @@ export const INN_EVENTS = {
           ],
         },
         {
-          label: 'ev.inn_rest_heluo.opt_7',
-          actions: [
-            {
-              type: 'spendSilver',
-              amount: 40,
-              onSuccess: [
-                { type: 'changeMorality', delta: 2 },
-                { type: 'dialogue', speaker: 'char.innkeeper.name', profile: 'innkeeper', text: 'ev.inn_rest_heluo.line_9' },
-              ],
-              onFail: [
-                { type: 'dialogue', speaker: 'char.innkeeper.name', profile: 'innkeeper', text: 'ev.inn_rest_heluo.line_11' },
-              ],
-            },
-          ],
-        },
-        {
           label: 'ev.inn_rest_heluo.opt_12',
           actions: [
             { type: 'changeMorality', delta: -8 },

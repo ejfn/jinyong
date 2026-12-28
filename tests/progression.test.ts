@@ -8,9 +8,12 @@ import {
   deserializeState,
 } from '../src/core/state.ts';
 import {
+  canEquipManual,
+  changeMorality,
   equipManual,
   getCultivatingSkillId,
   getSkillCultivationStatus,
+  hasZuoyouHubo,
   equipGear,
   unequipGear,
   calculateManualExpGain,
@@ -22,6 +25,7 @@ import {
 import { EventRunner } from '../src/systems/quest.ts';
 import { advanceTurn, createBattleState, executeSkill } from '../src/systems/battle.ts';
 import { BATTLES, EVENTS } from '../src/data/events.ts';
+import { COMPANIONS } from '../src/data/characters.ts';
 import {
   BALANCE,
   calculateLowLevelSkillExpMultiplier,
@@ -215,15 +219,19 @@ test('deserializeState migrates legacy saves without sparringWins and preserves 
 });
 
 test('early companions are recruitable immediately while top-tier companions enforce gates', () => {
-  // Early-game roster: hu_fei, duan_yu, tian_boguang, cheng_lingsu
+  // Early-game roster: hu_fei, tian_boguang, cheng_lingsu (duan_yu now requires wuliang_statue_seen)
   const early = createNewGameState('初入江湖');
   runEvent(EVENTS.recruit_hu_fei, early);
   runEvent(EVENTS.recruit_duan_yu, early);
   runEvent(EVENTS.recruit_tian_boguang, early);
   runEvent(EVENTS.recruit_cheng_lingsu, early);
-  for (const id of ['hu_fei', 'duan_yu', 'tian_boguang', 'cheng_lingsu']) {
+  for (const id of ['hu_fei', 'tian_boguang', 'cheng_lingsu']) {
     assert.equal(early.party.some((m) => m.id === id), true, `${id} should join at start`);
   }
+  assert.equal(early.party.some((m) => m.id === 'duan_yu'), false, 'duan_yu requires wuliang_statue_seen first');
+  early.flags.wuliang_statue_seen = true;
+  runEvent(EVENTS.recruit_duan_yu, early);
+  assert.equal(early.party.some((m) => m.id === 'duan_yu'), true, 'duan_yu should join after visiting Wuliang Cave statue');
 
   // Wang Yuyan requires book_04_done OR duan_yu in party
   const wangFresh = createNewGameState('独行侠');
@@ -324,8 +332,9 @@ test('early companions are recruitable immediately while top-tier companions enf
   assert.equal(shendiaoGs.party.some((m) => m.id === 'xiao_longnv'), false);
 
   shendiaoGs.collectedBooks = Array.from({ length: BALANCE.recruitment.yangGuoMinBooks }, (_, i) => `book_0${i + 1}`);
+  shendiaoGs.flags.yang_guo_cured = true;
   runEvent(EVENTS.book_10_event, shendiaoGs);
-  runEvent(EVENTS.recruit_xiaolongnv, shendiaoGs);
+  runEvent(EVENTS.recruit_yang_guo, shendiaoGs);
   assert.equal(shendiaoGs.party.some((m) => m.id === 'yang_guo'), true);
   assert.equal(shendiaoGs.party.some((m) => m.id === 'xiao_longnv'), true);
 });
@@ -598,11 +607,13 @@ test('yunv_heart and companion starting skill cultivation closure, legacy backfi
     scope: 'enemy',
   });
 
-  // Aptitude-gated manual reports aptitude_blocked when owned but condition unmet
+  // Aptitude gate applies ONLY to first-time learning; already-learned skills remain cultivable
   addItemToInventory(gs, 'manual_dugu', 1);
+  gs.party[0].aptitude = 40;
+  assert.equal(canEquipManual(gs.party[0], 'manual_dugu').ok, false);
+  assert.equal(getSkillCultivationStatus(gs, gs.party[0], 'dugu_nine_swords').status, 'aptitude_blocked');
   gs.party[0].skills.push({ id: 'dugu_nine_swords', level: 1, exp: 0 });
-  const blocked = getSkillCultivationStatus(gs, gs.party[0], 'dugu_nine_swords');
-  assert.equal(blocked.status, 'aptitude_blocked');
+  assert.equal(getSkillCultivationStatus(gs, gs.party[0], 'dugu_nine_swords').status, 'ready');
 
   // Legacy JSON save that already opened chests / cleared boss trials / recruited Tian Boguang backfills all missing manuals (including #60 manuals like manual_jiuyin)
   gs.openedChests.push(
@@ -818,4 +829,28 @@ test('multi-boss T0/T1 battles award diminishing bonus EXP and skill cultivation
   const duoProgress = skDuo.level * 1000 + skDuo.exp;
   const soloProgress = skSolo.level * 1000 + skSolo.exp;
   assert.ok(duoProgress > soloProgress, `expected duo skill gain (${duoProgress}) > solo (${soloProgress})`);
+});
+
+test('issue #143: Xiaolongnv keeps aptitude 68, zuoyou_hubo triggers and remains cultivable, fallen_to_evil halves redemption', () => {
+  const gs = createNewGameState('验证侠');
+  assert.equal(COMPANIONS.xiao_longnv.aptitude, 68);
+  assert.equal(recruitCompanion(gs, 'xiao_longnv').ok, true);
+  const xl = gs.party.find((m) => m.id === 'xiao_longnv')!;
+  assert.equal(hasZuoyouHubo(xl), true);
+  addItemToInventory(gs, 'manual_zuoyou', 1);
+  assert.equal(canEquipManual(xl, 'manual_zuoyou').ok, true);
+
+  // High-aptitude hero who has NOT learned zuoyou_hubo is still blocked on first-time learning
+  gs.party[0].aptitude = 68;
+  assert.equal(canEquipManual(gs.party[0], 'manual_zuoyou').ok, false);
+
+  // Falling below evilThreshold sets fallen_to_evil and halves positive morality gains
+  gs.morality = 42;
+  changeMorality(gs, -5);
+  assert.equal(gs.morality, 37);
+  assert.equal(gs.flags.fallen_to_evil, true);
+  changeMorality(gs, 3);
+  assert.equal(gs.morality, 38);
+  changeMorality(gs, 1);
+  assert.equal(gs.morality, 38);
 });

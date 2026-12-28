@@ -461,13 +461,26 @@ export class EventRunner {
 
 export type ChestMoralityEval = {
   isStealing: boolean;
+  isLocked: boolean;
   moralityDelta: number;
   unlockedByOwner: boolean;
 };
 
 export function evaluateChestMorality(state: GameState, chest: ChestDef): ChestMoralityEval {
+  const flagUnlocked = Boolean(chest.unlockFlag && state.flags?.[chest.unlockFlag]);
+  const companionUnlocked = Boolean(
+    chest.unlockCompanionId &&
+      (state.party.some((m) => m.id === chest.unlockCompanionId) ||
+        Boolean(state.roster?.[chest.unlockCompanionId]))
+  );
+  const unlocked = flagUnlocked || companionUnlocked;
+
+  if (chest.lockedUntilUnlocked && !unlocked) {
+    return { isStealing: false, isLocked: true, moralityDelta: 0, unlockedByOwner: false };
+  }
+
   if (chest.owner === 'unowned' || chest.owner === 'cave' || chest.owner === 'villain') {
-    return { isStealing: false, moralityDelta: 0, unlockedByOwner: false };
+    return { isStealing: false, isLocked: false, moralityDelta: 0, unlockedByOwner: unlocked };
   }
 
   const basePenalty =
@@ -480,21 +493,16 @@ export function evaluateChestMorality(state: GameState, chest: ChestDef): ChestM
         : 0;
 
   if (!chest.stealing && basePenalty >= 0) {
-    return { isStealing: false, moralityDelta: chest.moralityDelta || 0, unlockedByOwner: false };
+    return { isStealing: false, isLocked: false, moralityDelta: chest.moralityDelta || 0, unlockedByOwner: false };
   }
 
-  const flagUnlocked = Boolean(chest.unlockFlag && state.flags?.[chest.unlockFlag]);
-  const companionUnlocked = Boolean(
-    chest.unlockCompanionId &&
-      (state.party.some((m) => m.id === chest.unlockCompanionId) ||
-        Boolean(state.roster?.[chest.unlockCompanionId]))
-  );
-  if (flagUnlocked || companionUnlocked) {
-    return { isStealing: false, moralityDelta: 0, unlockedByOwner: true };
+  if (unlocked) {
+    return { isStealing: false, isLocked: false, moralityDelta: 0, unlockedByOwner: true };
   }
 
   return {
     isStealing: basePenalty < 0,
+    isLocked: false,
     moralityDelta: basePenalty,
     unlockedByOwner: false,
   };

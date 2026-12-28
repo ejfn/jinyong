@@ -26,6 +26,7 @@ export const TRIAL_EVENTS = {
               type: 'choice',
               options: [
                 { label: 'ev.huang_yaoshi_trial.opt_3', actions: [{ type: 'startBattle', battleId: 'huang_yaoshi_trial' }] },
+                { label: 'ev.huang_yaoshi_trial.opt_summon_zhou', actions: [{ type: 'startBattle', battleId: 'zhou_botong_spar' }] },
                 { label: 'ev.huang_yaoshi_trial.opt_5', actions: [] },
               ],
             },
@@ -40,6 +41,7 @@ export const TRIAL_EVENTS = {
                   type: 'choice',
                   options: [
                     { label: 'ev.huang_yaoshi_trial.opt_3', actions: [{ type: 'startBattle', battleId: 'huang_yaoshi_trial' }] },
+                    { label: 'ev.huang_yaoshi_trial.opt_summon_zhou', actions: [{ type: 'startBattle', battleId: 'zhou_botong_spar' }] },
                     { label: 'ev.huang_yaoshi_trial.opt_5', actions: [] },
                   ],
                 },
@@ -50,6 +52,7 @@ export const TRIAL_EVENTS = {
                   type: 'choice',
                   options: [
                     { label: 'ev.huang_yaoshi_trial.opt_3', actions: [{ type: 'startBattle', battleId: 'huang_yaoshi_trial' }] },
+                    { label: 'ev.huang_yaoshi_trial.opt_summon_zhou', actions: [{ type: 'startBattle', battleId: 'zhou_botong_spar' }] },
                     { label: 'ev.huang_yaoshi_trial.opt_4', actions: [{ type: 'startBattle', battleId: 'taohua_duo_trial' }] },
                     { label: 'ev.huang_yaoshi_trial.opt_5', actions: [] },
                   ],
@@ -92,7 +95,7 @@ export const TRIAL_EVENTS = {
       type: 'checkFlag',
       flag: 'lingshe_done',
       onFalse: [
-        { type: 'dialogue', speaker: 'char.persian_envoy.name', enemyProfile: 'persian_envoy', text: 'ev.lingshe_persian_event.line_4' },
+        { type: 'dialogue', speaker: 'char.jinhua_popo.name', enemyProfile: 'jinhua_popo', text: 'ev.lingshe_persian_event.jinhua_intro' },
         {
           type: 'choice',
           options: [
@@ -101,7 +104,7 @@ export const TRIAL_EVENTS = {
           ],
         },
       ],
-      onTrue: [{ type: 'dialogue', speaker: 'char.persian_envoy.name', enemyProfile: 'persian_envoy', text: 'ev.lingshe_persian_event.line_2' }],
+      onTrue: [{ type: 'dialogue', speaker: 'char.jinhua_popo.name', enemyProfile: 'jinhua_popo', text: 'ev.lingshe_persian_event.jinhua_after' }],
     },
   ],
 

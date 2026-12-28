@@ -177,7 +177,7 @@ export const COMPANIONS = {
     atk: 68,
     def: 50,
     spd: 64,
-    aptitude: 40,
+    aptitude: 68,
     medical: 30,
     poison: 15,
     detox: 35,
@@ -596,6 +596,27 @@ export const ENEMIES = {
     skills: [{ id: 'flame_blade', level: 5 }, { id: 'qiankun_shift', level: 4 }],
     sprite: { robe: '#7a2f32', trim: '#f0b84d', hair: '#241c18', skin: '#d8b28c', weapon: 'blade' },
     portrait: { robe: '#7a2f32', accent: '#f0b84d', hair: '#241c18', style: 'rogue', gender: 'm' },
+  },
+  dalun_lama: {
+    id: 'dalun_lama', name: 'char.dalun_lama.name', title: 'char.dalun_lama.title', alignment: 'yang',
+    level: 11, maxHp: 560, maxMp: 240, atk: 78, def: 64, spd: 52, fist: 76, blade: 72,
+    skills: [{ id: 'flame_blade', level: 4 }, { id: 'yinyang_palm', level: 5 }],
+    sprite: { robe: '#9b3a24', trim: '#e0b354', hair: '#c7a982', skin: '#ddb58b', weapon: 'none' },
+    portrait: { robe: '#9b3a24', accent: '#e0b354', hair: '#c7a982', style: 'monk', gender: 'm' },
+  },
+  jinhua_popo: {
+    id: 'jinhua_popo', name: 'char.jinhua_popo.name', title: 'char.jinhua_popo.title', alignment: 'yin', bossTier: 'T1',
+    level: 15, maxHp: 1380, maxMp: 380, atk: 98, def: 82, spd: 70, special: 90, poison: 76,
+    skills: [{ id: 'tanzhi_finger', level: 6 }, { id: 'five_poisons', level: 6 }],
+    sprite: { robe: '#59334d', trim: '#e6b85c', hair: '#c9c4bc', skin: '#e6c8ae', weapon: 'staff' },
+    portrait: { robe: '#59334d', accent: '#e6b85c', hair: '#c9c4bc', style: 'elder', gender: 'f' },
+  },
+  xingxiu_disciple: {
+    id: 'xingxiu_disciple', name: 'char.xingxiu_disciple.name', title: 'char.xingxiu_disciple.title', alignment: 'yin',
+    level: 9, maxHp: 380, maxMp: 180, atk: 68, def: 50, spd: 52, fist: 62, poison: 70,
+    skills: [{ id: 'five_poisons', level: 4 }, { id: 'huagong_dafa', level: 3 }],
+    sprite: { robe: '#47365c', trim: '#7fd18b', hair: '#1f1b1f', skin: '#dfd0bc', weapon: 'none' },
+    portrait: { robe: '#47365c', accent: '#7fd18b', hair: '#1f1b1f', style: 'rogue', gender: 'm' },
   },
 } satisfies Record<string, CharacterTemplate>;
 

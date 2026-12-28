@@ -13,59 +13,68 @@ export const SUMMIT_EVENTS = {
       ],
       onTrue: [
         {
-          type: 'checkMorality',
-          op: 'gte',
-          value: BALANCE.morality.righteousThreshold,
+          type: 'checkItem',
+          itemId: 'hero_invite',
+          onFalse: [
+            { type: 'dialogue', speaker: 'char.stone_statue.name', profile: 'stone_statue', text: 'ev.sacred_hall_event.need_invite' },
+          ],
           onTrue: [
             {
-              type: 'announceSummit',
-              battleId: 'huashan_summit_righteous',
-              speaker: 'char.stone_statue.name',
-              profile: 'stone_statue',
-              textTemplate: 'ev.sacred_hall_event.summit_2',
-            },
-            {
-              type: 'choice',
-              options: [
-                { label: 'ev.sacred_hall_event.opt_3', actions: [{ type: 'startBattle', battleId: 'huashan_summit_righteous' }] },
-                { label: 'ev.sacred_hall_event.opt_4', actions: [] },
-              ],
-            },
-          ],
-          onFalse: [
-            {
               type: 'checkMorality',
-              op: 'lt',
-              value: BALANCE.morality.evilThreshold,
+              op: 'gte',
+              value: BALANCE.morality.righteousThreshold,
               onTrue: [
                 {
                   type: 'announceSummit',
-                  battleId: 'huashan_summit_evil',
+                  battleId: 'huashan_summit_righteous',
                   speaker: 'char.stone_statue.name',
                   profile: 'stone_statue',
-                  textTemplate: 'ev.sacred_hall_event.summit_6',
+                  textTemplate: 'ev.sacred_hall_event.summit_2',
                 },
                 {
                   type: 'choice',
                   options: [
-                    { label: 'ev.sacred_hall_event.opt_7', actions: [{ type: 'startBattle', battleId: 'huashan_summit_evil' }] },
+                    { label: 'ev.sacred_hall_event.opt_3', actions: [{ type: 'startBattle', battleId: 'huashan_summit_righteous' }] },
                     { label: 'ev.sacred_hall_event.opt_4', actions: [] },
                   ],
                 },
               ],
               onFalse: [
                 {
-                  type: 'announceSummit',
-                  battleId: 'huashan_summit_battle',
-                  speaker: 'char.stone_statue.name',
-                  profile: 'stone_statue',
-                  textTemplate: 'ev.sacred_hall_event.summit_10',
-                },
-                {
-                  type: 'choice',
-                  options: [
-                    { label: 'ev.sacred_hall_event.opt_11', actions: [{ type: 'startBattle', battleId: 'huashan_summit_battle' }] },
-                    { label: 'ev.sacred_hall_event.opt_4', actions: [] },
+                  type: 'checkMorality',
+                  op: 'lt',
+                  value: BALANCE.morality.evilThreshold,
+                  onTrue: [
+                    {
+                      type: 'announceSummit',
+                      battleId: 'huashan_summit_evil',
+                      speaker: 'char.stone_statue.name',
+                      profile: 'stone_statue',
+                      textTemplate: 'ev.sacred_hall_event.summit_6',
+                    },
+                    {
+                      type: 'choice',
+                      options: [
+                        { label: 'ev.sacred_hall_event.opt_7', actions: [{ type: 'startBattle', battleId: 'huashan_summit_evil' }] },
+                        { label: 'ev.sacred_hall_event.opt_4', actions: [] },
+                      ],
+                    },
+                  ],
+                  onFalse: [
+                    {
+                      type: 'announceSummit',
+                      battleId: 'huashan_summit_battle',
+                      speaker: 'char.stone_statue.name',
+                      profile: 'stone_statue',
+                      textTemplate: 'ev.sacred_hall_event.summit_10',
+                    },
+                    {
+                      type: 'choice',
+                      options: [
+                        { label: 'ev.sacred_hall_event.opt_11', actions: [{ type: 'startBattle', battleId: 'huashan_summit_battle' }] },
+                        { label: 'ev.sacred_hall_event.opt_4', actions: [] },
+                      ],
+                    },
                   ],
                 },
               ],

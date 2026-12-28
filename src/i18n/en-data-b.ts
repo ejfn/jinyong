@@ -386,4 +386,11 @@ export const EN_DATA_B: Record<string, string> = {
   "battle.huashan_summit_righteous.name": 'Sword Debate on Mount Hua · Righteous Purge of Evil',
   "battle.huashan_summit_evil.name": 'Sword Debate on Mount Hua · Siege of the Righteous Heroes',
   "battle.huashan_summit_battle.name": 'Sword Debate on Mount Hua · Clash of the Champions',
+  "battle.leigu_zhenlong_battle.name": 'Drumbeat Mountain · Ding Chunqiu Ambush',
+  "char.dalun_lama.name": 'Guardian Lama',
+  "char.dalun_lama.title": 'Great Wheel Monastery Protector',
+  "char.jinhua_popo.name": 'Granny Golden Flower',
+  "char.jinhua_popo.title": 'Purple-Robed Dragon King',
+  "char.xingxiu_disciple.name": 'Star Constellations Disciple',
+  "char.xingxiu_disciple.title": 'Follower of Ding Chunqiu',
 };

@@ -39,14 +39,23 @@ export const SECT_EVENTS = {
       onTrue: [
         {
           type: 'checkFlag',
-          flag: 'shaolin_blessing_done',
+          flag: 'fallen_to_evil',
+          onTrue: [
+            { type: 'dialogue', speaker: 'char.monk_guide.name', profile: 'monk_guide', text: 'ev.shaolin_event.evil_refuse_blessing' },
+          ],
           onFalse: [
-            { type: 'dialogue', speaker: 'char.monk_guide.name', profile: 'monk_guide', text: 'ev.shaolin_event.line_2' },
-            { type: 'giveItem', itemId: 'jiuhua_pill', qty: 1 },
-            { type: 'setFlag', flag: 'shaolin_blessing_done', value: true },
+            {
+              type: 'checkFlag',
+              flag: 'shaolin_blessing_done',
+              onFalse: [
+                { type: 'dialogue', speaker: 'char.monk_guide.name', profile: 'monk_guide', text: 'ev.shaolin_event.line_2' },
+                { type: 'giveItem', itemId: 'jiuhua_pill', qty: 1 },
+                { type: 'setFlag', flag: 'shaolin_blessing_done', value: true },
+              ],
+            },
+            { type: 'dialogue', speaker: 'char.monk_guide.name', profile: 'monk_guide', text: 'ev.shaolin_event.line_4' },
           ],
         },
-        { type: 'dialogue', speaker: 'char.monk_guide.name', profile: 'monk_guide', text: 'ev.shaolin_event.line_4' },
       ],
       onFalse: [
         {
@@ -72,50 +81,12 @@ export const SECT_EVENTS = {
           profile: 'monk_guide',
           text: 'ev.shaolin_event.line_17',
         },
-        {
-          type: 'choice',
-          options: [
-            {
-              label: 'ev.shaolin_event.opt_10',
-              actions: [
-                {
-                  type: 'spendSilver',
-                  amount: 50,
-                  onSuccess: [
-                    { type: 'changeMorality', delta: 3 },
-                    { type: 'dialogue', speaker: 'char.monk_guide.name', profile: 'monk_guide', text: 'ev.shaolin_event.line_12' },
-                  ],
-                  onFail: [
-                    { type: 'dialogue', speaker: 'char.monk_guide.name', profile: 'monk_guide', text: 'ev.shaolin_event.line_14' },
-                  ],
-                },
-              ],
-            },
-            { label: 'ev.shaolin_event.opt_15', actions: [] },
-          ],
-        },
       ],
       onAllowed: [
         {
           type: 'choice',
           options: [
             { label: 'ev.shaolin_event.opt_9', actions: [{ type: 'startBattle', battleId: 'shaolin_spar' }] },
-            {
-              label: 'ev.shaolin_event.opt_10',
-              actions: [
-                {
-                  type: 'spendSilver',
-                  amount: 50,
-                  onSuccess: [
-                    { type: 'changeMorality', delta: 3 },
-                    { type: 'dialogue', speaker: 'char.monk_guide.name', profile: 'monk_guide', text: 'ev.shaolin_event.line_12' },
-                  ],
-                  onFail: [
-                    { type: 'dialogue', speaker: 'char.monk_guide.name', profile: 'monk_guide', text: 'ev.shaolin_event.line_14' },
-                  ],
-                },
-              ],
-            },
             { label: 'ev.shaolin_event.opt_15', actions: [] },
           ],
         },
@@ -149,7 +120,16 @@ export const SECT_EVENTS = {
   ],
 
   huashan_sect_event: [
-    { type: 'dialogue', speaker: 'char.huashan_disciple.name', profile: 'huashan_disciple', text: 'ev.huashan_sect_event.line_2' },
+    {
+      type: 'checkFlag',
+      flag: 'book_08_done',
+      onFalse: [
+        { type: 'dialogue', speaker: 'char.huashan_disciple.name', profile: 'huashan_disciple', text: 'ev.huashan_sect_event.line_2' },
+      ],
+      onTrue: [
+        { type: 'dialogue', speaker: 'char.huashan_disciple.name', profile: 'huashan_disciple', text: 'ev.huashan_sect_event.post_heimu' },
+      ],
+    },
   ],
 
   feng_qingyang_event: [
@@ -200,21 +180,90 @@ export const SECT_EVENTS = {
       flag: 'leigu_done',
       onFalse: [
         {
-          type: 'checkMorality',
-          op: 'lt',
-          value: BALANCE.morality.evilThreshold,
+          type: 'checkParty',
+          companionId: 'xu_zhu',
           onTrue: [
-            { type: 'dialogue', speaker: 'char.su_xinghe.name', profile: 'su_xinghe', text: 'ev.leigu_event.line_4' },
-            { type: 'giveItem', itemId: 'manual_poison', qty: 1 },
-            { type: 'giveItem', itemId: 'heiyu_ointment', qty: 1 },
+            { type: 'dialogue', speaker: 'char.su_xinghe.name', profile: 'su_xinghe', text: 'ev.leigu_event.xuzhu_solve' },
+            { type: 'giveItem', itemId: 'manual_six_meridian', qty: 1 },
+            { type: 'giveItem', itemId: 'jiuhua_pill', qty: 2 },
+            { type: 'changeMorality', delta: 2 },
             { type: 'setFlag', flag: 'leigu_done', value: true },
           ],
           onFalse: [
-            { type: 'dialogue', speaker: 'char.su_xinghe.name', profile: 'su_xinghe', text: 'ev.leigu_event.line_6' },
-            { type: 'giveItem', itemId: 'manual_six_meridian', qty: 1 },
-            { type: 'giveItem', itemId: 'jiuhua_pill', qty: 2 },
-            { type: 'changeMorality', delta: 3 },
-            { type: 'setFlag', flag: 'leigu_done', value: true },
+            { type: 'dialogue', speaker: 'char.su_xinghe.name', profile: 'su_xinghe', text: 'ev.leigu_event.puzzle_intro' },
+            {
+              type: 'choice',
+              prompt: 'ev.leigu_event.puzzle_q1',
+              options: [
+                {
+                  label: 'ev.leigu_event.puzzle_q1_right',
+                  actions: [
+                    {
+                      type: 'choice',
+                      prompt: 'ev.leigu_event.puzzle_q2',
+                      options: [
+                        {
+                          label: 'ev.leigu_event.puzzle_q2_right',
+                          actions: [
+                            {
+                              type: 'choice',
+                              prompt: 'ev.leigu_event.puzzle_q3',
+                              options: [
+                                {
+                                  label: 'ev.leigu_event.puzzle_q3_right',
+                                  actions: [
+                                    {
+                                      type: 'checkMorality',
+                                      op: 'lt',
+                                      value: BALANCE.morality.evilThreshold,
+                                      onTrue: [
+                                        { type: 'dialogue', speaker: 'char.su_xinghe.name', profile: 'su_xinghe', text: 'ev.leigu_event.line_4' },
+                                        { type: 'giveItem', itemId: 'manual_poison', qty: 1 },
+                                        { type: 'giveItem', itemId: 'heiyu_ointment', qty: 1 },
+                                        { type: 'setFlag', flag: 'leigu_done', value: true },
+                                      ],
+                                      onFalse: [
+                                        { type: 'dialogue', speaker: 'char.su_xinghe.name', profile: 'su_xinghe', text: 'ev.leigu_event.line_6' },
+                                        { type: 'giveItem', itemId: 'manual_six_meridian', qty: 1 },
+                                        { type: 'giveItem', itemId: 'jiuhua_pill', qty: 2 },
+                                        { type: 'changeMorality', delta: 2 },
+                                        { type: 'setFlag', flag: 'leigu_done', value: true },
+                                      ],
+                                    },
+                                  ],
+                                },
+                                {
+                                  label: 'ev.leigu_event.puzzle_wrong',
+                                  actions: [
+                                    { type: 'dialogue', speaker: 'char.ding_chunqiu.name', enemyProfile: 'ding_chunqiu', text: 'ev.leigu_event.ding_ambush' },
+                                    { type: 'startBattle', battleId: 'leigu_zhenlong_battle' },
+                                  ],
+                                },
+                              ],
+                            },
+                          ],
+                        },
+                        {
+                          label: 'ev.leigu_event.puzzle_wrong',
+                          actions: [
+                            { type: 'dialogue', speaker: 'char.ding_chunqiu.name', enemyProfile: 'ding_chunqiu', text: 'ev.leigu_event.ding_ambush' },
+                            { type: 'startBattle', battleId: 'leigu_zhenlong_battle' },
+                          ],
+                        },
+                      ],
+                    },
+                  ],
+                },
+                {
+                  label: 'ev.leigu_event.puzzle_force',
+                  actions: [
+                    { type: 'dialogue', speaker: 'char.ding_chunqiu.name', enemyProfile: 'ding_chunqiu', text: 'ev.leigu_event.ding_ambush' },
+                    { type: 'startBattle', battleId: 'leigu_zhenlong_battle' },
+                  ],
+                },
+                { label: 'ev.leigu_event.puzzle_leave', actions: [] },
+              ],
+            },
           ],
         },
       ],
@@ -231,7 +280,51 @@ export const SECT_EVENTS = {
         { type: 'giveItem', itemId: 'pili_bomb', qty: 4 },
         { type: 'setFlag', flag: 'pili_done', value: true },
       ],
-      onTrue: [{ type: 'dialogue', speaker: 'char.pili_master.name', profile: 'pili_master', text: 'ev.pili_event.line_2' }],
+      onTrue: [
+        { type: 'dialogue', speaker: 'char.pili_master.name', profile: 'pili_master', text: 'ev.pili_event.line_2' },
+        {
+          type: 'choice',
+          prompt: 'ev.pili_event.shop_prompt',
+          repeat: true,
+          showSilver: true,
+          options: [
+            {
+              label: 'ev.pili_event.buy_bomb',
+              actions: [
+                {
+                  type: 'spendSilver',
+                  amount: BALANCE.piliShop.piliBombPackPrice,
+                  onSuccess: [{ type: 'giveItem', itemId: 'pili_bomb', qty: 4 }],
+                  onFail: [{ type: 'toast', text: 'ev.beichou_talk.toast_10' }],
+                },
+              ],
+            },
+            {
+              label: 'ev.pili_event.buy_hansha',
+              actions: [
+                {
+                  type: 'spendSilver',
+                  amount: BALANCE.piliShop.hanshaPackPrice,
+                  onSuccess: [{ type: 'giveItem', itemId: 'hansha_sheying', qty: 4 }],
+                  onFail: [{ type: 'toast', text: 'ev.beichou_talk.toast_10' }],
+                },
+              ],
+            },
+            {
+              label: 'ev.pili_event.buy_feihuang',
+              actions: [
+                {
+                  type: 'spendSilver',
+                  amount: BALANCE.piliShop.feihuangPackPrice,
+                  onSuccess: [{ type: 'giveItem', itemId: 'feihuang_shi', qty: 8 }],
+                  onFail: [{ type: 'toast', text: 'ev.beichou_talk.toast_10' }],
+                },
+              ],
+            },
+            { label: 'ev.beichou_talk.opt_20', exitLoop: true, actions: [] },
+          ],
+        },
+      ],
     },
   ],
 
@@ -241,10 +334,31 @@ export const SECT_EVENTS = {
       flag: 'binghuo_done',
       onFalse: [
         { type: 'dialogue', speaker: 'char.xie_xun.name', profile: 'xie_xun', text: 'ev.binghuo_event.line_4' },
-        { type: 'changeMorality', delta: 3 },
+        { type: 'changeMorality', delta: 2 },
         { type: 'setFlag', flag: 'binghuo_done', value: true },
       ],
-      onTrue: [{ type: 'dialogue', speaker: 'char.xie_xun.name', profile: 'xie_xun', text: 'ev.binghuo_event.line_2' }],
+      onTrue: [
+        {
+          type: 'checkFlag',
+          flag: 'binghuo_reunion_done',
+          onTrue: [
+            { type: 'dialogue', speaker: 'char.xie_xun.name', profile: 'xie_xun', text: 'ev.binghuo_event.line_2' },
+          ],
+          onFalse: [
+            {
+              type: 'checkParty',
+              companionId: 'zhang_wuji',
+              onTrue: [
+                { type: 'dialogue', speaker: 'char.xie_xun.name', profile: 'xie_xun', text: 'ev.binghuo_event.reunion' },
+                { type: 'setFlag', flag: 'binghuo_reunion_done', value: true },
+              ],
+              onFalse: [
+                { type: 'dialogue', speaker: 'char.xie_xun.name', profile: 'xie_xun', text: 'ev.binghuo_event.need_wuji' },
+              ],
+            },
+          ],
+        },
+      ],
     },
   ],
 
