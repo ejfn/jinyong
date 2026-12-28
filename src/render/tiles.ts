@@ -14,7 +14,6 @@ import {
   type TileTextureKey,
 } from './terrainSprites.ts';
 import { getCharacterSpriteImage } from './characterSprites.ts';
-import { getLocationAt } from '../data/overworld.ts';
 
 function drawDiamond(ctx: CanvasRenderingContext2D, sx: number, sy: number, w = TILE_W, h = TILE_H): void {
   ctx.beginPath();
@@ -811,16 +810,6 @@ function isRoadSurface(tile: TileId | undefined): boolean {
   return tile === TILES.ROAD || tile === TILES.BRIDGE || tile === TILES.DOCK;
 }
 
-const EAST_FACING_LANDMARKS = new Set<string>(['heluo_inn', 'yuelai_inn']);
-
-function isLandmarkFrontDoorAt(roadX: number, roadY: number, lmX: number, lmY: number): boolean {
-  const loc = getLocationAt(lmX, lmY);
-  if (!loc) return false;
-  return EAST_FACING_LANDMARKS.has(loc.id)
-    ? roadX === lmX + 1 && roadY === lmY
-    : roadX === lmX && roadY === lmY + 1;
-}
-
 const BIOME_BLEND_RGB: Record<'grass' | 'snow' | 'desert', string> = {
   snow: '222, 234, 244',
   desert: '206, 165, 102',
@@ -953,13 +942,6 @@ function drawConnectedRoad(
   if (hasS) dirs.push([-16, 16]);
   if (hasE) dirs.push([16, 16]);
   if (hasW) dirs.push([-16, -16]);
-  if (dirs.length <= 1) {
-    if (neighbors?.n === TILES.LANDMARK && isLandmarkFrontDoorAt(tx, ty, tx, ty - 1)) {
-      dirs.push([16, -16]);
-    } else if (neighbors?.w === TILES.LANDMARK && isLandmarkFrontDoorAt(tx, ty, tx - 1, ty)) {
-      dirs.push([-16, -16]);
-    }
-  }
 
   const roadPat = getTileTexturePattern(ctx, 'road');
   const strokeRoadPath = (): void => {

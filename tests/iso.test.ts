@@ -281,3 +281,48 @@ test('bidirectional island fast-travel guard, inland river exclusion, and strict
     }
   }
 });
+
+test('overworld pathfinding prefers official roads over walking 1 tile off-road', () => {
+  const cases: { label: string; start: { x: number; y: number }; targetId: string }[] = [
+    {
+      label: 'xiaoxiami_home -> heluo_inn',
+      start: { x: LOCATION_MAP.xiaoxiami_home.x, y: LOCATION_MAP.xiaoxiami_home.y + 1 },
+      targetId: 'heluo_inn',
+    },
+    {
+      label: 'heluo_inn -> yuelai_inn',
+      start: { x: LOCATION_MAP.heluo_inn.x + 1, y: LOCATION_MAP.heluo_inn.y },
+      targetId: 'yuelai_inn',
+    },
+    {
+      label: 'heluo_inn -> beichou_house',
+      start: { x: LOCATION_MAP.heluo_inn.x + 1, y: LOCATION_MAP.heluo_inn.y },
+      targetId: 'beichou_house',
+    },
+    {
+      label: 'hui_tribe -> xueshan_sect',
+      start: { x: LOCATION_MAP.hui_tribe.x, y: LOCATION_MAP.hui_tribe.y + 1 },
+      targetId: 'xueshan_sect',
+    },
+    {
+      label: 'wudang_mountain -> jueqing_valley',
+      start: { x: LOCATION_MAP.wudang_mountain.x, y: LOCATION_MAP.wudang_mountain.y + 1 },
+      targetId: 'jueqing_valley',
+    },
+  ];
+
+  for (const c of cases) {
+    const route = computeOverworldRoute(c.start, LOCATION_MAP[c.targetId], false);
+    assert.ok(route.length > 1, `${c.label} should produce a route`);
+    const intermediate = route.slice(0, -1);
+    const onRoadCount = intermediate.filter((p) => {
+      const tile = OVERWORLD_GRID[p.y][p.x];
+      return tile === TILES.ROAD || tile === TILES.BRIDGE;
+    }).length;
+    const ratio = onRoadCount / intermediate.length;
+    assert.ok(
+      ratio >= 0.85,
+      `${c.label} should stay on roads/bridges (got ${onRoadCount}/${intermediate.length} = ${(ratio * 100).toFixed(1)}%)`
+    );
+  }
+});

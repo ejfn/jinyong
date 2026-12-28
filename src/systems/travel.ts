@@ -1,5 +1,5 @@
 import type { Coord, GameState, LocationDef } from '../types.ts';
-import { OVERWORLD_SIZE, WALKABLE_LAND } from '../core/constants.ts';
+import { OVERWORLD_SIZE, TILES, WALKABLE_LAND } from '../core/constants.ts';
 import { findPath, manhattan } from '../core/iso.ts';
 import { calculateFastTravelFee } from '../config/balance.ts';
 import {
@@ -133,6 +133,23 @@ export function getPathfindInfo(state: GameState, loc: LocationDef): PathfindInf
   };
 }
 
+export function getOverworldStepCost(x: number, y: number): number {
+  const tile = OVERWORLD_GRID[y]?.[x];
+  if (
+    tile === TILES.ROAD ||
+    tile === TILES.BRIDGE ||
+    tile === TILES.DOCK ||
+    tile === TILES.WATER ||
+    tile === TILES.DEEP_WATER
+  ) {
+    return 1;
+  }
+  if (tile === TILES.FOREST || tile === TILES.BAMBOO) {
+    return 1.3;
+  }
+  return 1.25;
+}
+
 export function computeOverworldRoute(start: Coord, targetLoc: LocationDef, hasBoat: boolean): Coord[] {
   const isAllowed = (x: number, y: number): boolean => {
     if (x < 0 || y < 0 || x >= OVERWORLD_SIZE || y >= OVERWORLD_SIZE) return false;
@@ -150,6 +167,7 @@ export function computeOverworldRoute(start: Coord, targetLoc: LocationDef, hasB
     { x: targetLoc.x, y: targetLoc.y },
     isAllowed,
     400,
-    (fx, fy, tx, ty) => canOverworldStep(fx, fy, tx, ty, hasBoat)
+    (fx, fy, tx, ty) => canOverworldStep(fx, fy, tx, ty, hasBoat),
+    getOverworldStepCost
   );
 }
