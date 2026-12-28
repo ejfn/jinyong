@@ -234,7 +234,7 @@ export function createBattleState(gameState: GameState, battleDef: BattleDef): B
       alignment: inst.alignment,
       bossTier: effectiveBossTier,
       passiveAura: null,
-      level: inst.level,
+      level: isSummit ? inst.level + BALANCE.bosses.summit.levelBonus : inst.level,
       hp: maxHp,
       maxHp,
       mp: inst.maxMp,

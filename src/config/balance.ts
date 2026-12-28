@@ -146,8 +146,8 @@ export const BALANCE = {
   },
 
   sparring: {
-    /** 重复切磋经验倍率（不锁等级上限） */
-    repeatExpMultiplier: 0.75,
+    /** 重复切磋经验倍率（不锁等级上限，提升中期切磋收益以减少后期集中刷扫地僧） */
+    repeatExpMultiplier: 0.85,
     /** 银两按切磋胜利次数递减（第 1 / 2 / 3+ 次） */
     silverDecayMultipliers: [1.0, 0.5, 0.25] as readonly number[],
     /** 常规消耗品按切磋胜利次数递减（第 1 / 2 / 3+ 次） */
@@ -165,32 +165,32 @@ export const BALANCE = {
         requireFlagForTooStrong: 'shaolin_spar_won',
       },
       hong_qigong_trial: {
-        minAvgLevel: 10,
-        minBooks: 3,
+        minAvgLevel: 8,
+        minBooks: 2,
         bondCompanions: ['guo_jing', 'huang_rong'] as readonly string[],
         bypassFlag: 'hong_qigong_trial_won',
       },
       feng_qingyang_spar: {
-        minAvgLevel: 10,
-        minBooks: 3,
+        minAvgLevel: 9,
+        minBooks: 2,
         bondCompanions: ['linghu_chong'] as readonly string[],
         bypassFlag: 'feng_qingyang_won',
       },
       huang_yaoshi_trial: {
-        minAvgLevel: 10,
-        minBooks: 4,
+        minAvgLevel: 11,
+        minBooks: 3,
         bondCompanions: ['huang_rong', 'guo_jing'] as readonly string[],
         requireFlag: 'book_05_done',
         bypassFlag: 'huang_yaoshi_trial_won',
       },
       wudang_spar: {
-        minAvgLevel: 12,
+        minAvgLevel: 13,
         minBooks: 4,
         bypassFlag: 'wudang_spar_won',
       },
       saodi_spar: {
-        minAvgLevel: 12,
-        minBooks: 4,
+        minAvgLevel: 16,
+        minBooks: 6,
         bondCompanions: ['xu_zhu'] as readonly string[],
         bypassFlag: 'saodi_spar_won',
       },
@@ -280,6 +280,8 @@ export const BALANCE = {
         atk: 1.03,
         def: 1.05,
       },
+      /** 华山论剑终局 Boss 相对常规切磋形态上浮等级（再拆半档） */
+      levelBonus: 2,
       pools: {
         huashan_summit_righteous: {
           core: ['dongfang_bubai', 'ouyang_feng', 'jinlun_fawang'] as readonly string[],
@@ -347,12 +349,12 @@ export const BALANCE = {
     },
   },
 
-  /** NPC 数值档位参考区间（供单测校验普通 / 一流 / 宗师 / 五绝梯度分层） */
+  /** NPC 数值档位参考区间（供单测校验普通 / 一流 / 准宗师&五绝 T1 / 顶级宗师 T0 梯度分层） */
   npcTiers: {
     common: { minLevel: 2, maxLevel: 7, minHp: 75, maxHp: 300 },
-    firstRate: { minLevel: 8, maxLevel: 12, minHp: 320, maxHp: 720 },
-    grandmasterT1: { minLevel: 13, maxLevel: 16, minHp: 1000, maxHp: 1650 },
-    apexT0: { minLevel: 17, maxLevel: 20, minHp: 1900, maxHp: 2700 },
+    firstRate: { minLevel: 8, maxLevel: 14, minHp: 320, maxHp: 780 },
+    grandmasterT1: { minLevel: 16, maxLevel: 22, minHp: 1100, maxHp: 1850 },
+    apexT0: { minLevel: 23, maxLevel: 26, minHp: 2100, maxHp: 2950 },
   },
 } as const;
 

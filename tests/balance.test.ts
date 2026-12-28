@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   BALANCE,
+  evaluateSparringGate,
   getSkillExpForNextLevel,
   getSkillLevelDamageMultiplier,
   calculateLowLevelSkillExpMultiplier,
@@ -9,6 +10,8 @@ import {
   getSummitTeamSize,
   calculateFastTravelFee,
 } from '../src/config/balance.ts';
+import { createNewGameState } from '../src/core/state.ts';
+import { createBattleState } from '../src/systems/battle.ts';
 import { ITEMS } from '../src/data/items.ts';
 import { SKILLS } from '../src/data/skills.ts';
 import { ENEMIES } from '../src/data/characters.ts';
@@ -255,4 +258,52 @@ test('total forced battle moralityDelta keeps evil route reachable across all 14
     totalBattleMorality <= 25,
     `total battle moralityDelta (${totalBattleMorality}) must stay <= 25 so evil route (< ${BALANCE.morality.evilThreshold}) remains reachable`
   );
+});
+
+test('issue #144: grandmaster tiers, summit +2 level bonus, and staggered sparring gates', () => {
+  // Quasi-grandmasters (16-18) < Five Greats (19-22) < Apex Grandmasters (23-25)
+  for (const id of ['murong_fu', 'cheng_kun', 'hong_antong', 'jiumozhi', 'jinhua_popo', 'ren_woxing']) {
+    const lv = ENEMIES_RECORD[id].level ?? 0;
+    assert.ok(lv >= 16 && lv <= 18, `quasi-grandmaster ${id} level ${lv} not in [16, 18]`);
+  }
+  for (const id of ['zhou_botong', 'ouyang_feng', 'jinlun_fawang', 'feng_qingyang', 'huang_yaoshi', 'hong_qigong']) {
+    const lv = ENEMIES_RECORD[id].level ?? 0;
+    assert.ok(lv >= 19 && lv <= 22, `five greats ${id} level ${lv} not in [19, 22]`);
+  }
+  for (const id of ['longmu_master', 'mu_master', 'dongfang_bubai', 'qiao_feng', 'zhang_sanfeng', 'saodi_monk']) {
+    const lv = ENEMIES_RECORD[id].level ?? 0;
+    assert.ok(lv >= 23 && lv <= 25, `apex T0 ${id} level ${lv} not in [23, 25]`);
+  }
+
+  // Saodi Monk is Lv.25 in regular spar and Lv.27 in Huashan Summit
+  const gs = createNewGameState('核验侠');
+  const normalSaodi = createBattleState(gs, BATTLES.saodi_spar).units.find((u) => u.id === 'saodi_monk')!;
+  const summitSaodi = createBattleState(gs, BATTLES.huashan_summit_evil).units.find((u) => u.id === 'saodi_monk')!;
+  assert.equal(normalSaodi.level, 25);
+  assert.equal(summitSaodi.level, 27);
+
+  // Staggered sparring gates across early/mid/late progression
+  const early2 = createNewGameState('初探侠');
+  early2.collectedBooks = ['book_01', 'book_02'];
+  assert.equal(evaluateSparringGate(early2, 'hong_qigong_trial'), 'allowed');
+  assert.equal(evaluateSparringGate(early2, 'feng_qingyang_spar'), 'allowed');
+  assert.equal(evaluateSparringGate(early2, 'huang_yaoshi_trial'), 'too_weak');
+  assert.equal(evaluateSparringGate(early2, 'wudang_spar'), 'too_weak');
+  assert.equal(evaluateSparringGate(early2, 'saodi_spar'), 'too_weak');
+
+  const mid3 = createNewGameState('中期侠');
+  mid3.flags.book_05_done = true;
+  mid3.collectedBooks = ['book_01', 'book_02', 'book_03'];
+  assert.equal(evaluateSparringGate(mid3, 'huang_yaoshi_trial'), 'allowed');
+  assert.equal(evaluateSparringGate(mid3, 'wudang_spar'), 'too_weak');
+  assert.equal(evaluateSparringGate(mid3, 'saodi_spar'), 'too_weak');
+
+  const mid4 = createNewGameState('成名侠');
+  mid4.collectedBooks = ['book_01', 'book_02', 'book_03', 'book_04'];
+  assert.equal(evaluateSparringGate(mid4, 'wudang_spar'), 'allowed');
+  assert.equal(evaluateSparringGate(mid4, 'saodi_spar'), 'too_weak');
+
+  const late6 = createNewGameState('宗师侠');
+  late6.collectedBooks = ['book_01', 'book_02', 'book_03', 'book_04', 'book_05', 'book_06'];
+  assert.equal(evaluateSparringGate(late6, 'saodi_spar'), 'allowed');
 });

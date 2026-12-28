@@ -128,19 +128,19 @@ test('sparring_heluo decays silver and consumables while granting steady repeat 
   assert.equal(getItemQty(gs, 'zhixue_cao') - baseHerb, 2);
   assert.equal(getItemQty(gs, 'xiaohuan_dan') - basePill, 1);
 
-  // 2nd win: 75% EXP, 50% silver, decayed consumables
+  // 2nd win: 85% EXP, 50% silver, decayed consumables
   const r2 = winOnce();
   assert.equal(gs.sparringWins.sparring_heluo, 2);
-  assert.equal(r2.exp, 90);
+  assert.equal(r2.exp, 102);
   assert.equal(r2.silver, 70);
   assert.equal(gs.silver, 210);
   assert.equal(getItemQty(gs, 'zhixue_cao') - baseHerb, 3);
   assert.equal(getItemQty(gs, 'xiaohuan_dan') - basePill, 1);
 
-  // 3rd win: 75% EXP, 25% silver, fallback consumable (zhixue_cao x1)
+  // 3rd win: 85% EXP, 25% silver, fallback consumable (zhixue_cao x1)
   const r3 = winOnce();
   assert.equal(gs.sparringWins.sparring_heluo, 3);
-  assert.equal(r3.exp, 90);
+  assert.equal(r3.exp, 102);
   assert.equal(r3.silver, 35);
   assert.equal(gs.silver, 245);
   assert.equal(getItemQty(gs, 'zhixue_cao') - baseHerb, 4);
@@ -161,13 +161,13 @@ test('wudang_spar awards manual_taiji_fist only on first clear', () => {
 
   const r1 = winWudang();
   assert.equal(gs.sparringWins.wudang_spar, 1);
-  assert.equal(r1.exp, 380);
+  assert.equal(r1.exp, 520);
   assert.equal(r1.silver, 300);
   assert.equal(getItemQty(gs, 'manual_taiji_fist'), 1);
 
   const r2 = winWudang();
   assert.equal(gs.sparringWins.wudang_spar, 2);
-  assert.equal(r2.exp, 285);
+  assert.equal(r2.exp, 442);
   assert.equal(r2.silver, 150);
   assert.equal(getItemQty(gs, 'manual_taiji_fist'), 1);
   assert.equal(r2.rewards.some((msg) => msg.includes('太极拳经')), false);
