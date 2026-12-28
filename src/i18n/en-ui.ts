@@ -390,4 +390,8 @@ export const EN_UI: Record<string, string> = {
   "ui.save_slot_2": "Save Slot 2",
   "ui.save_slot_3": "Save Slot 3",
   "ui.all_bag_manuals_learned": "All manuals in your bag are already mastered—continue training unmaxed arts above.",
+  "ui.locked_chest_label": "Inspect {label} (Locked)",
+  "ui.locked_chest_role": "Sealed Chest",
+  "ui.locked_chest_text": "This {label} is sealed or closely guarded. Defeat its guardian or complete its storyline event first.",
+  "ui.discovered_hidden_location": "Hidden entrance discovered: {name}!",
 };

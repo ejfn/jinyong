@@ -138,7 +138,7 @@ export const EN_EVENTS: Record<string, string> = {
   "ev.shaolin_event.line_4":
     "Amitabha! You may challenge the Shaolin Arhat Formation anytime, or donate incense oil as an offering.",
   "ev.shaolin_event.line_6":
-    "Amitabha. You carry a heavy air of killing, benefactor—turn back while you can! If you still want to challenge the formation or donate incense, this old monk will not stop you.",
+    "Amitabha. Your intent carries heavy bloodlust; Shaolin cannot grant you blessings or accept offerings. If you insist on testing the Arhat Formation, proceed.",
   "ev.shaolin_event.line_8":
     "Amitabha! Any young hero who wants to practise martial arts may challenge the Shaolin Arhat Formation.",
   "ev.shaolin_event.opt_9": "Challenge the Formation",
@@ -170,7 +170,7 @@ export const EN_EVENTS: Record<string, string> = {
   "ev.leigu_event.line_6":
     "You actually solved part of the Zhenlong Go Puzzle! Take this Six Meridians Divine Sword Manual and this elixir, and use them to help people.",
   "ev.pili_event.line_2":
-    "Whenever you need firearms or explosives, Thunderbolt Hall's doors are open.",
+    "Come to Thunder Hall anytime you need firearms—Kong has plenty in stock at fair prices!",
   "ev.pili_event.line_4":
     "Welcome to Thunderbolt Hall! Take a few Thunderbolt Bombs for self-defence—they'll catch your foes off guard when it counts!",
   "ev.binghuo_event.line_2":
@@ -283,14 +283,14 @@ export const EN_EVENTS: Record<string, string> = {
   "ev.book_14_event.opt_5": "Test the Husband-and-Wife Sabre!",
   "ev.book_14_event.opt_6": "Regroup first",
   "ev.sacred_hall_event.summit_2":
-    "All fourteen books are gathered, and the righteous heroes stand together!\n{bosses} block your way—begin the final battle: Righteous Purge of Evil!",
+    "All fourteen books are gathered, and the righteous heroes stand together!\n{bosses} block your way—win the Sacred Hall Golden Key to enter!",
   "ev.sacred_hall_event.opt_3": "Begin Mount Hua Finale: Purge Evil!",
   "ev.sacred_hall_event.opt_4": "Regroup the party first",
   "ev.sacred_hall_event.summit_6":
-    "All fourteen books are united, and an evil presence hangs over the summit!\n{bosses} gather to stop you—begin the final battle: Siege of the Heroes!",
+    "All fourteen books are united, and an evil presence hangs over the summit!\n{bosses} gather to stop you—claim the Sacred Hall Golden Key to open the hall!",
   "ev.sacred_hall_event.opt_7": "Begin Mount Hua Finale: Face the Heroes!",
   "ev.sacred_hall_event.summit_10":
-    "A bright light flashes! All fourteen books have come together at Mount Hua Sacred Hall!\n{bosses} wait at the summit! Win the final trial—Sword Debate on Mount Hua: Clash of Legends—to open the gate through time and return home!",
+    "A bright light flashes! All fourteen books have come together at Mount Hua Sacred Hall!\n{bosses} wait at the summit! Win the Sacred Hall Golden Key in the Clash of Legends to open the gate through time and return home!",
   "ev.sacred_hall_event.opt_11": "Begin the Final Sword Debate!",
   "ev.sacred_hall_event.line_14":
     "The fourteen books are not yet all gathered, and the Sacred Hall's doors are still locked.\nKeep travelling the jianghu and collect all fourteen books before going up to the summit of Mount Hua!",
@@ -323,7 +323,7 @@ export const EN_EVENTS: Record<string, string> = {
     "This is the Great Wheel Monastery in the snowy mountains. Our Dharma King has gone south to Swallow Villa and has not returned yet. You may spar with our guardian monk first; if you win, you may open the sutra casket.",
   "ev.xueshan_sect_event.opt_7": "Seek instruction from the guardian monk!",
   "ev.xueshan_sect_event.line_2":
-    "Our Dharma King has returned from Swallow Villa to meditate. If you want to fight him, a win lets you open the sutra casket.",
+    "Our Dharma King has returned from Swallow Villa with his Guardian Lama. If you want to test yourself against them, a win lets you open the sutra casket.",
   "ev.huang_yaoshi_trial.line_2":
     "Your name is now known across the jianghu, young friend. If sparring alone is too easy, I can call the Old Urchin to fight you together!",
   "ev.huang_yaoshi_trial.opt_4": "Challenge Eastern Heretic & Old Urchin together!",
@@ -407,4 +407,49 @@ export const EN_EVENTS: Record<string, string> = {
     "Mercy, hero! Food and lodging are on the house—please don't wreck the inn!",
   "ev.inn_rest_heluo.toast_15":
     "You ate and left without paying. HP & MP fully restored (Morality -8).",
+  "mig.npc_huang_yaoshi.0": "Hidden in Peach Blossom formations until you defeat Zhou Botong once and repel Ouyang Feng.",
+  "mig.npc_zhou_botong.0": "Called back behind the hill by Huang Yaoshi; ask the Island Master to summon him for sparring.",
+  "ev.beichou_talk.opt_gaochang": "Ask about Gaochang Labyrinth",
+  "ev.beichou_talk.gaochang_clue": "Beichou lowers his voice: 'North of the Hui Tribe (around 18, 40) lies the hidden Gaochang Labyrinth beneath the shifting sands. Step directly onto that spot to reveal its entrance.'",
+  "ev.beichou_talk.gaochang_found": "Beichou chuckles: 'You have already uncovered Gaochang Labyrinth's entrance—no need to ask me!'",
+  "ev.book_09_event.gaochang_clue": "Huo Qingtong mentions quietly: 'Our elders say the ancient Gaochang Labyrinth lies north across the desert (around 18, 40). Only walking onto that spot reveals it.'",
+  "ev.book_10_event.xl_intro": "I have waited for Guo'er so long, yet Jinlun Fawang and Huo Du found us first! Help me drive them off—Guo'er awaits at the Condor Sword Tomb to the southwest.",
+  "ev.book_10_event.xl_wait_yangguo": "Thank you for driving them back. I still worry about Guo'er's Passion Flower poison at the Condor Sword Tomb—gather 4 books and look for Heartbreak Grass before inviting me.",
+  "ev.book_10_event.xl_recruit": "With Jinlun repelled, let me travel with you to find Guo'er at the Condor Sword Tomb!",
+  "ev.book_11_event.need_token": "Masters Long and Mu say coldly: 'Without the Reward-Good Punish-Evil Token from Nanxian, you may not challenge us. Gather 5 books and earn it first.'",
+  "ev.xueshan_sect_event.away": "The Dharma King is away in Suzhou at Swallow Villa. No sparring is permitted until he returns.",
+  "ev.wuliang_cave_event.statue_first": "Inside the cavern stands a lifelike jade statue. You bow respectfully—and discover a hidden scroll of Micro-Steps on the cushion!",
+  "ev.recruit_duan_yu.need_statue": "Duan Yu bows politely: 'I mean to visit the Fairy Sister's jade statue in Wuliang Cave to the southwest. Explore that cavern first, then we shall travel together.'",
+  "ev.recruit_duan_yu.after_yanziwu": "Duan Yu smiles: 'You have seen the jade statue too! With Swallow Villa settled, I gladly join your journey!'",
+  "ev.recruit_linghu.post_heimu": "Ha! What a fight at Blackwood Cliff! With Dongfang Bubai defeated, let us roam the jianghu with wine and sword!",
+  "ev.recruit_linghu.post_heimu_short": "Ha! Dongfang Bubai has already fallen, and I am back at Mount Hua. Gather at least 2 books and we shall ride together!",
+  "ev.recruit_linghu.post_heimu_party": "With Dongfang Bubai retired from the world, the jianghu is quiet enough for good wine and swordplay!",
+  "ev.recruit_yang_guo.wait_jueqing": "Yang Guo grips his Heavy Iron Sword: 'Gugu is still waiting in Heartless Valley. I cannot leave until Jinlun Fawang is driven off.'",
+  "ev.recruit_yang_guo.need_herb": "Yang Guo winces through the pain: 'Thank you for defeating Jinlun Fawang, yet Passion Flower poison still eats at me. Bring Heartbreak Grass from Heartless Valley to cure me.'",
+  "ev.huashan_sect_event.post_heimu": "Word reached us of the victory at Blackwood Cliff! Senior Brother Linghu has returned to Mount Hua to rest.",
+  "ev.shaolin_event.evil_refuse_blessing": "Amitabha. One who has walked the wicked path cannot receive Shaolin's blessing. You may still test the Arhat Array if you insist.",
+  "ev.leigu_event.xuzhu_solve": "Su Xinghe beams: 'Little Master Xu Zhu broke the Precious Chess Game by sheer chance! Please accept the Carefree Sect's treasure!'",
+  "ev.leigu_event.puzzle_intro": "Su Xinghe taps the board: 'Solve three moves of the Precious Chess Game to earn the reward. One greedy mistake—or forcing your way through—will alert Ding Chunqiu!'",
+  "ev.leigu_event.puzzle_q1": "Move 1: White surrounds your black stones tightly. What do you play?",
+  "ev.leigu_event.puzzle_q1_right": "Play a self-atari to sacrifice stones and open space",
+  "ev.leigu_event.puzzle_q2": "Move 2: White presses the attack mercilessly!",
+  "ev.leigu_event.puzzle_q2_right": "Yield another step and abandon the corner dragon",
+  "ev.leigu_event.puzzle_q3": "Move 3: Where goes the final stone amidst total encirclement?",
+  "ev.leigu_event.puzzle_q3_right": "Snap back from the brink with a daring sacrifice!",
+  "ev.leigu_event.puzzle_wrong": "Refuse to yield and fight greedily for White's stones",
+  "ev.leigu_event.puzzle_force": "Forget the puzzle—force our way up Drumbeat Mountain!",
+  "ev.leigu_event.puzzle_leave": "Step back and study the board later",
+  "ev.leigu_event.ding_ambush": "Ding Chunqiu cackles: 'Old fool Su Xinghe, thinking you can hide this game from me? Prepare to face my poison!'",
+  "ev.pili_event.shop_prompt": "Kong Bala pats the munitions crate: 'Pick whatever firepower you need!'",
+  "ev.pili_event.buy_bomb": "Thunder Bomb ×4 (160 Gold)",
+  "ev.pili_event.buy_hansha": "Sand-Blasting Shadow ×4 (140 Gold)",
+  "ev.pili_event.buy_feihuang": "Locust Stone ×8 (50 Gold)",
+  "ev.binghuo_event.need_wuji": "Xie Xun sighs deeply: 'The Dragon Sabre and Nine Yang manual rest in this chest, yet I will entrust them only when I see my godson Zhang Wuji safe.'",
+  "ev.binghuo_event.reunion": "Xie Xun brushes Zhang Wuji's face with tears of joy: 'Wuji, my boy! You have grown so tall... The Dragon Sabre and Nine Yang manual are yours to safeguard!'",
+  "ev.nanxian_talk.give_shangshan": "Nanxian nods with a smile: 'With five books gathered, your name echoes across the jianghu. Take this Reward-Good Punish-Evil Token—it opens the way to Xiake Island!'",
+  "ev.nanxian_talk.give_hero_invite": "Nanxian rises solemnly: 'All fourteen books are gathered! Take this Hero's Invitation to the Sacred Hall atop Mount Hua!'",
+  "ev.sacred_hall_event.need_invite": "The stone statue rumbles: 'You have fourteen books, yet lack the Hero's Invitation. Visit Nanxian first to claim it.'",
+  "ev.huang_yaoshi_trial.opt_summon_zhou": "Ask Master Huang to summon Zhou Botong to spar!",
+  "ev.lingshe_persian_event.jinhua_intro": "Granny Golden Flower taps her cane coldly as two Persian envoys step forward: 'Trespassing on Spirit Snake Island? Hand over the Dragon Sabre or sink beneath the East Sea!'",
+  "ev.lingshe_persian_event.jinhua_after": "Granny Golden Flower sighs: 'To break both my art and the Persian envoys... take this Sacred Fire Order.'",
 };

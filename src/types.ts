@@ -334,6 +334,8 @@ export type LocationDef = {
   requiresBoat?: boolean;
   fastTravelHub?: boolean;
   bookId?: string;
+  hidden?: boolean;
+  revealFlag?: string;
 };
 
 export type ChestOwner = 'unowned' | 'villain' | 'cave' | 'sect' | 'civilian';
@@ -350,6 +352,7 @@ export type ChestDef = {
   stealing?: boolean;
   unlockFlag?: string;
   unlockCompanionId?: string;
+  lockedUntilUnlocked?: boolean;
 };
 
 export type NpcDef = {

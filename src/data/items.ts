@@ -297,9 +297,14 @@ export const ITEMS = {
   ezui_jian: { id: 'ezui_jian', name: 'item.ezui_jian.name', type: 'weapon', price: 300, atkBonus: 26, description: 'item.ezui_jian.desc' },
 
   // === 防具 Armor ===
+  qingbu_robe: { id: 'qingbu_robe', name: 'item.qingbu_robe.name', type: 'armor', price: 120, defBonus: 10, spdBonus: 1, description: 'item.qingbu_robe.desc' },
+  teng_armor: { id: 'teng_armor', name: 'item.teng_armor.name', type: 'armor', price: 200, defBonus: 16, description: 'item.teng_armor.desc' },
   jinsi_vest: { id: 'jinsi_vest', name: 'item.jinsi_vest.name', type: 'armor', price: 240, defBonus: 18, description: 'item.jinsi_vest.desc' },
+  suozi_armor: { id: 'suozi_armor', name: 'item.suozi_armor.name', type: 'armor', price: 320, defBonus: 24, description: 'item.suozi_armor.desc' },
   epi_armor: { id: 'epi_armor', name: 'item.epi_armor.name', type: 'armor', price: 360, defBonus: 28, spdBonus: 2, description: 'item.epi_armor.desc' },
+  jinlv_armor: { id: 'jinlv_armor', name: 'item.jinlv_armor.name', type: 'armor', price: 460, defBonus: 34, spdBonus: 3, description: 'item.jinlv_armor.desc' },
   wucan_cloth: { id: 'wucan_cloth', name: 'item.wucan_cloth.name', type: 'armor', price: 480, defBonus: 38, description: 'item.wucan_cloth.desc' },
+  tianchan_robe: { id: 'tianchan_robe', name: 'item.tianchan_robe.name', type: 'armor', price: 580, defBonus: 46, atkBonus: 4, description: 'item.tianchan_robe.desc' },
   ruanwei_armor: {
     id: 'ruanwei_armor',
     name: 'item.ruanwei_armor.name',

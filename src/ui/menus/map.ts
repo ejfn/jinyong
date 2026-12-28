@@ -1,6 +1,6 @@
 import type { GameState } from '../../types.ts';
 import type { MenuTabHost } from './context.ts';
-import { LOCATIONS, LOCATION_MAP, MAINLAND_HARBORS, OVERWORLD_GRID } from '../../data/overworld.ts';
+import { LOCATIONS, LOCATION_MAP, MAINLAND_HARBORS, OVERWORLD_GRID, isLocationRevealed } from '../../data/overworld.ts';
 import { OVERWORLD_SIZE, TILES } from '../../core/constants.ts';
 import { hash2D } from '../../core/rng.ts';
 import { getFastTravelInfo, getPathfindInfo, isPlayerOnIslandOrSea } from '../../systems/travel.ts';
@@ -28,19 +28,11 @@ const RELAY_ROUTES: [string, string][] = [
   ['nanxian_house', 'wudang_mountain'],
   ['nanxian_house', 'shaolin_temple'],
   ['heluo_inn', 'yuelai_inn'],
-  ['heluo_inn', 'yaowang_valley'],
-  ['yaowang_valley', 'pili_hall'],
+  ['heluo_inn', 'pili_hall'],
   ['pili_hall', 'fuwei_agency'],
-  ['yaowang_valley', 'jueqing_valley'],
   ['wudang_mountain', 'huashan_sect'],
-  ['shaolin_temple', 'leigu_mountain'],
-  ['yuelai_inn', 'miaorenfeng_home'],
-  ['miaorenfeng_home', 'beichou_house'],
-  ['beichou_house', 'heimu_cliff'],
-  ['miaorenfeng_home', 'heimu_cliff'],
   ['huashan_sect', 'hui_tribe'],
-  ['hui_tribe', 'bright_peak'],
-  ['bright_peak', 'jueqing_valley'],
+  ['yuelai_inn', 'beichou_house'],
 ];
 
 const SEA_LANES: [[number, number], string][] = [
@@ -55,25 +47,26 @@ const SEA_LANES: [[number, number], string][] = [
 
 export function renderMapTab(host: MenuTabHost, state: GameState): void {
   const collected = new Set(state.collectedBooks || []);
-  const regions = ['ui.all', ...Array.from(new Set(LOCATIONS.map((l) => l.region)))];
+  const visibleLocations = LOCATIONS.filter((l) => isLocationRevealed(l, state));
+  const regions = ['ui.all', ...Array.from(new Set(visibleLocations.map((l) => l.region)))];
   const currentSceneLoc =
-    state.mode === 'scene' ? LOCATIONS.find((l) => l.sceneId === state.sceneId) : null;
-  const nearestLoc = LOCATIONS.slice().sort(
+    state.mode === 'scene' ? visibleLocations.find((l) => l.sceneId === state.sceneId) : null;
+  const nearestLoc = visibleLocations.slice().sort(
     (a, b) =>
       Math.hypot(a.x - state.overworldPos.x, a.y - state.overworldPos.y) -
       Math.hypot(b.x - state.overworldPos.x, b.y - state.overworldPos.y)
   )[0];
   const selectedLoc =
-    LOCATIONS.find((l) => l.id === host.selectedMapLocId) ||
+    visibleLocations.find((l) => l.id === host.selectedMapLocId) ||
     currentSceneLoc ||
     nearestLoc ||
-    LOCATIONS[0];
+    visibleLocations[0];
   host.selectedMapLocId = selectedLoc.id;
 
   const filtered =
     host.mapRegionFilter === 'ui.all'
-      ? LOCATIONS
-      : LOCATIONS.filter((loc) => loc.region === host.mapRegionFilter);
+      ? visibleLocations
+      : visibleLocations.filter((loc) => loc.region === host.mapRegionFilter);
 
   const onIslandOrSea = isPlayerOnIslandOrSea(state);
   const selDiscovered = state.discoveredLocations.includes(selectedLoc.id);
@@ -212,7 +205,7 @@ export function renderMapTab(host: MenuTabHost, state: GameState): void {
       const gy = ((e.clientY - rect.top) / rect.height) * OVERWORLD_SIZE;
       let bestId: string | null = null;
       let bestDist = 4.5;
-      for (const loc of LOCATIONS) {
+      for (const loc of visibleLocations) {
         const d = Math.hypot(loc.x + 0.5 - gx, loc.y + 0.5 - gy);
         if (d < bestDist) {
           bestDist = d;
@@ -551,6 +544,7 @@ function drawWorldMapCanvas(host: MenuTabHost, canvas: HTMLCanvasElement, state:
   const discovered = new Set(state.discoveredLocations || []);
 
   for (const loc of LOCATIONS) {
+    if (!isLocationRevealed(loc, state)) continue;
     const lx = (loc.x + 0.5) * scale;
     const ly = (loc.y + 0.5) * scale;
     const isDisc = discovered.has(loc.id);

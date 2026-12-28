@@ -304,6 +304,16 @@ export function deserializeState(json: string): GameState {
   if (state.flags?.nanxian_met && Array.isArray(state.discoveredLocations) && !state.discoveredLocations.includes('lingshe_island')) {
     state.discoveredLocations = [...state.discoveredLocations, 'lingshe_island'];
   }
+  // Backfill Gaochang Maze reveal flag for legacy saves that already discovered it
+  if (Array.isArray(state.discoveredLocations) && state.discoveredLocations.includes('gaochang_maze')) {
+    if (!state.flags) state.flags = {};
+    state.flags.gaochang_discovered = true;
+  }
+  // Backfill fallen_to_evil flag for legacy saves already on the evil path
+  if (state.morality < BALANCE.morality.evilThreshold) {
+    if (!state.flags) state.flags = {};
+    state.flags.fallen_to_evil = true;
+  }
 
   // Hydrate character display keys strictly from immutable IDs (legacy saves with Simplified/Traditional names migrate once)
   const LEGACY_HERO_NAMES = new Set(['', '小虾米', '小蝦米', 'Xiao Xiami']);

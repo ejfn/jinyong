@@ -32,6 +32,7 @@ import {
   LOCATION_MAP,
   canOverworldStep,
   getLocationInFootprint,
+  isLocationRevealed,
   isNavigableSeaWater,
 } from './data/overworld.ts';
 import { SCENES } from './data/scenes.ts';
@@ -327,7 +328,9 @@ function getNearbyInteractable(): InteractTarget | null {
   if (!gameState || battle) return null;
   if (gameState.mode === 'overworld') {
     const loc = getLocationInFootprint(gameState.overworldPos.x, gameState.overworldPos.y);
-    if (loc) return { kind: 'landmark', loc, label: t('ui.enter_name', { name: tLocationName(loc, gameState.playerName) }) };
+    if (loc && isLocationRevealed(loc, gameState)) {
+      return { kind: 'landmark', loc, label: t('ui.enter_name', { name: tLocationName(loc, gameState.playerName) }) };
+    }
     return null;
   }
   const sc = currentScene();
@@ -345,9 +348,11 @@ function getNearbyInteractable(): InteractTarget | null {
     if (manhattan(p, ch) <= 1 && !gameState.openedChests.includes(ch.id)) {
       const evalRes = evaluateChestMorality(gameState, ch);
       const chestLabel = t(ch.label || 'ui.chest');
-      const label = evalRes.isStealing
-        ? t('ui.take_label_by_force_morality_delta', { label: chestLabel, delta: evalRes.moralityDelta })
-        : t('ui.open_label', { label: chestLabel });
+      const label = evalRes.isLocked
+        ? t('ui.locked_chest_label', { label: chestLabel })
+        : evalRes.isStealing
+          ? t('ui.take_label_by_force_morality_delta', { label: chestLabel, delta: evalRes.moralityDelta })
+          : t('ui.open_label', { label: chestLabel });
       return { kind: 'chest', chest: ch, label };
     }
   }
@@ -541,6 +546,24 @@ function executeOpenChest(chest: ChestDef, evalRes: ChestMoralityEval): void {
 function openChest(chest: ChestDef): void {
   if (!gameState || gameState.openedChests.includes(chest.id) || dialogueUI.active) return;
   const evalRes = evaluateChestMorality(gameState, chest);
+  if (evalRes.isLocked) {
+    const chestLabel = t(chest.label || 'ui.chest');
+    dialogueUI.show({
+      speaker: chest.label || 'ui.chest',
+      role: 'ui.locked_chest_role',
+      portrait: gameState.party[0]?.portrait || {
+        robe: '#2f5d87',
+        accent: '#e6b85c',
+        hair: '#1d1714',
+        style: 'youth',
+        gender: 'm',
+      },
+      text: t('ui.locked_chest_text', { label: chestLabel }),
+      choices: [],
+      onAdvance: () => dialogueUI.hide(),
+    });
+    return;
+  }
   if (!evalRes.isStealing) {
     executeOpenChest(chest, evalRes);
     return;
@@ -650,6 +673,20 @@ function tryStep(dx: number, dy: number, facingName: Facing): boolean {
   } else {
     const loc = getLocationInFootprint(nx, ny);
     if (loc) {
+      if (!isLocationRevealed(loc, gameState)) {
+        if (loc.revealFlag) {
+          if (!gameState.flags) gameState.flags = {};
+          gameState.flags[loc.revealFlag] = true;
+        }
+        if (!gameState.discoveredLocations.includes(loc.id)) {
+          gameState.discoveredLocations.push(loc.id);
+        }
+        audio.sfx('chest');
+        showToast(t('ui.discovered_hidden_location', { name: tLocationName(loc, gameState.playerName) }));
+        saveGameToSlot(0, gameState);
+        refreshHud();
+        return true;
+      }
       enterScene(loc.id);
       return true;
     }
@@ -819,6 +856,7 @@ function showEnding(): void {
 function findOverworldLandmarkAtScreenPoint(clickX: number, clickY: number): LocationDef | null {
   const sorted = LOCATIONS.slice().sort((a, b) => b.x + b.y - (a.x + a.y));
   for (const loc of sorted) {
+    if (gameState && !isLocationRevealed(loc, gameState)) continue;
     const pt = renderer.tileToCanvasPoint(loc.x, loc.y);
     const key = resolveLandmarkSpriteKey(loc);
     const metrics = LANDMARK_SPRITE_METRICS[key];

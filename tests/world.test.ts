@@ -5,10 +5,10 @@ import module from 'node:module';
 import path from 'node:path';
 import { OVERWORLD_SIZE, TILES, WALKABLE_LAND, WALKABLE_WATER } from '../src/core/constants.ts';
 import { BALANCE } from '../src/config/balance.ts';
-import { LOCATIONS, LOCATION_MAP, OVERWORLD_GRID, getLocationInFootprint } from '../src/data/overworld.ts';
+import { LOCATIONS, LOCATION_MAP, OVERWORLD_GRID, getLocationInFootprint, isLocationRevealed } from '../src/data/overworld.ts';
 import { SCENES } from '../src/data/scenes.ts';
 import { BATTLES, EVENTS } from '../src/data/events.ts';
-import { FLAGS, SAVE_MIGRATION_FLAGS } from '../src/data/flags.ts';
+import { FLAGS, SAVE_MIGRATION_FLAGS, SYSTEM_PRODUCED_FLAGS } from '../src/data/flags.ts';
 import { ITEMS, BOOKS } from '../src/data/items.ts';
 import { SKILLS } from '../src/data/skills.ts';
 import { COMPANIONS, ENEMIES } from '../src/data/characters.ts';
@@ -139,7 +139,7 @@ test('flag catalog covers every produced and consumed flag', () => {
   const produced = collectProducedFlags();
   const consumed = collectConsumedFlags();
   const catalog = new Set<string>(FLAGS);
-  const allow = new Set<string>(SAVE_MIGRATION_FLAGS);
+  const allow = new Set<string>([...SAVE_MIGRATION_FLAGS, ...SYSTEM_PRODUCED_FLAGS]);
   for (const flag of produced) {
     assert.ok(catalog.has(flag), `produced flag ${flag} missing from FLAGS`);
   }
@@ -213,30 +213,45 @@ test('evaluateChestMorality enforces owner rules, unlock flags, and companion ex
 
   const gs = createNewGameState('正气侠');
 
-  // Unowned / cave / villain chests never deduct morality
+  // Hard-locked cave/villain chests stay locked until their unlockFlag is set
   for (const [sceneId, chestId] of [
     ['tangshi_cave', 'chest_tangshi'],
     ['heimu_cliff', 'chest_heimu'],
-    ['shenlong_island', 'chest_shenlong'],
-    ['xiaoxiami_home', 'chest_home_starter'],
+    ['xiake_island', 'chest_xiake'],
   ] as const) {
     assert.deepEqual(evaluateChestMorality(gs, findChest(sceneId, chestId)), {
       isStealing: false,
+      isLocked: true,
       moralityDelta: 0,
       unlockedByOwner: false,
     });
   }
 
-  // Owned civilian chest: stealing before unlockFlag, exempt after
+  // Unlocked unowned / cave / villain chests never deduct morality
+  for (const [sceneId, chestId] of [
+    ['shenlong_island', 'chest_shenlong'],
+    ['xiaoxiami_home', 'chest_home_starter'],
+  ] as const) {
+    assert.deepEqual(evaluateChestMorality(gs, findChest(sceneId, chestId)), {
+      isStealing: false,
+      isLocked: false,
+      moralityDelta: 0,
+      unlockedByOwner: false,
+    });
+  }
+
+  // Hard-locked civilian chest: locked before unlockFlag, exempt after
   const fuweiChest = findChest('fuwei_agency', 'chest_fuwei_bixie');
   assert.deepEqual(evaluateChestMorality(gs, fuweiChest), {
-    isStealing: true,
-    moralityDelta: -4,
+    isStealing: false,
+    isLocked: true,
+    moralityDelta: 0,
     unlockedByOwner: false,
   });
   gs.flags.fuwei_done = true;
   assert.deepEqual(evaluateChestMorality(gs, fuweiChest), {
     isStealing: false,
+    isLocked: false,
     moralityDelta: 0,
     unlockedByOwner: true,
   });
@@ -245,18 +260,21 @@ test('evaluateChestMorality enforces owner rules, unlock flags, and companion ex
   const shaolinChest = findChest('shaolin_temple', 'chest_shaolin');
   assert.deepEqual(evaluateChestMorality(gs, shaolinChest), {
     isStealing: true,
+    isLocked: false,
     moralityDelta: -3,
     unlockedByOwner: false,
   });
   assert.equal(recruitCompanion(gs, 'xu_zhu').ok, true);
   assert.deepEqual(evaluateChestMorality(gs, shaolinChest), {
     isStealing: false,
+    isLocked: false,
     moralityDelta: 0,
     unlockedByOwner: true,
   });
   assert.equal(dismissCompanion(gs, 'xu_zhu').ok, true);
   assert.deepEqual(evaluateChestMorality(gs, shaolinChest), {
     isStealing: false,
+    isLocked: false,
     moralityDelta: 0,
     unlockedByOwner: true,
   });
@@ -265,6 +283,7 @@ test('evaluateChestMorality enforces owner rules, unlock flags, and companion ex
   gsFlagOnly.flags.shaolin_spar_won = true;
   assert.deepEqual(evaluateChestMorality(gsFlagOnly, shaolinChest), {
     isStealing: false,
+    isLocked: false,
     moralityDelta: 0,
     unlockedByOwner: true,
   });
@@ -273,6 +292,7 @@ test('evaluateChestMorality enforces owner rules, unlock flags, and companion ex
   const heluoChest = findChest('heluo_inn', 'chest_heluo');
   assert.deepEqual(evaluateChestMorality(gs, heluoChest), {
     isStealing: true,
+    isLocked: false,
     moralityDelta: -2,
     unlockedByOwner: false,
   });
@@ -369,8 +389,9 @@ test('all weapons and armors have valid synergy/reflect specs and obtainable sou
   assert.ok(WALKABLE_LAND.has(SCENES.jueqing_valley.grid[jueqingSwordsChest.y][jueqingSwordsChest.x]));
   assert.ok(jueqingSwordsChest.items.some((i) => i.id === 'manual_yunv_sword'));
   assert.ok(jueqingSwordsChest.items.some((i) => i.id === 'manual_yunv_heart'));
-  assert.equal(evaluateChestMorality(startGs, jueqingSwordsChest).isStealing, true);
+  assert.equal(evaluateChestMorality(startGs, jueqingSwordsChest).isLocked, true);
   startGs.flags.book_10_done = true;
+  assert.equal(evaluateChestMorality(startGs, jueqingSwordsChest).isLocked, false);
   assert.equal(evaluateChestMorality(startGs, jueqingSwordsChest).isStealing, false);
 
   // Static audit: every skill in SKILLS must either map 1:1 to an obtainable manual
@@ -613,24 +634,29 @@ test('NPC dynamic migration rules stay valid, collision-free, and sync with rumo
     }
   }
 
-  // Legacy / fresh state without migration flags keeps NPCs at home
+  // Fresh state: Yang Guo starts at shendiao_cave; Huang Yaoshi hidden until both flags; Duan Yu at yuelai_inn
   const gs = createNewGameState('寻人侠');
-  assert.ok(getSceneNpcs('jueqing_valley', gs).some((n) => n.id === 'npc_yang_guo'));
-  assert.equal(getSceneNpcs('shendiao_cave', gs).some((n) => n.id === 'npc_yang_guo'), false);
-  assert.equal(getMigratedWhereaboutsSummary(gs).length, 0);
-
-  // After book_10_done, Yang Guo migrates from jueqing_valley -> shendiao_cave
-  gs.flags.book_10_done = true;
   assert.equal(getSceneNpcs('jueqing_valley', gs).some((n) => n.id === 'npc_yang_guo'), false);
-  const shendiaoNpcs = getSceneNpcs('shendiao_cave', gs);
-  assert.ok(shendiaoNpcs.some((n) => n.id === 'npc_yang_guo'));
+  assert.ok(getSceneNpcs('shendiao_cave', gs).some((n) => n.id === 'npc_yang_guo'));
+  assert.equal(getSceneNpcs('taohua_island', gs).some((n) => n.id === 'npc_huang_yaoshi'), false);
+  assert.ok(getSceneNpcs('taohua_island', gs).some((n) => n.id === 'npc_zhou_botong'));
+
+  // Taohua Island dual-flag order independence: only one flag keeps Huang Yaoshi hidden
+  gs.flags.zhou_botong_spar_won = true;
+  assert.equal(getSceneNpcs('taohua_island', gs).some((n) => n.id === 'npc_huang_yaoshi'), false);
+  gs.flags.book_05_done = true;
+  assert.ok(getSceneNpcs('taohua_island', gs).some((n) => n.id === 'npc_huang_yaoshi'));
+  assert.equal(getSceneNpcs('taohua_island', gs).some((n) => n.id === 'npc_zhou_botong'), false);
+
+  // After book_04_done, Duan Yu migrates from yuelai_inn -> wuliang_cave
+  gs.flags.book_04_done = true;
+  assert.equal(getSceneNpcs('yuelai_inn', gs).some((n) => n.id === 'npc_duan_yu'), false);
+  assert.ok(getSceneNpcs('wuliang_cave', gs).some((n) => n.id === 'npc_duan_yu'));
 
   // getNpcCurrentLocation, summary, and Book Journal stay synced
-  const yangLoc = getNpcCurrentLocation('npc_yang_guo', gs);
-  assert.ok(yangLoc && yangLoc.migrated && !yangLoc.inParty && yangLoc.sceneId === 'shendiao_cave');
-  assert.ok(getMigratedWhereaboutsSummary(gs).some((info) => info.npcId === 'npc_yang_guo'));
-  const book10 = getBookJournalEntries(gs).find((b) => b.id === 'book_10');
-  assert.ok(book10?.relatedNpcNote?.includes(t('loc.shendiao_cave.name')));
+  const duanLoc = getNpcCurrentLocation('npc_duan_yu', gs);
+  assert.ok(duanLoc && duanLoc.migrated && !duanLoc.inParty && duanLoc.sceneId === 'wuliang_cave');
+  assert.ok(getMigratedWhereaboutsSummary(gs).some((info) => info.npcId === 'npc_duan_yu'));
 
   // showWhereabouts event displays migrated NPC destination
   let whereaboutsText = '';
@@ -644,13 +670,18 @@ test('NPC dynamic migration rules stay valid, collision-free, and sync with rumo
     onStateChange: () => {},
   });
   runner.run([{ type: 'showWhereabouts', speaker: '南贤', profile: 'nanxian' }], gs);
-  assert.ok(whereaboutsText.includes(t('char.yang_guo.name')) && whereaboutsText.includes(t('loc.shendiao_cave.name')));
+  assert.ok(whereaboutsText.includes(t('char.duan_yu.name')) && whereaboutsText.includes(t('loc.wuliang_cave.name')));
 
   // Recruiting Yang Guo hides him from shendiao_cave and marks him inParty
   assert.equal(recruitCompanion(gs, 'yang_guo').ok, true);
   assert.equal(getSceneNpcs('shendiao_cave', gs).some((n) => n.id === 'npc_yang_guo'), false);
   assert.equal(getNpcCurrentLocation('npc_yang_guo', gs)?.inParty, true);
-  assert.equal(getMigratedWhereaboutsSummary(gs).some((info) => info.npcId === 'npc_yang_guo'), false);
+
+  // Hidden Gaochang Maze stays unrevealed until discovered
+  const freshMap = createNewGameState('迷宫侠');
+  assert.equal(isLocationRevealed(LOCATION_MAP.gaochang_maze, freshMap), false);
+  freshMap.flags.gaochang_discovered = true;
+  assert.equal(isLocationRevealed(LOCATION_MAP.gaochang_maze, freshMap), true);
 });
 
 test('key items duanchang_herb and goat_scroll close loops, new protagonists recruit cleanly, and Five Greats trials work', () => {
@@ -675,15 +706,15 @@ test('key items duanchang_herb and goat_scroll close loops, new protagonists rec
     }
   };
 
-  // duanchang_herb cure loop on book_10_event
+  // duanchang_herb cure loop on recruit_yang_guo (at Sword Tomb)
   const herbGs = createNewGameState('药师侠');
   herbGs.flags.book_10_done = true;
   addItemToInventory(herbGs, 'duanchang_herb', 1);
   const moralBefore = herbGs.morality;
-  runFirst(EVENTS.book_10_event, herbGs);
+  runFirst(EVENTS.recruit_yang_guo, herbGs);
   assert.equal(herbGs.flags.yang_guo_cured, true);
   assert.equal(getItemQty(herbGs, 'duanchang_herb'), 0);
-  assert.equal(herbGs.morality, moralBefore + 4);
+  assert.equal(herbGs.morality, moralBefore + 3);
   assert.ok(getItemQty(herbGs, 'tianwang_pill') >= 1);
 
   // goat_scroll vault loop on book_06_event
@@ -796,7 +827,7 @@ test('defeated bosses leave scenes, legacy cleared saves receive backfilled gear
     openEnding: () => {},
     onStateChange: () => {},
   });
-  runner.run(EVENTS.shendiao_cave_event, cureGs);
+  runner.run(EVENTS.recruit_yang_guo, cureGs);
   let guard = 0;
   while (currentDlg && guard++ < 8) {
     const dlg: DialogueShowOptions = currentDlg;
@@ -804,10 +835,9 @@ test('defeated bosses leave scenes, legacy cleared saves receive backfilled gear
     if (dlg.choices && dlg.choices.length > 0) dlg.choices[0].onSelect();
     else if (dlg.onAdvance) dlg.onAdvance();
   }
-  assert.equal(cureGs.flags.yang_guo_cured, true);
-  assert.equal(getItemQty(cureGs, 'duanchang_herb'), 0);
-  assert.equal(cureGs.morality, moralBefore + 4);
-  assert.ok(getItemQty(cureGs, 'tianwang_pill') >= 1);
+  assert.equal(Boolean(cureGs.flags.yang_guo_cured), false);
+  assert.equal(getItemQty(cureGs, 'duanchang_herb'), 1);
+  assert.equal(cureGs.morality, moralBefore);
 });
 
 test('Jiumozhi does not overlap between Yanziwu and Xueshan Sect, and Taohua duo trial unlocks mid-late game', () => {
@@ -840,18 +870,18 @@ test('Jiumozhi does not overlap between Yanziwu and Xueshan Sect, and Taohua duo
     return { battles, labels };
   };
 
-  // Before book_04_done: Xueshan spars guardian monk (no Jiumozhi)
+  // Before book_04_done: Xueshan declines sparring (no repeatable Huo Du fight)
   const beforeGs = createNewGameState('雪山侠');
   const beforeRes = runChoices(EVENTS.xueshan_sect_event, beforeGs);
-  assert.deepEqual(beforeRes.battles, ['xueshan_monk_spar']);
-  assert.equal(BATTLES.xueshan_monk_spar.enemies.includes('jiumozhi'), false);
+  assert.deepEqual(beforeRes.battles, []);
 
-  // After book_04_done: Jiumozhi has returned to Xueshan Sect
+  // After book_04_done: Jiumozhi has returned to Xueshan Sect with Guardian Lama
   const afterGs = createNewGameState('雪山侠');
   afterGs.flags.book_04_done = true;
   const afterRes = runChoices(EVENTS.xueshan_sect_event, afterGs);
   assert.deepEqual(afterRes.battles, ['xueshan_spar']);
   assert.equal(BATTLES.xueshan_spar.enemies.includes('jiumozhi'), true);
+  assert.equal(BATTLES.xueshan_spar.enemies.includes('dalun_lama'), true);
 
   // Taohua Island solo trials remain available (once matched); too weak politely declines; duo trial unlocks mid-late game
   const weakTaohua = createNewGameState('初入侠');
@@ -888,10 +918,18 @@ test('sparring tier gates politely decline mismatched levels and allow bond comp
   // while inn/sect hosts & island master stay visible and politely decline.
   assert.equal(getSceneNpcs('heluo_inn', fresh).some((n) => n.id === 'npc_heluo_sparrer'), true);
   assert.equal(getSceneNpcs('heluo_inn', fresh).some((n) => n.id === 'npc_hong_qigong'), true);
-  assert.equal(getSceneNpcs('taohua_island', fresh).some((n) => n.id === 'npc_huang_yaoshi'), true);
+  assert.equal(getSceneNpcs('taohua_island', fresh).some((n) => n.id === 'npc_huang_yaoshi'), false);
   assert.equal(getSceneNpcs('wudang_mountain', fresh).some((n) => n.id === 'npc_zhang_sanfeng'), true);
   assert.equal(getSceneNpcs('shaolin_temple', fresh).some((n) => n.id === 'npc_saodi_monk'), false);
   assert.equal(getSceneNpcs('siguo_cliff', fresh).some((n) => n.id === 'npc_feng_qingyang'), false);
+
+  // Shaolin Luohan Array stays open at avg level 19 even after first win, closes at >= 20
+  const midShaolin = createNewGameState('少林侠');
+  midShaolin.flags.shaolin_spar_won = true;
+  midShaolin.party[0].level = 19;
+  assert.equal(evaluateSparringGate(midShaolin, 'shaolin_spar'), 'allowed');
+  midShaolin.party[0].level = 20;
+  assert.equal(evaluateSparringGate(midShaolin, 'shaolin_spar'), 'too_strong');
 
   // Bond companions unlock grandmaster spars early & reveal reclusive masters
   const bondGs = createNewGameState('羁绊侠');
@@ -924,7 +962,7 @@ test('sparring tier gates politely decline mismatched levels and allow bond comp
   assert.equal(evaluateSparringGate(masterGs, 'wudang_spar'), 'allowed');
   assert.equal(evaluateSparringGate(masterGs, 'saodi_spar'), 'allowed');
 
-  // Shaolin donation still works when Arhat Formation is gated as too_strong
+  // Shaolin donation is removed when Arhat Formation is gated as too_strong
   masterGs.silver = 200;
   const moralBefore = masterGs.morality;
   let currentDlg: DialogueShowOptions | null = null;
@@ -947,8 +985,8 @@ test('sparring tier gates politely decline mismatched levels and allow bond comp
     if (dlg.choices && dlg.choices.length > 0) dlg.choices[0].onSelect();
     else if (dlg.onAdvance) dlg.onAdvance();
   }
-  assert.equal(masterGs.morality, moralBefore + 3);
-  assert.equal(masterGs.silver, 150);
+  assert.equal(masterGs.morality, moralBefore);
+  assert.equal(masterGs.silver, 200);
 });
 
 test('morality routes branch Huashan Summit endgame and book rumors follow tier order', () => {
@@ -956,10 +994,11 @@ test('morality routes branch Huashan Summit endgame and book rumors follow tier 
   assert.equal(getMoralityRoute(50), 'neutral');
   assert.equal(getMoralityRoute(25), 'evil');
 
-  const runSummit = (morality: number): string[] => {
+  const runSummit = (morality: number, withInvite = true): string[] => {
     const gs = createNewGameState('终局侠');
     gs.morality = morality;
     gs.collectedBooks = BOOKS.map((b) => b.id);
+    if (withInvite) addItemToInventory(gs, 'hero_invite', 1);
     const battles: string[] = [];
     let currentDlg: DialogueShowOptions | null = null;
     const runner = new EventRunner({
@@ -982,6 +1021,7 @@ test('morality routes branch Huashan Summit endgame and book rumors follow tier 
     return battles;
   };
 
+  assert.deepEqual(runSummit(75, false), []);
   assert.deepEqual(runSummit(75), ['huashan_summit_righteous']);
   assert.deepEqual(runSummit(50), ['huashan_summit_battle']);
   assert.deepEqual(runSummit(25), ['huashan_summit_evil']);
@@ -991,6 +1031,7 @@ test('morality routes branch Huashan Summit endgame and book rumors follow tier 
     const gs = createNewGameState('核验侠');
     gs.morality = morality;
     gs.collectedBooks = BOOKS.map((b) => b.id);
+    addItemToInventory(gs, 'hero_invite', 1);
     if (withQiaoFeng) {
       gs.party.push(createCharacterInstance({ id: 'qiao_feng', name: '乔峰' }));
     }
@@ -1063,12 +1104,13 @@ test('morality routes branch Huashan Summit endgame and book rumors follow tier 
   assert.equal(getNextBookRumor(gs), null);
 });
 
-test('repeatable Shaolin and Heluo inn donations increase morality', () => {
+test('repeatable Shaolin and Heluo inn donations are removed', () => {
   const gs = createNewGameState('行善侠');
   gs.morality = 45;
   gs.silver = 200;
 
   const runChoiceByLabel = (steps: EventStep[], labelMatch: string) => {
+    let found = false;
     let currentDlg: DialogueShowOptions | null = null;
     const runner = new EventRunner({
       showDialogue: (opts) => {
@@ -1085,21 +1127,24 @@ test('repeatable Shaolin and Heluo inn donations increase morality', () => {
       const dlg: DialogueShowOptions = currentDlg;
       currentDlg = null;
       if (dlg.choices && dlg.choices.length > 0) {
-        const picked = dlg.choices.find((c) => t(c.label).includes(labelMatch)) || dlg.choices[dlg.choices.length - 1];
+        const hit = dlg.choices.find((c) => t(c.label).includes(labelMatch));
+        if (hit) found = true;
+        const picked = hit || dlg.choices[dlg.choices.length - 1];
         picked.onSelect();
       } else if (dlg.onAdvance) {
         dlg.onAdvance();
       }
     }
+    return found;
   };
 
-  runChoiceByLabel(EVENTS.inn_rest_heluo, '周濟');
-  assert.equal(gs.morality, 47);
-  assert.equal(gs.silver, 160);
+  assert.equal(runChoiceByLabel(EVENTS.inn_rest_heluo, '周濟'), false);
+  assert.equal(gs.morality, 45);
+  assert.equal(gs.silver, 200);
 
-  runChoiceByLabel(EVENTS.shaolin_event, '添香油');
-  assert.equal(gs.morality, 50);
-  assert.equal(gs.silver, 110);
+  assert.equal(runChoiceByLabel(EVENTS.shaolin_event, '添香油'), false);
+  assert.equal(gs.morality, 45);
+  assert.equal(gs.silver, 200);
 });
 
 test('overworld connectivity, docks, 2x2 footprints, and exit tiles are all valid', () => {

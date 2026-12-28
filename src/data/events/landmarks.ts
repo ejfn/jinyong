@@ -53,17 +53,6 @@ export const LANDMARK_EVENTS = {
                   ],
                 },
                 {
-                  label: 'ev.beichou_talk.opt_14',
-                  actions: [
-                    {
-                      type: 'spendSilver',
-                      amount: BALANCE.intel.rareGoods.piliBombPackPrice,
-                      onSuccess: [{ type: 'giveItem', itemId: 'pili_bomb', qty: 6 }],
-                      onFail: [{ type: 'toast', text: 'ev.beichou_talk.toast_10' }],
-                    },
-                  ],
-                },
-                {
                   label: 'ev.beichou_talk.opt_17',
                   actions: [
                     {
@@ -75,6 +64,21 @@ export const LANDMARK_EVENTS = {
                   ],
                 },
                 { label: 'ev.beichou_talk.opt_20', exitLoop: true, actions: [] },
+              ],
+            },
+          ],
+        },
+        {
+          label: 'ev.beichou_talk.opt_gaochang',
+          actions: [
+            {
+              type: 'checkFlag',
+              flag: 'gaochang_discovered',
+              onTrue: [
+                { type: 'dialogue', speaker: 'char.beichou.name', profile: 'beichou', text: 'ev.beichou_talk.gaochang_found' },
+              ],
+              onFalse: [
+                { type: 'dialogue', speaker: 'char.beichou.name', profile: 'beichou', text: 'ev.beichou_talk.gaochang_clue' },
               ],
             },
           ],
@@ -100,14 +104,7 @@ export const LANDMARK_EVENTS = {
       type: 'checkFlag',
       flag: 'book_04_done',
       onFalse: [
-        { type: 'dialogue', speaker: 'char.monk_guide.name', profile: 'monk_guide', text: 'ev.xueshan_sect_event.line_6' },
-        {
-          type: 'choice',
-          options: [
-            { label: 'ev.xueshan_sect_event.opt_7', actions: [{ type: 'startBattle', battleId: 'xueshan_monk_spar' }] },
-            { label: 'ev.xueshan_sect_event.opt_4', actions: [] },
-          ],
-        },
+        { type: 'dialogue', speaker: 'char.monk_guide.name', profile: 'monk_guide', text: 'ev.xueshan_sect_event.away' },
       ],
       onTrue: [
         { type: 'dialogue', speaker: 'char.monk_guide.name', profile: 'monk_guide', text: 'ev.xueshan_sect_event.line_2' },
@@ -127,42 +124,22 @@ export const LANDMARK_EVENTS = {
   ],
 
   shendiao_cave_event: [
-    {
-      type: 'checkParty',
-      companionId: 'yang_guo',
-      onTrue: [
-        {
-          type: 'checkFlag',
-          flag: 'yang_guo_cured',
-          onFalse: [
-            {
-              type: 'checkItem',
-              itemId: 'duanchang_herb',
-              onTrue: [
-                { type: 'removeItem', itemId: 'duanchang_herb', qty: 1 },
-                { type: 'setFlag', flag: 'yang_guo_cured', value: true },
-                { type: 'changeMorality', delta: 4 },
-                { type: 'giveItem', itemId: 'tianwang_pill', qty: 1 },
-                { type: 'dialogue', speaker: 'char.yang_guo.name', companionId: 'yang_guo', text: 'ev.shendiao_cave_event.line_4' },
-              ],
-              onFalse: [
-                { type: 'dialogue', speaker: 'npc.npc_shendiao_stele.name', profile: 'stone_statue', text: 'ev.shendiao_cave_event.line_2' },
-              ],
-            },
-          ],
-          onTrue: [
-            { type: 'dialogue', speaker: 'npc.npc_shendiao_stele.name', profile: 'stone_statue', text: 'ev.shendiao_cave_event.line_2' },
-          ],
-        },
-      ],
-      onFalse: [
-        { type: 'dialogue', speaker: 'npc.npc_shendiao_stele.name', profile: 'stone_statue', text: 'ev.shendiao_cave_event.line_2' },
-      ],
-    },
+    { type: 'dialogue', speaker: 'npc.npc_shendiao_stele.name', profile: 'stone_statue', text: 'ev.shendiao_cave_event.line_2' },
   ],
 
   wuliang_cave_event: [
-    { type: 'dialogue', speaker: 'npc.npc_wuliang_stele.name', profile: 'stone_statue', text: 'ev.wuliang_cave_event.line_2' },
+    {
+      type: 'checkFlag',
+      flag: 'wuliang_statue_seen',
+      onFalse: [
+        { type: 'dialogue', speaker: 'npc.npc_wuliang_stele.name', profile: 'stone_statue', text: 'ev.wuliang_cave_event.statue_first' },
+        { type: 'giveItem', itemId: 'manual_lingbo', qty: 1 },
+        { type: 'setFlag', flag: 'wuliang_statue_seen', value: true },
+      ],
+      onTrue: [
+        { type: 'dialogue', speaker: 'npc.npc_wuliang_stele.name', profile: 'stone_statue', text: 'ev.wuliang_cave_event.line_2' },
+      ],
+    },
   ],
 
   lingshe_island_event: [

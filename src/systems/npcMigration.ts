@@ -18,6 +18,8 @@ export type NpcQueryState = {
 export type NpcMigrationCondition = {
   flagTrue?: FlagId;
   flagFalse?: FlagId;
+  flagsAllTrue?: readonly FlagId[];
+  flagsAnyFalse?: readonly FlagId[];
   minBooks?: number;
   inRoster?: string;
   sparringGate?: {
@@ -61,17 +63,30 @@ export type NpcLocationInfo = {
  */
 export const NPC_MIGRATION_RULES: readonly NpcMigrationRule[] = [
   {
-    npcId: 'npc_yang_guo',
-    name: 'char.yang_guo.name',
-    homeSceneId: 'jueqing_valley',
+    npcId: 'npc_huang_yaoshi',
+    name: 'char.huang_yaoshi.name',
+    homeSceneId: 'taohua_island',
     stages: [
       {
-        when: { flagTrue: 'book_10_done' },
-        sceneId: 'shendiao_cave',
-        x: 6,
-        y: 6,
-        eventId: 'book_10_event',
-        whereaboutsNote: 'mig.npc_yang_guo.0',
+        when: { flagsAnyFalse: ['book_05_done', 'zhou_botong_spar_won'] },
+        sceneId: null,
+        x: 0,
+        y: 0,
+        whereaboutsNote: 'mig.npc_huang_yaoshi.0',
+      },
+    ],
+  },
+  {
+    npcId: 'npc_zhou_botong',
+    name: 'char.zhou_botong.name',
+    homeSceneId: 'taohua_island',
+    stages: [
+      {
+        when: { flagsAllTrue: ['book_05_done', 'zhou_botong_spar_won'] },
+        sceneId: null,
+        x: 0,
+        y: 0,
+        whereaboutsNote: 'mig.npc_zhou_botong.0',
       },
     ],
   },
@@ -254,6 +269,8 @@ function matchesCondition(when: NpcMigrationCondition, state: NpcQueryState): bo
   const flags = state.flags || {};
   if (when.flagTrue && !flags[when.flagTrue]) return false;
   if (when.flagFalse && flags[when.flagFalse]) return false;
+  if (when.flagsAllTrue && !when.flagsAllTrue.every((f) => Boolean(flags[f]))) return false;
+  if (when.flagsAnyFalse && !when.flagsAnyFalse.some((f) => !flags[f])) return false;
   if (when.minBooks !== undefined && (state.collectedBooks || []).length < when.minBooks) return false;
   if (when.inRoster && !(state.roster && when.inRoster in state.roster)) return false;
   if (when.sparringGate && evaluateSparringGate(state, when.sparringGate.gateId) !== when.sparringGate.verdict) {

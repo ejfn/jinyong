@@ -161,7 +161,7 @@ export const BALANCE = {
         maxBooks: 3,
       },
       shaolin_spar: {
-        maxAvgLevel: 15,
+        maxAvgLevel: 20,
         requireFlagForTooStrong: 'shaolin_spar_won',
       },
       hong_qigong_trial: {
@@ -316,6 +316,20 @@ export const BALANCE = {
     righteousThreshold: 60,
     /** 邪派线门槛（<） */
     evilThreshold: 40,
+    /** 堕入邪道后正向道德增量倍率 */
+    evilRedemptionGainMultiplier: 0.5,
+  },
+
+  tokens: {
+    /** 南贤授予赏善罚恶令所需天书数 */
+    shangshanTokenMinBooks: 5,
+  },
+
+  piliShop: {
+    /** 霹雳堂孔八拉常驻火器商店价格（两） */
+    piliBombPackPrice: 160,
+    hanshaPackPrice: 140,
+    feihuangPackPrice: 50,
   },
 
   intel: {
@@ -329,7 +343,6 @@ export const BALANCE = {
     rareGoods: {
       tianwangPillPrice: 260,
       shengshengPillPrice: 220,
-      piliBombPackPrice: 180,
       bingpoNeedlePackPrice: 140,
     },
   },

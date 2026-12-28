@@ -12,7 +12,7 @@ import { ITEMS } from '../data/items.ts';
 import { SKILLS } from '../data/skills.ts';
 import { COMPANIONS } from '../data/characters.ts';
 import { createCharacterInstance } from '../core/state.ts';
-import { MAX_PARTY_SIZE, MAX_LEVEL, MAX_SKILL_LEVEL, ZUOYOU_HUBO_MAX_APTITUDE } from '../core/constants.ts';
+import { MAX_PARTY_SIZE, MAX_LEVEL, MAX_SKILL_LEVEL } from '../core/constants.ts';
 import {
   BALANCE,
   calculateLowLevelSkillExpMultiplier,
@@ -123,11 +123,13 @@ export function canEquipManual(char: CharacterInstance, manualId: string): Actio
   if (learned && learned.level >= MAX_SKILL_LEVEL) {
     return { ok: false, reason: t('ui.already_at_max_level_no_further_training_nee') };
   }
-  if (item.minAptitude !== undefined && char.aptitude < item.minAptitude) {
-    return { ok: false, reason: t('ui.requires_aptitude_n', { n: item.minAptitude }) };
-  }
-  if (item.maxAptitude !== undefined && char.aptitude >= item.maxAptitude) {
-    return { ok: false, reason: t('ui.requires_aptitude_n_2', { n: item.maxAptitude }) };
+  if (!learned) {
+    if (item.minAptitude !== undefined && char.aptitude < item.minAptitude) {
+      return { ok: false, reason: t('ui.requires_aptitude_n', { n: item.minAptitude }) };
+    }
+    if (item.maxAptitude !== undefined && char.aptitude >= item.maxAptitude) {
+      return { ok: false, reason: t('ui.requires_aptitude_n_2', { n: item.maxAptitude }) };
+    }
   }
   return { ok: true };
 }
@@ -406,11 +408,19 @@ export function healParty(state: GameState): void {
 }
 
 export function changeMorality(state: GameState, delta: number): number {
+  let effectiveDelta = delta;
+  if (delta > 0 && state.flags?.fallen_to_evil) {
+    effectiveDelta = Math.floor(delta * BALANCE.morality.evilRedemptionGainMultiplier);
+  }
   state.morality = clamp(
-    (state.morality ?? BALANCE.morality.initial) + delta,
+    (state.morality ?? BALANCE.morality.initial) + effectiveDelta,
     BALANCE.morality.min,
     BALANCE.morality.max
   );
+  if (state.morality < BALANCE.morality.evilThreshold) {
+    if (!state.flags) state.flags = {};
+    state.flags.fallen_to_evil = true;
+  }
   return state.morality;
 }
 
@@ -456,6 +466,5 @@ export function dismissCompanion(
 
 export function hasZuoyouHubo(char: { aptitude?: number; skills?: { id: string }[] } | null | undefined): boolean {
   if (!char) return false;
-  if ((char.aptitude ?? 60) >= ZUOYOU_HUBO_MAX_APTITUDE) return false;
   return (char.skills || []).some((s) => s.id === 'zuoyou_hubo');
 }

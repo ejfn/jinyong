@@ -13,8 +13,6 @@ export const NANXIAN_EVENTS = {
         { type: 'dialogue', speaker: 'char.nanxian.name', profile: 'nanxian', text: 'ev.nanxian_talk.line_22' },
         { type: 'giveBoat' },
         { type: 'giveItem', itemId: 'boat_deed', qty: 1 },
-        { type: 'giveItem', itemId: 'shangshan_token', qty: 1 },
-        { type: 'giveItem', itemId: 'hero_invite', qty: 1 },
         { type: 'unlockLocation', locationId: 'taohua_island' },
         { type: 'unlockLocation', locationId: 'shenlong_island' },
         { type: 'unlockLocation', locationId: 'lingshe_island' },
@@ -25,6 +23,36 @@ export const NANXIAN_EVENTS = {
         { type: 'setFlag', flag: 'nanxian_met', value: true },
       ],
       onTrue: [
+        {
+          type: 'checkFlag',
+          flag: 'shangshan_token_given',
+          onFalse: [
+            {
+              type: 'checkBooks',
+              count: BALANCE.tokens.shangshanTokenMinBooks,
+              onTrue: [
+                { type: 'dialogue', speaker: 'char.nanxian.name', profile: 'nanxian', text: 'ev.nanxian_talk.give_shangshan' },
+                { type: 'giveItem', itemId: 'shangshan_token', qty: 1 },
+                { type: 'setFlag', flag: 'shangshan_token_given', value: true },
+              ],
+            },
+          ],
+        },
+        {
+          type: 'checkFlag',
+          flag: 'hero_invite_given',
+          onFalse: [
+            {
+              type: 'checkBooks',
+              count: 14,
+              onTrue: [
+                { type: 'dialogue', speaker: 'char.nanxian.name', profile: 'nanxian', text: 'ev.nanxian_talk.give_hero_invite' },
+                { type: 'giveItem', itemId: 'hero_invite', qty: 1 },
+                { type: 'setFlag', flag: 'hero_invite_given', value: true },
+              ],
+            },
+          ],
+        },
         { type: 'dialogue', speaker: 'char.nanxian.name', profile: 'nanxian', text: 'ev.nanxian_talk.line_2' },
         {
           type: 'choice',

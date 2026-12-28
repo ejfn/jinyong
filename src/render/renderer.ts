@@ -20,7 +20,7 @@ import { preloadTerrainSprites, getTerrainAssetsVersion } from './terrainSprites
 import { preloadCharacterSprites } from './characterSprites.ts';
 import { drawCharacterSprite } from './sprites.ts';
 import { EffectsManager } from './effects.ts';
-import { OVERWORLD_GRID, LOCATIONS, getLocationAt } from '../data/overworld.ts';
+import { OVERWORLD_GRID, LOCATIONS, getLocationAt, isLocationRevealed } from '../data/overworld.ts';
 import { COMPANIONS, ENEMIES, NPC_PROFILES } from '../data/characters.ts';
 import { SKILLS } from '../data/skills.ts';
 import { ITEMS } from '../data/items.ts';
@@ -384,8 +384,9 @@ export class GameRenderer {
         const p = tileToScreen(tx, ty);
         const tile = grid[ty][tx];
         const loc = tile === TILES.LANDMARK ? getLocationAt(tx, ty) : null;
-        drawIsoTile(octx, tile, p.sx, p.sy, tx, ty, 0, {
-          location: loc,
+        const drawTile = loc?.hidden ? TILES.DESERT : tile;
+        drawIsoTile(octx, drawTile, p.sx, p.sy, tx, ty, 0, {
+          location: loc?.hidden ? null : loc,
           hasUncollectedBook: false,
           neighbors: {
             n: grid[ty - 1]?.[tx],
@@ -618,6 +619,21 @@ export class GameRenderer {
         drawWorldTargetMarker(ctx, hp.sx, hp.sy, time, 'hover');
       }
 
+      // Draw revealed hidden landmarks dynamically on top of baked desert chunks
+      for (const loc of LOCATIONS) {
+        if (!loc.hidden || !isLocationRevealed(loc, state)) continue;
+        const p = tileToScreen(loc.x, loc.y);
+        if (Math.abs(p.sx - this.camX) > halfW) continue;
+        const dy = p.sy - this.camY;
+        if (dy < topCull || dy > botCull) continue;
+        drawIsoTile(ctx, TILES.LANDMARK, p.sx, p.sy, loc.x, loc.y, time, {
+          location: loc,
+          hasUncollectedBook: false,
+          isIndoor: false,
+          layer: 'props',
+        });
+      }
+
       // Draw player (and boat wake)
       const playerEnts = entitiesByKey.get(tileKey(playerDepthX, playerDepthY));
       if (playerEnts) {
@@ -651,6 +667,7 @@ export class GameRenderer {
           if (Math.abs(p.sx - playerDrawScreen.sx) > 105) continue;
           if (p.sy < playerDrawScreen.sy - 8 || p.sy > playerDrawScreen.sy + 145) continue;
           const loc = tile === TILES.LANDMARK ? getLocationAt(tx, ty) : null;
+          if (loc?.hidden && !isLocationRevealed(loc, state)) continue;
           const needNeighbors = tile === TILES.FOREST || tile === TILES.MOUNTAIN || tile === TILES.DOCK;
           const neighbors = needNeighbors
             ? {
@@ -674,8 +691,9 @@ export class GameRenderer {
         }
       }
 
-      // Collect visible landmark plaques directly from the 28-entry LOCATIONS table
+      // Collect visible landmark plaques directly from the LOCATIONS table (skip unrevealed hidden locations)
       for (const loc of LOCATIONS) {
+        if (!isLocationRevealed(loc, state)) continue;
         const p = tileToScreen(loc.x, loc.y);
         if (Math.abs(p.sx - this.camX) > halfW) continue;
         const dy = p.sy - this.camY;
@@ -1321,6 +1339,7 @@ export class GameRenderer {
 
     const discovered = new Set(state.discoveredLocations || []);
     for (const loc of LOCATIONS) {
+      if (!isLocationRevealed(loc, state)) continue;
       const isDisc = discovered.has(loc.id);
       const lx = (loc.x + 0.5) * scale;
       const ly = (loc.y + 0.5) * scale;

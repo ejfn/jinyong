@@ -14,25 +14,25 @@ const LOCATION_DATA = [
   { id: 'siguo_cliff', name: 'loc.siguo_cliff.name', region: 'region.guanzhong', x: 34, y: 45, sceneId: 'siguo_cliff', roofColor: '#69727a', icon: 'cave' },
   { id: 'motian_cliff', name: 'loc.motian_cliff.name', region: 'region.guanzhong', x: 27, y: 50, sceneId: 'motian_cliff', roofColor: '#665a4e', icon: 'mountain' },
   { id: 'yuelai_inn', name: 'loc.yuelai_inn.name', region: 'region.central_plains', x: 67, y: 50, sceneId: 'yuelai_inn', roofColor: '#9e5d33', icon: 'inn', fastTravelHub: true },
-  { id: 'yanziwu', name: 'loc.yanziwu.name', region: 'region.jiangnan', x: 73, y: 74, sceneId: 'yanziwu', roofColor: '#4c6e8a', icon: 'palace', fastTravelHub: true, requiresBoat: true, bookId: 'book_04' },
-  { id: 'leigu_mountain', name: 'loc.leigu_mountain.name', region: 'region.central_plains', x: 45, y: 53, sceneId: 'leigu_mountain', roofColor: '#5e6b54', icon: 'mountain', fastTravelHub: true },
-  { id: 'yaowang_valley', name: 'loc.yaowang_valley.name', region: 'region.jiangnan', x: 62, y: 79, sceneId: 'yaowang_valley', roofColor: '#3d7a5e', icon: 'garden', fastTravelHub: true },
+  { id: 'yanziwu', name: 'loc.yanziwu.name', region: 'region.jiangnan', x: 73, y: 74, sceneId: 'yanziwu', roofColor: '#4c6e8a', icon: 'palace', requiresBoat: true, bookId: 'book_04' },
+  { id: 'leigu_mountain', name: 'loc.leigu_mountain.name', region: 'region.central_plains', x: 45, y: 53, sceneId: 'leigu_mountain', roofColor: '#5e6b54', icon: 'mountain' },
+  { id: 'yaowang_valley', name: 'loc.yaowang_valley.name', region: 'region.jiangnan', x: 62, y: 79, sceneId: 'yaowang_valley', roofColor: '#3d7a5e', icon: 'garden' },
 
   // Northern Snowfields & Northlands
-  { id: 'miaorenfeng_home', name: 'loc.miaorenfeng_home.name', region: 'region.northlands', x: 60, y: 29, sceneId: 'miaorenfeng_home', roofColor: '#8c693e', icon: 'home', fastTravelHub: true, bookId: 'book_01' },
+  { id: 'miaorenfeng_home', name: 'loc.miaorenfeng_home.name', region: 'region.northlands', x: 60, y: 29, sceneId: 'miaorenfeng_home', roofColor: '#8c693e', icon: 'home', bookId: 'book_01' },
   { id: 'beichou_house', name: 'loc.beichou_house.name', region: 'region.northlands', x: 69, y: 21, sceneId: 'beichou_house', roofColor: '#4e5d6c', icon: 'sage', fastTravelHub: true },
   { id: 'chuangwang_cave', name: 'loc.chuangwang_cave.name', region: 'region.snow_mountains', x: 52, y: 16, sceneId: 'chuangwang_cave', roofColor: '#5f738a', icon: 'cave', bookId: 'book_02' },
   { id: 'tangshi_cave', name: 'loc.tangshi_cave.name', region: 'region.snow_mountains', x: 40, y: 23, sceneId: 'tangshi_cave', roofColor: '#753c34', icon: 'cave', bookId: 'book_03' },
   { id: 'xueshan_sect', name: 'loc.xueshan_sect.name', region: 'region.snow_mountains', x: 18, y: 12, sceneId: 'xueshan_sect', roofColor: '#8c3b2c', icon: 'temple' },
-  { id: 'heimu_cliff', name: 'loc.heimu_cliff.name', region: 'region.northlands', x: 73, y: 36, sceneId: 'heimu_cliff', roofColor: '#7d1f22', icon: 'palace', fastTravelHub: true, bookId: 'book_08' },
+  { id: 'heimu_cliff', name: 'loc.heimu_cliff.name', region: 'region.northlands', x: 73, y: 36, sceneId: 'heimu_cliff', roofColor: '#7d1f22', icon: 'palace', bookId: 'book_08' },
 
   // Western Desert & Mountains
-  { id: 'gaochang_maze', name: 'loc.gaochang_maze.name', region: 'region.western_regions', x: 18, y: 40, sceneId: 'gaochang_maze', roofColor: '#9e7a3d', icon: 'cave', bookId: 'book_06' },
+  { id: 'gaochang_maze', name: 'loc.gaochang_maze.name', region: 'region.western_regions', x: 18, y: 40, sceneId: 'gaochang_maze', roofColor: '#9e7a3d', icon: 'cave', bookId: 'book_06', hidden: true, revealFlag: 'gaochang_discovered' },
   { id: 'hui_tribe', name: 'loc.hui_tribe.name', region: 'region.western_regions', x: 18, y: 56, sceneId: 'hui_tribe', roofColor: '#b58d4c', icon: 'tent', fastTravelHub: true, bookId: 'book_09' },
-  { id: 'bright_peak', name: 'loc.bright_peak.name', region: 'region.western_regions', x: 24, y: 67, sceneId: 'bright_peak', roofColor: '#a8442a', icon: 'temple', fastTravelHub: true, bookId: 'book_12' },
+  { id: 'bright_peak', name: 'loc.bright_peak.name', region: 'region.western_regions', x: 24, y: 67, sceneId: 'bright_peak', roofColor: '#a8442a', icon: 'temple', bookId: 'book_12' },
 
   // Southwest & Valley
-  { id: 'jueqing_valley', name: 'loc.jueqing_valley.name', region: 'region.southwest', x: 37, y: 81, sceneId: 'jueqing_valley', roofColor: '#4e7562', icon: 'garden', fastTravelHub: true, bookId: 'book_10' },
+  { id: 'jueqing_valley', name: 'loc.jueqing_valley.name', region: 'region.southwest', x: 37, y: 81, sceneId: 'jueqing_valley', roofColor: '#4e7562', icon: 'garden', bookId: 'book_10' },
   { id: 'shendiao_cave', name: 'loc.shendiao_cave.name', region: 'region.southwest', x: 26, y: 89, sceneId: 'shendiao_cave', roofColor: '#545e66', icon: 'cave' },
   { id: 'jinshe_cave', name: 'loc.jinshe_cave.name', region: 'region.southwest', x: 49, y: 87, sceneId: 'jinshe_cave', roofColor: '#8c7238', icon: 'cave', bookId: 'book_13' },
   { id: 'wuliang_cave', name: 'loc.wuliang_cave.name', region: 'region.southwest', x: 43, y: 97, sceneId: 'wuliang_cave', roofColor: '#4a6b5d', icon: 'cave' },
@@ -292,37 +292,20 @@ function buildOverworldInternal(): { grid: Grid; seaMask: Uint8Array; mainlandMa
     grid[my][mx] = TILES.MOUNTAIN;
   }
 
-  // Major roads connecting landmarks & bridges over rivers
+  // Major roads connecting mainland relay hubs & bridges over rivers (no roads to caves/mazes/cliffs/secluded valleys)
   const roadPairs = [
     ['xiaoxiami_home', 'nanxian_house'],
     ['xiaoxiami_home', 'heluo_inn'],
     ['nanxian_house', 'wudang_mountain'],
     ['nanxian_house', 'shaolin_temple'],
     ['heluo_inn', 'yuelai_inn'],
-    ['yaowang_valley', 'heluo_inn'],
+    ['heluo_inn', 'yaowang_valley'],
     ['yaowang_valley', 'pili_hall'],
     ['pili_hall', 'fuwei_agency'],
-    ['yaowang_valley', 'jinshe_cave'],
-    ['wudang_mountain', 'jinshe_cave'],
-    ['jinshe_cave', 'jueqing_valley'],
-    ['jueqing_valley', 'shendiao_cave'],
-    ['jinshe_cave', 'wuliang_cave'],
     ['wudang_mountain', 'huashan_sect'],
-    ['huashan_sect', 'siguo_cliff'],
-    ['huashan_sect', 'motian_cliff'],
-    ['motian_cliff', 'hui_tribe'],
-    ['siguo_cliff', 'huashan_summit'],
-    ['shaolin_temple', 'leigu_mountain'],
-    ['yuelai_inn', 'miaorenfeng_home'],
-    ['yuelai_inn', 'heimu_cliff'],
-    ['miaorenfeng_home', 'beichou_house'],
-    ['beichou_house', 'heimu_cliff'],
-    ['miaorenfeng_home', 'chuangwang_cave'],
-    ['miaorenfeng_home', 'tangshi_cave'],
-    ['tangshi_cave', 'xueshan_sect'],
-    ['gaochang_maze', 'hui_tribe'],
+    ['huashan_sect', 'hui_tribe'],
+    ['yuelai_inn', 'beichou_house'],
     ['hui_tribe', 'bright_peak'],
-    ['bright_peak', 'jueqing_valley'],
   ];
 
   for (const [aId, bId] of roadPairs) {
@@ -491,6 +474,16 @@ export function getLocationInFootprint(x: number, y: number): LocationDef | null
       (l) => (x === l.x || x === l.x - 1) && (y === l.y || y === l.y - 1)
     ) || null
   );
+}
+
+export function isLocationRevealed(
+  loc: LocationDef,
+  state: { flags?: Record<string, boolean>; discoveredLocations?: readonly string[] }
+): boolean {
+  if (!loc.hidden) return true;
+  if (loc.revealFlag && Boolean(state.flags?.[loc.revealFlag])) return true;
+  if (state.discoveredLocations?.includes(loc.id)) return true;
+  return false;
 }
 
 export function getRegionAt(x: number, y: number): string {

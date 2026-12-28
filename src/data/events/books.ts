@@ -233,7 +233,16 @@ export const BOOK_EVENTS = {
           ],
         },
       ],
-      onTrue: [{ type: 'dialogue', speaker: 'char.kasli.name', profile: 'kasli', text: 'ev.book_09_event.line_2' }],
+      onTrue: [
+        { type: 'dialogue', speaker: 'char.kasli.name', profile: 'kasli', text: 'ev.book_09_event.line_2' },
+        {
+          type: 'checkFlag',
+          flag: 'gaochang_discovered',
+          onFalse: [
+            { type: 'dialogue', speaker: 'char.kasli.name', profile: 'kasli', text: 'ev.book_09_event.gaochang_clue' },
+          ],
+        },
+      ],
     },
   ],
 
@@ -242,7 +251,7 @@ export const BOOK_EVENTS = {
       type: 'checkFlag',
       flag: 'book_10_done',
       onFalse: [
-        { type: 'dialogue', speaker: 'char.yang_guo.name', companionId: 'yang_guo', text: 'ev.book_10_event.line_12' },
+        { type: 'dialogue', speaker: 'char.xiao_longnv.name', companionId: 'xiao_longnv', text: 'ev.book_10_event.xl_intro' },
         {
           type: 'choice',
           options: [
@@ -253,54 +262,39 @@ export const BOOK_EVENTS = {
       ],
       onTrue: [
         {
-          type: 'checkFlag',
-          flag: 'yang_guo_cured',
-          onFalse: [
-            {
-              type: 'checkItem',
-              itemId: 'duanchang_herb',
-              onTrue: [
-                { type: 'removeItem', itemId: 'duanchang_herb', qty: 1 },
-                { type: 'setFlag', flag: 'yang_guo_cured', value: true },
-                { type: 'changeMorality', delta: 4 },
-                { type: 'giveItem', itemId: 'tianwang_pill', qty: 1 },
-                { type: 'dialogue', speaker: 'char.yang_guo.name', companionId: 'yang_guo', text: 'ev.book_10_event.line_2' },
-              ],
-            },
-          ],
-        },
-        {
           type: 'checkParty',
-          companionId: 'yang_guo',
+          companionId: 'xiao_longnv',
+          onTrue: [
+            { type: 'dialogue', speaker: 'char.xiao_longnv.name', companionId: 'xiao_longnv', text: 'ev.recruit_xiaolongnv.line_2' },
+          ],
           onFalse: [
             {
               type: 'checkBooks',
-              count: BALANCE.recruitment.yangGuoMinBooks,
+              count: BALANCE.recruitment.xiaoLongnvMinBooks,
               onFalse: [
-                { type: 'dialogue', speaker: 'char.yang_guo.name', companionId: 'yang_guo', text: 'ev.book_10_event.line_10' },
+                { type: 'dialogue', speaker: 'char.xiao_longnv.name', companionId: 'xiao_longnv', text: 'ev.book_10_event.xl_wait_yangguo' },
               ],
               onTrue: [
-                { type: 'dialogue', speaker: 'char.yang_guo.name', companionId: 'yang_guo', text: 'ev.book_10_event.line_6' },
+                { type: 'dialogue', speaker: 'char.xiao_longnv.name', companionId: 'xiao_longnv', text: 'ev.book_10_event.xl_recruit' },
                 {
                   type: 'choice',
                   options: [
                     {
-                      label: 'ev.book_10_event.opt_7',
+                      label: 'ev.recruit_xiaolongnv.opt_5',
                       actions: [
                         {
                           type: 'recruit',
-                          companionId: 'yang_guo',
-                          onSuccess: [{ type: 'setFlag', flag: 'recruited_yang_guo', value: true }],
+                          companionId: 'xiao_longnv',
+                          onSuccess: [{ type: 'setFlag', flag: 'recruited_xiaolongnv', value: true }],
                         },
                       ],
                     },
-                    { label: 'ev.book_10_event.opt_8', actions: [] },
+                    { label: 'ev.recruit_wang_yuyan.opt_6', actions: [] },
                   ],
                 },
               ],
             },
           ],
-          onTrue: [{ type: 'dialogue', speaker: 'char.yang_guo.name', companionId: 'yang_guo', text: 'ev.book_10_event.line_4' }],
         },
       ],
     },
@@ -311,12 +305,21 @@ export const BOOK_EVENTS = {
       type: 'checkFlag',
       flag: 'book_11_done',
       onFalse: [
-        { type: 'dialogue', speaker: 'char.longmu_master.name', enemyProfile: 'longmu_master', text: 'ev.book_11_event.line_4' },
         {
-          type: 'choice',
-          options: [
-            { label: 'ev.book_11_event.opt_5', actions: [{ type: 'startBattle', battleId: 'book_11_battle' }] },
-            { label: 'ev.book_09_event.opt_6', actions: [] },
+          type: 'checkItem',
+          itemId: 'shangshan_token',
+          onFalse: [
+            { type: 'dialogue', speaker: 'char.longmu_master.name', enemyProfile: 'longmu_master', text: 'ev.book_11_event.need_token' },
+          ],
+          onTrue: [
+            { type: 'dialogue', speaker: 'char.longmu_master.name', enemyProfile: 'longmu_master', text: 'ev.book_11_event.line_4' },
+            {
+              type: 'choice',
+              options: [
+                { label: 'ev.book_11_event.opt_5', actions: [{ type: 'startBattle', battleId: 'book_11_battle' }] },
+                { label: 'ev.book_09_event.opt_6', actions: [] },
+              ],
+            },
           ],
         },
       ],
