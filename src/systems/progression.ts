@@ -252,17 +252,46 @@ export function unequipGear(
   return { ok: true, message: t('ui.char_unequipped_item', { char: t(char.name), item: item ? t(item.name) : prevId }) };
 }
 
+function consumableWouldHelp(char: CharacterInstance, item: Extract<ItemDef, { type: 'consumable' }>): boolean {
+  if (item.hpRestore && char.hp < char.maxHp) return true;
+  if (item.mpRestore && char.mp < char.maxMp) return true;
+  if (item.staminaRestore && char.stamina < char.maxStamina) return true;
+  if (item.curePoison && (char.poisonLevel || 0) > 0) return true;
+  return false;
+}
+
 export function useConsumableOutsideBattle(state: GameState, char: CharacterInstance, itemId: string): ActionResult {
   const item = ITEMS_RECORD[itemId];
   if (!item || item.type !== 'consumable' || !hasItem(state, itemId)) {
     return { ok: false, reason: t('ui.cannot_use_this_item') };
+  }
+  const vitals = {
+    char: t(char.name),
+    item: t(item.name),
+    hp: char.hp,
+    maxHp: char.maxHp,
+    mp: char.mp,
+    maxMp: char.maxMp,
+  };
+  if (!consumableWouldHelp(char, item)) {
+    return { ok: false, reason: t('ui.char_stats_already_full_cannot_use_item', vitals) };
   }
   removeItemFromInventory(state, itemId, 1);
   if (item.hpRestore) char.hp = Math.min(char.maxHp, char.hp + item.hpRestore);
   if (item.mpRestore) char.mp = Math.min(char.maxMp, char.mp + item.mpRestore);
   if (item.staminaRestore) char.stamina = Math.min(char.maxStamina, char.stamina + item.staminaRestore);
   if (item.curePoison) char.poisonLevel = 0;
-  return { ok: true, message: t('ui.char_took_item', { char: t(char.name), item: t(item.name) }) };
+  return {
+    ok: true,
+    message: t('ui.char_took_item', {
+      char: t(char.name),
+      item: t(item.name),
+      hp: char.hp,
+      maxHp: char.maxHp,
+      mp: char.mp,
+      maxMp: char.maxMp,
+    }),
+  };
 }
 
 export function expForNextLevel(level: number): number {

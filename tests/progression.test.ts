@@ -21,6 +21,7 @@ import {
   addItemToInventory,
   recruitCompanion,
   dismissCompanion,
+  useConsumableOutsideBattle,
 } from '../src/systems/progression.ts';
 import { EventRunner } from '../src/systems/quest.ts';
 import { advanceTurn, createBattleState, executeSkill } from '../src/systems/battle.ts';
@@ -853,4 +854,56 @@ test('issue #143: Xiaolongnv keeps aptitude 68, zuoyou_hubo triggers and remains
   assert.equal(gs.morality, 38);
   changeMorality(gs, 1);
   assert.equal(gs.morality, 38);
+});
+
+test('using pills reports current HP/MP and refuses when already full', () => {
+  const gs = createNewGameState('小蝦米');
+  const hero = gs.party[0];
+  const qtyOf = (id: string): number => gs.inventory.find((entry) => entry.id === id)?.qty ?? 0;
+
+  const fullHpQty = qtyOf('zhixue_cao');
+  const fullHp = useConsumableOutsideBattle(gs, hero, 'zhixue_cao');
+  assert.equal(fullHp.ok, false);
+  if (!fullHp.ok) {
+    assert.match(fullHp.reason, new RegExp(`${hero.hp}/${hero.maxHp}`));
+    assert.match(fullHp.reason, new RegExp(`${hero.mp}/${hero.maxMp}`));
+  }
+  assert.equal(qtyOf('zhixue_cao'), fullHpQty);
+  assert.equal(hero.hp, hero.maxHp);
+
+  hero.hp = Math.max(1, hero.maxHp - 40);
+  const hpBefore = hero.hp;
+  const usedHp = useConsumableOutsideBattle(gs, hero, 'zhixue_cao');
+  assert.equal(usedHp.ok, true);
+  if (usedHp.ok) {
+    assert.match(usedHp.message || '', new RegExp(`${hero.hp}/${hero.maxHp}`));
+    assert.match(usedHp.message || '', new RegExp(`${hero.mp}/${hero.maxMp}`));
+  }
+  assert.equal(hero.hp, Math.min(hero.maxHp, hpBefore + 60));
+  assert.equal(qtyOf('zhixue_cao'), fullHpQty - 1);
+
+  const fullMpQty = qtyOf('xiaohuan_dan');
+  const fullMp = useConsumableOutsideBattle(gs, hero, 'xiaohuan_dan');
+  assert.equal(fullMp.ok, false);
+  assert.equal(qtyOf('xiaohuan_dan'), fullMpQty);
+
+  hero.mp = Math.max(0, hero.maxMp - 20);
+  const mpBefore = hero.mp;
+  const usedMp = useConsumableOutsideBattle(gs, hero, 'xiaohuan_dan');
+  assert.equal(usedMp.ok, true);
+  assert.equal(hero.mp, Math.min(hero.maxMp, mpBefore + 65));
+  assert.equal(qtyOf('xiaohuan_dan'), fullMpQty - 1);
+
+  hero.hp = hero.maxHp;
+  hero.poisonLevel = 0;
+  const fullDetoxQty = qtyOf('jiedu_san');
+  const fullDetox = useConsumableOutsideBattle(gs, hero, 'jiedu_san');
+  assert.equal(fullDetox.ok, false);
+  assert.equal(qtyOf('jiedu_san'), fullDetoxQty);
+
+  hero.poisonLevel = 2;
+  const usedDetox = useConsumableOutsideBattle(gs, hero, 'jiedu_san');
+  assert.equal(usedDetox.ok, true);
+  assert.equal(hero.poisonLevel, 0);
+  assert.equal(qtyOf('jiedu_san'), fullDetoxQty - 1);
 });

@@ -6,7 +6,7 @@ import { t } from '../i18n/index.ts';
 import type { InventoryFilter, MenuCallbacks, MenuTabHost } from './menus/context.ts';
 import { renderBooksTab } from './menus/books.ts';
 import { renderInventoryTab } from './menus/inventory.ts';
-import { renderMapTab } from './menus/map.ts';
+import { currentMapLocation, renderMapTab } from './menus/map.ts';
 import { renderMartialTab } from './menus/martial.ts';
 import { renderPartyTab } from './menus/party.ts';
 import { renderSaveTab } from './menus/save.ts';
@@ -89,6 +89,7 @@ export class MenuUI implements MenuTabHost {
         const tab = btn.dataset.tab as MenuTab | undefined;
         if (!tab) return;
         this.activeTab = tab;
+        if (tab === 'map') this.focusMapOnCurrentRegion();
         this.body.scrollTop = 0;
         this.render();
       });
@@ -110,9 +111,18 @@ export class MenuUI implements MenuTabHost {
     } else if (state?.party[0] && !state.party.some((m) => m.id === this.selectedMemberId)) {
       this.selectedMemberId = state.party[0].id;
     }
+    if (tab === 'map') this.focusMapOnCurrentRegion();
     this.screen.classList.remove('hidden');
     this.body.scrollTop = 0;
     this.render();
+  }
+
+  private focusMapOnCurrentRegion(): void {
+    const state = this.cb.getState();
+    if (!state) return;
+    const loc = currentMapLocation(state);
+    this.selectedMapLocId = loc.id;
+    this.mapRegionFilter = loc.region;
   }
 
   close(): void {
