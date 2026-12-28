@@ -890,7 +890,7 @@ test('Jiumozhi does not overlap between Yanziwu and Xueshan Sect, and Taohua duo
 
   const earlyTaohua = createNewGameState('桃花侠');
   earlyTaohua.flags.book_05_done = true;
-  earlyTaohua.party[0].level = 10;
+  earlyTaohua.party[0].level = 11;
   const earlyRes = runChoices(EVENTS.huang_yaoshi_trial, earlyTaohua);
   assert.deepEqual(earlyRes.battles, ['huang_yaoshi_trial']);
 

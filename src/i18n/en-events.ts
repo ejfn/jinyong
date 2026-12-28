@@ -332,15 +332,15 @@ export const EN_EVENTS: Record<string, string> = {
   "ev.shaolin_event.line_17":
     "Amitabha. You have gone as far as the Arhat Formation can take you, benefactor. If you want a harder spar, seek the Sweeper Monk in the Sutra Library.",
   "ev.wudang_event.line_6":
-    "You're still too inexperienced, and my Tai Chi might injure you. Come back when your party averages Lv.12 or you hold 4 books.",
+    "You're still too inexperienced, and my Tai Chi might injure you. Come back when your party averages Lv.13 or you hold 4 books.",
   "ev.feng_qingyang_event.line_11":
-    "You're not ready yet to take my sword moves, youngster. Come back at avg. Lv.10, with 3 books, or bring Linghu Chong along!",
+    "You're not ready yet to take my sword moves, youngster. Come back at avg. Lv.9, with 2 books, or bring Linghu Chong along!",
   "ev.saodi_spar_event.line_6":
-    "Amitabha. You are not ready yet. Come back at avg. Lv.12, with 4 books, or bring young Master Xuzhu.",
+    "Amitabha. You are not ready yet. Come back at avg. Lv.16, with 6 books, or bring young Master Xuzhu.",
   "ev.huang_yaoshi_trial.line_15":
-    "Hmph! Peach Blossom Island is not open to just anyone. Drive off Western Venom first, then reach avg. Lv.10 or 4 books (or bring Guo Jing or Huang Rong) before asking me for pointers.",
+    "Hmph! Peach Blossom Island is not open to just anyone. Drive off Western Venom first, then reach avg. Lv.11 or 3 books (or bring Guo Jing or Huang Rong) before asking me for pointers.",
   "ev.hong_qigong_trial.line_6":
-    "Heh heh, you're still too inexperienced, kid! Reach avg. Lv.10, gather 3 books, or bring Guo Jing or Huang Rong and buy this old beggar a drink first!",
+    "Heh heh, you're still too inexperienced, kid! Reach avg. Lv.8, gather 2 books, or bring Guo Jing or Huang Rong and buy this old beggar a drink first!",
   "ev.xueshan_sect_event.opt_3": "Seek instruction from the Dharma King!",
   "ev.xueshan_sect_event.opt_4": "Take leave for now",
   "ev.shendiao_cave_event.line_4":
