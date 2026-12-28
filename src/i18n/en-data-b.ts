@@ -19,7 +19,7 @@ export const EN_DATA_B: Record<string, string> = {
     'A travelling merchant fled back from the Snow Mountains in terror. He said a wicked monk in a blood-red robe lives in an old cave of hidden poems, and ordinary fighters should not go in lightly.',
   "book.book_03.rumor_source": 'Yuelai Inn · Merchant Rumour',
   "book.book_03.hint":
-    'Explore Tang Poetry Cave to uncover the stone-wall cipher and confront the Blood Blade Patriarch.',
+    'Explore Tang Poetry Cave to uncover the stone-wall cipher and confront the Blood Sabre Elder.',
   "book.book_04.char": 'IV',
   "book.book_04.name": 'Demi-Gods and Semi-Devils',
   "book.book_04.rumor":
@@ -102,7 +102,7 @@ export const EN_DATA_B: Record<string, string> = {
   "book.book_02.intel":
     "Obtain Li Zicheng's Sabre at Miao Renfeng's Home first, then head north to Li Zicheng's Vault and break Tian Guinong's ambush.",
   "book.book_03.intel":
-    'Venture into Tang Poetry Cave in the northern snow mountains and defeat Blood Blade Patriarch for the book and Blood Sabre Sutra; the Buddha compartment also hides the Blood Sabre and Divine Illumination Sutra.',
+    'Venture into Tang Poetry Cave in the northern snow mountains and defeat Blood Sabre Elder for the book and Blood Sabre Sutra; the Buddha compartment also hides the Blood Sabre and Divine Illumination Sutra.',
   "book.book_04.intel":
     'Head to Swallow Villa on Lake Tai and defeat Murong Fu and Jiumozhi for the book; bring Duan Yu or clear the fight to recruit Wang Yuyan. The jade casket holds the Beiming Divine Skill.',
   "book.book_05.intel":
@@ -236,15 +236,15 @@ export const EN_DATA_B: Record<string, string> = {
   "skill.kuangfeng_blade.name": 'Wild Wind Sabre Technique',
   "skill.kuangfeng_blade.desc":
     'The famed rapid sabre of Tian Boguang, Lone Traveller of Ten Thousand Miles, relentless as a howling tempest.',
-  "skill.blood_blade.name": 'Blood Blade Skill',
+  "skill.blood_blade.name": 'Blood Sabre Skill',
   "skill.blood_blade.desc":
-    'Ferocious sabre art of the Blood Blade Sect—the longer the fight, the fiercer its killing aura.',
+    'Ferocious sabre art of the Blood Sabre Sect—the longer the fight, the fiercer its killing aura.',
   "skill.flame_blade.name": 'Flaming Blade',
   "skill.flame_blade.desc":
     'Jiumozhi\'s signature art, turning MP into invisible blades of scorching flame.',
   "skill.pili_blade.name": 'Thunderbolt Sabre Technique',
   "skill.pili_blade.desc":
-    'Signature art of Thunderclap Hall, blasting enemy ranks with a blade charged with thunder and fire.',
+    'Signature art of Thunderbolt Hall, blasting enemy ranks with a blade charged with thunder and fire.',
   "skill.fuqi_blade.name": 'Husband-and-Wife Sabre Technique',
   "skill.fuqi_blade.desc":
     'Essence of the Mandarin Duck Blades—"the benevolent have no rival," one stroke breaking ten thousand techniques.',
@@ -346,7 +346,7 @@ export const EN_DATA_B: Record<string, string> = {
   "char.doctor.title": 'Physician',
   "char.dao_guide.name": 'Wudang Daoist',
   "char.dao_guide.title": 'Wudang Sect',
-  "char.pili_master.title": 'Master of Thunderclap Hall',
+  "char.pili_master.title": 'Master of Thunderbolt Hall',
   "char.beichou.title": 'Know-It-All of the Northlands',
   "char.yuan_chengzhi.title": 'Heir of the Golden Snake',
   "char.di_yun.title": 'Swordsman of the Deadly Secret',
@@ -371,7 +371,7 @@ export const EN_DATA_B: Record<string, string> = {
   "battle.taohua_duo_trial.name": 'Peach Blossom Island · Eastern Heretic & Old Urchin Duo',
   "battle.book_01_battle.name": 'Miao Renfeng\'s Residence · Quack Doctor Yan Ji',
   "battle.book_02_battle.name": 'Li Zicheng\'s Vault · Heavenly Dragon Ambush',
-  "battle.book_03_battle.name": 'Tang Poetry Cave · Blood Blade Patriarch',
+  "battle.book_03_battle.name": 'Tang Poetry Cave · Blood Sabre Elder',
   "battle.book_04_battle.name": 'Swallow Villa · Showdown with Murong Fu',
   "battle.book_05_battle.name": 'Peach Blossom Island · Western Venom\'s Intrusion',
   "battle.book_06_battle.name": 'Gaochang Labyrinth · Desert Guardians',

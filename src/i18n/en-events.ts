@@ -170,9 +170,9 @@ export const EN_EVENTS: Record<string, string> = {
   "ev.leigu_event.line_6":
     "You actually solved part of the Zhenlong Go Puzzle! Take this Six Meridians Divine Sword Manual and this elixir, and use them to help people.",
   "ev.pili_event.line_2":
-    "Whenever you need firearms or explosives, Thunderclap Hall's doors are open.",
+    "Whenever you need firearms or explosives, Thunderbolt Hall's doors are open.",
   "ev.pili_event.line_4":
-    "Welcome to Thunderclap Hall! Take a few Thunderclap Bombs for self-defence—they'll catch your foes off guard when it counts!",
+    "Welcome to Thunderbolt Hall! Take a few Thunderbolt Bombs for self-defence—they'll catch your foes off guard when it counts!",
   "ev.binghuo_event.line_2":
     "A fierce battle surely awaits on Bright Peak—take every care!",
   "ev.binghuo_event.line_4":
@@ -202,7 +202,7 @@ export const EN_EVENTS: Record<string, string> = {
     "Without Li Zicheng's Sabre, no one can open Li Zicheng's Vault! (Hint: Get the sabre at Miao Renfeng's Home first.)",
   "ev.book_03_event.speaker_1": "Stone Wall",
   "ev.book_03_event.line_2":
-    "The Blood Blade Patriarch is defeated, and A Deadly Secret has been claimed.",
+    "The Blood Sabre Elder is defeated, and A Deadly Secret has been claimed.",
   "ev.book_03_event.line_4":
     "Ha ha ha! A Deadly Secret in Tang Poetry Cave belongs to me! Try to take it and I'll kill you!",
   "ev.book_03_event.opt_5": "Defeat him!",
@@ -314,7 +314,7 @@ export const EN_EVENTS: Record<string, string> = {
   "ev.beichou_talk.opt_8": "Celestial Life-Saving Pill ×2 (260 gold)",
   "ev.beichou_talk.toast_10": "Not enough gold—I don't sell on credit!",
   "ev.beichou_talk.opt_11": "Life-Renewing Creation Pill ×2 (220 gold)",
-  "ev.beichou_talk.opt_14": "Thunderclap Bomb ×6 (180 gold)",
+  "ev.beichou_talk.opt_14": "Thunderbolt Bomb ×6 (180 gold)",
   "ev.beichou_talk.opt_17": "Ice-Soul Silver Needle ×6 (140 gold)",
   "ev.beichou_talk.opt_20": "Back",
   "ev.beichou_talk.opt_21": "Hear a free rumor",
@@ -385,11 +385,11 @@ export const EN_EVENTS: Record<string, string> = {
   "ev.recruit_di_yun.line_2":
     "With the Divine Illumination Sutra guarding me, I'll do everything I can to help you!",
   "ev.recruit_di_yun.line_10":
-    "The Blood Blade Patriarch is merciless—please defeat him in the snow mountains first!",
+    "The Blood Sabre Elder is merciless—please defeat him in the snow mountains first!",
   "ev.recruit_di_yun.line_8":
     "I hate schemers and cheats. Behave more honestly before asking me to join (requires Morality ≥ 55).",
   "ev.recruit_di_yun.line_4":
-    "Thank you for slaying the Blood Blade Patriarch! Di Yun will follow you down the mountain to repay this debt!",
+    "Thank you for slaying the Blood Sabre Elder! Di Yun will follow you down the mountain to repay this debt!",
   "ev.recruit_di_yun.opt_5": "Invite Brother Di to join!",
   "ev.recruit_di_yun.opt_6": "Part ways for now",
   "ev.recruit_shi_potian.line_2":

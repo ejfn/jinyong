@@ -255,6 +255,14 @@ test('official Jin Yong English titles and Traditional Chinese proper nouns matc
   assert.equal(tIn('en', 'item.yuzhen_san.name'), 'Jade Truth Powder');
   assert.equal(tIn('en', 'item.heiyu_ointment.name'), 'Black Jade Intermittent Ointment');
   assert.equal(tIn('en', 'skill.fuqi_blade.name'), 'Husband-and-Wife Sabre Technique');
+  assert.equal(tIn('en', 'char.xuedao_laozu.name'), 'Blood Sabre Elder');
+  assert.equal(tIn('en', 'item.xuedao.name'), 'Blood Sabre');
+  assert.equal(tIn('en', 'item.manual_blood_blade.name'), 'Blood Sabre Sutra');
+  assert.equal(tIn('en', 'skill.blood_blade.name'), 'Blood Sabre Skill');
+  assert.equal(tIn('en', 'char.cheng_kun.title'), 'Hunyuan Thunderbolt Hand');
+  assert.equal(tIn('en', 'loc.pili_hall.name'), 'Thunderbolt Hall');
+  assert.equal(tIn('en', 'item.pili_bomb.name'), 'Thunderbolt Bomb');
+  assert.equal(tIn('en', 'skill.pili_blade.name'), 'Thunderbolt Sabre Technique');
   assert.equal(tIn('en', 'item.shangshan_token.name'), 'Reward-Good-Punish-Evil Tokens');
   assert.equal(tIn('en', 'item.shengsheng_pill.name'), 'Life-Renewing Creation Pill');
   assert.equal(tIn('en', 'item.tianwang_pill.name'), 'Celestial Life-Saving Pill');
