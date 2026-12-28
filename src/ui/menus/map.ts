@@ -45,22 +45,28 @@ const SEA_LANES: [[number, number], string][] = [
   [[73, 78], 'yanziwu'],
 ];
 
+export function currentMapLocation(state: GameState) {
+  const currentSceneLoc =
+    state.mode === 'scene' ? LOCATIONS.find((l) => l.sceneId === state.sceneId) : null;
+  if (currentSceneLoc) return currentSceneLoc;
+  const visibleLocations = LOCATIONS.filter((l) => isLocationRevealed(l, state));
+  return (
+    visibleLocations.slice().sort(
+      (a, b) =>
+        Math.hypot(a.x - state.overworldPos.x, a.y - state.overworldPos.y) -
+        Math.hypot(b.x - state.overworldPos.x, b.y - state.overworldPos.y)
+    )[0] ||
+    visibleLocations[0] ||
+    LOCATIONS[0]
+  );
+}
+
 export function renderMapTab(host: MenuTabHost, state: GameState): void {
   const collected = new Set(state.collectedBooks || []);
   const visibleLocations = LOCATIONS.filter((l) => isLocationRevealed(l, state));
   const regions = ['ui.all', ...Array.from(new Set(visibleLocations.map((l) => l.region)))];
-  const currentSceneLoc =
-    state.mode === 'scene' ? visibleLocations.find((l) => l.sceneId === state.sceneId) : null;
-  const nearestLoc = visibleLocations.slice().sort(
-    (a, b) =>
-      Math.hypot(a.x - state.overworldPos.x, a.y - state.overworldPos.y) -
-      Math.hypot(b.x - state.overworldPos.x, b.y - state.overworldPos.y)
-  )[0];
-  const selectedLoc =
-    visibleLocations.find((l) => l.id === host.selectedMapLocId) ||
-    currentSceneLoc ||
-    nearestLoc ||
-    visibleLocations[0];
+  const hereLoc = currentMapLocation(state);
+  const selectedLoc = visibleLocations.find((l) => l.id === host.selectedMapLocId) || hereLoc;
   host.selectedMapLocId = selectedLoc.id;
 
   const filtered =
@@ -148,9 +154,13 @@ export function renderMapTab(host: MenuTabHost, state: GameState): void {
         <button type="button" class="wuxia-btn sm ${pf.available && !insideHere ? '' : 'ghost'}" data-pathfind="${loc.id}" ${!pf.available || insideHere ? 'disabled' : ''}>
           ${pfText}
         </button>
-        <button type="button" class="wuxia-btn sm ${ft.available ? 'primary' : 'ghost'}" data-fast-travel="${loc.id}" ${!ft.available ? 'disabled' : ''} title="${ft.reason || ''}">
+        ${
+          ft.atCurrentLocation
+            ? ''
+            : `<button type="button" class="wuxia-btn sm ${ft.available ? 'primary' : 'ghost'}" data-fast-travel="${loc.id}" ${!ft.available ? 'disabled' : ''} title="${ft.reason || ''}">
           ${ftText}
-        </button>
+        </button>`
+        }
       </div>
     </div>`;
     })
@@ -185,9 +195,13 @@ export function renderMapTab(host: MenuTabHost, state: GameState): void {
             <button type="button" class="wuxia-btn sm ${selPf.available && !selInsideHere ? '' : 'ghost'}" data-pathfind="${selectedLoc.id}" ${!selPf.available || selInsideHere ? 'disabled' : ''}>
               ${selPfLabel}
             </button>
-            <button type="button" class="wuxia-btn sm ${selFt.available ? 'primary' : 'ghost'}" data-fast-travel="${selectedLoc.id}" ${!selFt.available ? 'disabled' : ''} title="${selFt.reason || ''}">
+            ${
+              selFt.atCurrentLocation
+                ? ''
+                : `<button type="button" class="wuxia-btn sm ${selFt.available ? 'primary' : 'ghost'}" data-fast-travel="${selectedLoc.id}" ${!selFt.available ? 'disabled' : ''} title="${selFt.reason || ''}">
               ${selFtLabel}
-            </button>
+            </button>`
+            }
           </div>
         </div>
       </div>
@@ -254,6 +268,8 @@ export function renderMapTab(host: MenuTabHost, state: GameState): void {
       host.cb.fastTravelTo(locId);
     });
   });
+
+  host.body.querySelector<HTMLElement>('.map-loc-card.selected')?.scrollIntoView({ block: 'nearest' });
 }
 
 function ensureWorldMapCache(host: MenuTabHost, cw: number): HTMLCanvasElement | null {

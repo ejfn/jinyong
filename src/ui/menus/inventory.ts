@@ -85,6 +85,8 @@ export function renderInventoryTab(host: MenuTabHost, state: GameState): void {
         <div class="portrait-frame sm">${generatePortraitSvg(m.portrait, m.name)}</div>
         <div style="min-width:0">
           <div style="font-weight:700;color:var(--gold-bright)">${escapeHtml(t(m.name))}</div>
+          <div class="list-item-sub">${t('ui.hp')} ${m.hp}/${m.maxHp}</div>
+          <div class="list-item-sub">${t('ui.mp')} ${m.mp}/${m.maxMp}</div>
           <div class="list-item-sub">${gearSummary}</div>
         </div>
       </button>`;
@@ -212,7 +214,7 @@ export function renderInventoryTab(host: MenuTabHost, state: GameState): void {
         <div class="panel-card">
           <div class="panel-title panel-title-row">
             <span>${t('ui.name_equipped_gear', { name: t(member.name) })}</span>
-            <span class="panel-title-meta">${t('ui.silver_n_4', { n: state.silver })}</span>
+            <span class="panel-title-meta">${t('ui.hp')} ${member.hp}/${member.maxHp} · ${t('ui.mp')} ${member.mp}/${member.maxMp} · ${t('ui.silver_n_4', { n: state.silver })}</span>
           </div>
           <div class="item-grid">${renderEquippedSlot('weapon')}${renderEquippedSlot('armor')}</div>
         </div>
