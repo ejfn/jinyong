@@ -1212,6 +1212,11 @@ test('overworld connectivity, docks, 2x2 footprints, and exit tiles are all vali
         const fy = loc.y + dy;
         const key = `${fx},${fy}`;
         assert.ok(WALKABLE_LAND.has(OVERWORLD_GRID[fy][fx]), `${loc.id} footprint (${key}) not walkable land`);
+        assert.notEqual(
+          OVERWORLD_GRID[fy][fx],
+          TILES.ROAD,
+          `${loc.id} footprint (${key}) must not contain TILES.ROAD`
+        );
         assert.equal(ownedTiles.has(key), false, `footprint tile (${key}) overlaps ${ownedTiles.get(key)} and ${loc.id}`);
         ownedTiles.set(key, loc.id);
       }
