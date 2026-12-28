@@ -13,7 +13,7 @@ Canvas click still cancels an open dialogue before it reaches battle. `startBatt
 | Predicate | Allowed when |
 |---|---|
 | `canWorldWalk` / `canWorldInteract` | Playing, and not transitioning, in battle, in dialogue, or in the menu. The guide does not block walking. |
-| `canOpenMenu` | A game exists, and not in battle or dialogue. Works over the guide and an already open menu. |
+| `canOpenMenu` | Playing, and not in battle or dialogue. Works over the guide and an already open menu. |
 | `canToggleAudio` | Same as `canOpenMenu`. `B` still works while the menu or guide is open. |
 
 `isTransitioning` drops walk paths, held directions, and pending interact, and ignores world clicks until the banner midpoint finishes.

@@ -45,42 +45,64 @@ const ENEMIES_RECORD: Record<string, CharacterTemplate> = ENEMIES;
 
 const VALID_CHEST_OWNERS = new Set<ChestOwner>(['unowned', 'villain', 'cave', 'sect', 'civilian']);
 
-function collectProducedFlags(): Set<string> {
-  const flags = new Set<string>();
-  const visit = (steps: EventStep[] | undefined): void => {
-    if (!steps) return;
-    for (const step of steps) {
-      switch (step.type) {
-        case 'setFlag':
-          flags.add(step.flag);
-          break;
-        case 'choice':
-          for (const opt of step.options) visit(opt.actions);
-          break;
-        case 'checkFlag':
-        case 'checkBooks':
-        case 'checkMorality':
-        case 'checkItem':
-        case 'checkParty':
-          visit(step.onTrue);
-          visit(step.onFalse);
-          break;
-        case 'checkSparringGate':
-          visit(step.onAllowed);
-          visit(step.onTooWeak);
-          visit(step.onTooStrong);
-          break;
-        case 'spendSilver':
-        case 'recruit':
-          visit(step.onSuccess);
-          visit(step.onFail);
-          break;
-        default:
-          break;
+function visitEventSteps(steps: EventStep[] | undefined, onStep: (step: EventStep) => void): void {
+  if (!steps) return;
+  for (const step of steps) {
+    onStep(step);
+    switch (step.type) {
+      case 'choice':
+        for (const opt of step.options) visitEventSteps(opt.actions, onStep);
+        break;
+      case 'checkFlag':
+      case 'checkBooks':
+      case 'checkMorality':
+      case 'checkItem':
+      case 'checkParty':
+        visitEventSteps(step.onTrue, onStep);
+        visitEventSteps(step.onFalse, onStep);
+        break;
+      case 'checkSparringGate':
+        visitEventSteps(step.onAllowed, onStep);
+        visitEventSteps(step.onTooWeak, onStep);
+        visitEventSteps(step.onTooStrong, onStep);
+        break;
+      case 'spendSilver':
+      case 'recruit':
+        visitEventSteps(step.onSuccess, onStep);
+        visitEventSteps(step.onFail, onStep);
+        break;
+      case 'dialogue':
+      case 'giveItem':
+      case 'removeItem':
+      case 'giveBook':
+      case 'changeMorality':
+      case 'setFlag':
+      case 'healParty':
+      case 'giveBoat':
+      case 'unlockLocation':
+      case 'toast':
+      case 'startBattle':
+      case 'showRumor':
+      case 'buyBookIntel':
+      case 'showWhereabouts':
+      case 'announceSummit':
+      case 'openEnding':
+        break;
+      default: {
+        const _never: never = step;
+        void _never;
       }
     }
-  };
-  for (const steps of Object.values(EVENTS_RECORD)) visit(steps);
+  }
+}
+
+function collectProducedFlags(): Set<string> {
+  const flags = new Set<string>();
+  for (const steps of Object.values(EVENTS_RECORD)) {
+    visitEventSteps(steps, (step) => {
+      if (step.type === 'setFlag') flags.add(step.flag);
+    });
+  }
   for (const b of Object.values(BATTLES_RECORD)) {
     for (const f of b.onVictoryFlags || []) flags.add(f);
   }
@@ -89,41 +111,11 @@ function collectProducedFlags(): Set<string> {
 
 function collectConsumedFlags(): Set<string> {
   const flags = new Set<string>();
-  const visit = (steps: EventStep[] | undefined): void => {
-    if (!steps) return;
-    for (const step of steps) {
-      switch (step.type) {
-        case 'checkFlag':
-          flags.add(step.flag);
-          visit(step.onTrue);
-          visit(step.onFalse);
-          break;
-        case 'choice':
-          for (const opt of step.options) visit(opt.actions);
-          break;
-        case 'checkBooks':
-        case 'checkMorality':
-        case 'checkItem':
-        case 'checkParty':
-          visit(step.onTrue);
-          visit(step.onFalse);
-          break;
-        case 'checkSparringGate':
-          visit(step.onAllowed);
-          visit(step.onTooWeak);
-          visit(step.onTooStrong);
-          break;
-        case 'spendSilver':
-        case 'recruit':
-          visit(step.onSuccess);
-          visit(step.onFail);
-          break;
-        default:
-          break;
-      }
-    }
-  };
-  for (const steps of Object.values(EVENTS_RECORD)) visit(steps);
+  for (const steps of Object.values(EVENTS_RECORD)) {
+    visitEventSteps(steps, (step) => {
+      if (step.type === 'checkFlag') flags.add(step.flag);
+    });
+  }
   for (const sc of Object.values(SCENES)) {
     for (const ch of sc.chests || []) {
       if (ch.unlockFlag) flags.add(ch.unlockFlag);

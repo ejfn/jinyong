@@ -1,5 +1,4 @@
 import type { MenuTabHost } from './context.ts';
-import { selectedMember } from './context.ts';
 import { escapeHtml } from '../html.ts';
 import { t } from '../../i18n/index.ts';
 import type { GameState } from '../../types.ts';

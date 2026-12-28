@@ -22,16 +22,16 @@ function snap(partial: Partial<SessionSnapshot> = {}): SessionSnapshot {
   };
 }
 
-test('overlay priority is transition, battle, dialogue, guide, then menu', () => {
+test('overlay priority is screen, transition, battle, dialogue, guide, then menu', () => {
   assert.equal(activeOverlay(snap()), 'none');
   assert.equal(activeOverlay(snap({ menu: true })), 'menu');
   assert.equal(activeOverlay(snap({ guide: true, menu: true })), 'guide');
   assert.equal(activeOverlay(snap({ dialogue: true, guide: true, menu: true })), 'dialogue');
   assert.equal(activeOverlay(snap({ battle: true, dialogue: true })), 'battle');
   assert.equal(activeOverlay(snap({ transitioning: true, battle: true })), 'transition');
-  assert.equal(activeOverlay(snap({ screen: 'ending', battle: true })), 'none');
-  assert.equal(activeOverlay(snap({ screen: 'title' })), 'none');
-  assert.equal(activeOverlay(snap({ screen: 'create' })), 'none');
+  assert.equal(activeOverlay(snap({ screen: 'ending', battle: true })), 'ending');
+  assert.equal(activeOverlay(snap({ screen: 'title' })), 'title');
+  assert.equal(activeOverlay(snap({ screen: 'create' })), 'create');
 });
 
 test('world movement and interact share the same gate', () => {
@@ -41,6 +41,9 @@ test('world movement and interact share the same gate', () => {
     snap({ dialogue: true }),
     snap({ menu: true }),
     snap({ transitioning: true }),
+    snap({ screen: 'ending' }),
+    snap({ screen: 'title', hasGame: false }),
+    snap({ screen: 'create', hasGame: false }),
   ];
   for (const s of blocked) {
     assert.equal(canWorldWalk(s), false);
@@ -51,15 +54,18 @@ test('world movement and interact share the same gate', () => {
   assert.equal(canWorldInteract(playing), true);
 });
 
-test('menu and audio stay available over guide and menu, not over dialogue or battle', () => {
+test('menu and audio stay available over guide and menu, not over dialogue, battle, or screens', () => {
   assert.equal(canOpenMenu(snap()), true);
   assert.equal(canOpenMenu(snap({ menu: true, guide: true })), true);
   assert.equal(canOpenMenu(snap({ dialogue: true })), false);
   assert.equal(canOpenMenu(snap({ battle: true })), false);
   assert.equal(canOpenMenu(snap({ hasGame: false })), false);
+  assert.equal(canOpenMenu(snap({ screen: 'ending' })), false);
 
   assert.equal(canToggleAudio(snap({ menu: true })), true);
   assert.equal(canToggleAudio(snap({ guide: true })), true);
   assert.equal(canToggleAudio(snap({ dialogue: true })), false);
   assert.equal(canToggleAudio(snap({ battle: true })), false);
+  assert.equal(canToggleAudio(snap({ screen: 'ending' })), false);
+  assert.equal(canToggleAudio(snap({ screen: 'title', hasGame: false })), false);
 });

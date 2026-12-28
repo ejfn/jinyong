@@ -889,7 +889,7 @@ canvas.addEventListener('pointerleave', () => {
 canvas.addEventListener('click', (e) => {
   audio.unlock();
   const snap = session();
-  if (!snap.hasGame || snap.transitioning || !gameState) return;
+  if (snap.screen !== 'playing' || !snap.hasGame || snap.transitioning || !gameState) return;
   if ('pointerType' in e && (e as PointerEvent).pointerType === 'touch') {
     hoverTile = null;
   }

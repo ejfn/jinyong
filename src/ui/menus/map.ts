@@ -1,6 +1,5 @@
 import type { GameState } from '../../types.ts';
 import type { MenuTabHost } from './context.ts';
-import { selectedMember } from './context.ts';
 import { LOCATIONS, LOCATION_MAP, MAINLAND_HARBORS, OVERWORLD_GRID } from '../../data/overworld.ts';
 import { OVERWORLD_SIZE, TILES } from '../../core/constants.ts';
 import { hash2D } from '../../core/rng.ts';
