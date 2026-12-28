@@ -309,29 +309,44 @@ function buildOverworldInternal(): { grid: Grid; seaMask: Uint8Array; mainlandMa
     }
   };
 
-  // Central Plains & East Sea corridor (straight lines and single L-bends, zero serpentine zigzags)
-  carveRoad(grid, 61, 64, 68, 64); // xiaoxiami_home (61,64) <-> heluo_inn (68,64)
-  carveRoad(grid, 53, 60, 53, 64); // nanxian_house (53,60) -> south to y=64
-  carveRoad(grid, 53, 64, 61, 64); // y=64 east past xiaoxiami_home south gate (60,64)
-  carveRoad(grid, 53, 60, 54, 60); // nanxian_house (53,60) -> east to x=54
-  carveRoad(grid, 54, 60, 54, 50); // north straight into shaolin_temple south gate (54,50)
-  carveRoad(grid, 53, 60, 48, 60); // nanxian_house (53,60) -> west past south gate (52,60)
-  carveRoad(grid, 48, 60, 48, 66); // south into wudang_mountain corner (48,66)
-  carveRoad(grid, 40, 51, 48, 51); // huashan_sect (40,51) -> east (north of leigu_mountain 45,53)
-  carveRoad(grid, 48, 51, 48, 66); // single straight N-S leg into wudang_mountain (48,66)
-  carveRoad(grid, 40, 51, 19, 51); // huashan_sect (40,51) -> west past south gate (39,51)
-  carveRoad(grid, 19, 51, 19, 57); // south into hui_tribe corner (19,57)
-  carveRoad(grid, 19, 57, 19, 68); // south along x=19 past bright_peak west side
-  carveRoad(grid, 19, 68, 24, 68); // east straight into bright_peak south gate (24,68)
-  carveRoad(grid, 68, 64, 68, 22); // straight N-S past heluo_inn (68,63) & yuelai_inn (68,50) east gates
-  carveRoad(grid, 68, 22, 69, 22); // turn right into beichou_house south gate (69,22)
-  carveRoad(grid, 63, 64, 63, 80); // straight N-S branch from y=64 to yaowang_valley (63,80)
-  carveRoad(grid, 63, 80, 74, 80); // south of Taihu Lake east to x=74
-  carveRoad(grid, 74, 80, 74, 87); // south into pili_hall corner (74,87)
-  carveRoad(grid, 74, 87, 74, 98); // straight south past fuwei_agency east side
-  carveRoad(grid, 74, 98, 69, 98); // west straight into fuwei_agency south gate (69,98)
+  // Central Plains, Western Regions & Jiangnan highways:
+  // - N-S arterials stay 3 tiles clear of South-facing building side walls (no horseshoe loops)
+  // - Single clean perpendicular driveways lead straight into each building's front gate
+  // - East-facing inns (heluo_inn, yuelai_inn) open directly onto the straight x=68 highway
+  carveRoad(grid, 54, 50, 54, 64); // shaolin_temple (54,50) straight south to y=64
+  carveRoad(grid, 54, 64, 68, 64); // straight E-W across xiaoxiami_home south gate (60,64)
+  carveRoad(grid, 50, 60, 54, 60); // nanxian_house south gate (52,60) straight E-W between x=50 and x=54
 
-  // Stamp exact corner anchors & front-gate road tiles so every road-linked entrance opens straight onto TILES.ROAD
+  carveRoad(grid, 21, 51, 50, 51); // huashan_sect south gate (39,51) straight E-W (north of leigu_mountain)
+  carveRoad(grid, 50, 51, 50, 66); // straight N-S along x=50 (3 tiles clear of wudang_mountain 47,65)
+  carveRoad(grid, 50, 66, 47, 66); // single straight driveway west into wudang_mountain south gate (47,66)
+
+  carveRoad(grid, 21, 51, 21, 68); // straight N-S along x=21 (3 tiles clear of hui_tribe 18,56)
+  carveRoad(grid, 21, 57, 18, 57); // single straight driveway west into hui_tribe south gate (18,57)
+  carveRoad(grid, 21, 68, 24, 68); // single straight driveway east into bright_peak south gate (24,68)
+
+  carveRoad(grid, 68, 64, 68, 22); // straight N-S past heluo_inn (68,63), yuelai_inn (68,50) & Harbor 0 (68,40)
+  carveRoad(grid, 68, 22, 69, 22); // short turn east into beichou_house south gate (69,22)
+
+  carveRoad(grid, 65, 64, 65, 80); // straight N-S along x=65 (3 tiles clear of yaowang_valley 62,79)
+  carveRoad(grid, 62, 80, 76, 80); // straight E-W south of Taihu Lake from yaowang_valley gate (62,80)
+  carveRoad(grid, 73, 80, 73, 78); // straight perpendicular link to Taihu Lake south ferry dock (73,78)
+  carveRoad(grid, 76, 80, 76, 98); // straight N-S along x=76 (3 tiles clear of pili_hall 73,86)
+  carveRoad(grid, 76, 87, 73, 87); // single straight driveway west into pili_hall south gate (73,87)
+  carveRoad(grid, 76, 98, 69, 98); // single straight driveway west into fuwei_agency south gate (69,98)
+
+  // Stamp exact junction corners & front-gate road tiles so carveRoad endpoints leave no 1-tile gaps
+  for (const [jx, jy] of [
+    [68, 64],
+    [50, 51],
+    [50, 66],
+    [21, 68],
+    [76, 80],
+    [76, 98],
+    [73, 79],
+  ] as const) {
+    setRoadTile(jx, jy);
+  }
   for (const id of [
     'xiaoxiami_home',
     'nanxian_house',
@@ -340,31 +355,26 @@ function buildOverworldInternal(): { grid: Grid; seaMask: Uint8Array; mainlandMa
     'hui_tribe',
     'yaowang_valley',
     'pili_hall',
+    'shaolin_temple',
+    'fuwei_agency',
+    'beichou_house',
+    'bright_peak',
   ]) {
     const loc = LOCATION_MAP[id];
-    if (!loc) continue;
-    setRoadTile(loc.x, loc.y + 1);
-    setRoadTile(loc.x + 1, loc.y + 1);
+    if (loc) setRoadTile(loc.x, loc.y + 1);
   }
   for (const id of ['heluo_inn', 'yuelai_inn']) {
     const loc = LOCATION_MAP[id];
-    if (!loc) continue;
-    setRoadTile(loc.x + 1, loc.y);
-    setRoadTile(loc.x + 1, loc.y + 1);
-  }
-  for (const id of ['shaolin_temple', 'fuwei_agency', 'beichou_house', 'bright_peak']) {
-    const loc = LOCATION_MAP[id];
-    if (!loc) continue;
-    setRoadTile(loc.x, loc.y + 1);
+    if (loc) setRoadTile(loc.x + 1, loc.y);
   }
 
   // Three mainland harbors placed directly on the East Sea coastline & wired straight to N-S arterials
   const harborScanStart = Math.round(S * 0.65);
   MAINLAND_HARBORS[0] = placeMainlandDock(grid, seaMask, harborScanStart, 40, 68, 40);
-  MAINLAND_HARBORS[1] = placeMainlandDock(grid, seaMask, harborScanStart, 63, 68, 63);
-  MAINLAND_HARBORS[2] = placeMainlandDock(grid, seaMask, harborScanStart, 84, 74, 84);
+  MAINLAND_HARBORS[1] = placeMainlandDock(grid, seaMask, harborScanStart, 64, 68, 64);
+  MAINLAND_HARBORS[2] = placeMainlandDock(grid, seaMask, harborScanStart, 84, 76, 84);
 
-  // Single mainland Taihu Lake ferry dock on the south shore (adjacent to the y=79 Jiangnan avenue)
+  // Single mainland Taihu Lake ferry dock on the south shore (connected north from the y=80 Jiangnan avenue)
   grid[78][73] = TILES.DOCK;
   seaMask[78 * S + 73] = 0;
 
