@@ -19,20 +19,20 @@ const LOCATION_DATA = [
   { id: 'yaowang_valley', name: 'loc.yaowang_valley.name', region: 'region.jiangnan', x: 62, y: 79, sceneId: 'yaowang_valley', roofColor: '#3d7a5e', icon: 'garden' },
 
   // Northern Snowfields & Northlands
-  { id: 'miaorenfeng_home', name: 'loc.miaorenfeng_home.name', region: 'region.northlands', x: 60, y: 29, sceneId: 'miaorenfeng_home', roofColor: '#8c693e', icon: 'home', bookId: 'book_01' },
-  { id: 'beichou_house', name: 'loc.beichou_house.name', region: 'region.northlands', x: 69, y: 21, sceneId: 'beichou_house', roofColor: '#4e5d6c', icon: 'sage', fastTravelHub: true },
+  { id: 'miaorenfeng_home', name: 'loc.miaorenfeng_home.name', region: 'region.northlands', x: 60, y: 29, sceneId: 'miaorenfeng_home', roofColor: '#8c693e', icon: 'home', fastTravelHub: true, bookId: 'book_01' },
+  { id: 'beichou_house', name: 'loc.beichou_house.name', region: 'region.northlands', x: 68, y: 21, sceneId: 'beichou_house', roofColor: '#4e5d6c', icon: 'sage', fastTravelHub: true },
   { id: 'chuangwang_cave', name: 'loc.chuangwang_cave.name', region: 'region.snow_mountains', x: 52, y: 16, sceneId: 'chuangwang_cave', roofColor: '#5f738a', icon: 'cave', bookId: 'book_02' },
   { id: 'tangshi_cave', name: 'loc.tangshi_cave.name', region: 'region.snow_mountains', x: 40, y: 23, sceneId: 'tangshi_cave', roofColor: '#753c34', icon: 'cave', bookId: 'book_03' },
-  { id: 'xueshan_sect', name: 'loc.xueshan_sect.name', region: 'region.snow_mountains', x: 18, y: 12, sceneId: 'xueshan_sect', roofColor: '#8c3b2c', icon: 'temple' },
+  { id: 'xueshan_sect', name: 'loc.xueshan_sect.name', region: 'region.snow_mountains', x: 18, y: 12, sceneId: 'xueshan_sect', roofColor: '#8c3b2c', icon: 'temple', fastTravelHub: true },
   { id: 'heimu_cliff', name: 'loc.heimu_cliff.name', region: 'region.northlands', x: 73, y: 36, sceneId: 'heimu_cliff', roofColor: '#7d1f22', icon: 'palace', bookId: 'book_08' },
 
   // Western Desert & Mountains
   { id: 'gaochang_maze', name: 'loc.gaochang_maze.name', region: 'region.western_regions', x: 18, y: 40, sceneId: 'gaochang_maze', roofColor: '#9e7a3d', icon: 'cave', bookId: 'book_06', hidden: true, revealFlag: 'gaochang_discovered' },
   { id: 'hui_tribe', name: 'loc.hui_tribe.name', region: 'region.western_regions', x: 18, y: 56, sceneId: 'hui_tribe', roofColor: '#b58d4c', icon: 'tent', fastTravelHub: true, bookId: 'book_09' },
-  { id: 'bright_peak', name: 'loc.bright_peak.name', region: 'region.western_regions', x: 24, y: 67, sceneId: 'bright_peak', roofColor: '#a8442a', icon: 'temple', bookId: 'book_12' },
+  { id: 'bright_peak', name: 'loc.bright_peak.name', region: 'region.western_regions', x: 18, y: 67, sceneId: 'bright_peak', roofColor: '#a8442a', icon: 'temple', bookId: 'book_12' },
 
   // Southwest & Valley
-  { id: 'jueqing_valley', name: 'loc.jueqing_valley.name', region: 'region.southwest', x: 37, y: 81, sceneId: 'jueqing_valley', roofColor: '#4e7562', icon: 'garden', bookId: 'book_10' },
+  { id: 'jueqing_valley', name: 'loc.jueqing_valley.name', region: 'region.southwest', x: 37, y: 81, sceneId: 'jueqing_valley', roofColor: '#4e7562', icon: 'garden', fastTravelHub: true, bookId: 'book_10' },
   { id: 'shendiao_cave', name: 'loc.shendiao_cave.name', region: 'region.southwest', x: 26, y: 89, sceneId: 'shendiao_cave', roofColor: '#545e66', icon: 'cave' },
   { id: 'jinshe_cave', name: 'loc.jinshe_cave.name', region: 'region.southwest', x: 49, y: 87, sceneId: 'jinshe_cave', roofColor: '#8c7238', icon: 'cave', bookId: 'book_13' },
   { id: 'wuliang_cave', name: 'loc.wuliang_cave.name', region: 'region.southwest', x: 43, y: 97, sceneId: 'wuliang_cave', roofColor: '#4a6b5d', icon: 'cave' },
@@ -86,11 +86,7 @@ function createIsland(
     }
   }
   if (dockY >= 0 && dockY < OVERWORLD_SIZE && dockX >= 0 && dockX < OVERWORLD_SIZE) {
-    // Dead-straight east approach from west dock to the tile directly in front of the south-facing gate
-    carveRoad(grid, dockX, dockY, cx, dockY);
-    if (grid[dockY][cx] !== TILES.LANDMARK && grid[dockY][cx] !== TILES.DOCK && grid[dockY][cx] !== TILES.BRIDGE) {
-      grid[dockY][cx] = TILES.ROAD;
-    }
+    // Open shore dock flush against island land (no roads or bridges on East Sea islands)
     grid[dockY][dockX] = TILES.DOCK;
     seaMask[dockY * OVERWORLD_SIZE + dockX] = 0;
     if (dockX - 1 >= 0 && grid[dockY][dockX - 1] !== TILES.DOCK && grid[dockY][dockX - 1] !== TILES.LANDMARK) {
@@ -274,13 +270,13 @@ function buildOverworldInternal(): { grid: Grid; seaMask: Uint8Array; mainlandMa
   grid[75][73] = TILES.FLOWER;
   seaMask[75 * S + 73] = 0;
 
-  // East Sea Islands (each with shoals, open dock aligned straight to the south gate path)
-  createIsland(grid, seaMask, 100, 64, 4, 4, 95, 65, TILES.FLOWER); // 桃花岛
-  createIsland(grid, seaMask, 102, 40, 4, 4, 97, 41, TILES.BAMBOO); // 神龙岛
-  createIsland(grid, seaMask, 106, 52, 4, 4, 101, 53, TILES.GRASS); // 灵蛇岛
-  createIsland(grid, seaMask, 106, 94, 4, 4, 101, 95, TILES.GRASS); // 侠客岛
-  createIsland(grid, seaMask, 104, 20, 4, 4, 99, 21, TILES.SNOW); // 冰火岛
-  createIsland(grid, seaMask, 96, 82, 4, 4, 91, 83, TILES.GRASS); // 鸳鸯岛
+  // East Sea Islands (dock flush on west shoreline, zero roads or bridges)
+  createIsland(grid, seaMask, 100, 64, 4, 4, 96, 65, TILES.FLOWER); // 桃花岛
+  createIsland(grid, seaMask, 102, 40, 4, 4, 98, 41, TILES.BAMBOO); // 神龙岛
+  createIsland(grid, seaMask, 106, 52, 4, 4, 102, 53, TILES.GRASS); // 灵蛇岛
+  createIsland(grid, seaMask, 106, 94, 4, 4, 102, 95, TILES.GRASS); // 侠客岛
+  createIsland(grid, seaMask, 104, 20, 4, 4, 100, 21, TILES.SNOW); // 冰火岛
+  createIsland(grid, seaMask, 96, 82, 4, 4, 92, 83, TILES.GRASS); // 鸳鸯岛
 
   // Mountain backdrops behind Gaochang Maze & Chuangwang Treasure so cave entrances nestle into cliffs
   for (const [mx, my] of [
@@ -318,15 +314,17 @@ function buildOverworldInternal(): { grid: Grid; seaMask: Uint8Array; mainlandMa
   carveRoad(grid, 50, 60, 54, 60); // nanxian_house south gate (52,60) straight E-W between x=50 and x=54
 
   carveRoad(grid, 21, 51, 50, 51); // huashan_sect south gate (39,51) straight E-W (north of leigu_mountain)
-  carveRoad(grid, 50, 51, 50, 66); // straight N-S along x=50 (3 tiles clear of wudang_mountain 47,65)
+  carveRoad(grid, 50, 51, 50, 82); // straight N-S along x=50 (past wudang_mountain 47,65 & 1-tile Yangtze bridge 50,69 to y=82)
   carveRoad(grid, 50, 66, 47, 66); // single straight driveway west into wudang_mountain south gate (47,66)
+  carveRoad(grid, 50, 82, 37, 82); // single straight driveway west into jueqing_valley south gate (37,82)
 
-  carveRoad(grid, 21, 51, 21, 68); // straight N-S along x=21 (3 tiles clear of hui_tribe 18,56)
+  carveRoad(grid, 21, 13, 21, 68); // straight N-S along x=21 (3 tiles clear of xueshan_sect, gaochang_maze, hui_tribe & bright_peak)
+  carveRoad(grid, 21, 13, 18, 13); // single straight driveway west into xueshan_sect south gate (18,13)
   carveRoad(grid, 21, 57, 18, 57); // single straight driveway west into hui_tribe south gate (18,57)
-  carveRoad(grid, 21, 68, 24, 68); // single straight driveway east into bright_peak south gate (24,68)
+  carveRoad(grid, 21, 68, 18, 68); // single straight driveway west into bright_peak south gate (18,68)
 
-  carveRoad(grid, 68, 64, 68, 22); // straight N-S past heluo_inn (68,63), yuelai_inn (68,50) & Harbor 0 (68,40)
-  carveRoad(grid, 68, 22, 69, 22); // short turn east into beichou_house south gate (69,22)
+  carveRoad(grid, 68, 64, 68, 22); // straight N-S past heluo_inn (68,63), yuelai_inn (68,50) & Harbor 0 (68,40) straight to beichou_house south gate (68,22)
+  carveRoad(grid, 68, 30, 60, 30); // single straight driveway west from x=68 into miaorenfeng_home south gate (60,30)
 
   carveRoad(grid, 65, 64, 65, 80); // straight N-S along x=65 (3 tiles clear of yaowang_valley 62,79)
   carveRoad(grid, 62, 80, 76, 80); // straight E-W south of Taihu Lake from yaowang_valley gate (62,80)
@@ -340,6 +338,8 @@ function buildOverworldInternal(): { grid: Grid; seaMask: Uint8Array; mainlandMa
     [68, 64],
     [50, 51],
     [50, 66],
+    [50, 82],
+    [21, 13],
     [21, 68],
     [76, 80],
     [76, 98],
@@ -359,6 +359,9 @@ function buildOverworldInternal(): { grid: Grid; seaMask: Uint8Array; mainlandMa
     'fuwei_agency',
     'beichou_house',
     'bright_peak',
+    'xueshan_sect',
+    'miaorenfeng_home',
+    'jueqing_valley',
   ]) {
     const loc = LOCATION_MAP[id];
     if (loc) setRoadTile(loc.x, loc.y + 1);

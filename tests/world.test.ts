@@ -154,6 +154,9 @@ test('flag catalog covers every produced and consumed flag', () => {
 test('all overworld landmarks are within bounds and linked to valid scenes', () => {
   assert.ok(LOCATIONS.length >= 34);
   assert.equal(LOCATION_MAP.beichou_house?.fastTravelHub, true);
+  assert.equal(LOCATION_MAP.xueshan_sect?.fastTravelHub, true);
+  assert.equal(LOCATION_MAP.miaorenfeng_home?.fastTravelHub, true);
+  assert.equal(LOCATION_MAP.jueqing_valley?.fastTravelHub, true);
   assert.equal(LOCATION_MAP.lingshe_island?.requiresBoat, true);
   for (const id of ['beichou_house', 'xueshan_sect', 'motian_cliff', 'shendiao_cave', 'wuliang_cave', 'lingshe_island']) {
     assert.ok(LOCATION_MAP[id], `missing new landmark ${id}`);
@@ -1422,8 +1425,29 @@ test('overworld connectivity, docks, 2x2 footprints, and exit tiles are all vali
     TILES.ROAD,
     'Old y=63 Harbor 1 spur east of heluo_inn must be removed'
   );
+  assert.equal(
+    LOCATION_MAP.beichou_house.x,
+    68,
+    'beichou_house must align with the straight x=68 northern highway (no dogleg bend)'
+  );
+  assert.equal(
+    OVERWORLD_GRID[22][68],
+    TILES.ROAD,
+    'Straight northern highway must reach beichou_house south gate (68,22)'
+  );
+  assert.notEqual(
+    OVERWORLD_GRID[22][69],
+    TILES.ROAD,
+    'Old dogleg tile (69,22) in front of beichou_house must be removed'
+  );
 
-  // Every road-connected mainland landmark & East Sea island opens straight onto TILES.ROAD at its front gate
+  assert.equal(
+    LOCATION_MAP.bright_peak.x,
+    18,
+    'bright_peak must sit on the west side of the x=21 highway'
+  );
+
+  // Every road-connected mainland landmark opens straight onto TILES.ROAD at its front gate
   const eastFacingInns = new Set(['heluo_inn', 'yuelai_inn']);
   for (const id of [
     'xiaoxiami_home',
@@ -1439,12 +1463,9 @@ test('overworld connectivity, docks, 2x2 footprints, and exit tiles are all vali
     'fuwei_agency',
     'beichou_house',
     'bright_peak',
-    'taohua_island',
-    'shenlong_island',
-    'lingshe_island',
-    'xiake_island',
-    'binghuo_island',
-    'yuanyang_island',
+    'xueshan_sect',
+    'miaorenfeng_home',
+    'jueqing_valley',
   ]) {
     const loc = LOCATION_MAP[id];
     assert.ok(loc, `Missing landmark ${id}`);
@@ -1455,6 +1476,31 @@ test('overworld connectivity, docks, 2x2 footprints, and exit tiles are all vali
       TILES.ROAD,
       `${id} front gate (${frontX},${frontY}) must face directly onto TILES.ROAD`
     );
+  }
+
+  // East Sea islands have a shoreline dock flush against island land with zero roads or bridges
+  for (const id of [
+    'taohua_island',
+    'shenlong_island',
+    'lingshe_island',
+    'xiake_island',
+    'binghuo_island',
+    'yuanyang_island',
+  ]) {
+    const loc = LOCATION_MAP[id];
+    assert.ok(loc, `Missing island landmark ${id}`);
+    assert.equal(
+      OVERWORLD_GRID[loc.y + 1][loc.x - 4],
+      TILES.DOCK,
+      `${id} dock must sit flush at (${loc.x - 4},${loc.y + 1})`
+    );
+    for (let dy = -5; dy <= 5; dy++) {
+      for (let dx = -5; dx <= 5; dx++) {
+        const tile = OVERWORLD_GRID[loc.y + dy]?.[loc.x + dx];
+        assert.notEqual(tile, TILES.ROAD, `${id} must not have road tile at (${loc.x + dx},${loc.y + dy})`);
+        assert.notEqual(tile, TILES.BRIDGE, `${id} must not have bridge tile at (${loc.x + dx},${loc.y + dy})`);
+      }
+    }
   }
 
   // Ensure landmarks have generous isometric screen-space separation (no overlapping buildings/plaques)
