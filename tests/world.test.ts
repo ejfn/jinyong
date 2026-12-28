@@ -5,7 +5,7 @@ import module from 'node:module';
 import path from 'node:path';
 import { OVERWORLD_SIZE, TILES, WALKABLE_LAND, WALKABLE_WATER } from '../src/core/constants.ts';
 import { BALANCE } from '../src/config/balance.ts';
-import { LOCATIONS, LOCATION_MAP, OVERWORLD_GRID, getLocationInFootprint, isLocationRevealed } from '../src/data/overworld.ts';
+import { LOCATIONS, LOCATION_MAP, MAINLAND_HARBORS, OVERWORLD_GRID, getLocationInFootprint, isLocationRevealed } from '../src/data/overworld.ts';
 import { SCENES } from '../src/data/scenes.ts';
 import { BATTLES, EVENTS } from '../src/data/events.ts';
 import { FLAGS, SAVE_MIGRATION_FLAGS, SYSTEM_PRODUCED_FLAGS } from '../src/data/flags.ts';
@@ -1401,6 +1401,27 @@ test('overworld connectivity, docks, 2x2 footprints, and exit tiles are all vali
       assert.ok(dist > 3, `Tight serpentine road bend (dist ${dist}) between (${roadBends[i]}) and (${roadBends[j]})`);
     }
   }
+
+  assert.equal(
+    OVERWORLD_GRID[79][73],
+    TILES.ROAD,
+    'Taihu Lake south ferry dock (73,78) must connect directly to the y=80 Jiangnan avenue'
+  );
+  assert.equal(
+    MAINLAND_HARBORS[1][1],
+    64,
+    'Mainland Harbor 1 must align with y=64 to form a clean T-junction at (68,64)'
+  );
+  assert.equal(
+    OVERWORLD_GRID[64][69],
+    TILES.ROAD,
+    'Mainland Harbor 1 road must run east from (68,64) along y=64'
+  );
+  assert.notEqual(
+    OVERWORLD_GRID[63][69],
+    TILES.ROAD,
+    'Old y=63 Harbor 1 spur east of heluo_inn must be removed'
+  );
 
   // Every road-connected mainland landmark & East Sea island opens straight onto TILES.ROAD at its front gate
   const eastFacingInns = new Set(['heluo_inn', 'yuelai_inn']);
