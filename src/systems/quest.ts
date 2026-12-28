@@ -30,7 +30,7 @@ import {
   changeMorality,
   recruitCompanion,
 } from './progression.ts';
-import { t } from '../i18n/index.ts';
+import { t, tLocationName, tPlaceNameKey } from '../i18n/index.ts';
 import { getMigratedWhereaboutsSummary, getNpcCurrentLocation } from './npcMigration.ts';
 import { resolveSummitEnemies } from './battle.ts';
 
@@ -120,8 +120,9 @@ export class EventRunner {
       switch (step.type) {
         case 'dialogue': {
           const visual = resolveSpeakerVisual(step);
+          const speakerKey = step.speaker || visual.name;
           this.lastSpeakerInfo = {
-            speaker: step.speaker || visual.name,
+            speaker: speakerKey === 'char.xiao_xiami.name' ? state.playerName : speakerKey,
             role: visual.title || '',
             portrait: visual.portrait,
           };
@@ -343,7 +344,7 @@ export class EventRunner {
             const coordStr = res.coord ? `(${res.coord.x}, ${res.coord.y})` : '';
             text = t('ui.book_loc_coord_intel', {
               book: t(res.book.name),
-              loc: t(res.locationName),
+              loc: tLocationName({ id: res.book.locationId, name: res.locationName }, state.playerName),
               coord: coordStr,
               intel: t(res.book.intel),
             });
@@ -401,7 +402,7 @@ export class EventRunner {
                     const coordStr = info.coord ? ` (${info.coord.x}, ${info.coord.y})` : '';
                     return t('ui.name_scene_coord_note', {
                       name: t(info.name),
-                      scene: t(info.sceneName),
+                      scene: tPlaceNameKey(info.sceneName, state.playerName),
                       coord: coordStr,
                       note: info.whereaboutsNote ? t(info.whereaboutsNote) : '',
                     });
@@ -581,7 +582,7 @@ export function getBookJournalEntries(state: GameState): BookJournalEntry[] {
       if (npcLoc && npcLoc.migrated && !npcLoc.inParty) {
         relatedNpcNote = t('ui.whereabouts_name_has_moved_to_scene', {
           name: t(npcLoc.name),
-          scene: t(npcLoc.sceneName),
+          scene: tPlaceNameKey(npcLoc.sceneName, state.playerName),
         });
       }
     }

@@ -2,101 +2,101 @@
 export const EN_DATA_B: Record<string, string> = {
   // Heavenly Books — seals, titles, rumours, and quest hints
   "book.book_01.rumor":
-    'Word has it a swordsman known as "Unrivalled Beneath Heaven" lives in seclusion south of the northern snowfields. Recently a wicked doctor came bearing poison to provoke him, and Hero Hu at Heluo Inn is deeply concerned.',
+    'A swordsman known as "Unrivalled Beneath Heaven" lives south of the northern snowfields. A wicked doctor recently came with poison to pick a fight, and Hero Hu at Heluo Inn is worried.',
   "book.book_01.rumor_source": 'Heluo Inn · Tavern Gossip',
   "book.book_01.hint":
     'Travel to Miao Renfeng\'s Home in the Northlands to aid the Golden-Faced Buddha or resolve the Hu–Miao blood feud.',
   "book.book_02.char": 'II',
   "char.hu_fei.title": 'Fox Volant of the Snowy Mountain',
   "book.book_02.rumor":
-    'Deep in the northern Snow Mountains lingers the legend of Li Zicheng\'s treasure. It is said only one bearing his old military sabre as a token can unseal the snowbound cavern gate.',
+    'Deep in the northern Snow Mountains is the legend of Li Zicheng\'s treasure. Only someone carrying his old military sabre can open the snowbound cave gate.',
   "book.book_02.rumor_source": 'Nanxian\'s Abode · Secret Chronicle Fragment',
   "book.book_02.hint":
     'Obtain Li Zicheng\'s Sabre, then head north to Li Zicheng\'s Vault to investigate.',
   "book.book_03.char": 'III',
   "book.book_03.name": 'A Deadly Secret',
   "book.book_03.rumor":
-    'A travelling merchant fled back from the Snow Mountains in terror, speaking of an ancient poem-hiding cave occupied by a blood-robed wicked monk—no ordinary fighter should venture lightly inside.',
+    'A travelling merchant fled back from the Snow Mountains in terror. He said a wicked monk in a blood-red robe lives in an old cave of hidden poems, and ordinary fighters should not go in lightly.',
   "book.book_03.rumor_source": 'Yuelai Inn · Merchant Rumour',
   "book.book_03.hint":
     'Explore Tang Poetry Cave to uncover the stone-wall cipher and confront the Blood Blade Patriarch.',
   "book.book_04.char": 'IV',
   "book.book_04.name": 'Demi-Gods and Semi-Devils',
   "book.book_04.rumor":
-    'In the waterways of Jiangnan stands a famed manor renowned for "turning the opponent\'s own way back upon them." Lately a Tibetan high monk has come calling, seemingly plotting a storm across the wulin.',
+    'In Jiangnan there is a famous manor known for turning an opponent\'s own moves back on them. A Tibetan high monk has recently visited, and seems to be planning trouble in the wulin.',
   "book.book_04.rumor_source": 'Yuelai Inn · Young Master Duan\'s Passing Remark',
   "book.book_04.hint":
     'Journey to Swallow Villa in Jiangnan and join Qiao Feng and Duan Yu to foil Murong Fu\'s scheme.',
   "book.book_05.char": 'V',
   "book.book_05.name": 'The Legend of the Condor Heroes',
   "book.book_05.rumor":
-    'Beyond the East Sea lies a wondrous island carpeted in falling blossoms, reachable only with a Ship Deed. Word is the Old Venom of White Camel Mountain has been landing there repeatedly to stir up trouble.',
+    'Beyond the East Sea is an island covered in falling blossoms. You need a Ship Deed to sail there. Western Venom of White Camel Mountain has been landing there again and again to cause trouble.',
   "book.book_05.rumor_source": 'Nanxian\'s Abode · Seafaring Tidings',
   "book.book_05.hint":
     'Sail east to Peach Blossom Island to enter the contest and seek out Guo Jing and Huang Rong.',
   "book.book_06.char": 'VI',
   "book.book_06.name": 'White Horse Neighs in the Western Wind',
   "book.book_06.rumor":
-    'Amidst the shifting sands of the Western Regions lies the ruin of an ancient city. Desert descendants have guarded the stone-chamber relics for generations, awaiting a fated hero to test their mettle.',
+    'In the sands of the Western Regions lie the ruins of an ancient city. Desert descendants have guarded the stone-chamber relics for generations, and they will test any hero who comes.',
   "book.book_06.rumor_source": 'Heluo Inn · Western Caravan Merchant',
   "book.book_06.hint":
     'Ride west past Yangguan Pass into Gaochang Labyrinth to unveil its ancient secrets.',
   "book.book_07.char": 'VII',
   "book.book_07.name": 'The Deer and the Cauldron',
   "book.book_07.rumor":
-    'In the northern East Sea sits a miasma-shrouded isle whose cultists move in secrecy. Lately it is rumoured even the Old Monster of the Star Constellation Sea has crossed the waters to attend.',
+    'In the northern East Sea is a foggy island whose cultists move in secret. Rumour says even the Old Monster of the Star Constellation Sect has crossed the sea to join them.',
   "book.book_07.rumor_source": 'Fuwei Escort Agency · Escort Tidings',
   "book.book_07.hint":
     'Set sail for Divine Dragon Island in the East Sea and battle Hong Antong.',
   "book.book_08.char": 'VIII',
   "book.book_08.name": 'The Smiling, Proud Wanderer',
   "book.book_08.rumor":
-    'Atop a sheer cliff in the Northlands perches the feared Sun Moon Holy Cult. Its leader moves like a phantom—jianghu lore claims no one can parry a single embroidery needle from their hand.',
+    'On a steep cliff in the Northlands sits the feared Sun Moon Holy Cult. Its leader moves like a ghost, and people say no one can block even one embroidery needle from their hand.',
   "book.book_08.rumor_source": 'Mount Hua Sect · Sect Disciple',
   "book.book_08.hint":
     'First visit Repentance Cliff to aid Linghu Chong, then ascend Blackwood Cliff to face Dongfang Bubai.',
   "book.book_09.char": 'IX',
   "book.book_09.name": 'The Book and the Sword',
   "book.book_09.rumor":
-    'Simple tribesfolk dwell in an oasis of the Western Regions, now pressed hard by Qing vanguard raids. Their saintess hopes for heroes from the Central Plains to come to their rescue.',
+    'Simple tribespeople live in an oasis of the Western Regions, and Qing soldiers keep attacking them. Their saintess hopes heroes from the Central Plains will come to help.',
   "book.book_09.rumor_source": 'Yuelai Inn · Wandering Swordsman',
   "book.book_09.hint":
     'Travel to the Hui Tribe in the Western Regions to help the Fragrant Princess repel the invaders.',
   "book.book_10.char": 'X',
   "book.book_10.name": 'The Return of the Condor Heroes',
   "book.book_10.rumor":
-    'Deep in the southwestern mountains hides a blossom-veiled valley. Rumour says the Condor Hero and a maiden in white are holding off the Imperial Preceptor of the Mongols there—none but top masters dare intervene.',
+    'Deep in the southwestern mountains is a valley hidden by flowers. Rumour says the Condor Hero and a maiden in white are fighting the Imperial Preceptor of the Mongols there. Only strong fighters dare to help.',
   "book.book_10.rumor_source": 'Nanxian\'s Abode · Urgent Jianghu Dispatch',
   "book.book_10.hint":
     'Venture to Heartless Valley to find Heartbreak Grass and help reunite Yang Guo and Xiaolongnü.',
   "book.book_11.char": 'XI',
   "book.book_11.name": 'Ode to Gallantry',
   "book.book_11.rumor":
-    'Bearing the Reward-Good-Punish-Evil Tokens, sail far southeast to the legendary immortal isle. Its two Island Masters have fathomed the stone-wall poem and attained transcendent mastery.',
+    'Carry the Reward-Good-Punish-Evil Tokens and sail far southeast to a legendary island. Its two Island Masters have understood the poem on the stone wall and become extremely strong.',
   "book.book_11.rumor_source": 'Nanxian\'s Abode · Reward-Good-Punish-Evil Tokens',
   "book.book_11.hint":
     'Sail to Xiake Island with the Reward-Good-Punish-Evil Tokens to comprehend the Taixuan Sutra.',
   "book.book_12.char": 'XII',
   "book.book_12.name": 'The Heaven Sword and Dragon Sabre',
   "book.book_12.rumor":
-    'Dark undercurrents stir around the Sacred Flame headquarters in the Western Regions. Incited by a traitor, the Six Great Sects are poised to strike, threatening a calamity across the entire wulin.',
+    'Trouble is brewing around the Sacred Flame headquarters in the Western Regions. A traitor has stirred up the Six Great Sects, and a disaster for the whole wulin may be coming.',
   "book.book_12.rumor_source": 'Shaolin Temple · Jianghu Tidings',
   "book.book_12.hint":
     'Journey west to Bright Peak to defuse the Six Great Sects\' siege and defeat Cheng Kun.',
   "book.book_13.char": 'XIII',
   "book.book_13.name": 'Sword Stained with Royal Blood',
   "book.book_13.rumor":
-    'Inside a southwestern mountainside lies a secret sword-vault left by a predecessor. A gifted young hero of the Mount Hua Sect now waits there, inviting accomplished swordsmen to cross blades.',
+    'Inside a southwestern mountain is a secret cave of swords left by an earlier master. A gifted young hero of the Mount Hua Sect waits there and invites skilled swordsmen to fight.',
   "book.book_13.rumor_source": 'Mount Hua Sect · Fellow Swordsmen\'s Chat',
   "book.book_13.hint":
     'Head southwest to Golden Snake Cave, draw the Golden Snake Sword, and test blades with Yuan Chengzhi.',
   "book.book_14.char": 'XIV',
   "book.book_14.name": 'Mandarin Duck Blades',
   "book.book_14.rumor":
-    'Near the East Sea coast rests a tranquil isle where a heroine practises a paired sabre art embodying "the benevolent have no rival"—ideal for young heroes who have just earned a Ship Deed to land and spar.',
+    'Near the East Sea coast is a quiet island where a heroine practises a paired sabre art whose secret is that a kind person has no enemies. It is a good first island for young heroes who have just got a Ship Deed.',
   "book.book_14.rumor_source": 'Heluo Inn · Boatman\'s Word',
   "book.book_14.hint":
-    'Visit Mandarin Duck Island in the East Sea to fathom the benevolent Husband-and-Wife Sabre Technique.',
+    'Visit Mandarin Duck Island in the East Sea to learn the Husband-and-Wife Sabre Technique.',
   "book.book_01.intel":
     "Go to Miao Renfeng's Home and defeat the wicked doctor Yan Ji to obtain The Young Flying Fox and Li Zicheng's Sabre; unlocking the Snow Fox Chest yields the Hu Family Sabre and Miao Family Sword manuals.",
   "book.book_02.intel":
@@ -110,7 +110,7 @@ export const EN_DATA_B: Record<string, string> = {
   "book.book_06.intel":
     'Enter Gaochang Labyrinth in the western desert and defeat the Desert Guardians for the book; the stone casket also holds the Gaochang Fragment and Crocodile-Hide Armour.',
   "book.book_07.intel":
-    'Sail to Divine Dragon Island in the East Sea and fight Hong Antong and Ding Chunqiu (bring Antidote Art); the Five Dragons Casket holds the Classic of Poisons and Ice-Soul Silver Needles.',
+    'Sail to Divine Dragon Island in the East Sea and fight Hong Antong and Ding Chunqiu (bring Antidote Arts); the Five Dragons Casket holds the Classic of Poisons and Ice-Soul Silver Needles.',
   "book.book_08.intel":
     'Ascend Blackwood Cliff in the Northlands to face Dongfang Bubai and Ren Woxing (high-tier arts recommended). Victory yields the book and Star-Absorbing Great Art.',
   "book.book_09.intel":
@@ -155,13 +155,13 @@ export const EN_DATA_B: Record<string, string> = {
   // Martial Arts — names and descriptions
   "skill.baseball_fist.name": 'Baseball Fist',
   "skill.baseball_fist.desc":
-    'Xiao Xiami\'s self-invented fist art. Unremarkable for the first nine levels, yet once mastered at level ten, its might is unrivalled under heaven!',
+    'Xiao Xiami\'s self-invented fist art. Unremarkable for the first nine levels, yet once mastered at level ten, its might is unrivalled!',
   "skill.taiji_fist.name": 'Tai Chi Fist',
   "skill.taiji_fist.desc":
     'A supreme Wudang art that overcomes motion with stillness, borrowing the foe\'s force in harmony of yin and yang.',
   "skill.dragon_palm.name": 'Eighteen Dragon-Subduing Palms',
   "skill.dragon_palm.desc":
-    'Utterly fierce and yang—like an overweening dragon with regret, its palm gusts manifest golden dragons sweeping all directions.',
+    'Utterly fierce and yang, its palm gusts manifest golden dragons sweeping all directions.',
   "skill.anran_palm.name": 'Sorrowful Heartbreak Palm',
   "skill.anran_palm.desc":
     'Created by Yang Guo from a lifetime of mastery; at the height of longing, its power shakes heaven and moves spirits to tears.',
@@ -179,30 +179,30 @@ export const EN_DATA_B: Record<string, string> = {
     'Western Venom Ouyang Feng\'s signature art, unleashing a coiled strike laced with deadly palm venom.',
   "skill.huagong_dafa.name": 'Power-Dissolving Art',
   "skill.huagong_dafa.desc":
-    'A sinister Star Constellation Sect art whose venomous palms corrode an opponent\'s Internal Energy.',
+    'A sinister Star Constellation Sect art whose venomous palms corrode an opponent\'s MP.',
   "skill.beiming_gong.desc":
-    'The supreme internal art of the Carefree Sect, siphoning enemies\' Internal Energy for one\'s own use.',
+    'The supreme internal art of the Carefree Sect, siphoning enemies\' MP for one\'s own use.',
   "skill.taixuan_jing.name": 'Taixuan Sutra',
   "skill.taixuan_jing.desc":
-    'The supreme art carved into Xiake Island\'s stone walls—"The Knight of Zhao wears a tassel of Hu"—unmatched across the ages.',
+    'The supreme art carved into Xiake Island\'s stone walls, unmatched across the ages.',
   "skill.yinyang_palm.name": 'Iron Palm',
   "skill.yinyang_palm.desc":
     'A fierce, heavy-handed palm technique well suited for close-quarters assault.',
   "skill.jiuyin_zhenjing.desc":
     'The supreme compendium of martial arts—yin and yang harmonized for balanced offense and defense of unfathomable might.',
   "skill.xixing_dafa.desc":
-    "Ren Woxing's feared Sun Moon Holy Cult art—yielding and sinister, forcibly siphoning an enemy's Internal Energy for one's own use.",
+    "Ren Woxing's feared Sun Moon Holy Cult art—yielding and sinister, forcibly siphoning an enemy's MP for one's own use.",
   "skill.tianshan_liuyang.name": 'Tianshan Six Yang Palms',
   "skill.tianshan_liuyang.desc":
     'A high-tier yang palm art of the Carefree Sect, uniting fierce warmth with supple force to devastating effect.',
   "skill.shenzhao_jing.desc":
-    'A peerless internal art from A Deadly Secret that blasts surrounding foes while harmonizing qi and healing internal wounds.',
+    'A peerless internal art from A Deadly Secret that blasts surrounding foes while restoring HP and healing internal wounds.',
   "skill.huashan_sword.name": 'Mount Hua Swordplay',
   "skill.huashan_sword.desc":
     'Agile and daring foundational swordplay of the Mount Hua Sect, capable of thrusting several tiles ahead.',
   "skill.dugu_nine_swords.name": 'Dugu Nine Swords',
   "skill.dugu_nine_swords.desc":
-    'Sword Demon Dugu Qiubai\'s peerless art—formlessness triumphing over form, breaking every weapon under heaven.',
+    'Sword Demon Dugu Qiubai\'s peerless art—formlessness triumphing over form, breaking every weapon.',
   "skill.bixie_sword.name": 'Evil-Warding Swordplay',
   "skill.bixie_sword.desc":
     'Blindingly swift, phantom-like sword strokes faster than a clap of thunder.',
@@ -229,7 +229,7 @@ export const EN_DATA_B: Record<string, string> = {
     'Exquisite swordplay balancing yin and yang in seamless offence and defence.',
   "item.manual_yunv_heart.name": 'Jade Maiden Heart Sutra',
   "skill.yunv_heart.desc":
-    'Secret internal art of the Ancient Tomb Sect, harming foes while gently restoring one\'s own vitality.',
+    'Secret internal art of the Ancient Tomb Sect, harming foes while gently restoring some HP.',
   "skill.hujia_blade.name": 'Hu Family Sabre Technique',
   "skill.hujia_blade.desc":
     'Heirloom sabre art of Liaodong Hero Hu Yidao, sweeping down with the momentum of rolling thunder.',
@@ -241,7 +241,7 @@ export const EN_DATA_B: Record<string, string> = {
     'Ferocious sabre art of the Blood Blade Sect—the longer the fight, the fiercer its killing aura.',
   "skill.flame_blade.name": 'Flaming Blade',
   "skill.flame_blade.desc":
-    'Jiumozhi\'s signature art, condensing Internal Energy into invisible blades of scorching flame.',
+    'Jiumozhi\'s signature art, turning MP into invisible blades of scorching flame.',
   "skill.pili_blade.name": 'Thunderbolt Sabre Technique',
   "skill.pili_blade.desc":
     'Signature art of Thunderclap Hall, blasting enemy ranks with a blade charged with thunder and fire.',
@@ -258,9 +258,9 @@ export const EN_DATA_B: Record<string, string> = {
     'Heirloom art of the Dali Duan clan, piercing defences with acupoint strikes from afar.',
   "skill.tanzhi_finger.name": 'Flicking Finger Divine Power',
   "skill.tanzhi_finger.desc":
-    'Master Huang Yaoshi\'s Peach Blossom Island art—a single flick of the finger cleaves the air for miles.',
+    'Master Huang Yaoshi\'s Peach Blossom Island art—a single flick of the finger strikes from afar.',
   "skill.lingbo_steps.desc":
-    'Stepping by the sixty-four hexagrams of the I Ching, regulating breath to restore qi while unsettling nearby foes.',
+    'Stepping by the sixty-four hexagrams of the I Ching, regulating breath to restore HP while unsettling nearby foes.',
   "skill.zuoyou_hubo.name": 'Left-Right Combat',
   "skill.zuoyou_hubo.desc":
     'The Old Urchin\'s unique art (requires Aptitude < 45). Passive: every attack automatically strikes twice!',
@@ -269,13 +269,13 @@ export const EN_DATA_B: Record<string, string> = {
     'An insidious palm art of the Divine Dragon Sect—soft on the outside yet lethal within, turning a victim\'s bones to mush.',
   "skill.healing_art.name": 'Healing Arts',
   "skill.healing_art.desc":
-    'Mends an ally\'s Vitality wounds; higher Medicine skill yields greater healing.',
+    'Restores an ally\'s HP; higher Medicine skill yields greater healing.',
   "skill.detox_art.name": 'Antidote Arts',
   "skill.detox_art.desc":
-    'Purges lethal poison from an ally and slightly restores Vitality.',
+    'Purges lethal poison from an ally and slightly restores HP.',
   "skill.five_poisons.name": 'Five Venoms Secret Art',
   "skill.five_poisons.desc":
-    'Scatters exotic venom over enemy ranks, draining their Vitality each turn.',
+    'Scatters exotic venom over enemy ranks, draining their HP each turn.',
 
   // Characters, epithets, and roles
   "char.duan_yu.title": 'Crown Prince of Dali',
