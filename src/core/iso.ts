@@ -32,6 +32,7 @@ type PathNode = {
   y: number;
   k: string;
   g: number;
+  steps: number;
   f: number;
 };
 
@@ -42,7 +43,8 @@ export function findPath(
   goal: Coord,
   isWalkable: (x: number, y: number) => boolean,
   maxSteps = 120,
-  canStep?: (fromX: number, fromY: number, toX: number, toY: number) => boolean
+  canStep?: (fromX: number, fromY: number, toX: number, toY: number) => boolean,
+  stepCost?: (x: number, y: number) => number
 ): Coord[] {
   if (!start || !goal) return [];
   if (goal.x < 0 || goal.y < 0 || goal.x >= width || goal.y >= height) return [];
@@ -53,7 +55,7 @@ export function findPath(
   const startKey = tileKey(start.x, start.y);
   const goalKey = tileKey(goal.x, goal.y);
 
-  const startNode: PathNode = { x: start.x, y: start.y, k: startKey, g: 0, f: manhattan(start, goal) };
+  const startNode: PathNode = { x: start.x, y: start.y, k: startKey, g: 0, steps: 0, f: manhattan(start, goal) };
   const open: PathNode[] = [startNode];
   const openMap = new Map<string, PathNode>([[startKey, startNode]]);
   const cameFrom = new Map<string, Coord>();
@@ -97,8 +99,11 @@ export function findPath(
       if (nk !== goalKey && !isWalkable(nx, ny)) continue;
       if (canStep && !canStep(current.x, current.y, nx, ny)) continue;
 
-      const tentativeG = current.g + 1;
-      if (tentativeG > maxSteps) continue;
+      const nextSteps = current.steps + 1;
+      if (nextSteps > maxSteps) continue;
+
+      const moveCost = stepCost ? Math.max(1, stepCost(nx, ny)) : 1;
+      const tentativeG = current.g + moveCost;
 
       const prevG = gScore.get(nk);
       if (prevG === undefined || tentativeG < prevG) {
@@ -108,9 +113,10 @@ export function findPath(
         const existing = openMap.get(nk);
         if (existing) {
           existing.g = tentativeG;
+          existing.steps = nextSteps;
           existing.f = f;
         } else {
-          const nextNode: PathNode = { x: nx, y: ny, k: nk, g: tentativeG, f };
+          const nextNode: PathNode = { x: nx, y: ny, k: nk, g: tentativeG, steps: nextSteps, f };
           open.push(nextNode);
           openMap.set(nk, nextNode);
         }

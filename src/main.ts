@@ -55,7 +55,7 @@ import {
   advanceTurn,
 } from './systems/battle.ts';
 import { EventRunner, evaluateChestMorality, type ChestMoralityEval } from './systems/quest.ts';
-import { computeOverworldRoute, getFastTravelInfo, getPathfindInfo, isPlayerAtLocation } from './systems/travel.ts';
+import { computeOverworldRoute, getFastTravelInfo, getOverworldStepCost, getPathfindInfo, isPlayerAtLocation } from './systems/travel.ts';
 import { EffectsManager } from './render/effects.ts';
 import { GameRenderer } from './render/renderer.ts';
 import {
@@ -970,7 +970,8 @@ canvas.addEventListener('click', (e) => {
       targetTile,
       isPathTileAllowed,
       260,
-      (fx, fy, tx, ty) => canOverworldStep(fx, fy, tx, ty, gameState!.hasBoat)
+      (fx, fy, tx, ty) => canOverworldStep(fx, fy, tx, ty, gameState!.hasBoat),
+      getOverworldStepCost
     );
     if (loc) pendingInteract = { kind: 'landmark', loc };
     return;
