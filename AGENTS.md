@@ -23,12 +23,13 @@ Always run `npm run typecheck && npm test && npm run build` after non-trivial ed
 - `src/types.ts` — Shared types, `ItemDef` discriminated union (`consumable | throwing | weapon | armor | manual | key | book`), and `EventStep` discriminated union.
 - `src/config/balance.ts` — Centralized progression curves, combat multipliers, sparring gates, fast-travel fees, and summit boss pool configs.
 - `src/core/` — Pure core helpers (`constants.ts`, `rng.ts`, `iso.ts`, `state.ts`, `audio.ts`).
-- `src/data/` — Declarative game tables (`skills.ts`, `items.ts`, `characters.ts`, `overworld.ts`, `scenes.ts`, `events.ts`).
+- `src/data/` — Declarative game tables (`skills.ts`, `items.ts`, `characters.ts`, `overworld.ts`, `scenes.ts`, `flags.ts`). `events.ts` is a barrel over `src/data/events/` (`battles.ts`, `home.ts`, `nanxian.ts`, `inns.ts`, `recruit.ts`, `sects.ts`, `books.ts`, `summit.ts`, `landmarks.ts`, `trials.ts`).
 - `src/systems/` — Headless gameplay logic (`progression.ts`, `battle.ts`, `quest.ts`, `travel.ts`, `npcMigration.ts`). Keep DOM access out of `core/`, `data/`, and `systems/` so tests run directly in Node.
 - `src/i18n/` — Zero-runtime-dep internationalization (`index.ts`, `zh-hant.ts`, and `en.ts` aggregating `en-ui.ts` / `en-data-a.ts` / `en-data-b.ts` / `en-events.ts`); all code/data keys are decoupled ASCII identifiers (`^[a-z0-9._-]+$`), never display text; defaults to `zh-Hant` (繁體中文).
 - `src/render/` — Canvas isometric renderer (`tiles.ts`, `sprites.ts`, `effects.ts`, `renderer.ts`, `landmarkMeta.ts`) and procedural SVG portraits.
-- `src/ui/` — DOM UI modules (`dom.ts`, `hud.ts`, `dialogue.ts`, `menus.ts`, `battleUI.ts`).
-- `src/main.ts` — Main loop, keyboard/mouse input, and glue between systems, renderer, and UI.
+- `src/ui/` — DOM UI modules (`dom.ts`, `hud.ts`, `dialogue.ts`, `menus.ts`, `battleUI.ts`). `menus.ts` is the shell; tab bodies live in `src/ui/menus/`.
+- `src/core/session.ts` — Overlay priority and input gates (`canWorldWalk`, `canOpenMenu`, `canToggleAudio`).
+- `src/main.ts` — Main loop, keyboard/mouse input, and glue between systems, renderer, and UI. Build a `SessionSnapshot` and use the session predicates for new hotkeys.
 
 ## Coding Conventions
 
@@ -40,6 +41,7 @@ Always run `npm run typecheck && npm test && npm run build` after non-trivial ed
 - **Avoid `any`**: Keep `src/` free of `any`. If truly unavoidable, annotate with `// TODO(types)`.
 - **Data tables**: Type with `satisfies Record<string, XDef>` rather than `as const` (state/instances may mutate). Derive key unions from data where useful (e.g. `SkillId`, `ItemId`, `BattleId`, `EventId`).
 - **Exhaustive unions**: Keep the exhaustive `default: { const _never: never = step; void _never; }` branch in `EventRunner.next` (`src/systems/quest.ts`) when adding new `EventStep` variants.
+- **Authoring IDs**: New events use `EventStep<GameEventIds>` (`ItemId`, `BattleId`, `FlagId`, `LocationId`, `CompanionId`). Register new flags in `src/data/flags.ts`. Leave `GameState` save fields as `string`.
 - **DOM access**: Use `byId<T>('id')` from `src/ui/dom.ts` instead of raw `document.getElementById`. Handle nullable `getContext('2d')` explicitly.
 
 ## Runtime & Deployment Constraints
@@ -86,6 +88,22 @@ When generating, redrawing, or replacing portraits, character sprites, landmarks
   - Landmarks (`src/assets/landmarks/*.png`): 8-bit RGBA PNG, `max_dim = 320px`, tight-cropped from flat `#FF00FF` magenta background with edge despill; keep 100% unique sprite keys across all `LOCATIONS` and calibrate `LANDMARK_SPRITE_METRICS` plaque clearance (`labelOffsetY >= drawH - baseOffsetY + 12`).
   - Ground tiles (`src/assets/tiles/*.jpg`): `192×192` JPEG (quality 88), flat top-down even lighting, seamless via toroidal cross-fade blending (never 4-way mirror flipping / kaleidoscope patterns).
 - **Verification**: Visually inspect every cutout and 2×2 tile preview before committing, and run `npm test` (`tests/world.test.ts` enforces RGBA PNG format, landmark uniqueness, and plaque clearance).
+
+## Where code goes
+
+| Change | Put it in |
+|---|---|
+| Number tweak | `src/config/balance.ts` |
+| New item, skill, NPC, location | `src/data/*` plus both i18n tables |
+| Quest logic | `EventStep` data under `src/data/events/`, not `main.ts` |
+| New story flag | `src/data/flags.ts`, then the event or battle that sets it |
+| Combat rule | `src/systems/battle.ts` |
+| Party or inventory rule | `src/systems/progression.ts` |
+| NPC moves over time | `src/systems/npcMigration.ts` |
+| Keyboard, pointer, scene enter | `src/main.ts`, gated by `src/core/session.ts` |
+| Menu tab body | `src/ui/menus/<tab>.ts` |
+
+Content recipes, the event DSL, the flag table, and overlay gates: `docs/add-content.md`, `docs/event-dsl.md`, `docs/flags.md`, `docs/modes.md`.
 
 ## Git Hygiene
 

@@ -1,4 +1,5 @@
 import type { Coord, NpcDef } from '../types.ts';
+import type { FlagId } from '../data/flags.ts';
 import {
   evaluateSparringGate,
   type SparringGateId,
@@ -15,8 +16,8 @@ export type NpcQueryState = {
 };
 
 export type NpcMigrationCondition = {
-  flagTrue?: string;
-  flagFalse?: string;
+  flagTrue?: FlagId;
+  flagFalse?: FlagId;
   minBooks?: number;
   inRoster?: string;
   sparringGate?: {
