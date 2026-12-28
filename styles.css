@@ -286,6 +286,13 @@ html, body {
   text-wrap: balance;
 }
 
+.title-disclaimer {
+  line-height: 1.45;
+  font-size: 11px;
+  opacity: 0.72;
+  text-wrap: balance;
+}
+
 /* Buttons */
 .wuxia-btn {
   font-family: var(--font-serif);
@@ -2511,6 +2518,10 @@ html, body {
 
 :root[data-lang="en"] .title-footer {
   font-size: 13.5px;
+}
+
+:root[data-lang="en"] .title-disclaimer {
+  font-size: 12px;
 }
 
 :root[data-lang="en"] .wuxia-btn {

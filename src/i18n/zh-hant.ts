@@ -935,6 +935,7 @@ export const ZH_HANT: Record<string, string> = {
   "ui.def_2": "防",
   "ui.defender_s_armor_reflects_dmg_damage_back_at": "{defender}身穿「{armor}」，反震{attacker} {dmg} 點氣血！",
   "ui.desktop_shortcuts_c_esc_menu_i_bag_j_books_m": "<strong>桌面快捷鍵：</strong><code>C/Esc</code> 選單、<code>I</code> 背包、<code>J</code> 天書、<code>M</code> 地圖、<code>L</code> 存取、<code>B</code> 切換音效。",
+  "ui.disclaimer": "非官方同人致敬，僅供學習與技術交流，不含商業營利。角色、武學與相關著作權／商標歸原權利方所有。",
   "ui.dismiss": "請離隊伍",
   "ui.east_sea_archipelago": "東海群島",
   "ui.east_sea_island": "東海海島",

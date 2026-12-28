@@ -59,6 +59,7 @@ export const EN_UI: Record<string, string> = {
   "ui.desktop_shortcuts_c_esc_menu_i_bag_j_books_m": "<strong>Desktop Shortcuts:</strong> <code>C/Esc</code> Menu, <code>I</code> Bag, <code>J</code> Books, <code>M</code> Map, <code>L</code> Save, <code>B</code> Toggle SFX.",
   "ui.got_it": "Got It",
   "ui.a_tribute_to_heluo_studio_s_1996_classic_her": "A tribute to Heluo Studio's 1996 classic, Heroes of Jin Yong.",
+  "ui.disclaimer": "Unofficial fan tribute for educational, non-commercial study. Names, martial arts, and trademarks belong to their rights holders.",
   "ui.sacred_hall_fulfilled": "Sacred Hall Fulfilled",
   "ui.all_14_heavenly_books_gathered": "All 14 Heavenly Books Gathered",
   "ui.homeward_bound": "Homeward Bound",
