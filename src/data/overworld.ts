@@ -8,7 +8,7 @@ const LOCATION_DATA = [
   { id: 'nanxian_house', name: 'loc.nanxian_house.name', region: 'region.central_plains', x: 52, y: 59, sceneId: 'nanxian_house', roofColor: '#5c4b3b', icon: 'sage', fastTravelHub: true },
   { id: 'heluo_inn', name: 'loc.heluo_inn.name', region: 'region.central_plains', x: 67, y: 63, sceneId: 'heluo_inn', roofColor: '#a6622b', icon: 'inn', fastTravelHub: true },
   { id: 'fuwei_agency', name: 'loc.fuwei_agency.name', region: 'region.jiangnan', x: 69, y: 97, sceneId: 'fuwei_agency', roofColor: '#3f5a75', icon: 'hall', fastTravelHub: true },
-  { id: 'shaolin_temple', name: 'char.monk_guide.title', region: 'region.central_plains', x: 54, y: 49, sceneId: 'shaolin_temple', roofColor: '#b8762c', icon: 'temple', fastTravelHub: true },
+  { id: 'shaolin_temple', name: 'char.monk_guide.title', region: 'region.central_plains', x: 54, y: 50, sceneId: 'shaolin_temple', roofColor: '#b8762c', icon: 'temple', fastTravelHub: true },
   { id: 'wudang_mountain', name: 'loc.wudang_mountain.name', region: 'region.central_plains', x: 47, y: 65, sceneId: 'wudang_mountain', roofColor: '#48607a', icon: 'temple', fastTravelHub: true },
   { id: 'huashan_sect', name: 'char.huashan_disciple.title', region: 'region.guanzhong', x: 39, y: 50, sceneId: 'huashan_sect', roofColor: '#4f6d7a', icon: 'mountain', fastTravelHub: true },
   { id: 'siguo_cliff', name: 'loc.siguo_cliff.name', region: 'region.guanzhong', x: 34, y: 45, sceneId: 'siguo_cliff', roofColor: '#69727a', icon: 'cave' },
@@ -309,11 +309,10 @@ function buildOverworldInternal(): { grid: Grid; seaMask: Uint8Array; mainlandMa
   // - N-S arterials stay 3 tiles clear of South-facing building side walls (no horseshoe loops)
   // - Single clean perpendicular driveways lead straight into each building's front gate
   // - East-facing inns (heluo_inn, yuelai_inn) open directly onto the straight x=68 highway
-  carveRoad(grid, 54, 50, 54, 64); // shaolin_temple (54,50) straight south to y=64
-  carveRoad(grid, 54, 64, 68, 64); // straight E-W across xiaoxiami_home south gate (60,64)
-  carveRoad(grid, 50, 60, 54, 60); // nanxian_house south gate (52,60) straight E-W between x=50 and x=54
+  carveRoad(grid, 50, 64, 68, 64); // straight E-W from x=50 across xiaoxiami_home south gate (60,64) to Harbor 1 junction
+  carveRoad(grid, 50, 60, 52, 60); // single straight driveway east from x=50 into nanxian_house south gate (52,60)
 
-  carveRoad(grid, 21, 51, 50, 51); // huashan_sect south gate (39,51) straight E-W (north of leigu_mountain)
+  carveRoad(grid, 21, 51, 54, 51); // huashan_sect (39,51) straight E-W through (50,51) to shaolin_temple south gate (54,51)
   carveRoad(grid, 50, 51, 50, 82); // straight N-S along x=50 (past wudang_mountain 47,65 & 1-tile Yangtze bridge 50,69 to y=82)
   carveRoad(grid, 50, 66, 47, 66); // single straight driveway west into wudang_mountain south gate (47,66)
   carveRoad(grid, 50, 82, 37, 82); // single straight driveway west into jueqing_valley south gate (37,82)

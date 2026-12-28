@@ -1446,6 +1446,16 @@ test('overworld connectivity, docks, 2x2 footprints, and exit tiles are all vali
     18,
     'bright_peak must sit on the west side of the x=21 highway'
   );
+  assert.notEqual(
+    OVERWORLD_GRID[58][54],
+    TILES.ROAD,
+    'Duplicate x=54 parallel road east of nanxian_house must be removed'
+  );
+  assert.notEqual(
+    OVERWORLD_GRID[62][54],
+    TILES.ROAD,
+    'Duplicate x=54 parallel road south of nanxian_house must be removed'
+  );
 
   // Every road-connected mainland landmark opens straight onto TILES.ROAD at its front gate
   const eastFacingInns = new Set(['heluo_inn', 'yuelai_inn']);
