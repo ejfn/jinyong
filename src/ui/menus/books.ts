@@ -1,5 +1,5 @@
 import type { MenuTabHost } from './context.ts';
-import { t } from '../../i18n/index.ts';
+import { t, tLocationName } from '../../i18n/index.ts';
 import type { GameState } from '../../types.ts';
 import { BOOK_TIER_LABELS, getBookJournalEntries, getMoralityRoute, getNextBookRumor } from '../../systems/quest.ts';
 
@@ -35,7 +35,7 @@ export function renderBooksTab(host: MenuTabHost, state: GameState): void {
           b.collected
             ? t('ui.obtained_and_inscribed_on_the_sacred_hall_sc')
             : b.intelUnlocked
-              ? `${t('ui.northern_fool_intel')}${b.locationCoord ? ` · ${t('ui.coords_loc_x_y', { loc: t(b.locationName), x: b.locationCoord.x, y: b.locationCoord.y })}` : ''}<br>${t(b.intel)}`
+              ? `${t('ui.northern_fool_intel')}${b.locationCoord ? ` · ${t('ui.coords_loc_x_y', { loc: tLocationName({ id: b.locationId, name: b.locationName }, state.playerName), x: b.locationCoord.x, y: b.locationCoord.y })}` : ''}<br>${t(b.intel)}`
               : t(b.rumor)
         }</div>
         ${b.collected || b.intelUnlocked ? '' : `<div class="book-source-tag">${t('ui.rumor_source', { source: t(b.rumorSource) })}</div>`}

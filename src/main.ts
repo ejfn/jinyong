@@ -69,7 +69,7 @@ import { MenuUI, renderCharacterCreateStats } from './ui/menus.ts';
 import { BattleUI, showBattleResultModal } from './ui/battleUI.ts';
 import { renderEndingSummaryHtml } from './ui/ending.ts';
 import { byId } from './ui/dom.ts';
-import { initLang, getLang, setLang, onLangChange, translateDom, t, type Lang } from './i18n/index.ts';
+import { initLang, getLang, setLang, onLangChange, translateDom, t, tLocationName, tSceneName, type Lang } from './i18n/index.ts';
 import {
   canOpenMenu,
   canToggleAudio,
@@ -327,7 +327,7 @@ function getNearbyInteractable(): InteractTarget | null {
   if (!gameState || battle) return null;
   if (gameState.mode === 'overworld') {
     const loc = getLocationInFootprint(gameState.overworldPos.x, gameState.overworldPos.y);
-    if (loc) return { kind: 'landmark', loc, label: t('ui.enter_name', { name: t(loc.name) }) };
+    if (loc) return { kind: 'landmark', loc, label: t('ui.enter_name', { name: tLocationName(loc, gameState.playerName) }) };
     return null;
   }
   const sc = currentScene();
@@ -388,7 +388,7 @@ function enterScene(locId: string, instant = false): void {
     refreshHud();
     audio.playBgm('scene');
     saveGameToSlot(0, gameState);
-    showToast(t('ui.enter_name', { name: t(sc.name) }));
+    showToast(t('ui.enter_name', { name: tSceneName(sc, gameState.playerName) }));
   };
   if (instant) {
     apply();
@@ -446,13 +446,13 @@ function beginAutoWalkTo(targetLoc: LocationDef): void {
   if (!gameState) return;
   const route = computeOverworldRoute(gameState.overworldPos, targetLoc, gameState.hasBoat);
   if (route.length === 0) {
-    showToast(t('ui.no_route_found_to_name_please_navigate_manua', { name: t(targetLoc.name) }));
+    showToast(t('ui.no_route_found_to_name_please_navigate_manua', { name: tLocationName(targetLoc, gameState.playerName) }));
     return;
   }
   walkPath = route;
   pendingInteract = { kind: 'landmark', loc: targetLoc };
   autoTravelLocId = targetLoc.id;
-  showToast(t('ui.traveling_to_name', { name: t(targetLoc.name) }));
+  showToast(t('ui.traveling_to_name', { name: tLocationName(targetLoc, gameState.playerName) }));
 }
 
 function pathfindToLocation(locId: string): void {
@@ -465,7 +465,7 @@ function pathfindToLocation(locId: string): void {
     return;
   }
   if (gameState.mode === 'scene' && gameState.sceneId === loc.sceneId) {
-    showToast(t('ui.already_at_name', { name: t(loc.name) }));
+    showToast(t('ui.already_at_name', { name: tLocationName(loc, gameState.playerName) }));
     return;
   }
   if (gameState.mode === 'overworld' && isPlayerAtLocation(gameState, loc)) {
@@ -489,7 +489,7 @@ function fastTravelTo(locId: string): void {
   }
   if (info.atCurrentLocation) {
     if (gameState.mode === 'scene') {
-      showToast(t('ui.already_at_name_no_silver_needed', { name: t(loc.name) }));
+      showToast(t('ui.already_at_name_no_silver_needed', { name: tLocationName(loc, gameState.playerName) }));
     } else {
       enterScene(loc.id);
     }
@@ -502,7 +502,7 @@ function fastTravelTo(locId: string): void {
     },
     {
       bannerTitle: t('ui.post_horse_relay'),
-      bannerSub: t('ui.galloping_to_name_cost_fee_silver', { name: t(loc.name), fee: info.fee }),
+      bannerSub: t('ui.galloping_to_name_cost_fee_silver', { name: tLocationName(loc, gameState.playerName), fee: info.fee }),
       durationMs: BALANCE.travel.fastTravelTransitionMs,
       sfx: 'gallop',
     }

@@ -90,6 +90,47 @@ export function hasTranslation(lang: Lang, src: string): boolean {
   return table !== undefined && src in table;
 }
 
+const DEFAULT_HERO_NAMES = new Set(['', 'char.xiao_xiami.name', '小虾米', '小蝦米', 'Xiao Xiami']);
+
+/** True when the save still uses the default protagonist name (including legacy Simplified/English forms). */
+export function isDefaultHeroName(playerName: string | null | undefined): boolean {
+  return DEFAULT_HERO_NAMES.has((playerName || '').trim());
+}
+
+/** Localized landmark name; the starter home follows a custom protagonist name. */
+export function tLocationName(
+  loc: { id: string; name: string },
+  playerName?: string | null,
+  lang?: Lang
+): string {
+  const translate = (src: string, params?: TParams): string => (lang ? tIn(lang, src, params) : t(src, params));
+  if (loc.id === 'xiaoxiami_home' && playerName && !isDefaultHeroName(playerName)) {
+    return translate('loc.xiaoxiami_home.named', { name: translate(playerName) });
+  }
+  return translate(loc.name);
+}
+
+/** Localized scene title; the starter home follows a custom protagonist name. */
+export function tSceneName(
+  scene: { id: string; name: string },
+  playerName?: string | null,
+  lang?: Lang
+): string {
+  if (scene.id === 'xiaoxiami_home') {
+    return tLocationName({ id: 'xiaoxiami_home', name: scene.name }, playerName, lang);
+  }
+  const translate = (src: string): string => (lang ? tIn(lang, src) : t(src));
+  return translate(scene.name);
+}
+
+/** Translate a scene/location name key, applying the custom home name when needed. */
+export function tPlaceNameKey(nameKey: string, playerName?: string | null, lang?: Lang): string {
+  if (nameKey === 'loc.xiaoxiami_home.name') {
+    return tLocationName({ id: 'xiaoxiami_home', name: nameKey }, playerName, lang);
+  }
+  return lang ? tIn(lang, nameKey) : t(nameKey);
+}
+
 /** Apply `data-i18n` (text), `data-i18n-html`, `data-i18n-title`, `data-i18n-aria-label`, and `data-i18n-placeholder` in static HTML. */
 export function translateDom(root: ParentNode = document): void {
   root.querySelectorAll<HTMLElement>('[data-i18n]').forEach((el) => {

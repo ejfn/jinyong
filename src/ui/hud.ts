@@ -3,7 +3,7 @@ import { getRegionAt } from '../data/overworld.ts';
 import { SCENES } from '../data/scenes.ts';
 import { generatePortraitSvg } from '../render/sprites.ts';
 import { byId } from './dom.ts';
-import { t } from '../i18n/index.ts';
+import { t, tSceneName } from '../i18n/index.ts';
 
 export function showToast(text: string, variant = ''): void {
   const container = byId('toast-container');
@@ -38,7 +38,7 @@ export function updateHud(
     minimapCap.textContent = t('ui.world_map_2');
   } else {
     const sc = SCENES[state.sceneId];
-    locNameEl.textContent = sc ? t(sc.name) : state.sceneId;
+    locNameEl.textContent = sc ? tSceneName(sc, state.playerName) : state.sceneId;
     coordsEl.textContent = t('ui.sx_sy_map_ox_oy', {
       sx: state.scenePos.x,
       sy: state.scenePos.y,

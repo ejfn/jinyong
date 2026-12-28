@@ -732,6 +732,7 @@ export const ZH_HANT: Record<string, string> = {
   "loc.wuliang_cave.name": "無量山洞",
   "loc.xiake_island.name": "俠客島",
   "loc.xiaoxiami_home.name": "小蝦米居",
+  "loc.xiaoxiami_home.named": "{name}居",
   "loc.xueshan_sect.name": "大輪寺",
   "loc.yanziwu.name": "燕子塢",
   "loc.yaowang_valley.name": "藥王莊",

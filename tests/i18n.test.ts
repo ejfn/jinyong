@@ -2,7 +2,21 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { DEFAULT_LANG, LANGS, initLang, getLang, setLang, onLangChange, t, tIn, hasTranslation } from '../src/i18n/index.ts';
+import {
+  DEFAULT_LANG,
+  LANGS,
+  initLang,
+  getLang,
+  setLang,
+  onLangChange,
+  t,
+  tIn,
+  hasTranslation,
+  isDefaultHeroName,
+  tLocationName,
+  tSceneName,
+} from '../src/i18n/index.ts';
+import { createNewGameState, deserializeState, serializeState } from '../src/core/state.ts';
 import { EN } from '../src/i18n/en.ts';
 import { ZH_HANT } from '../src/i18n/zh-hant.ts';
 import { storageGet, storageRemove, storageSet } from '../src/core/state.ts';
@@ -171,22 +185,127 @@ test('default language is Traditional Chinese (zh-Hant), zh-Hans migrates, and s
 });
 
 test('official Jin Yong English titles and Traditional Chinese proper nouns match style guide', () => {
+  const enBookTitles = [
+    'The Young Flying Fox',
+    'Fox Volant of the Snowy Mountain',
+    'A Deadly Secret',
+    'Demi-Gods and Semi-Devils',
+    'The Legend of the Condor Heroes',
+    'White Horse Neighs in the Western Wind',
+    'The Deer and the Cauldron',
+    'The Smiling, Proud Wanderer',
+    'The Book and the Sword',
+    'The Return of the Condor Heroes',
+    'Ode to Gallantry',
+    'The Heaven Sword and Dragon Sabre',
+    'Sword Stained with Royal Blood',
+    'Mandarin Duck Blades',
+  ];
+  const zhBookTitles = [
+    '飛狐外傳',
+    '雪山飛狐',
+    '連城訣',
+    '天龍八部',
+    '射鵰英雄傳',
+    '白馬嘯西風',
+    '鹿鼎記',
+    '笑傲江湖',
+    '書劍恩仇錄',
+    '神鵰俠侶',
+    '俠客行',
+    '倚天屠龍記',
+    '碧血劍',
+    '鴛鴦刀',
+  ];
+  for (let i = 0; i < 14; i += 1) {
+    const id = String(i + 1).padStart(2, '0');
+    assert.equal(tIn('en', `item.book_${id}.name`), enBookTitles[i]);
+    if (hasTranslation('en', `book.book_${id}.name`)) {
+      assert.equal(tIn('en', `book.book_${id}.name`), enBookTitles[i]);
+    }
+    assert.equal(tIn('zh-Hant', `item.book_${id}.name`), `《${zhBookTitles[i]}》`);
+    if (hasTranslation('zh-Hant', `book.book_${id}.name`)) {
+      assert.equal(tIn('zh-Hant', `book.book_${id}.name`), zhBookTitles[i]);
+    }
+  }
+
+  assert.equal(tIn('en', 'item.yitian_jian.name'), 'Heaven Sword');
+  assert.equal(tIn('en', 'item.tulong_dao.name'), 'Dragon Sabre');
+  assert.equal(tIn('en', 'item.jinshe_jian.name'), 'Golden Snake Sword');
   assert.equal(tIn('en', 'ui.heroes_of_jin_yong'), 'Heroes of Jin Yong');
-  assert.equal(tIn('en', 'book.book_05.name'), 'The Legend of the Condor Heroes');
-  assert.equal(tIn('en', 'book.book_10.name'), 'The Return of the Condor Heroes');
-  assert.equal(tIn('en', 'book.book_12.name'), 'The Heaven Sword and Dragon Sabre');
-  assert.equal(tIn('en', 'book.book_04.name'), 'Demi-Gods and Semi-Devils');
-  assert.equal(tIn('en', 'book.book_08.name'), 'The Smiling, Proud Wanderer');
-  assert.equal(tIn('en', 'book.book_07.name'), 'The Deer and the Cauldron');
   assert.equal(tIn('en', 'char.xiao_xiami.name'), 'Xiao Xiami');
 
-  assert.equal(tIn('zh-Hant', 'book.book_05.name'), '射鵰英雄傳');
-  assert.equal(tIn('zh-Hant', 'book.book_10.name'), '神鵰俠侶');
   assert.equal(tIn('zh-Hant', 'char.murong_fu.name'), '慕容復');
   assert.equal(tIn('zh-Hant', 'char.linghu_chong.name'), '令狐沖');
   assert.equal(tIn('zh-Hant', 'skill.qiankun_shift.name'), '乾坤大挪移');
   assert.equal(tIn('zh-Hant', 'item.sacred_key.name'), '聖堂金鑰');
   assert.equal(tIn('zh-Hant', 'ui.copy_save_code'), '複製存檔代碼');
+  assert.equal(tIn('en', 'skill.dugu_nine_swords.name'), 'Dugu Nine Swords');
+  assert.equal(tIn('en', 'item.manual_dugu.name'), 'Dugu Nine Swords Manual');
+  assert.equal(tIn('en', 'skill.qiankun_shift.name'), 'Great Shift of Heaven and Earth');
+  assert.equal(tIn('en', 'skill.zuoyou_hubo.name'), 'Left-Right Combat');
+  assert.equal(tIn('en', 'skill.toad_gong.name'), 'Toad Style');
+  assert.equal(tIn('en', 'skill.anran_palm.name'), 'Sorrowful Heartbreak Palm');
+  assert.equal(tIn('en', 'skill.six_meridian_sword.name'), 'Six Meridians Divine Sword');
+  assert.equal(tIn('en', 'item.manual_beiming.name'), 'Beiming Divine Skill');
+  assert.equal(tIn('en', 'item.ruanwei_armor.name'), 'Soft Hedgehog Armour');
+  assert.equal(tIn('en', 'skill.tanzhi_finger.name'), 'Flicking Finger Divine Power');
+  assert.equal(tIn('en', 'skill.tianshan_zhemei.name'), 'Tianshan Plum-Plucking Hand');
+  assert.equal(tIn('en', 'item.manual_lingbo.name'), 'Lingbo Weibu');
+  assert.equal(tIn('en', 'item.yuzhen_san.name'), 'Jade Truth Powder');
+  assert.equal(tIn('en', 'item.heiyu_ointment.name'), 'Black Jade Intermittent Ointment');
+  assert.equal(tIn('en', 'skill.fuqi_blade.name'), 'Husband-and-Wife Sabre Technique');
+  assert.equal(tIn('en', 'char.xuedao_laozu.name'), 'Blood Sabre Elder');
+  assert.equal(tIn('en', 'item.xuedao.name'), 'Blood Sabre');
+  assert.equal(tIn('en', 'item.manual_blood_blade.name'), 'Blood Sabre Sutra');
+  assert.equal(tIn('en', 'skill.blood_blade.name'), 'Blood Sabre Skill');
+  assert.equal(tIn('en', 'char.cheng_kun.title'), 'Hunyuan Thunderbolt Hand');
+  assert.equal(tIn('en', 'loc.pili_hall.name'), 'Thunderbolt Hall');
+  assert.equal(tIn('en', 'item.pili_bomb.name'), 'Thunderbolt Bomb');
+  assert.equal(tIn('en', 'skill.pili_blade.name'), 'Thunderbolt Sabre Technique');
+  assert.equal(tIn('en', 'item.shangshan_token.name'), 'Reward-Good-Punish-Evil Tokens');
+  assert.equal(tIn('en', 'item.shengsheng_pill.name'), 'Life-Renewing Creation Pill');
+  assert.equal(tIn('en', 'item.tianwang_pill.name'), 'Celestial Life-Saving Pill');
+  assert.equal(tIn('en', 'ui.flying_snow_to_white_deer_smiling_wanderer_t'), 'Flying Snow to White Deer · Smiling Wanderer to Mandarin Blades');
+  assert.equal(tIn('en', 'ui.hp'), 'HP');
+  assert.equal(tIn('en', 'ui.mp'), 'MP');
+  assert.equal(tIn('en', 'ui.vitality'), 'HP');
+  assert.equal(tIn('en', 'ui.insufficient_internal_energy'), 'Insufficient MP');
+  assert.match(tIn('en', 'item.zhixue_cao.desc'), /\bHP\b/);
+  assert.match(tIn('en', 'item.xiaohuan_dan.desc'), /\bMP\b/);
+  assert.match(tIn('en', 'skill.beiming_gong.desc'), /\bMP\b/);
+  assert.match(tIn('en', 'item.manual_beiming.desc'), /\bMP\b/);
+});
+
+test('starter home landmark follows a custom protagonist name across languages and save/load', () => {
+  const home = { id: 'xiaoxiami_home', name: 'loc.xiaoxiami_home.name' };
+  const scene = { id: 'xiaoxiami_home', name: 'loc.xiaoxiami_home.name' };
+
+  assert.equal(isDefaultHeroName('char.xiao_xiami.name'), true);
+  assert.equal(isDefaultHeroName('小蝦米'), true);
+  assert.equal(isDefaultHeroName('小虾米'), true);
+  assert.equal(isDefaultHeroName('Xiao Xiami'), true);
+  assert.equal(tLocationName(home, 'char.xiao_xiami.name', 'zh-Hant'), '小蝦米居');
+  assert.equal(tLocationName(home, 'char.xiao_xiami.name', 'en'), "Xiao Xiami's Home");
+  assert.equal(tSceneName(scene, '', 'zh-Hant'), '小蝦米居');
+
+  assert.equal(tLocationName(home, '阿青', 'zh-Hant'), '阿青居');
+  assert.equal(tLocationName(home, '阿青', 'en'), "阿青's Home");
+  assert.equal(tSceneName(scene, '阿青', 'en'), "阿青's Home");
+  assert.equal(tLocationName(home, 'Qing', 'en'), "Qing's Home");
+
+  const gs = createNewGameState('阿青');
+  assert.equal(gs.playerName, '阿青');
+  const restored = deserializeState(serializeState(gs));
+  assert.equal(restored.playerName, '阿青');
+  assert.equal(tLocationName(home, restored.playerName, 'zh-Hant'), '阿青居');
+  assert.equal(tLocationName(home, restored.playerName, 'en'), "阿青's Home");
+
+  const legacy = createNewGameState('小虾米');
+  const migrated = deserializeState(serializeState(legacy));
+  assert.equal(migrated.playerName, 'char.xiao_xiami.name');
+  assert.equal(tLocationName(home, migrated.playerName, 'zh-Hant'), '小蝦米居');
+  assert.equal(tLocationName(home, migrated.playerName, 'en'), "Xiao Xiami's Home");
 });
 
 test('100% of game data, events, UI, and HTML keys are pure ASCII and translated in en and zh-Hant', () => {

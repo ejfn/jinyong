@@ -4,7 +4,7 @@ import { LOCATIONS, LOCATION_MAP, MAINLAND_HARBORS, OVERWORLD_GRID } from '../..
 import { OVERWORLD_SIZE, TILES } from '../../core/constants.ts';
 import { hash2D } from '../../core/rng.ts';
 import { getFastTravelInfo, getPathfindInfo, isPlayerOnIslandOrSea } from '../../systems/travel.ts';
-import { getLang, t } from '../../i18n/index.ts';
+import { getLang, t, tLocationName } from '../../i18n/index.ts';
 
 const SCROLL_MAP_COLORS: Record<number, string> = {
   [TILES.GRASS]: '#b6b888',
@@ -147,7 +147,7 @@ export function renderMapTab(host: MenuTabHost, state: GameState): void {
       const isSel = loc.id === selectedLoc.id;
       return `<div class="map-loc-card ${discovered ? 'discovered' : ''} ${isSel ? 'selected' : ''}" data-select-loc="${loc.id}">
       <div class="item-card-top">
-        <strong style="color:var(--gold-bright);font-size:14px">${t(loc.name)}</strong>
+        <strong style="color:var(--gold-bright);font-size:14px">${tLocationName(loc, state.playerName)}</strong>
         <span class="item-tag">${t(loc.region)}</span>
       </div>
       <div class="item-desc">${t('ui.coords_x_y', { x: loc.x, y: loc.y })}${bookMark}</div>
@@ -176,7 +176,7 @@ export function renderMapTab(host: MenuTabHost, state: GameState): void {
       <div class="world-map-sidebar">
         <div class="panel-card" style="margin-bottom:10px">
           <div class="panel-title">${t('ui.world_map_selected_landmark')}</div>
-          <div style="font-size:18px;font-weight:700;color:var(--gold-bright);margin-bottom:4px">${t(selectedLoc.name)}</div>
+          <div style="font-size:18px;font-weight:700;color:var(--gold-bright);margin-bottom:4px">${tLocationName(selectedLoc, state.playerName)}</div>
           <div class="item-desc" style="margin-bottom:6px">
             ${t('ui.region_region_coords_x_y', { region: t(selectedLoc.region), x: selectedLoc.x, y: selectedLoc.y })}${selBookMark}
           </div>
@@ -584,7 +584,7 @@ function drawWorldMapCanvas(host: MenuTabHost, canvas: HTMLCanvasElement, state:
       ctx.textAlign = 'center';
       ctx.lineWidth = 3.2;
       ctx.strokeStyle = 'rgba(246, 236, 212, 0.92)';
-      const locLabel = t(loc.name);
+      const locLabel = tLocationName(loc, state.playerName);
       ctx.strokeText(locLabel, lx, ly - 8);
       ctx.fillStyle = isSel ? '#6e1610' : '#3a2210';
       ctx.fillText(locLabel, lx, ly - 8);

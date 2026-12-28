@@ -26,7 +26,7 @@ import { SKILLS } from '../data/skills.ts';
 import { ITEMS } from '../data/items.ts';
 import { getActiveUnit, getReachableForActive } from '../systems/battle.ts';
 import { getSceneNpcs } from '../systems/npcMigration.ts';
-import { getLang, t } from '../i18n/index.ts';
+import { getLang, t, tLocationName } from '../i18n/index.ts';
 
 const SKILLS_RECORD: Record<string, SkillDef> = SKILLS;
 const ITEMS_RECORD: Record<string, ItemDef> = ITEMS;
@@ -60,6 +60,7 @@ type RenderWorldState = {
   flags?: Record<string, boolean>;
   roster?: Record<string, unknown>;
   party: { id: string; name: string; sprite?: SpriteSpec }[];
+  playerName?: string;
 };
 
 type AmbientMote = {
@@ -588,7 +589,7 @@ export class GameRenderer {
 
     const sMin = Math.max(0, minSum);
     const sMax = Math.min(w + h - 2, maxSum);
-    const labels: { sx: number; sy: number; name: string }[] = [];
+    const labels: { sx: number; sy: number; name: string; locId?: string }[] = [];
     const mistAnchors: { sx: number; sy: number; seed: number }[] = [];
 
     const usedBakedChunks = isOverworld && this.renderOverworldGroundChunks(ctx);
@@ -683,6 +684,7 @@ export class GameRenderer {
           sx: p.sx,
           sy: p.sy - getLandmarkLabelOffset(loc),
           name: loc.name,
+          locId: loc.id,
         });
       }
 
@@ -767,6 +769,7 @@ export class GameRenderer {
               sx: p.sx,
               sy: p.sy - getLandmarkLabelOffset(loc),
               name: loc.name,
+              locId: loc.id,
             });
           }
         }
@@ -790,7 +793,9 @@ export class GameRenderer {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     for (const lb of labels) {
-      const display = t(lb.name);
+      const display = lb.locId
+        ? tLocationName({ id: lb.locId, name: lb.name }, state.playerName)
+        : t(lb.name);
       const tw = ctx.measureText(display).width;
       const pw = tw + 14;
       const ph = 20;
