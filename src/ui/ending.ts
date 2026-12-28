@@ -1,15 +1,7 @@
 import type { GameState } from '../types.ts';
 import { getMoralityRoute } from '../systems/quest.ts';
 import { t } from '../i18n/index.ts';
-
-function escapeHtml(text: string): string {
-  return text
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;');
-}
+import { escapeHtml } from './html.ts';
 
 function wrapCjkClauses(html: string): string {
   if (!html.includes('，')) return html;

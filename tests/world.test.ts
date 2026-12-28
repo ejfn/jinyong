@@ -8,6 +8,7 @@ import { BALANCE } from '../src/config/balance.ts';
 import { LOCATIONS, LOCATION_MAP, OVERWORLD_GRID, getLocationInFootprint } from '../src/data/overworld.ts';
 import { SCENES } from '../src/data/scenes.ts';
 import { BATTLES, EVENTS } from '../src/data/events.ts';
+import { FLAGS, SAVE_MIGRATION_FLAGS } from '../src/data/flags.ts';
 import { ITEMS, BOOKS } from '../src/data/items.ts';
 import { SKILLS } from '../src/data/skills.ts';
 import { COMPANIONS, ENEMIES } from '../src/data/characters.ts';
@@ -44,47 +45,111 @@ const ENEMIES_RECORD: Record<string, CharacterTemplate> = ENEMIES;
 
 const VALID_CHEST_OWNERS = new Set<ChestOwner>(['unowned', 'villain', 'cave', 'sect', 'civilian']);
 
-function collectProducedFlags(): Set<string> {
-  const flags = new Set<string>();
-  const visit = (steps: EventStep[] | undefined): void => {
-    if (!steps) return;
-    for (const step of steps) {
-      switch (step.type) {
-        case 'setFlag':
-          flags.add(step.flag);
-          break;
-        case 'choice':
-          for (const opt of step.options) visit(opt.actions);
-          break;
-        case 'checkFlag':
-        case 'checkBooks':
-        case 'checkMorality':
-        case 'checkItem':
-        case 'checkParty':
-          visit(step.onTrue);
-          visit(step.onFalse);
-          break;
-        case 'checkSparringGate':
-          visit(step.onAllowed);
-          visit(step.onTooWeak);
-          visit(step.onTooStrong);
-          break;
-        case 'spendSilver':
-        case 'recruit':
-          visit(step.onSuccess);
-          visit(step.onFail);
-          break;
-        default:
-          break;
+function visitEventSteps(steps: EventStep[] | undefined, onStep: (step: EventStep) => void): void {
+  if (!steps) return;
+  for (const step of steps) {
+    onStep(step);
+    switch (step.type) {
+      case 'choice':
+        for (const opt of step.options) visitEventSteps(opt.actions, onStep);
+        break;
+      case 'checkFlag':
+      case 'checkBooks':
+      case 'checkMorality':
+      case 'checkItem':
+      case 'checkParty':
+        visitEventSteps(step.onTrue, onStep);
+        visitEventSteps(step.onFalse, onStep);
+        break;
+      case 'checkSparringGate':
+        visitEventSteps(step.onAllowed, onStep);
+        visitEventSteps(step.onTooWeak, onStep);
+        visitEventSteps(step.onTooStrong, onStep);
+        break;
+      case 'spendSilver':
+      case 'recruit':
+        visitEventSteps(step.onSuccess, onStep);
+        visitEventSteps(step.onFail, onStep);
+        break;
+      case 'dialogue':
+      case 'giveItem':
+      case 'removeItem':
+      case 'giveBook':
+      case 'changeMorality':
+      case 'setFlag':
+      case 'healParty':
+      case 'giveBoat':
+      case 'unlockLocation':
+      case 'toast':
+      case 'startBattle':
+      case 'showRumor':
+      case 'buyBookIntel':
+      case 'showWhereabouts':
+      case 'announceSummit':
+      case 'openEnding':
+        break;
+      default: {
+        const _never: never = step;
+        void _never;
       }
     }
-  };
-  for (const steps of Object.values(EVENTS_RECORD)) visit(steps);
+  }
+}
+
+function collectProducedFlags(): Set<string> {
+  const flags = new Set<string>();
+  for (const steps of Object.values(EVENTS_RECORD)) {
+    visitEventSteps(steps, (step) => {
+      if (step.type === 'setFlag') flags.add(step.flag);
+    });
+  }
   for (const b of Object.values(BATTLES_RECORD)) {
     for (const f of b.onVictoryFlags || []) flags.add(f);
   }
   return flags;
 }
+
+function collectConsumedFlags(): Set<string> {
+  const flags = new Set<string>();
+  for (const steps of Object.values(EVENTS_RECORD)) {
+    visitEventSteps(steps, (step) => {
+      if (step.type === 'checkFlag') flags.add(step.flag);
+    });
+  }
+  for (const sc of Object.values(SCENES)) {
+    for (const ch of sc.chests || []) {
+      if (ch.unlockFlag) flags.add(ch.unlockFlag);
+    }
+  }
+  for (const rule of NPC_MIGRATION_RULES) {
+    for (const stage of rule.stages) {
+      if (stage.when.flagTrue) flags.add(stage.when.flagTrue);
+      if (stage.when.flagFalse) flags.add(stage.when.flagFalse);
+    }
+  }
+  for (const gate of Object.values(BALANCE.sparring.gates)) {
+    if ('requireFlag' in gate && gate.requireFlag) flags.add(gate.requireFlag);
+    if ('requireFlagForTooStrong' in gate && gate.requireFlagForTooStrong) flags.add(gate.requireFlagForTooStrong);
+    if ('bypassFlag' in gate && gate.bypassFlag) flags.add(gate.bypassFlag);
+  }
+  return flags;
+}
+
+test('flag catalog covers every produced and consumed flag', () => {
+  const produced = collectProducedFlags();
+  const consumed = collectConsumedFlags();
+  const catalog = new Set<string>(FLAGS);
+  const allow = new Set<string>(SAVE_MIGRATION_FLAGS);
+  for (const flag of produced) {
+    assert.ok(catalog.has(flag), `produced flag ${flag} missing from FLAGS`);
+  }
+  for (const flag of consumed) {
+    assert.ok(catalog.has(flag), `consumed flag ${flag} missing from FLAGS`);
+  }
+  for (const flag of FLAGS) {
+    assert.ok(produced.has(flag) || allow.has(flag), `FLAGS entry ${flag} is never produced`);
+  }
+});
 
 test('all overworld landmarks are within bounds and linked to valid scenes', () => {
   assert.ok(LOCATIONS.length >= 34);

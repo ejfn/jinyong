@@ -272,8 +272,8 @@ export type CharacterInstance = {
   lastBattleSkillId?: string | null;
 };
 
-export type InventoryEntry = {
-  id: string;
+export type InventoryEntry<Id extends string = string> = {
+  id: Id;
   qty: number;
 };
 
@@ -393,18 +393,27 @@ export type BattleDef = {
   openEndingAfter?: boolean;
 };
 
-export type EventChoiceOption = {
+/** Authoring-time ID bag. Defaults stay `string` so runners and saves stay loose. */
+export type EventIds = {
+  item: string;
+  battle: string;
+  flag: string;
+  location: string;
+  companion: string;
+};
+
+export type EventChoiceOption<I extends EventIds = EventIds> = {
   label: string;
-  actions: EventStep[];
+  actions: EventStep<I>[];
   exitLoop?: boolean;
 };
 
-export type EventStep =
+export type EventStep<I extends EventIds = EventIds> =
   | {
       type: 'dialogue';
       speaker?: string;
       profile?: string;
-      companionId?: string;
+      companionId?: I['companion'];
       enemyProfile?: string;
       text: string;
     }
@@ -413,66 +422,66 @@ export type EventStep =
       prompt?: string;
       repeat?: boolean;
       showSilver?: boolean;
-      options: EventChoiceOption[];
+      options: EventChoiceOption<I>[];
     }
   | {
       type: 'checkFlag';
-      flag: string;
-      onTrue?: EventStep[];
-      onFalse?: EventStep[];
+      flag: I['flag'];
+      onTrue?: EventStep<I>[];
+      onFalse?: EventStep<I>[];
     }
   | {
       type: 'checkBooks';
       count: number;
-      onTrue?: EventStep[];
-      onFalse?: EventStep[];
+      onTrue?: EventStep<I>[];
+      onFalse?: EventStep<I>[];
     }
   | {
       type: 'checkMorality';
       op?: 'lt' | 'gte';
       value: number;
-      onTrue?: EventStep[];
-      onFalse?: EventStep[];
+      onTrue?: EventStep<I>[];
+      onFalse?: EventStep<I>[];
     }
   | {
       type: 'checkItem';
-      itemId: string;
+      itemId: I['item'];
       qty?: number;
-      onTrue?: EventStep[];
-      onFalse?: EventStep[];
+      onTrue?: EventStep<I>[];
+      onFalse?: EventStep<I>[];
     }
   | {
       type: 'checkParty';
-      companionId: string;
-      onTrue?: EventStep[];
-      onFalse?: EventStep[];
+      companionId: I['companion'];
+      onTrue?: EventStep<I>[];
+      onFalse?: EventStep<I>[];
     }
   | {
       type: 'checkSparringGate';
       gateId: SparringGateId;
-      onAllowed?: EventStep[];
-      onTooWeak?: EventStep[];
-      onTooStrong?: EventStep[];
+      onAllowed?: EventStep<I>[];
+      onTooWeak?: EventStep<I>[];
+      onTooStrong?: EventStep<I>[];
     }
   | {
       type: 'spendSilver';
       amount: number;
-      onSuccess?: EventStep[];
-      onFail?: EventStep[];
+      onSuccess?: EventStep<I>[];
+      onFail?: EventStep<I>[];
     }
   | {
       type: 'giveItem';
-      itemId: string;
+      itemId: I['item'];
       qty?: number;
     }
   | {
       type: 'removeItem';
-      itemId: string;
+      itemId: I['item'];
       qty?: number;
     }
   | {
       type: 'giveBook';
-      bookId: string;
+      bookId: I['item'];
     }
   | {
       type: 'changeMorality';
@@ -480,14 +489,14 @@ export type EventStep =
     }
   | {
       type: 'setFlag';
-      flag: string;
+      flag: I['flag'];
       value?: boolean;
     }
   | {
       type: 'recruit';
-      companionId: string;
-      onSuccess?: EventStep[];
-      onFail?: EventStep[];
+      companionId: I['companion'];
+      onSuccess?: EventStep<I>[];
+      onFail?: EventStep<I>[];
     }
   | {
       type: 'healParty';
@@ -497,7 +506,7 @@ export type EventStep =
     }
   | {
       type: 'unlockLocation';
-      locationId: string;
+      locationId: I['location'];
     }
   | {
       type: 'toast';
@@ -505,7 +514,7 @@ export type EventStep =
     }
   | {
       type: 'startBattle';
-      battleId: string;
+      battleId: I['battle'];
     }
   | {
       type: 'showRumor';
@@ -525,7 +534,7 @@ export type EventStep =
     }
   | {
       type: 'announceSummit';
-      battleId: string;
+      battleId: I['battle'];
       textTemplate: string;
       speaker?: string;
       profile?: string;

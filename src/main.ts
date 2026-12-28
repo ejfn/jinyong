@@ -70,6 +70,14 @@ import { BattleUI, showBattleResultModal } from './ui/battleUI.ts';
 import { renderEndingSummaryHtml } from './ui/ending.ts';
 import { byId } from './ui/dom.ts';
 import { initLang, getLang, setLang, onLangChange, translateDom, t, type Lang } from './i18n/index.ts';
+import {
+  canOpenMenu,
+  canToggleAudio,
+  canWorldInteract,
+  canWorldWalk,
+  type AppScreen,
+  type SessionSnapshot,
+} from './core/session.ts';
 
 const BATTLES_RECORD: Record<string, BattleDef> = BATTLES;
 const EVENTS_RECORD: Record<string, EventStep[]> = EVENTS;
@@ -262,6 +270,22 @@ const battleUI = new BattleUI({
     battleFocusUid = unit ? unit.uid : null;
   },
 });
+
+function session(): SessionSnapshot {
+  const ending = !endingScreen.classList.contains('hidden');
+  const creating = !charCreateScreen.classList.contains('hidden');
+  const title = !titleScreen.classList.contains('hidden');
+  const screen: AppScreen = ending ? 'ending' : creating ? 'create' : title || !gameState ? 'title' : 'playing';
+  return {
+    screen,
+    hasGame: Boolean(gameState),
+    transitioning: isTransitioning,
+    battle: Boolean(battle),
+    dialogue: dialogueUI.active,
+    guide: !guideScreen.classList.contains('hidden'),
+    menu: menuUI.isOpen(),
+  };
+}
 
 function currentScene(): SceneDef | null {
   if (!gameState || gameState.mode !== 'scene') return null;
@@ -556,7 +580,7 @@ function openChest(chest: ChestDef): void {
 }
 
 function interact(target: InteractTarget | null = null): void {
-  if (!gameState || battle || dialogueUI.active || menuUI.isOpen() || isTransitioning) return;
+  if (!canWorldInteract(session()) || !gameState) return;
   const item = target || getNearbyInteractable();
   if (!item) return;
 
@@ -577,7 +601,7 @@ function interact(target: InteractTarget | null = null): void {
 }
 
 function tryStep(dx: number, dy: number, facingName: Facing): boolean {
-  if (!gameState || battle || dialogueUI.active || menuUI.isOpen() || isTransitioning) return false;
+  if (!canWorldWalk(session()) || !gameState) return false;
   gameState.facing = facingName;
   const pos = gameState.mode === 'overworld' ? gameState.overworldPos : gameState.scenePos;
   const nx = pos.x + dx;
@@ -864,20 +888,21 @@ canvas.addEventListener('pointerleave', () => {
 
 canvas.addEventListener('click', (e) => {
   audio.unlock();
-  if (!gameState || isTransitioning) return;
+  const snap = session();
+  if (snap.screen !== 'playing' || !snap.hasGame || snap.transitioning || !gameState) return;
   if ('pointerType' in e && (e as PointerEvent).pointerType === 'touch') {
     hoverTile = null;
   }
-  if (dialogueUI.active) {
+  if (snap.dialogue) {
     eventRunner.cancel();
     return;
   }
-  if (menuUI.isOpen()) return;
+  if (snap.menu) return;
   const rect = canvas.getBoundingClientRect();
   const clickX = e.clientX - rect.left;
   const clickY = e.clientY - rect.top;
   const tile = renderer.screenPointToTile(e.clientX, e.clientY);
-  if (battle) {
+  if (snap.battle) {
     handleBattleClick(tile);
     return;
   }
@@ -993,13 +1018,13 @@ window.addEventListener('keydown', (e) => {
       menuUI.close();
       return;
     }
-    if (gameState && !battle) {
+    if (canOpenMenu(session())) {
       menuUI.open('party');
     }
     return;
   }
 
-  if (!gameState || battle) return;
+  if (!canToggleAudio(session())) return;
 
   const k = e.key.toLowerCase();
   if (k === 'c') {
@@ -1028,7 +1053,7 @@ window.addEventListener('keydown', (e) => {
     return;
   }
 
-  if (menuUI.isOpen()) return;
+  if (!canWorldInteract(session())) return;
 
   if (k === ' ' || k === 'enter') {
     e.preventDefault();
@@ -1267,7 +1292,7 @@ function tick(now: number): void {
   lastFrameTime = now;
 
   const stepDuration = gameState?.mode === 'overworld' ? OVERWORLD_STEP_MS : SCENE_STEP_MS;
-  const canWalk = Boolean(gameState && !battle && !dialogueUI.active && !menuUI.isOpen() && !isTransitioning);
+  const canWalk = canWorldWalk(session());
 
   if (stepFromPos) {
     stepAnimMs += dt;

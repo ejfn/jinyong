@@ -2,7 +2,7 @@ import type { Grid, LocationDef, TileId } from '../types.ts';
 import { OVERWORLD_SIZE, TILES, WALKABLE_LAND } from '../core/constants.ts';
 import { smoothNoise } from '../core/rng.ts';
 
-export const LOCATIONS: LocationDef[] = [
+const LOCATION_DATA = [
   // Central Plains & Starting Hub (decongested for 120x120)
   { id: 'xiaoxiami_home', name: 'loc.xiaoxiami_home.name', region: 'region.central_plains', x: 60, y: 63, sceneId: 'xiaoxiami_home', roofColor: '#8c3b2c', icon: 'home', fastTravelHub: true },
   { id: 'nanxian_house', name: 'loc.nanxian_house.name', region: 'region.central_plains', x: 52, y: 59, sceneId: 'nanxian_house', roofColor: '#5c4b3b', icon: 'sage', fastTravelHub: true },
@@ -48,7 +48,10 @@ export const LOCATIONS: LocationDef[] = [
 
   // Endgame Summit
   { id: 'huashan_summit', name: 'loc.huashan_summit.name', region: 'region.the_summit', x: 37, y: 37, sceneId: 'huashan_summit', roofColor: '#d4a644', icon: 'summit' },
-];
+] as const satisfies readonly LocationDef[];
+
+export type LocationId = (typeof LOCATION_DATA)[number]['id'];
+export const LOCATIONS: LocationDef[] = [...LOCATION_DATA];
 
 export const MAINLAND_HARBORS: [number, number][] = [
   [Math.round(OVERWORLD_SIZE * 0.68), Math.round(OVERWORLD_SIZE * 0.33)],
