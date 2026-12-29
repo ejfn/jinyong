@@ -619,16 +619,30 @@ export class GameRenderer {
         drawWorldTargetMarker(ctx, hp.sx, hp.sy, time, 'hover');
       }
 
-      // Draw revealed hidden landmarks dynamically on top of baked desert chunks
+      // Draw hidden landmarks dynamically on top of baked desert chunks
+      // (unrevealed hidden landmarks render as mountain terrain until discovered)
       for (const loc of LOCATIONS) {
-        if (!loc.hidden || !isLocationRevealed(loc, state)) continue;
+        if (!loc.hidden) continue;
         const p = tileToScreen(loc.x, loc.y);
         if (Math.abs(p.sx - this.camX) > halfW) continue;
         const dy = p.sy - this.camY;
         if (dy < topCull || dy > botCull) continue;
-        drawIsoTile(ctx, TILES.LANDMARK, p.sx, p.sy, loc.x, loc.y, time, {
-          location: loc,
+        const revealed = isLocationRevealed(loc, state);
+        drawIsoTile(ctx, revealed ? TILES.LANDMARK : TILES.MOUNTAIN, p.sx, p.sy, loc.x, loc.y, time, {
+          location: revealed ? loc : null,
           hasUncollectedBook: false,
+          neighbors: revealed
+            ? undefined
+            : {
+                n: grid[loc.y - 1]?.[loc.x],
+                s: grid[loc.y + 1]?.[loc.x],
+                e: grid[loc.y]?.[loc.x + 1],
+                w: grid[loc.y]?.[loc.x - 1],
+                ne: grid[loc.y - 1]?.[loc.x + 1],
+                nw: grid[loc.y - 1]?.[loc.x - 1],
+                se: grid[loc.y + 1]?.[loc.x + 1],
+                sw: grid[loc.y + 1]?.[loc.x - 1],
+              },
           isIndoor: false,
           layer: 'props',
         });
@@ -667,8 +681,10 @@ export class GameRenderer {
           if (Math.abs(p.sx - playerDrawScreen.sx) > 105) continue;
           if (p.sy < playerDrawScreen.sy - 8 || p.sy > playerDrawScreen.sy + 145) continue;
           const loc = tile === TILES.LANDMARK ? getLocationAt(tx, ty) : null;
-          if (loc?.hidden && !isLocationRevealed(loc, state)) continue;
-          const needNeighbors = tile === TILES.FOREST || tile === TILES.MOUNTAIN || tile === TILES.DOCK;
+          const hiddenUnrevealed = Boolean(loc?.hidden && !isLocationRevealed(loc, state));
+          const drawTile = hiddenUnrevealed ? TILES.MOUNTAIN : tile;
+          const needNeighbors =
+            drawTile === TILES.FOREST || drawTile === TILES.MOUNTAIN || drawTile === TILES.DOCK;
           const neighbors = needNeighbors
             ? {
                 n: grid[ty - 1]?.[tx],
@@ -681,8 +697,8 @@ export class GameRenderer {
                 sw: grid[ty + 1]?.[tx - 1],
               }
             : undefined;
-          drawIsoTile(ctx, tile, p.sx, p.sy, tx, ty, time, {
-            location: loc,
+          drawIsoTile(ctx, drawTile, p.sx, p.sy, tx, ty, time, {
+            location: hiddenUnrevealed ? null : loc,
             hasUncollectedBook: false,
             neighbors,
             isIndoor: false,
