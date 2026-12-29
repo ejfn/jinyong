@@ -631,6 +631,7 @@ test('yunv_heart and companion starting skill cultivation closure, legacy backfi
   gs.flags.book_03_done = true;
   gs.flags.book_08_done = true;
   gs.flags.book_10_done = true;
+  gs.flags.leigu_done = true;
   gs.sparringWins.zhou_botong_spar = 1;
   const migrated = deserializeState(serializeState(gs));
   for (const mid of [
@@ -650,6 +651,7 @@ test('yunv_heart and companion starting skill cultivation closure, legacy backfi
     'manual_xuantie_sword',
     'manual_miaojia_sword',
     'manual_shenzhao',
+    'manual_six_meridian',
   ]) {
     assert.equal(
       migrated.inventory.filter((i) => i.id === mid).length,
@@ -662,6 +664,7 @@ test('yunv_heart and companion starting skill cultivation closure, legacy backfi
   const reimported = deserializeState(serializeState(migrated));
   assert.equal(reimported.inventory.filter((i) => i.id === 'manual_yunv_heart').length, 1);
   assert.equal(reimported.inventory.filter((i) => i.id === 'manual_kuangfeng_blade').length, 1);
+  assert.equal(reimported.inventory.filter((i) => i.id === 'manual_six_meridian').length, 1);
 
   // Equip and cultivate yunv_heart independently from yunv_sword, and verify JSON roundtrip
   const xlnMigrated = reimported.party.find((m) => m.id === 'xiao_longnv')!;

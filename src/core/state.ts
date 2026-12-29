@@ -406,6 +406,7 @@ export function deserializeState(json: string): GameState {
     { flag: 'taohua_duo_trial_won', itemId: 'manual_jiuyin' },
     { flag: 'huang_yaoshi_trial_won', itemId: 'manual_tanzhi_finger' },
     { flag: 'hong_qigong_trial_won', itemId: 'manual_dog_beating' },
+    { flag: 'leigu_done', itemId: 'manual_six_meridian' },
   ];
   for (const rule of manualFlagBackfill) {
     if (state.flags?.[rule.flag]) {
