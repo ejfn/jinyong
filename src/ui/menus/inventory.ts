@@ -209,21 +209,29 @@ export function renderInventoryTab(host: MenuTabHost, state: GameState): void {
     .join('');
 
   const emptyText = backpackEntries.length === 0 ? t('ui.your_bag_is_empty') : t('ui.no_items_in_this_category');
+  const memberMetaHtml = `${t('ui.hp')} ${member.hp}/${member.maxHp} · ${t('ui.mp')} ${member.mp}/${member.maxMp}${(member.poisonLevel || 0) > 0 ? ` · <span class="poison-badge">${t('ui.poison_n', { n: member.poisonLevel })}</span>` : ''} · ${t('ui.silver_n_4', { n: state.silver })}`;
+  const equippedGearPanelHtml =
+    activeFilter.id === 'gear'
+      ? `<div class="panel-card">
+          <div class="panel-title panel-title-row">
+            <span>${t('ui.name_equipped_gear', { name: t(member.name) })}</span>
+            <span class="panel-title-meta">${memberMetaHtml}</span>
+          </div>
+          <div class="item-grid">${renderEquippedSlot('weapon')}${renderEquippedSlot('armor')}</div>
+        </div>`
+      : '';
 
   host.body.innerHTML = `
     <div class="menu-split">
       <div class="list-col">${listHtml}</div>
       <div>
+        <div class="inv-filter-bar">${filterBarHtml}</div>
+        ${equippedGearPanelHtml}
         <div class="panel-card">
           <div class="panel-title panel-title-row">
-            <span>${t('ui.name_equipped_gear', { name: t(member.name) })}</span>
-            <span class="panel-title-meta">${t('ui.hp')} ${member.hp}/${member.maxHp} · ${t('ui.mp')} ${member.mp}/${member.maxMp}${(member.poisonLevel || 0) > 0 ? ` · <span class="poison-badge">${t('ui.poison_n', { n: member.poisonLevel })}</span>` : ''} · ${t('ui.silver_n_4', { n: state.silver })}</span>
+            <span>${t('ui.backpack_items')}</span>
+            ${activeFilter.id !== 'gear' ? `<span class="panel-title-meta">${memberMetaHtml}</span>` : ''}
           </div>
-          <div class="item-grid">${renderEquippedSlot('weapon')}${renderEquippedSlot('armor')}</div>
-        </div>
-        <div class="panel-card">
-          <div class="panel-title">${t('ui.backpack_items')}</div>
-          <div class="inv-filter-bar">${filterBarHtml}</div>
           <div class="item-grid">${cards || `<div class="hint-text">${emptyText}</div>`}</div>
         </div>
       </div>
