@@ -1,0 +1,695 @@
+{
+  "meta": {
+    "description": "Ready-to-run prompt manifest for Phase 1 (Landmarks + Seamless Ground Tiles) and Phase 2 (Unified 2.5-3 head Q-version Wuxia Character Sprites matched to src/assets/portraits/*.jpg and Jin Yong novel attire).",
+    "background_hex": "#FF00FF",
+    "landmark_max_dim": 320,
+    "character_target_h": 136,
+    "tile_size": 192
+  },
+  "phase1_landmarks": [
+    {
+      "key": "motian_cliff",
+      "name": "摩天崖",
+      "dst": "src/assets/landmarks/motian_cliff.png",
+      "max_dim": 320,
+      "type": "redraw",
+      "prompt": "Isometric 2D retro Chinese wuxia RPG map sprite (classic 1996 Heluo game style, matching thick-inked mountain tiles). BOLD thick dark ink outlines, simplified large clean color blocks, LOW detail (NO tiny stairs, NO tiny railings, NO scattered twigs or pebbles), dramatic tall imposing silhouette that reads crisply at 110px game scale, centered on a solid flat pure #FF00FF magenta background. Sheer towering dark-brown iron cliff pillar with soft sandy base (no sharp V-cut bottom) and one oversized warm golden thatched pavilion perched boldly on the summit (no tiny zig-zag stairs)."
+    },
+    {
+      "key": "wudang_mountain",
+      "name": "武当山",
+      "dst": "src/assets/landmarks/wudang_mountain.png",
+      "max_dim": 320,
+      "type": "redraw",
+      "prompt": "Isometric 2D retro Chinese wuxia RPG map sprite (classic 1996 Heluo game style, matching thick-inked mountain tiles). BOLD thick dark ink outlines, simplified large clean color blocks, LOW detail (NO tiny stairs, NO tiny railings, NO scattered twigs or pebbles), dramatic tall imposing silhouette that reads crisply at 110px game scale, centered on a solid flat pure #FF00FF magenta background. Towering dark blue-slate mountain peak crowned with one large bold golden-and-jade Taiji hall facing down-left (South), one oversized crisp black-and-white Taiji terrace, and 2 bold white cloud bands."
+    },
+    {
+      "key": "huashan_sect",
+      "name": "华山派",
+      "dst": "src/assets/landmarks/huashan_sect.png",
+      "max_dim": 320,
+      "type": "redraw",
+      "prompt": "Isometric 2D retro Chinese wuxia RPG map sprite (classic 1996 Heluo game style, matching thick-inked mountain tiles). BOLD thick dark ink outlines, simplified large clean color blocks, LOW detail (NO tiny stairs, NO tiny railings, NO scattered twigs or pebbles), dramatic tall imposing silhouette that reads crisply at 110px game scale, centered on a solid flat pure #FF00FF magenta background. Towering razor-sharp dark granite twin sword-peak with one bold crimson-pillared cyan-tiled sword hall facing down-left (South) (no cluttered tiny stairs or banners)."
+    },
+    {
+      "key": "leigu_mountain",
+      "name": "擂鼓山",
+      "dst": "src/assets/landmarks/leigu_mountain.png",
+      "max_dim": 320,
+      "type": "redraw",
+      "prompt": "Isometric 2D retro Chinese wuxia RPG map sprite (classic 1996 Heluo game style, matching thick-inked mountain tiles). BOLD thick dark ink outlines, simplified large clean color blocks, LOW detail (NO tiny stairs, NO tiny railings, NO scattered twigs or pebbles), dramatic tall imposing silhouette that reads crisply at 110px game scale, centered on a solid flat pure #FF00FF magenta background. Towering steep dark slate mountain peak (tall imposing silhouette!) with one bold crimson octagonal pavilion on the upper terrace beside one clear oversized stone Go board (珍珑棋局)."
+    },
+    {
+      "key": "xueshan_sect",
+      "name": "大轮寺",
+      "dst": "src/assets/landmarks/xueshan_sect.png",
+      "max_dim": 320,
+      "type": "redraw",
+      "prompt": "Isometric 2D retro Chinese wuxia RPG map sprite (classic 1996 Heluo game style, matching thick-inked mountain tiles). BOLD thick dark ink outlines, simplified large clean color blocks, LOW detail (NO tiny stairs, NO tiny railings, NO scattered twigs or pebbles), dramatic tall imposing silhouette that reads crisply at 110px game scale, centered on a solid flat pure #FF00FF magenta background. Bold Tibetan Buddhist monastery on a clean white snow terrace: vivid crimson hall, oversized gleaming golden Dharma wheel roof, 2 bold five-color prayer-flag strings, facing down-left (South)."
+    },
+    {
+      "key": "xiake_island",
+      "name": "侠客岛",
+      "dst": "src/assets/landmarks/xiake_island.png",
+      "max_dim": 320,
+      "type": "redraw",
+      "prompt": "Isometric 2D retro Chinese wuxia RPG map sprite (classic 1996 Heluo game style, matching thick-inked mountain tiles). BOLD thick dark ink outlines, simplified large clean color blocks, LOW detail (NO tiny stairs, NO tiny railings, NO scattered twigs or pebbles), dramatic tall imposing silhouette that reads crisply at 110px game scale, centered on a solid flat pure #FF00FF magenta background. Sitting on dry green grass base (NO ocean water, NO waves). Towering emerald-slate cliff peak with one bold crimson wooden archway facing down-left (South) and one large pale inscribed stone tablet cliff face."
+    },
+    {
+      "key": "binghuo_island",
+      "name": "冰火岛",
+      "dst": "src/assets/landmarks/binghuo_island.png",
+      "max_dim": 320,
+      "type": "redraw",
+      "prompt": "Isometric 2D retro Chinese wuxia RPG map sprite (classic 1996 Heluo game style, matching thick-inked mountain tiles). BOLD thick dark ink outlines, simplified large clean color blocks, LOW detail (NO tiny stairs, NO tiny railings, NO scattered twigs or pebbles), dramatic tall imposing silhouette that reads crisply at 110px game scale, centered on a solid flat pure #FF00FF magenta background. Sitting on snow ground base (NO ocean water, NO waves). Towering dramatic volcanic peak: bold dark obsidian volcano crater with thick glowing orange-red lava on back-left contrasted against sharp icy pale-blue glacier cliff on front-right."
+    }
+  ],
+  "phase1_tiles": [
+    {
+      "key": "snow",
+      "dst": "src/assets/tiles/snow.jpg",
+      "target_rgb": [
+        233,
+        228,
+        238
+      ],
+      "prompt": "Flat top-down seamless painted snow ground texture for a classical Chinese wuxia RPG, soft cool pale lavender-white snow drifts with subtle hand-painted brush grain, completely even lighting, zero cast shadows, no footprints, no rocks, no trees, no mirror symmetry."
+    },
+    {
+      "key": "grass",
+      "dst": "src/assets/tiles/grass.jpg",
+      "target_rgb": [
+        105,
+        126,
+        80
+      ],
+      "prompt": "Flat top-down seamless painted meadow grass ground texture for a classical Chinese wuxia RPG, warm muted olive-sage green grass blades with subtle hand-painted brush variation, completely even lighting, zero cast shadows, no flowers, no rocks, no mirror symmetry."
+    }
+  ],
+  "phase2_characters": {
+    "orientation_rule": "src/render/sprites.ts:172 sets flipX = (facing === 'e' || facing === 'n'). Therefore ALL base character PNGs MUST face front three-quarter screen-left (down-left / South), matching buildings (坐北朝南): scene center/right NPCs (facing 's') and battle enemies (facing 'w') draw unflipped facing South/screen-left, while scene left-side NPCs (facing 'e') and battle allies (facing 'e') auto-flip horizontally to face East (down-right / →).",
+    "style_prefix": "Cute 2.5-head chibi 2D retro Chinese wuxia RPG character sprite (matching classic thick-inked game sprites like heroine_green/swordsman). BOLD crisp dark ink outlines, clean large color blocks, low clutter, expressive cute face matching the character portrait and Jin Yong novel attire/weapon, full-body front three-quarter view facing screen-left (down-left / South), calm upright standing idle pose (NOT a lunging battle stance), zero ground shadow, centered on a solid flat pure #FF00FF magenta background.",
+    "batch_p1_core": [
+      {
+        "key": "hero",
+        "name": "小虾米",
+        "portrait": "xiaoxiami.jpg",
+        "prompt": "young cheerful hero, messy black hair tied in high ponytail with red ribbon, royal-blue martial arts tunic with gold trim and dark sash, brown boots, confident fists-ready stance"
+      },
+      {
+        "key": "yang_guo",
+        "name": "杨过",
+        "portrait": "yang_guo.jpg",
+        "prompt": "handsome brooding one-armed swordsman, messy black ponytail, dark charcoal-slate robe with light-blue inner collar and silver belt (distinct contrast), oversized broad dark-iron greatsword (玄铁重剑) on back or held in left hand"
+      },
+      {
+        "key": "guo_jing",
+        "name": "郭靖",
+        "portrait": "guo_jing.jpg",
+        "prompt": "sturdy honest heroic warrior, black hair with brown leather headband, warm russet-brown fur-trimmed Mongolian leather jacket over dark tunic, wide belt, heroic golden-dragon palm stance"
+      },
+      {
+        "key": "wang_yuyan",
+        "name": "王语嫣",
+        "portrait": "wang_yuyan.jpg",
+        "prompt": "gentle graceful fairy-like maiden, long black hair in half-updo with delicate pink flower hairpin, soft blush-pink and ivory layered silk hanfu dress, calm sweet expression"
+      },
+      {
+        "key": "cheng_lingsu",
+        "name": "程灵素",
+        "portrait": "cheng_lingsu.jpg",
+        "prompt": "slender clever young herbalist girl, neat black bun, pale sage-green robe with crisp ivory inner collar and warm brown medicine pouch, holding a tiny glowing crimson-purple herbal flower or silver needle"
+      },
+      {
+        "key": "qiao_feng",
+        "name": "乔峰",
+        "portrait": "qiao_feng.jpg",
+        "prompt": "broad-shouldered heroic Beggar Sect chief, wild flowing black hair, fierce resolute brows, rugged earth-brown coarse martial robe with tan fur collar, thick leather bracers, powerful Dragon-Subduing Palm stance"
+      },
+      {
+        "key": "hong_qigong",
+        "name": "洪七公",
+        "portrait": "hong_qigong.jpg",
+        "prompt": "jolly white-haired old beggar master, tousled silver hair and short white beard, warm ochre-brown patched beggar robe, bright red wine gourd tied at waist, crisp bright green bamboo staff (打狗棒)"
+      },
+      {
+        "key": "huang_yaoshi",
+        "name": "黄药师",
+        "portrait": "huang_yaoshi.jpg",
+        "prompt": "aloof refined middle-aged master, neat black topknot and goatee, deep teal-jade scholar robe with dark green trim, holding a glossy pale-jade flute (玉箫)"
+      }
+    ],
+    "batch_revisions": [
+      {
+        "key": "huang_yaoshi",
+        "name": "黄药师 (年长版)",
+        "portrait": "huang_yaoshi.jpg",
+        "note": "User feedback: make Huang Yaoshi visibly older (60s East Heretic elder).",
+        "prompt": "older dignified 60s East Heretic elder, neat topknot with silver-streaked temples, longer grey-white beard and goatee, subtle age lines, aloof refined expression, deep teal-jade scholar robe with dark green trim, holding a glossy pale-jade flute (玉箫), calm upright standing idle pose"
+      },
+      {
+        "key": "yang_guo",
+        "name": "杨过 (朝南不镜像专版)",
+        "portrait": "yang_guo.jpg",
+        "note": "Takes Hong Qigong's freed slot in sheet_1 (0 extra calls). Keep existing East-facing raw_chibi_yang_guo as yang_guo_east.png; draw this South-facing (screen-left) version keeping missing RIGHT arm (empty sleeve on viewer's LEFT / far shoulder) and LEFT hand (viewer's RIGHT / near side) holding the Heavy Iron Sword so sprites.ts swaps instead of mirroring.",
+        "prompt": "handsome brooding one-armed swordsman facing front three-quarter screen-left (down-left / South), messy black ponytail, dark charcoal-slate robe with light-blue inner collar and silver belt, MISSING HIS RIGHT ARM (empty tucked sleeve on viewer's LEFT side / his right shoulder), holding the oversized broad dark-iron greatsword (玄铁重剑) in his LEFT HAND (on viewer's RIGHT side / his left hand), calm upright standing idle pose"
+      },
+      {
+        "key": "hero_back",
+        "name": "小虾米 (背面站姿)",
+        "portrait": "xiaoxiami.jpg",
+        "target_h": 136,
+        "pair_with_archived": "scripts/art/staged/hero_idle_chibi.png",
+        "note": "Ship together with hero.png (from scripts/art/staged/hero_idle_chibi.png) and all 4 walk frames to avoid overworld flicker.",
+        "prompt": "back view of the same young cheerful hero, messy black hair tied in high ponytail with red ribbon, royal-blue martial arts tunic with gold trim and dark sash, brown boots, calm upright standing idle pose facing away"
+      },
+      {
+        "key": "hero_walk_f1",
+        "name": "小虾米 (正面迈步1)",
+        "portrait": "xiaoxiami.jpg",
+        "target_h": 136,
+        "pair_with_archived": "scripts/art/staged/hero_idle_chibi.png",
+        "prompt": "front three-quarter walking frame 1 (left leg forward, right arm swinging forward) of the same young cheerful hero, messy black hair tied in high ponytail with red ribbon, royal-blue martial arts tunic with gold trim and dark sash, brown boots"
+      },
+      {
+        "key": "hero_walk_f2",
+        "name": "小虾米 (正面迈步2)",
+        "portrait": "xiaoxiami.jpg",
+        "target_h": 136,
+        "pair_with_archived": "scripts/art/staged/hero_idle_chibi.png",
+        "prompt": "front three-quarter walking frame 2 (right leg forward, left arm swinging forward) of the same young cheerful hero, messy black hair tied in high ponytail with red ribbon, royal-blue martial arts tunic with gold trim and dark sash, brown boots"
+      },
+      {
+        "key": "hero_walk_b1",
+        "name": "小虾米 (背面迈步1)",
+        "portrait": "xiaoxiami.jpg",
+        "target_h": 136,
+        "pair_with_archived": "scripts/art/staged/hero_idle_chibi.png",
+        "prompt": "back view walking frame 1 (left leg forward, right arm swinging forward) of the same young cheerful hero, messy black hair tied in high ponytail with red ribbon, royal-blue martial arts tunic with gold trim and dark sash, brown boots"
+      },
+      {
+        "key": "hero_walk_b2",
+        "name": "小虾米 (背面迈步2)",
+        "portrait": "xiaoxiami.jpg",
+        "target_h": 136,
+        "pair_with_archived": "scripts/art/staged/hero_idle_chibi.png",
+        "prompt": "back view walking frame 2 (right leg forward, left arm swinging forward) of the same young cheerful hero, messy black hair tied in high ponytail with red ribbon, royal-blue martial arts tunic with gold trim and dark sash, brown boots"
+      }
+    ],
+    "batch_p2_masters": [
+      {
+        "key": "miao_renfeng",
+        "name": "苗人凤",
+        "portrait": "miao_renfeng.jpg",
+        "prompt": "tall dignified 40s-45s weathered mid-age solemn swordsman (same era as adult Hu Fei), black topknot, short neat mustache and beard, dark slate-grey fur-collared winter coat with brown trim, holding a long straight silver sword"
+      },
+      {
+        "key": "tian_boguang",
+        "name": "田伯光",
+        "portrait": "tian_boguang.jpg",
+        "prompt": "rakish grinning early-30s rogue, messy ponytail with dark cloth headband, deep burgundy-maroon sleeveless vest over dark charcoal sleeves, curved quick saber in hand"
+      },
+      {
+        "key": "ren_woxing",
+        "name": "任我行",
+        "portrait": "ren_woxing.jpg",
+        "prompt": "fierce domineering 55-60 older sect leader, wild black hair streaked with grey and full dark beard, obsidian-black and crimson-red heavy robe with dark armor shoulder guards, calm upright standing idle pose"
+      },
+      {
+        "key": "jinlun_fawang",
+        "name": "金轮法王",
+        "portrait": "jinlun_fawang.jpg",
+        "prompt": "burly bald 55-65 older Tibetan grand lama, stern tanned face, crimson and dark-gold heavy lamellar monk robe with carved bronze wheel chest emblem, holding a gleaming golden-bronze spinning wheel weapon"
+      },
+      {
+        "key": "jiumozhi",
+        "name": "鸠摩智",
+        "portrait": "jiumozhi.jpg",
+        "prompt": "dignified bald 45-50 middle-aged Tibetan monk prince, saffron-yellow inner kasaya draped with vivid crimson-maroon outer shawl, calm upright standing idle pose with hands clasped"
+      },
+      {
+        "key": "murong_fu",
+        "name": "慕容复",
+        "portrait": "murong_fu.jpg",
+        "prompt": "arrogant handsome late-20s noble young master, sleek black hair in silver crown topknot, vivid royal-blue silk embroidered robe with silver trim, holding a graceful longsword"
+      },
+      {
+        "key": "xie_xun",
+        "name": "谢逊",
+        "portrait": "xie_xun.jpg",
+        "prompt": "fierce weathered 55-60 blind Golden-Haired Lion King, wild roaring golden-blonde mane with light silver streaks and thick golden beard, heavy brown-gold fur-lined mantle, massive dark-gold Dragon-Slaying Saber (屠龙刀)"
+      },
+      {
+        "key": "shi_potian",
+        "name": "石破天",
+        "portrait": "shi_potian.jpg",
+        "prompt": "innocent sincere 18-20 youth, black hair in casual topknot, muted teal-green coarse tunic over cream collar, bright warm sash, calm upright standing idle pose"
+      },
+      {
+        "key": "di_yun",
+        "name": "狄云",
+        "portrait": "di_yun.jpg",
+        "prompt": "rugged resilient early-20s young wanderer, messy black ponytail with cloth headband, weathered dusty-blue and ochre-brown padded tunic, holding a curved dark steel saber"
+      },
+      {
+        "key": "beichou",
+        "name": "北丑",
+        "portrait": "beichou.jpg",
+        "prompt": "shrewd grinning 60s silver-haired elder sage, grey-white topknot and neat goatee, slate-blue fur-collared winter robe with warm amber trim, holding a gnarled wooden walking staff"
+      },
+      {
+        "key": "feng_qingyang",
+        "name": "风清扬",
+        "portrait": "feng_qingyang.jpg",
+        "prompt": "ethereal 70s-80s hermit sword grandmaster, long flowing snow-white hair and beard, serene pale slate-blue taoist-scholar robe, calm upright standing idle pose"
+      },
+      {
+        "key": "saodi_monk",
+        "name": "扫地僧",
+        "portrait": "saodi_monk.jpg",
+        "prompt": "humble serene bald 70s-80s elderly monk, warm wrinkled face and thin white goatee, pale ash-grey simple cotton monk robe, holding a humble golden straw broom"
+      }
+    ],
+    "batch_p3_others": [
+      {
+        "key": "xuedao_laozu",
+        "name": "血刀老祖",
+        "portrait": "xuedao_laozu.jpg",
+        "prompt": "sinister grinning bald 55-65 gaunt older evil monk, deep blood-crimson robe with dark prayer beads, holding a curved gleaming crimson-edged Blood Saber (血刀)"
+      },
+      {
+        "key": "ding_chunqiu",
+        "name": "丁春秋",
+        "portrait": "ding_chunqiu.jpg",
+        "prompt": "vain sinister 60s poison master, swept-back white hair and long white beard, vivid royal-purple and emerald-green silk robe, holding a white feather fan"
+      },
+      {
+        "key": "miejue_shitai",
+        "name": "灭绝师太",
+        "portrait": "miejue_shitai.jpg",
+        "prompt": "stern cold 45-50 middle-aged nun abbess (per canon, NOT frail elderly), dark indigo-slate wimple hood and long flowing slate-grey robe, holding the ornate dark-blue Heaven Sword (倚天剑)"
+      },
+      {
+        "key": "cheng_kun",
+        "name": "成昆",
+        "portrait": "cheng_kun.jpg",
+        "prompt": "cunning bald 55-60 older villainous monk, intense scowling brows, weathered brown monk robe with dark crimson sash, calm upright standing idle pose"
+      },
+      {
+        "key": "huo_du",
+        "name": "霍都",
+        "portrait": "huo_du.jpg",
+        "prompt": "smug ~30 Mongol noble prince, ornate crimson-and-gold jeweled fur hat, rich crimson embroidered brocade robe with gold trim, holding an open golden folding fan"
+      },
+      {
+        "key": "ouyang_ke",
+        "name": "欧阳克",
+        "portrait": "ouyang_ke.jpg",
+        "prompt": "flirtatious pale early-30s young master, sleek black topknot with jade clasp, crisp white silk robe with ornate gold-and-blue shoulder mantle, holding a folded white paper fan"
+      },
+      {
+        "key": "lin_pingzhi",
+        "name": "林平之",
+        "portrait": "lin_pingzhi.jpg",
+        "prompt": "sharp pretty 18-20 young swordsman (early Fuwei Escort era), black topknot, vivid crimson-red silk vest over crisp white inner robe with gold trim, holding a slim gleaming sword"
+      },
+      {
+        "key": "persian_envoy",
+        "name": "波斯使者",
+        "portrait": "persian_envoy.jpg",
+        "prompt": "exotic 35-45 middle-aged Persian Ming-Cult envoy, dark beard and vivid crimson wrapped turban, ornate dark-red and gold embroidered long coat with blue sash, holding a curved bronze scimitar"
+      },
+      {
+        "key": "long_master",
+        "name": "龙岛主",
+        "portrait": "long_master.jpg",
+        "prompt": "dignified imposing 65-75 elder island lord, neat white topknot and long white beard, deep cobalt-blue silk robe with crisp gold dragon trim, calm upright standing idle pose"
+      },
+      {
+        "key": "mu_master",
+        "name": "木岛主",
+        "portrait": "mu_master.jpg",
+        "prompt": "solemn tall 65-75 elder island lord, grey hair and beard, deep dark-green and gold-bordered brocade robe, calm upright standing idle pose"
+      },
+      {
+        "key": "hong_antong",
+        "name": "洪安通",
+        "portrait": "hong_antong.jpg",
+        "prompt": "menacing sinister 60s aged cult leader, fierce swept-back grey hair and pointed beard, dark emerald-and-black serpent-scale embroidered robe, calm upright standing idle pose"
+      },
+      {
+        "key": "su_xinghe",
+        "name": "苏星河",
+        "portrait": "su_xinghe.jpg",
+        "prompt": "gentle refined 65-75 silver-bearded elder scholar, grey topknot, deep teal-green robe with crisp gold-trimmed lapels, calm upright standing idle pose"
+      },
+      {
+        "key": "yuan_chengzhi",
+        "name": "袁承志",
+        "portrait": "yuan_chengzhi.jpg",
+        "prompt": "upright earnest early-20s young swordsman, dark headband tying black hair, dusty teal-blue tunic with warm mustard-yellow inner collar and sash, holding a straight sword"
+      },
+      {
+        "key": "xiao_zhonghui",
+        "name": "萧中慧",
+        "portrait": "xiao_zhonghui.jpg",
+        "prompt": "lively smiling 18-20 young heroine, cute twin black buns with red ribbons, vivid crimson-red sleeveless vest with gold frog buttons over cream pleated skirt, holding a small Mandarin-duck saber"
+      },
+      {
+        "key": "kasli",
+        "name": "喀丝丽",
+        "portrait": "kasli.jpg",
+        "prompt": "radiant gentle 17-19 young Western princess, dark braided hair under sheer white embroidered veil with gold forehead circlet, soft cream-white and turquoise-cyan flowing dress"
+      },
+      {
+        "key": "tian_guinong",
+        "name": "田归农",
+        "portrait": "tian_guinong.jpg",
+        "prompt": "shrewd sharp-featured 40-45 middle-aged swordsman (same generation as Miao Renfeng), neat topknot with hairpin and thin mustache, dark plum-purple silk martial robe with dark sash, holding a sleek sword"
+      },
+      {
+        "key": "yan_ji",
+        "name": "阎基",
+        "portrait": "yan_ji.jpg",
+        "prompt": "scruffy sly 45-50 middle-aged bandit doctor, messy dark hair and stubble, muted dark-olive-brown patched jacket (contrasts cleanly with warm wood floor), holding a rusty cleaver/knife"
+      },
+      {
+        "key": "zhaohui",
+        "name": "兆惠",
+        "portrait": "zhaohui.jpg",
+        "prompt": "stern 45-50 middle-aged Qing general, dark iron conical helmet with bright red plume tassel, dark indigo-and-crimson plated brigandine armor with brass studs, holding a saber"
+      },
+      {
+        "key": "waiter",
+        "name": "店小二",
+        "portrait": "innkeeper.jpg",
+        "prompt": "friendly smiling 20s-30s inn waiter, dark cloth cap, tan-ochre short tunic with crisp white shoulder towel draped neatly over shoulder, carrying a wooden tea tray"
+      },
+      {
+        "key": "shaolin_monk",
+        "name": "少林僧",
+        "portrait": "shaolin_monk.jpg",
+        "prompt": "calm bald 30s-40s Shaolin monk, warm saffron-orange kasaya robe with dark prayer beads, holding a sturdy wooden Shaolin staff"
+      },
+      {
+        "key": "bandit",
+        "name": "山贼",
+        "portrait": "rogue.jpg",
+        "prompt": "rugged grinning 30s-40s bandit, messy hair with dark headband, dark charcoal tunic with deep crimson scarf/vest, holding a curved steel bandit blade"
+      }
+    ],
+    "batch_p4_upgrade_1x_chibis": [
+      {
+        "key": "swordsman",
+        "name": "令狐冲",
+        "portrait": "linghu_chong.jpg",
+        "target_h": 136,
+        "note": "Upgrades legacy 1x (68px) sprite from PR #3 to 2x Retina 136px.",
+        "prompt": "carefree handsome 25-28 wandering swordsman, messy black ponytail tied with red ribbon, muted slate-blue martial robe with crisp white trim and leather belt, small wine gourd at waist, holding a straight silver sword"
+      },
+      {
+        "key": "heroine_green",
+        "name": "黄蓉",
+        "portrait": "huang_rong.jpg",
+        "target_h": 136,
+        "note": "Upgrades legacy 1x (68px) sprite from PR #3 to 2x Retina 136px.",
+        "prompt": "clever radiant 20s-30s Beggar Sect chief heroine, sleek dark hair half-updo with gold hairpin, vivid emerald-jade silk robe with gold trim and flowing sash, holding the glossy bright green bamboo staff (打狗棒)"
+      },
+      {
+        "key": "heroine_white",
+        "name": "小龙女",
+        "portrait": "xiao_longnv.jpg",
+        "target_h": 136,
+        "note": "Upgrades legacy 1x (68px) sprite from PR #3 to 2x Retina 136px.",
+        "prompt": "ethereal aloof ageless 20s-30s Tomb Sect maiden, long flowing straight black hair with white silk ribbon, pure snow-white layered silk hanfu dress with pale ice-blue trim, holding a slim silver longsword"
+      },
+      {
+        "key": "scholar",
+        "name": "段誉",
+        "portrait": "duan_yu.jpg",
+        "target_h": 136,
+        "note": "Upgrades legacy 1x (68px) sprite from PR #3 to 2x Retina 136px.",
+        "prompt": "gentle refined 19-20 Dali prince scholar, neat black topknot with jade clasp, crisp ivory-white and sky-blue embroidered silk scholar robe, holding a folded white paper fan"
+      },
+      {
+        "key": "monk",
+        "name": "虚竹",
+        "portrait": "xu_zhu.jpg",
+        "target_h": 136,
+        "note": "Upgrades legacy 1x (68px) sprite from PR #3 to 2x Retina 136px.",
+        "prompt": "humble earnest bald 24-26 monk master, warm rounded face with kind brows, pale ash-grey simple cotton monk robe with dark prayer beads (matching xuzhu.jpg), hands gently clasped"
+      },
+      {
+        "key": "young_hero",
+        "name": "张无忌",
+        "portrait": "zhang_wuji.jpg",
+        "target_h": 136,
+        "note": "Upgrades legacy 1x (68px) sprite from PR #3 to 2x Retina 136px.",
+        "prompt": "honest upright 20-22 Ming-Cult leader young hero, neat black topknot, warm cream-ivory martial robe with vivid crimson-red inner collar and sash, calm upright standing idle pose"
+      },
+      {
+        "key": "taoist",
+        "name": "张三丰",
+        "portrait": "zhang_sanfeng.jpg",
+        "target_h": 136,
+        "note": "Upgrades legacy 1x (68px) sprite from PR #3 to 2x Retina 136px.",
+        "prompt": "serene legendary 90+ Wudang grandmaster, long flowing snow-white beard and white eyebrows, pale grey-blue Taoist robe with subtle yin-yang belt clasp, holding a white horsetail whisk and straight sword"
+      },
+      {
+        "key": "sage",
+        "name": "南贤",
+        "portrait": "nanxian.jpg",
+        "target_h": 136,
+        "note": "Upgrades legacy 1x (68px) sprite from PR #3 to 2x Retina 136px.",
+        "prompt": "kind wise 70s mentor sage, neat white hair and flowing white beard, warm cream-sand scholar robe with dark brown trim, holding a gnarled wooden walking staff"
+      },
+      {
+        "key": "old_urchin",
+        "name": "周伯通",
+        "portrait": "zhou_botong.jpg",
+        "target_h": 136,
+        "note": "Upgrades legacy 1x (68px) sprite from PR #3 to 2x Retina 136px.",
+        "prompt": "playful mischievous 70s-80s Old Urchin grandmaster, wild messy snow-white hair and rosy smiling face, simple cream-taupe linen robe with dark sash, cheerful carefree idle pose"
+      },
+      {
+        "key": "elder_villain",
+        "name": "欧阳锋",
+        "portrait": "ouyang_feng.jpg",
+        "target_h": 136,
+        "note": "Upgrades legacy 1x (68px) sprite from PR #3 to 2x Retina 136px.",
+        "prompt": "menacing cunning 60s-70s Western Venom master, swept-back silver-grey hair and fierce goatee, dark olive-slate robe with dull gold trim, holding an ornate bronze snake-head staff"
+      },
+      {
+        "key": "kong_bala",
+        "name": "孔八拉",
+        "portrait": "kong_bala.jpg",
+        "target_h": 136,
+        "note": "Upgrades legacy 1x (68px) sprite from PR #3 to 2x Retina 136px.",
+        "prompt": "rugged burly 45-55 Thunder Hall master, thick dark beard and messy dark hair, deep maroon-brown leather jacket with bold gold trim, broad heavy saber strapped or held at side"
+      },
+      {
+        "key": "hero_blade",
+        "name": "胡斐",
+        "portrait": "hu_fei.jpg",
+        "target_h": 136,
+        "note": "Upgrades legacy 1x (68px) sprite from PR #3 to 2x Retina 136px.",
+        "prompt": "heroic resolute 20-24 young swordsman, black high ponytail, deep forest-green fur-trimmed winter robe with warm gold trim, holding the gleaming curved Cold Moon Saber (冷月宝刀)"
+      },
+      {
+        "key": "villain_boss",
+        "name": "东方不败",
+        "portrait": "dongfang_bubai.jpg",
+        "target_h": 136,
+        "note": "Upgrades legacy 1x (68px) sprite from PR #3 to 2x Retina 136px.",
+        "prompt": "dramatic aloof 40s Sun-Moon Cult supreme leader, sleek black hair in ornate golden hairpin crown, vivid crimson-red and gleaming gold embroidered silk robe, poised regal expression"
+      },
+      {
+        "key": "heroine_red",
+        "name": "红衣女侠",
+        "portrait": "xiao_zhonghui.jpg",
+        "target_h": 136,
+        "note": "Upgrades legacy 1x (68px) sprite from PR #3 to 2x Retina 136px.",
+        "prompt": "spirited lively 20s martial heroine, neat dark updo with gold ribbons, vivid crimson-red and gold embroidered martial dress with flowing sash, calm upright standing idle pose"
+      },
+      {
+        "key": "sect_disciple",
+        "name": "门派弟子",
+        "portrait": "bully.jpg",
+        "target_h": 136,
+        "note": "Upgrades legacy 1x (68px) sprite from PR #3 to 2x Retina 136px.",
+        "prompt": "serious 20s orthodox sect disciple, neat black topknot, cool slate-blue martial tunic with pale grey trim and dark sash, holding a straight steel sword"
+      },
+      {
+        "key": "hero_fist",
+        "name": "江湖豪客",
+        "portrait": "inn_sparrer.jpg",
+        "target_h": 136,
+        "note": "Upgrades legacy 1x (68px) sprite from PR #3 to 2x Retina 136px. Keep original warm brown-and-gold palette matching inn_sparrer.jpg.",
+        "prompt": "friendly confident 25-35 wandering martial artist, neat black topknot with cloth band, warm brown-and-gold martial vest over dark tunic (matching inn_sparrer.jpg), calm upright standing idle pose"
+      }
+    ],
+    "sprite_sheets": {
+      "strategy_note": "Safer 3x2 (6-up) invisible-grid batching to avoid multi-character cross-bleed while cutting 56 calls down to 10 (5 hero anim frames + 51 characters). Solid flat pure #FF00FF magenta background, NO gridlines, NO borders, NO text labels, wide padding, default South-facing (screen-left / down-left) calm upright standing poses. Target height: 100-136px (~2-2.7x supersampling over 50px game display height). Test 1 3x2 sheet first when quota resets; drop to 2x2 if any cross-bleed appears.",
+      "sheets": [
+        {
+          "sheet_id": "sheet_0_hero_anim",
+          "cols": 3,
+          "rows": 2,
+          "target_h": 136,
+          "pair_with_archived": "scripts/art/staged/hero_idle_chibi.png",
+          "note": "5 remaining hero overworld frames (same character, zero cross-bleed risk). Ship together with hero.png.",
+          "cell_keys": ["hero_back", "hero_walk_f1", "hero_walk_f2", "hero_walk_b1", "hero_walk_b2", null]
+        },
+        {
+          "sheet_id": "sheet_1",
+          "cols": 3,
+          "rows": 2,
+          "target_h": 136,
+          "note": "Pilot 3x2 test batch: older Huang Yaoshi, South-facing canon-arm Yang Guo + 4 masters (Hong Qigong kept as-is).",
+          "cell_keys": ["huang_yaoshi", "yang_guo", "miao_renfeng", "tian_boguang", "ren_woxing", "jinlun_fawang"]
+        },
+        {
+          "sheet_id": "sheet_2",
+          "cols": 3,
+          "rows": 2,
+          "target_h": 136,
+          "cell_keys": ["jiumozhi", "murong_fu", "xie_xun", "shi_potian", "di_yun", "beichou"]
+        },
+        {
+          "sheet_id": "sheet_3",
+          "cols": 3,
+          "rows": 2,
+          "target_h": 136,
+          "cell_keys": ["feng_qingyang", "saodi_monk", "xuedao_laozu", "ding_chunqiu", "miejue_shitai", "cheng_kun"]
+        },
+        {
+          "sheet_id": "sheet_4",
+          "cols": 3,
+          "rows": 2,
+          "target_h": 136,
+          "cell_keys": ["huo_du", "ouyang_ke", "lin_pingzhi", "persian_envoy", "long_master", "mu_master"]
+        },
+        {
+          "sheet_id": "sheet_5",
+          "cols": 3,
+          "rows": 2,
+          "target_h": 136,
+          "cell_keys": ["hong_antong", "su_xinghe", "yuan_chengzhi", "xiao_zhonghui", "kasli", "tian_guinong"]
+        },
+        {
+          "sheet_id": "sheet_6",
+          "cols": 3,
+          "rows": 2,
+          "target_h": 136,
+          "cell_keys": ["yan_ji", "zhaohui", "waiter", "shaolin_monk", "bandit", "swordsman"]
+        },
+        {
+          "sheet_id": "sheet_7",
+          "cols": 3,
+          "rows": 2,
+          "target_h": 136,
+          "cell_keys": ["heroine_green", "heroine_white", "scholar", "monk", "young_hero", "taoist"]
+        },
+        {
+          "sheet_id": "sheet_8",
+          "cols": 3,
+          "rows": 2,
+          "target_h": 136,
+          "cell_keys": ["sage", "old_urchin", "elder_villain", "kong_bala", "hero_blade", "villain_boss"]
+        },
+        {
+          "sheet_id": "sheet_9",
+          "cols": 3,
+          "rows": 1,
+          "target_h": 136,
+          "cell_keys": ["heroine_red", "sect_disciple", "hero_fist"]
+        }
+      ]
+    }
+  },
+  "phase3_portraits": {
+    "style_prefix": "Classical hand-painted Chinese wuxia RPG character bust portrait (rich painterly brushwork matching guo_jing/huang_rong/yang_guo/cheng_lingsu mature oil-ink portrait style, NOT flat cel-shaded anime), atmospheric muted wuxia background, full-bleed edge-to-edge composition with ZERO white border or frame, 128x128 final export.",
+    "strategy_note": "Only redraw the 9 mismatched portraits (3 age/lore mismatches + 6 flat cel-shaded anime style mismatches), keeping the other 46 existing painterly portraits untouched (zhang_wuji.jpg white border trimmed cleanly via script). Split safely into 2 sheets (3x2 + 3x1) — test 1 sheet first to check quality and zero cross-bleed.",
+    "items": [
+      {
+        "key": "guo_jing",
+        "name": "郭靖",
+        "dst": "src/assets/portraits/guo_jing.jpg",
+        "reason": "Current portrait looks too young/clean-shaven compared to mid-40s chibi.",
+        "prompt": "mature mid-40s stalwart heroic martial master, resolute weathered face, light stubble and short beard, black hair with brown leather headband, warm russet-brown fur-trimmed Mongolian leather jacket, dramatic mountain fortress sunset background"
+      },
+      {
+        "key": "qiao_feng",
+        "name": "乔峰",
+        "dst": "src/assets/portraits/qiao_feng.jpg",
+        "reason": "Current portrait looks too young/no headband vs rugged mid-age chibi.",
+        "prompt": "mature late-30s/40s towering heroic Beggar Sect chief, fierce noble brows, rugged stubble, wild flowing black hair with cloth headband, weathered brown fur-collared martial robe, dramatic misty dusk sky background"
+      },
+      {
+        "key": "huang_yaoshi",
+        "name": "黄药师",
+        "dst": "src/assets/portraits/huang_yaoshi.jpg",
+        "reason": "User feedback: visibly older East Heretic elder (60s).",
+        "prompt": "older dignified 60s East Heretic master, neat topknot with silver-streaked temples, longer grey-white beard and goatee, aloof penetrating eyes, deep teal-jade scholar robe, pale-jade flute near chest, misty peach-blossom island cliff background"
+      },
+      {
+        "key": "xiaoxiami",
+        "name": "小虾米",
+        "dst": "src/assets/portraits/xiaoxiami.jpg",
+        "reason": "Style mismatch: flat cel-shaded anime vs painterly wuxia.",
+        "prompt": "cheerful spirited young hero, messy black high ponytail tied with vivid red ribbon, royal-blue martial arts tunic with gold trim and dark sash, warm golden sunlit river-valley wuxia background"
+      },
+      {
+        "key": "murong_fu",
+        "name": "慕容复",
+        "dst": "src/assets/portraits/murong_fu.jpg",
+        "reason": "Style mismatch: flat cel-shaded anime vs painterly wuxia.",
+        "prompt": "arrogant handsome late-20s noble young master, sleek black topknot with silver crown clasp, royal-blue embroidered silk robe with silver trim, cool proud gaze, misty Jiangnan willow-pavilion lake background"
+      },
+      {
+        "key": "ouyang_ke",
+        "name": "欧阳克",
+        "dst": "src/assets/portraits/ouyang_ke.jpg",
+        "reason": "Style mismatch: flat cel-shaded anime vs painterly wuxia.",
+        "prompt": "flirtatious pale early-30s young master, sleek black topknot with jade hairpin, crisp white silk robe with ornate gold-and-blue shoulder mantle, holding a white folding fan, desert oasis courtyard background"
+      },
+      {
+        "key": "yuan_chengzhi",
+        "name": "袁承志",
+        "dst": "src/assets/portraits/yuan_chengzhi.jpg",
+        "reason": "Style mismatch: flat cel-shaded anime vs painterly wuxia.",
+        "prompt": "upright earnest early-20s young swordsman, black hair with dark cloth headband, dusty teal-blue tunic with warm mustard-yellow inner collar, misty green mountain pine background"
+      },
+      {
+        "key": "sect_disciple",
+        "name": "门派弟子",
+        "dst": "src/assets/portraits/sect_disciple.jpg",
+        "reason": "Style mismatch: flat cel-shaded anime vs painterly wuxia.",
+        "prompt": "serious 20s orthodox sect disciple, neat black topknot, cool slate-blue martial tunic with pale grey trim, courtyard stone gate and distant mist background"
+      },
+      {
+        "key": "shaolin_monk",
+        "name": "少林僧",
+        "dst": "src/assets/portraits/shaolin_monk.jpg",
+        "reason": "Style mismatch: flat cel-shaded anime vs painterly wuxia.",
+        "prompt": "calm dignified 30s-40s bald Shaolin monk, warm weathered skin, saffron-orange kasaya robe with dark wooden prayer beads, sunlit temple eaves and incense mist background"
+      }
+    ],
+    "sheets": [
+      {
+        "sheet_id": "portrait_sheet_1",
+        "cols": 3,
+        "rows": 2,
+        "size": 128,
+        "cell_keys": ["guo_jing", "qiao_feng", "huang_yaoshi", "xiaoxiami", "murong_fu", "ouyang_ke"]
+      },
+      {
+        "sheet_id": "portrait_sheet_2",
+        "cols": 3,
+        "rows": 1,
+        "size": 128,
+        "cell_keys": ["yuan_chengzhi", "sect_disciple", "shaolin_monk"]
+      }
+    ]
+  }
+}
