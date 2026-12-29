@@ -611,6 +611,8 @@ export const ZH_HANT: Record<string, string> = {
   "item.manual_bixie.name": "辟邪劍譜",
   "item.manual_blood_blade.desc": "血刀門秘傳刀經，招勢兇狠凌厲，煞氣逼人。",
   "item.manual_blood_blade.name": "血刀經",
+  "item.manual_flame_blade.desc": "吐蕃大輪寺鎮寺絕學，以無形內力化作熾烈刀氣，遠攻威力冠絕刀法。",
+  "item.manual_flame_blade.name": "火焰刀法秘籍",
   "item.manual_detox_art.desc": "毒手藥王一脈解毒真傳，精研百草祛毒與調息療傷。",
   "item.manual_detox_art.name": "藥王解毒經",
   "item.manual_dog_beating.desc": "丐幫鎮幫絕學口訣，招法精微，配打狗棒威力大增。",
