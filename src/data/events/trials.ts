@@ -52,7 +52,6 @@ export const TRIAL_EVENTS = {
                   type: 'choice',
                   options: [
                     { label: 'ev.huang_yaoshi_trial.opt_3', actions: [{ type: 'startBattle', battleId: 'huang_yaoshi_trial' }] },
-                    { label: 'ev.huang_yaoshi_trial.opt_summon_zhou', actions: [{ type: 'startBattle', battleId: 'zhou_botong_spar' }] },
                     { label: 'ev.huang_yaoshi_trial.opt_4', actions: [{ type: 'startBattle', battleId: 'taohua_duo_trial' }] },
                     { label: 'ev.huang_yaoshi_trial.opt_5', actions: [] },
                   ],
