@@ -2197,3 +2197,172 @@ test('Yang Guo migrates to Heartless Valley after Jinlun defeat without changing
   assert.ok(getSceneNpcs('jueqing_valley', legacy).some((n) => n.id === 'npc_yang_guo'));
 });
 
+test('Nanxian and Beichou character whereabouts and book clues stay accurate with no stale residuals', () => {
+  const runWhereaboutsChoice = (
+    steps: EventStep[],
+    state: ReturnType<typeof createNewGameState>
+  ): string[] => {
+    let dlg: DialogueShowOptions | null = null;
+    const lines: string[] = [];
+    const runner = new EventRunner({
+      showDialogue: (opts) => {
+        dlg = opts;
+      },
+      showToast: () => {},
+      startBattle: () => {},
+      openEnding: () => {},
+      onStateChange: () => {},
+    });
+    runner.run(steps, state);
+    let guard = 0;
+    while (dlg && guard++ < 10) {
+      const cur: DialogueShowOptions = dlg;
+      dlg = null;
+      if (cur.choices && cur.choices.length > 0) {
+        const opt = cur.choices.find(
+          (c) => c.label === 'ev.nanxian_talk.opt_17' || c.label === t('ev.nanxian_talk.opt_17')
+        );
+        assert.ok(opt, 'expected whereabouts option ev.nanxian_talk.opt_17');
+        opt.onSelect();
+      } else {
+        lines.push(cur.text);
+        if (cur.onAdvance) cur.onAdvance();
+      }
+    }
+    return lines;
+  };
+
+  // 1. All 5 visible scene migrations match live getSceneNpcs placement and leave homeSceneId
+  const gs = createNewGameState('線索俠');
+  gs.flags.nanxian_met = true;
+  gs.flags.book_04_done = true;
+  gs.flags.leigu_done = true;
+  gs.flags.book_08_done = true;
+  gs.flags.hong_qigong_trial_won = true;
+  gs.flags.book_10_done = true;
+  gs.flags.yang_guo_cured = true;
+
+  const expectedNpcIds = [
+    'npc_yang_guo',
+    'npc_duan_yu',
+    'npc_xuzhu',
+    'npc_linghu',
+    'npc_hong_qigong',
+  ];
+  const summary = getMigratedWhereaboutsSummary(gs);
+  assert.deepEqual(
+    summary.map((info) => info.npcId),
+    expectedNpcIds
+  );
+  for (const info of summary) {
+    assert.ok(info.sceneId, `expected non-null sceneId for ${info.npcId}`);
+    const rule = NPC_MIGRATION_RULES.find((r) => r.npcId === info.npcId)!;
+    assert.ok(
+      getSceneNpcs(info.sceneId, gs).some((n) => n.id === info.npcId),
+      `${info.npcId} missing from reported destination ${info.sceneId}`
+    );
+    assert.equal(
+      getSceneNpcs(rule.homeSceneId, gs).some((n) => n.id === info.npcId),
+      false,
+      `${info.npcId} still present at homeScene ${rule.homeSceneId}`
+    );
+  }
+
+  // 2. Both Nanxian and Beichou whereabouts report Yang Guo at Heartless Valley (never Sword Tomb),
+  //    stay accurate after recruit + dismiss, and omit Yang Guo while in party
+  const verifyWhereaboutsForBoth = (expectYangGuoAtValley: boolean) => {
+    for (const [label, steps] of [
+      ['nanxian_talk', EVENTS.nanxian_talk],
+      ['beichou_talk', EVENTS.beichou_talk],
+    ] as const) {
+      const lines = runWhereaboutsChoice(steps, gs);
+      const ygLines = lines
+        .flatMap((text) => text.split('\n'))
+        .filter((line) => line.includes(t('char.yang_guo.name')));
+      if (expectYangGuoAtValley) {
+        assert.equal(ygLines.length, 1, `${label} should report Yang Guo once`);
+        assert.ok(
+          ygLines[0].includes(t('loc.jueqing_valley.name')),
+          `${label} should report Heartless Valley for Yang Guo: ${ygLines[0]}`
+        );
+        assert.equal(
+          ygLines[0].includes(t('loc.shendiao_cave.name')),
+          false,
+          `${label} should not report Sword Tomb for Yang Guo: ${ygLines[0]}`
+        );
+      } else {
+        assert.equal(ygLines.length, 0, `${label} should omit in-party Yang Guo`);
+      }
+    }
+  };
+
+  verifyWhereaboutsForBoth(true);
+  assert.equal(recruitCompanion(gs, 'yang_guo').ok, true);
+  verifyWhereaboutsForBoth(false);
+  assert.equal(dismissCompanion(gs, 'yang_guo').ok, true);
+  verifyWhereaboutsForBoth(true);
+
+  // 3. Book Journal relatedNpcNote syncs to live migrated scenes and clears once companion joins
+  const expectedBookScenes: Record<string, string> = {
+    book_04: 'wuliang_cave',
+    book_08: 'huashan_sect',
+    book_10: 'jueqing_valley',
+  };
+  const journalBefore = getBookJournalEntries(gs);
+  for (const [bookId, sceneId] of Object.entries(expectedBookScenes)) {
+    const entry = journalBefore.find((b) => b.id === bookId)!;
+    assert.ok(entry.relatedNpcId, `expected relatedNpcId for ${bookId}`);
+    assert.ok(
+      getSceneNpcs(sceneId, gs).some((n) => n.id === entry.relatedNpcId),
+      `${entry.relatedNpcId} missing from expected scene ${sceneId}`
+    );
+    assert.ok(
+      entry.relatedNpcNote && entry.relatedNpcNote.includes(t(LOCATION_MAP[sceneId].name)),
+      `expected ${bookId} relatedNpcNote to mention ${sceneId}, got: ${entry.relatedNpcNote}`
+    );
+  }
+  assert.equal(recruitCompanion(gs, 'duan_yu').ok, true);
+  assert.equal(recruitCompanion(gs, 'linghu_chong').ok, true);
+  assert.equal(recruitCompanion(gs, 'yang_guo').ok, true);
+  const journalInParty = getBookJournalEntries(gs);
+  for (const bookId of Object.keys(expectedBookScenes)) {
+    const entry = journalInParty.find((b) => b.id === bookId)!;
+    assert.equal(entry.relatedNpcNote, null, `expected ${bookId} relatedNpcNote cleared in party`);
+  }
+
+  // 4. Both locales keep book_10 rumor/intel, book_04 hint, and Beichou Gaochang lines free of stale text
+  const prevLang = getLang();
+  try {
+    setLang('zh-Hant');
+    const zhRumor10 = t('book.book_10.rumor');
+    const zhIntel10 = t('book.book_10.intel');
+    const zhHint04 = t('book.book_04.hint');
+    assert.equal(zhRumor10.includes('神鵰大俠與白衣佳人正在谷中'), false);
+    assert.ok(zhRumor10.includes('白衣佳人正孤身') && zhRumor10.includes('劍冢'));
+    assert.equal(zhIntel10.includes('助楊過、小龍女擊退金輪法王'), false);
+    assert.ok(
+      zhIntel10.includes('助小龍女擊退金輪法王') &&
+        zhIntel10.includes('斷腸草') &&
+        zhIntel10.includes('神鵰劍冢')
+    );
+    assert.equal(zhHint04.includes('喬峰'), false);
+    assert.equal(t('ev.beichou_talk.gaochang_clue').includes('北丑'), false);
+    assert.equal(t('ev.beichou_talk.gaochang_found').includes('北丑'), false);
+
+    setLang('en');
+    const enRumor10 = t('book.book_10.rumor');
+    const enIntel10 = t('book.book_10.intel');
+    const enHint04 = t('book.book_04.hint');
+    assert.ok(enRumor10.includes('alone') && enRumor10.includes('sword tomb'));
+    assert.equal(enIntel10.includes('help Yang Guo and Xiaolongnü defeat'), false);
+    assert.ok(
+      enIntel10.includes('help Xiaolongnü repel Jinlun Fawang') &&
+        enIntel10.includes('Heartbreak Grass') &&
+        enIntel10.includes('Condor Sword Tomb') &&
+        enIntel10.includes('Dark Iron Swordplay Manual')
+    );
+    assert.equal(enHint04.includes('Qiao Feng'), false);
+  } finally {
+    setLang(prevLang);
+  }
+});
