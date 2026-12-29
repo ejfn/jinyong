@@ -1773,11 +1773,19 @@ html, body {
 .battle-phase-hint {
   pointer-events: auto;
   font-size: 13px;
-  padding: 3px 12px;
-  border-radius: 999px;
+  padding: 4px 12px;
+  border-radius: 14px;
+  max-width: min(94vw, 520px);
+  text-align: center;
+  line-height: 1.35;
   background: rgba(16, 11, 7, 0.86);
   border: 1px solid var(--border-soft);
   color: var(--gold-bright);
+}
+
+.battle-phase-hint.holding {
+  cursor: pointer;
+  border-color: var(--gold-dim);
 }
 
 .battle-actions {

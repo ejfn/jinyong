@@ -13,6 +13,7 @@ import type {
   SfxName,
   SkillDef,
   StarterStats,
+  VfxEvent,
 } from './types.ts';
 import { OVERWORLD_SIZE, WALKABLE_LAND, DIRS } from './core/constants.ts';
 import { BALANCE } from './config/balance.ts';
@@ -44,6 +45,7 @@ import { getSceneNpcs } from './systems/npcMigration.ts';
 import {
   createBattleState,
   getActiveUnit,
+  getBattleVfxFocusCoord,
   getDefaultBattleSkillId,
   getUnitAt,
   moveUnit,
@@ -96,11 +98,17 @@ let stepFromPos: Coord | null = null;
 let stepAnimMs = 0;
 const OVERWORLD_STEP_MS = 115;
 const SCENE_STEP_MS = 105;
+const BATTLE_ACTION_HOLD_MS = 750;
+const BATTLE_AUTO_ACTION_HOLD_MS = 480;
+const BATTLE_AI_PRE_ACT_MS = 280;
+const BATTLE_AUTO_PRE_ACT_MS = 200;
 let heldDirs: Facing[] = [];
 let pendingInteract: InteractTarget | null = null;
 let autoTravelLocId: string | null = null;
 let lastFrameTime = performance.now();
 let aiTimer: ReturnType<typeof setTimeout> | null = null;
+let battleActionFocus: Coord | null = null;
+let battleTurnTimer: ReturnType<typeof setTimeout> | null = null;
 
 // === DOM Refs ===
 const canvas = byId<HTMLCanvasElement>('game-canvas');
@@ -208,14 +216,14 @@ const menuUI = new MenuUI({
 
 const battleUI = new BattleUI({
   onPhaseSelect: (phase) => {
-    if (!battle) return;
+    if (!battle || battle.phase === 'busy' || battleTurnTimer !== null || battle.autoBattle) return;
     battle.phase = phase;
     battle.selectedSkillId = null;
     battle.selectedItemId = null;
     battleUI.render(battle);
   },
   onSkillPick: (skillId) => {
-    if (!battle) return;
+    if (!battle || battle.phase === 'busy' || battleTurnTimer !== null || battle.autoBattle) return;
     const active = getActiveUnit(battle);
     if (active) rememberUnitBattleSkill(active, skillId);
     battle.selectedSkillId = skillId;
@@ -223,15 +231,15 @@ const battleUI = new BattleUI({
     battleUI.render(battle);
   },
   onItemPick: (itemId) => {
-    if (!battle) return;
+    if (!battle || battle.phase === 'busy' || battleTurnTimer !== null || battle.autoBattle) return;
     const item = ITEMS_RECORD[itemId];
     if (item && item.type === 'consumable') {
       const active = getActiveUnit(battle);
       if (!active) return;
       executeBattleItem(battle, active, itemId, active.x, active.y);
-      flushBattleVfx();
+      const focus = flushBattleVfx();
       audio.sfx('heal');
-      endActiveBattleTurn();
+      scheduleBattleTurnAdvance(focus ?? { x: active.x, y: active.y });
       return;
     }
     battle.selectedItemId = itemId;
@@ -239,23 +247,31 @@ const battleUI = new BattleUI({
     battleUI.render(battle);
   },
   onRest: () => {
-    if (!battle) return;
+    if (!battle || battle.phase === 'busy' || battleTurnTimer !== null || battle.autoBattle) return;
     const active = getActiveUnit(battle);
     if (!active) return;
     executeRest(battle, active);
-    flushBattleVfx();
+    const focus = flushBattleVfx();
     audio.sfx('heal');
-    endActiveBattleTurn();
+    scheduleBattleTurnAdvance(focus ?? { x: active.x, y: active.y });
   },
   onToggleAuto: () => {
     if (!battle) return;
     battle.autoBattle = !battle.autoBattle;
+    if (!battle.autoBattle) {
+      const active = getActiveUnit(battle);
+      if (aiTimer && active?.team === 'ally') {
+        clearTimeout(aiTimer);
+        aiTimer = null;
+      }
+    } else if (!battleTurnTimer) {
+      maybeScheduleAiTurn();
+    }
     battleUI.render(battle);
-    if (battle.autoBattle) maybeScheduleAiTurn();
   },
   onRetreat: () => {
     if (!battle || !gameState) return;
-    if (aiTimer) clearTimeout(aiTimer);
+    clearBattleTimers();
     battle = null;
     battleUI.hide();
     hudLayer.classList.remove('hidden');
@@ -269,6 +285,9 @@ const battleUI = new BattleUI({
   },
   onFocusUnit: (unit) => {
     battleFocusUid = unit ? unit.uid : null;
+  },
+  onSkipHold: () => {
+    skipBattleActionHold();
   },
 });
 
@@ -696,20 +715,36 @@ function tryStep(dx: number, dy: number, facingName: Facing): boolean {
 }
 
 // === Battle Orchestration ===
-function flushBattleVfx(): void {
-  if (!battle) return;
+function clearBattleTimers(): void {
+  if (aiTimer) {
+    clearTimeout(aiTimer);
+    aiTimer = null;
+  }
+  if (battleTurnTimer) {
+    clearTimeout(battleTurnTimer);
+    battleTurnTimer = null;
+  }
+  battleActionFocus = null;
+}
+
+function flushBattleVfx(): Coord | null {
+  if (!battle) return null;
+  const flushed: VfxEvent[] = [];
   while (battle.vfxQueue.length > 0) {
     const v = battle.vfxQueue.shift()!;
+    flushed.push(v);
     const pt = renderer.tileToCanvasPoint(v.x, v.y);
     const worldX = pt.x - renderer.width / 2 + renderer.camX;
     const worldY = pt.y - renderer.height / 2 + renderer.camY;
     effects.add(v, worldX, worldY);
   }
+  return getBattleVfxFocusCoord(flushed);
 }
 
 function beginBattle(battleId: string): void {
   const def = BATTLES_RECORD[battleId];
   if (!def || !gameState) return;
+  clearBattleTimers();
   walkPath = [];
   battleFocusUid = null;
   battleUI.clearInspection();
@@ -722,15 +757,18 @@ function beginBattle(battleId: string): void {
   maybeScheduleAiTurn();
 }
 
-function endActiveBattleTurn(): void {
+function finalizeBattleTurnAdvance(): void {
   if (!battle || !gameState) return;
+  battleActionFocus = null;
   const stateCode = advanceTurn(battle, false);
   flushBattleVfx();
   if ((stateCode === 'victory' || stateCode === 'defeat') && battle.result) {
+    clearBattleTimers();
     audio.playBgm(stateCode === 'victory' ? 'victory' : 'scene');
     saveGameToSlot(0, gameState);
     showBattleResultModal(battle.result, (res) => {
       if (!gameState) return;
+      clearBattleTimers();
       battle = null;
       battleUI.hide();
       hudLayer.classList.remove('hidden');
@@ -749,26 +787,65 @@ function endActiveBattleTurn(): void {
   maybeScheduleAiTurn();
 }
 
+function scheduleBattleTurnAdvance(focusTile: Coord | null): void {
+  if (!battle || !gameState) return;
+  if (aiTimer) {
+    clearTimeout(aiTimer);
+    aiTimer = null;
+  }
+  if (battleTurnTimer) {
+    clearTimeout(battleTurnTimer);
+    battleTurnTimer = null;
+  }
+  battle.phase = 'busy';
+  battle.selectedSkillId = null;
+  battle.selectedItemId = null;
+  battleFocusUid = null;
+  battleActionFocus = focusTile;
+  battleUI.clearInspection();
+  battleUI.render(battle);
+  const holdMs = battle.autoBattle ? BATTLE_AUTO_ACTION_HOLD_MS : BATTLE_ACTION_HOLD_MS;
+  battleTurnTimer = setTimeout(() => {
+    battleTurnTimer = null;
+    finalizeBattleTurnAdvance();
+  }, holdMs);
+}
+
+function skipBattleActionHold(): boolean {
+  if (!battle || !battleTurnTimer) return false;
+  clearTimeout(battleTurnTimer);
+  battleTurnTimer = null;
+  finalizeBattleTurnAdvance();
+  return true;
+}
+
 function maybeScheduleAiTurn(): void {
-  if (aiTimer) clearTimeout(aiTimer);
-  if (!battle) return;
+  if (aiTimer) {
+    clearTimeout(aiTimer);
+    aiTimer = null;
+  }
+  if (!battle || battleTurnTimer !== null) return;
   const active = getActiveUnit(battle);
   if (!active) return;
   if (active.team === 'enemy' || battle.autoBattle) {
+    const delay = battle.autoBattle ? BATTLE_AUTO_PRE_ACT_MS : BATTLE_AI_PRE_ACT_MS;
     aiTimer = setTimeout(() => {
+      aiTimer = null;
       if (!battle) return;
       runAiTurn(battle);
-      flushBattleVfx();
+      const focus = flushBattleVfx();
       audio.sfx('palm');
-      endActiveBattleTurn();
-    }, 520);
+      scheduleBattleTurnAdvance(focus);
+    }, delay);
   }
 }
 
 function handleBattleClick(tile: Coord): void {
   if (!battle) return;
   const active = getActiveUnit(battle);
-  if (!active || active.team !== 'ally' || battle.autoBattle) return;
+  if (!active || active.team !== 'ally' || battle.autoBattle || battle.phase === 'busy' || battleTurnTimer !== null) {
+    return;
+  }
 
   if (battle.phase === 'move') {
     const clickedUnit = getUnitAt(battle, tile.x, tile.y);
@@ -779,9 +856,9 @@ function handleBattleClick(tile: Coord): void {
         const quickRange = quickDef ? (quickDef.pattern === 'self_aoe' ? quickDef.radius : quickDef.range) || 1 : 0;
         if (quickSkillId && quickDef && manhattan(active, clickedUnit) <= quickRange) {
           executeSkill(battle, active, quickSkillId, clickedUnit.x, clickedUnit.y);
-          flushBattleVfx();
+          const focus = flushBattleVfx();
           audio.sfx(quickDef.vfxType === 'slash' ? 'slash' : 'palm');
-          endActiveBattleTurn();
+          scheduleBattleTurnAdvance(focus ?? { x: clickedUnit.x, y: clickedUnit.y });
           return;
         }
         // Out of range enemy: focus camera and inspect full stats
@@ -822,8 +899,8 @@ function handleBattleClick(tile: Coord): void {
                 ? 'fire'
                 : 'palm'
       );
-      flushBattleVfx();
-      endActiveBattleTurn();
+      const focus = flushBattleVfx();
+      scheduleBattleTurnAdvance(focus ?? tile);
     } else {
       showToast(res.reason || t('ui.cannot_cast'));
     }
@@ -834,8 +911,8 @@ function handleBattleClick(tile: Coord): void {
     const res = executeBattleItem(battle, active, battle.selectedItemId, tile.x, tile.y);
     if (res.ok) {
       audio.sfx('fire');
-      flushBattleVfx();
-      endActiveBattleTurn();
+      const focus = flushBattleVfx();
+      scheduleBattleTurnAdvance(focus ?? tile);
     } else {
       showToast(res.reason || t('ui.cannot_use'));
     }
@@ -941,6 +1018,7 @@ canvas.addEventListener('click', (e) => {
   const clickY = e.clientY - rect.top;
   const tile = renderer.screenPointToTile(e.clientX, e.clientY);
   if (snap.battle) {
+    if (skipBattleActionHold()) return;
     handleBattleClick(tile);
     return;
   }
@@ -1282,6 +1360,7 @@ byId('btn-ending-continue').addEventListener('click', () => {
   audio.playBgm('scene');
 });
 byId('btn-ending-new').addEventListener('click', () => {
+  clearBattleTimers();
   endingScreen.classList.add('hidden');
   hudLayer.classList.add('hidden');
   gameState = null;
@@ -1359,6 +1438,8 @@ function tick(now: number): void {
     if (battleFocusUid && !focusUnit) battleFocusUid = null;
     if (focusUnit) {
       renderer.updateCamera(focusUnit.x, focusUnit.y, dt);
+    } else if (renderer.width < 820 && battleActionFocus) {
+      renderer.updateCamera(battleActionFocus.x, battleActionFocus.y, dt * 1.15);
     } else if (renderer.width < 820 && active) {
       renderer.updateCamera(active.x, active.y, dt * 0.85);
     } else {

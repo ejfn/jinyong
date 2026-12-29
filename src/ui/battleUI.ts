@@ -20,6 +20,7 @@ export type BattleUIHandlers = {
   onRetreat: () => void;
   onRequestRender: () => void;
   onFocusUnit?: (unit: BattleUnit | null) => void;
+  onSkipHold?: () => void;
 };
 
 export class BattleUI {
@@ -91,6 +92,9 @@ export class BattleUI {
     this.btnRetreat.addEventListener('click', () => {
       this.closePopover();
       this.handlers.onRetreat();
+    });
+    this.hintEl.addEventListener('click', () => {
+      this.handlers.onSkipHold?.();
     });
   }
 
@@ -227,6 +231,7 @@ export class BattleUI {
       active &&
         active.team === 'ally' &&
         !battle.autoBattle &&
+        battle.phase !== 'busy' &&
         battle.phase !== 'victory' &&
         battle.phase !== 'defeat'
     );
@@ -237,9 +242,12 @@ export class BattleUI {
     this.btnAuto.classList.toggle('active', battle.autoBattle);
     this.btnAuto.textContent = battle.autoBattle ? t('ui.auto_2') : t('ui.auto');
 
+    const latestLog = battle.logs[0] || '';
     if (battle.phase === 'move') {
       this.hintEl.textContent =
-        isPlayerTurn && active ? t('ui.name_choose_to_move_or_act', { name: t(active.name) }) : t('ui.enemy_acting');
+        isPlayerTurn && active
+          ? t('ui.name_choose_to_move_or_act', { name: t(active.name) })
+          : latestLog || (battle.autoBattle ? t('ui.auto_battle_in_progress') : t('ui.enemy_acting'));
     } else if (battle.phase === 'skill_target') {
       const sk = battle.selectedSkillId ? SKILLS_RECORD[battle.selectedSkillId] : undefined;
       this.hintEl.textContent = t('ui.select_target_for_name', { name: sk ? t(sk.name) : t('ui.arts') });
@@ -247,8 +255,9 @@ export class BattleUI {
       const it = battle.selectedItemId ? ITEMS_RECORD[battle.selectedItemId] : undefined;
       this.hintEl.textContent = t('ui.select_target_for_name', { name: it ? t(it.name) : t('ui.items') });
     } else {
-      this.hintEl.textContent = battle.autoBattle ? t('ui.auto_battle_in_progress') : t('ui.resolving_turn');
+      this.hintEl.textContent = latestLog || (battle.autoBattle ? t('ui.auto_battle_in_progress') : t('ui.resolving_turn'));
     }
+    this.hintEl.classList.toggle('holding', battle.phase === 'busy');
 
     if (isPlayerTurn && active && this.popoverMode === 'skills') {
       this.renderSkillPopover(active, battle);

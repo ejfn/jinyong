@@ -7,6 +7,7 @@ import { SKILLS, getSkillPowerAtLevel } from '../src/data/skills.ts';
 import {
   createBattleState,
   getActiveUnit,
+  getBattleVfxFocusCoord,
   getDefaultBattleSkillId,
   getUnitAt,
   getLivingUnits,
@@ -753,4 +754,56 @@ test('Huashan Summit drops sacred_key only on first clear and never duplicates k
   }
   assert.equal(checkBattleOutcome(b2), 'victory');
   assert.equal(getItemQty(gs, 'sacred_key'), 1);
+});
+
+test('getBattleVfxFocusCoord centers on struck target(s) and ignores armor reflect when primary hits exist', () => {
+  assert.equal(getBattleVfxFocusCoord([]), null);
+
+  // Single target hit + Soft Hedgehog Armour reflect (#ff9f43) on attacker
+  assert.deepEqual(
+    getBattleVfxFocusCoord([
+      { type: 'slash', x: 3, y: 8, text: '反震 -20', color: '#ff9f43', shake: 3 },
+      { type: 'palm', x: 9, y: 6, text: '-180', color: '#ff7b6b', shake: 7 },
+    ]),
+    { x: 9, y: 6 }
+  );
+
+  // Multi-target AOE hit returns centroid
+  assert.deepEqual(
+    getBattleVfxFocusCoord([
+      { type: 'fire', x: 6, y: 4, text: '-120', color: '#ff7b6b' },
+      { type: 'fire', x: 8, y: 6, text: '-140', color: '#ffd166' },
+    ]),
+    { x: 7, y: 5 }
+  );
+
+  // Falls back to reflect events if no primary hit events exist
+  assert.deepEqual(
+    getBattleVfxFocusCoord([
+      { type: 'slash', x: 3, y: 8, text: '反震 -15', color: '#ff9f43' },
+    ]),
+    { x: 3, y: 8 }
+  );
+});
+
+test('poison battles and late-game sparring battles reliably drop jiedu_san', () => {
+  for (const bid of ['leigu_zhenlong_battle', 'book_05_battle', 'book_07_battle', 'lingshe_persian_battle'] as const) {
+    assert.ok(
+      BATTLES[bid].drops?.some((d) => d.id === 'jiedu_san' && d.qty > 0),
+      `${bid} should drop jiedu_san`
+    );
+  }
+
+  for (const bid of ['taohua_duo_trial', 'saodi_spar', 'wudang_spar', 'huang_yaoshi_trial'] as const) {
+    const gs = createNewGameState('备战侠');
+    gs.sparringWins[bid] = 2; // 3rd+ win uses 0.25x consumable decay
+    const before = getItemQty(gs, 'jiedu_san');
+    const b = createBattleState(gs, BATTLES[bid]);
+    for (const u of getLivingUnits(b, 'enemy')) u.hp = 0;
+    assert.equal(checkBattleOutcome(b), 'victory');
+    assert.ok(
+      getItemQty(gs, 'jiedu_san') - before >= 1,
+      `${bid} should still drop at least 1 jiedu_san on 3rd+ win`
+    );
+  }
 });
