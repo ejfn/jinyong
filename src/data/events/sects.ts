@@ -242,6 +242,7 @@ export const SECT_EVENTS = {
                                           onTrue: [
                                             { type: 'dialogue', speaker: 'char.su_xinghe.name', profile: 'su_xinghe', text: 'ev.leigu_event.line_4' },
                                             { type: 'giveItem', itemId: 'manual_poison', qty: 1 },
+                                            { type: 'giveItem', itemId: 'manual_six_meridian', qty: 1 },
                                             { type: 'giveItem', itemId: 'heiyu_ointment', qty: 1 },
                                             { type: 'setFlag', flag: 'leigu_done', value: true },
                                           ],

@@ -1763,3 +1763,16 @@ test('all steles, plaques, named NPCs, and enemies resolve to exact character sp
   assert.equal(resolveCharacterSpriteKey('char.doctor.name'), 'sect_disciple');
   assert.equal(resolvePortraitKey('char.doctor.name'), 'sect_disciple');
 });
+
+test('leigu_zhenlong_battle drops manual_six_meridian and evil puzzle path also awards it', () => {
+  assert.ok(
+    BATTLES.leigu_zhenlong_battle.drops?.some((d) => d.id === 'manual_six_meridian' && d.qty === 1),
+    'leigu_zhenlong_battle must drop manual_six_meridian'
+  );
+  const gaveItems: string[] = [];
+  visitEventSteps(EVENTS.leigu_event, (step) => {
+    if (step.type === 'giveItem') gaveItems.push(step.itemId);
+  });
+  // Expect manual_six_meridian on Xuzhu solve, righteous puzzle solve, and evil puzzle solve
+  assert.equal(gaveItems.filter((id) => id === 'manual_six_meridian').length, 3);
+});

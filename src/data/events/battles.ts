@@ -144,6 +144,7 @@ const BATTLE_DATA = {
     enemies: ['ding_chunqiu', 'xingxiu_disciple'],
     silverReward: 420,
     expReward: 400,
+    drops: [{ id: 'manual_six_meridian', qty: 1 }, { id: 'jiuhua_pill', qty: 2 }],
     onVictoryFlags: ['leigu_done'],
   },
   taohua_duo_trial: {
