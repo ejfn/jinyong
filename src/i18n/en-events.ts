@@ -235,7 +235,7 @@ export const EN_EVENTS: Record<string, string> = {
   "ev.book_07_event.line_2":
     "Divine Dragon Island has been pacified, and The Deer and the Cauldron is in hand.",
   "ev.book_07_event.line_4":
-    "How dare you come onto Divine Dragon Island! With the Old Monster of the Star Constellation Sect helping us, you will not leave alive today!",
+    "How dare you trespass on Divine Dragon Island! Elders, strike with me—you will not leave here alive!",
   "ev.book_07_event.opt_5": "Fight the Divine Dragon Sect!",
   "ev.book_07_event.opt_6": "Retreat for now",
   "ev.book_08_event.line_2":
