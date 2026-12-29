@@ -419,7 +419,7 @@ export const EN_EVENTS: Record<string, string> = {
   "ev.book_11_event.need_token": "Masters Long and Mu say coldly: 'Without the Reward-Good Punish-Evil Token from Nanxian, you may not challenge us. Gather 5 books and earn it first.'",
   "ev.xueshan_sect_event.away": "The Dharma King is away in Suzhou at Swallow Villa. No sparring is permitted until he returns.",
   "ev.wuliang_cave_event.statue_first": "Inside the cavern stands a lifelike jade statue. You bow respectfully—and discover a hidden scroll of Micro-Steps on the cushion!",
-  "ev.recruit_duan_yu.need_statue": "I can never forget the Fairy Sister's jade statue I once chanced upon in Wuliang Cavern to the southwest. If you are fated to visit that cavern and see her likeness too, come back and we will travel together!",
+  "ev.recruit_duan_yu.need_statue": "I can never forget the Fairy Sister's jade statue I once found in Wuliang Cavern to the southwest. If fate ever brings you before her likeness too, we'll travel together!",
   "ev.recruit_duan_yu.after_yanziwu": "Duan Yu smiles: 'You have seen the jade statue too! With Swallow Villa settled, I gladly join your journey!'",
   "ev.recruit_linghu.post_heimu": "Ha! What a fight at Blackwood Cliff! With Dongfang Bubai defeated, let us roam the jianghu with wine and sword!",
   "ev.recruit_linghu.post_heimu_short": "Ha! Dongfang Bubai has already fallen, and I am back at Mount Hua. Gather at least 2 books and we shall ride together!",

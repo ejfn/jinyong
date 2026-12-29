@@ -1260,7 +1260,7 @@ export const ZH_HANT: Record<string, string> = {
   "ev.book_11_event.need_token": "龍木二位島主冷聲道：「沒有南賢親授的『賞善罰惡令』，恕不奉陪！先在江湖立下威名（集齊 5 部天書後回訪南賢）再來吧。」",
   "ev.xueshan_sect_event.away": "大輪明王正南下姑蘇燕子塢論武，未歸寺前恕不接待切磋。",
   "ev.wuliang_cave_event.statue_first": "洞中石室宛如仙境，正中立著一座栩栩如生的玉像。你虔誠叩首，蒲團下竟藏著一卷《凌波微步》！",
-  "ev.recruit_duan_yu.need_statue": "小生平生最難忘的，便是昔日在西南「無量山洞」巧遇的神仙姐姐玉像。少俠若也有緣一訪那處山洞、得見玉像真容，再來與小生結伴同行吧！",
+  "ev.recruit_duan_yu.need_statue": "小生平生最難忘的，便是昔日在西南「無量山洞」巧遇的神仙姐姐玉像。少俠若也有緣得見玉像真容，屆時咱們自當結伴同行！",
   "ev.recruit_duan_yu.after_yanziwu": "段譽笑道：「原來少俠也拜見過玉像！燕子塢風波已平，如今在下正留在無量山洞潛心參悟，願隨少俠同行！」",
   "ev.recruit_linghu.post_heimu": "哈哈！黑木崖一戰痛快淋漓，東方不敗既已伏法，我令狐沖正想找個酒友四處遊歷！",
   "ev.recruit_linghu.post_heimu_short": "哈哈！東方不敗已敗於黑木崖，我也回到華山派啦。少俠再多闖些江湖（集齊至少 2 部天書），咱們便同行痛飲！",
