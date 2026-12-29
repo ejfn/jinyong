@@ -422,59 +422,59 @@ export const RECRUIT_EVENTS = {
       onFalse: [
         {
           type: 'checkFlag',
-          flag: 'book_10_done',
+          flag: 'yang_guo_cured',
           onFalse: [
-            { type: 'dialogue', speaker: 'char.yang_guo.name', companionId: 'yang_guo', text: 'ev.recruit_yang_guo.wait_jueqing' },
-          ],
-          onTrue: [
             {
-              type: 'checkFlag',
-              flag: 'yang_guo_cured',
+              type: 'checkItem',
+              itemId: 'duanchang_herb',
+              onTrue: [
+                { type: 'removeItem', itemId: 'duanchang_herb', qty: 1 },
+                { type: 'setFlag', flag: 'yang_guo_cured', value: true },
+                { type: 'changeMorality', delta: 3 },
+                { type: 'giveItem', itemId: 'tianwang_pill', qty: 1 },
+                { type: 'dialogue', speaker: 'char.yang_guo.name', companionId: 'yang_guo', text: 'ev.book_10_event.line_2' },
+              ],
               onFalse: [
-                {
-                  type: 'checkItem',
-                  itemId: 'duanchang_herb',
-                  onTrue: [
-                    { type: 'removeItem', itemId: 'duanchang_herb', qty: 1 },
-                    { type: 'setFlag', flag: 'yang_guo_cured', value: true },
-                    { type: 'changeMorality', delta: 3 },
-                    { type: 'giveItem', itemId: 'tianwang_pill', qty: 1 },
-                    { type: 'dialogue', speaker: 'char.yang_guo.name', companionId: 'yang_guo', text: 'ev.book_10_event.line_2' },
-                  ],
-                  onFalse: [
-                    { type: 'dialogue', speaker: 'char.yang_guo.name', companionId: 'yang_guo', text: 'ev.recruit_yang_guo.need_herb' },
-                  ],
-                },
+                { type: 'dialogue', speaker: 'char.yang_guo.name', companionId: 'yang_guo', text: 'ev.recruit_yang_guo.need_herb' },
               ],
             },
+          ],
+        },
+        {
+          type: 'checkFlag',
+          flag: 'yang_guo_cured',
+          onTrue: [
             {
-              type: 'checkFlag',
-              flag: 'yang_guo_cured',
+              type: 'checkBooks',
+              count: BALANCE.recruitment.yangGuoMinBooks,
+              onFalse: [
+                { type: 'dialogue', speaker: 'char.yang_guo.name', companionId: 'yang_guo', text: 'ev.book_10_event.line_10' },
+              ],
               onTrue: [
                 {
-                  type: 'checkBooks',
-                  count: BALANCE.recruitment.yangGuoMinBooks,
-                  onFalse: [
-                    { type: 'dialogue', speaker: 'char.yang_guo.name', companionId: 'yang_guo', text: 'ev.book_10_event.line_10' },
-                  ],
+                  type: 'checkFlag',
+                  flag: 'book_10_done',
                   onTrue: [
                     { type: 'dialogue', speaker: 'char.yang_guo.name', companionId: 'yang_guo', text: 'ev.book_10_event.line_6' },
+                  ],
+                  onFalse: [
+                    { type: 'dialogue', speaker: 'char.yang_guo.name', companionId: 'yang_guo', text: 'ev.recruit_yang_guo.join_save_gugu' },
+                  ],
+                },
+                {
+                  type: 'choice',
+                  options: [
                     {
-                      type: 'choice',
-                      options: [
+                      label: 'ev.book_10_event.opt_7',
+                      actions: [
                         {
-                          label: 'ev.book_10_event.opt_7',
-                          actions: [
-                            {
-                              type: 'recruit',
-                              companionId: 'yang_guo',
-                              onSuccess: [{ type: 'setFlag', flag: 'recruited_yang_guo', value: true }],
-                            },
-                          ],
+                          type: 'recruit',
+                          companionId: 'yang_guo',
+                          onSuccess: [{ type: 'setFlag', flag: 'recruited_yang_guo', value: true }],
                         },
-                        { label: 'ev.book_10_event.opt_8', actions: [] },
                       ],
                     },
+                    { label: 'ev.book_10_event.opt_8', actions: [] },
                   ],
                 },
               ],

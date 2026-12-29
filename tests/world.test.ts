@@ -34,7 +34,7 @@ import {
 } from '../src/systems/npcMigration.ts';
 import { LANDMARK_SPRITE_METRICS, resolveLandmarkSpriteKey } from '../src/render/landmarkMeta.ts';
 import { t } from '../src/i18n/index.ts';
-import type { BattleDef, BookTier, CharacterTemplate, ChestOwner, DialogueShowOptions, EventStep, ItemDef, SkillDef } from '../src/types.ts';
+import type { BattleDef, BookTier, CharacterTemplate, ChestOwner, DialogueChoice, DialogueShowOptions, EventStep, ItemDef, SkillDef } from '../src/types.ts';
 
 const BATTLES_RECORD: Record<string, BattleDef> = BATTLES;
 const EVENTS_RECORD: Record<string, EventStep[]> = EVENTS;
@@ -594,6 +594,74 @@ test('Beichou paid intel links to Book Journal, blocks duplicates, and migrates 
   currentDlg = null;
   backOpt.onSelect();
   assert.equal(getCurrentDlg(), null);
+});
+
+test('Beichou shows a single dynamic book intel option, Gaochang clues omit coords, and Yang Guo joins before book_10_done', () => {
+  const collectChoices = (steps: EventStep[], state: ReturnType<typeof createNewGameState>): DialogueChoice[] => {
+    let dlg: DialogueShowOptions | null = null;
+    const runner = new EventRunner({
+      showDialogue: (opts) => {
+        dlg = opts;
+      },
+      showToast: () => {},
+      startBattle: () => {},
+      openEnding: () => {},
+      onStateChange: () => {},
+    });
+    runner.run(steps, state);
+    let guard = 0;
+    while (dlg && !(dlg as DialogueShowOptions).choices && (dlg as DialogueShowOptions).onAdvance && guard++ < 5) {
+      const next = (dlg as DialogueShowOptions).onAdvance!;
+      dlg = null;
+      next();
+    }
+    return (dlg as DialogueShowOptions | null)?.choices || [];
+  };
+
+  // Single dynamic intel option with no tier wording
+  const intelGs = createNewGameState('打探侠');
+  intelGs.silver = 500;
+  const freshChoices = collectChoices(EVENTS.beichou_talk, intelGs);
+  const intelOptions = freshChoices.filter((c) => c.label.includes('打探天書精準情報'));
+  assert.equal(intelOptions.length, 1);
+  assert.ok(intelOptions[0].label.includes('80'));
+  assert.equal(/前期|中期|後期/.test(intelOptions[0].label), false);
+
+  // Hides intel option completely once all remaining books' intel are unlocked
+  intelGs.unlockedIntel = BOOKS.map((b) => b.id);
+  const exhaustedChoices = collectChoices(EVENTS.beichou_talk, intelGs);
+  assert.equal(exhaustedChoices.filter((c) => c.label.includes('打探天書精準情報')).length, 0);
+
+  // Gaochang clues contain no numeric coordinates
+  assert.equal(/\d/.test(t('ev.beichou_talk.gaochang_clue')), false);
+  assert.equal(/\d/.test(t('ev.book_09_event.gaochang_clue')), false);
+
+  // Yang Guo can be cured and recruited BEFORE book_10_done (to go help Gugu)
+  const ygGs = createNewGameState('神鵰俠');
+  ygGs.collectedBooks = BOOKS.slice(0, BALANCE.recruitment.yangGuoMinBooks).map((b) => b.id);
+  addItemToInventory(ygGs, 'duanchang_herb', 1);
+  assert.equal(Boolean(ygGs.flags.book_10_done), false);
+
+  let dlg: DialogueShowOptions | null = null;
+  const ygRunner = new EventRunner({
+    showDialogue: (opts) => {
+      dlg = opts;
+    },
+    showToast: () => {},
+    startBattle: () => {},
+    openEnding: () => {},
+    onStateChange: () => {},
+  });
+  ygRunner.run(EVENTS.recruit_yang_guo, ygGs);
+  let guard = 0;
+  while (dlg && guard++ < 8) {
+    const cur: DialogueShowOptions = dlg;
+    dlg = null;
+    if (cur.choices && cur.choices.length > 0) cur.choices[0].onSelect();
+    else if (cur.onAdvance) cur.onAdvance();
+  }
+  assert.equal(ygGs.flags.yang_guo_cured, true);
+  assert.equal(ygGs.party.some((m) => m.id === 'yang_guo'), true);
 });
 
 test('NPC dynamic migration rules stay valid, collision-free, and sync with rumors and Book Journal', () => {

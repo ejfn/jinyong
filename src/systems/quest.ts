@@ -144,22 +144,44 @@ export class EventRunner {
           const promptText = step.showSilver
             ? t('ui.prompt_silver_n', { prompt: basePrompt, n: state.silver })
             : basePrompt;
+          const choices = step.options.flatMap((opt) => {
+            if (opt.dynamicBookIntel) {
+              const nextBook = getNextLockedIntelBook(state);
+              if (!nextBook) return [];
+              return [
+                {
+                  label: t(opt.label, { price: getBookIntelPrice(nextBook.tier) }),
+                  onSelect: () => {
+                    if (step.repeat && !opt.exitLoop) {
+                      this.insertFront([...(opt.actions || []), step]);
+                    } else {
+                      this.insertFront(opt.actions || []);
+                    }
+                    this.next(state);
+                  },
+                },
+              ];
+            }
+            return [
+              {
+                label: opt.label,
+                onSelect: () => {
+                  if (step.repeat && !opt.exitLoop) {
+                    this.insertFront([...(opt.actions || []), step]);
+                  } else {
+                    this.insertFront(opt.actions || []);
+                  }
+                  this.next(state);
+                },
+              },
+            ];
+          });
           this.handlers.showDialogue({
             speaker: lastSpeaker.speaker,
             role: lastSpeaker.role,
             portrait: lastSpeaker.portrait,
             text: promptText,
-            choices: step.options.map((opt) => ({
-              label: opt.label,
-              onSelect: () => {
-                if (step.repeat && !opt.exitLoop) {
-                  this.insertFront([...(opt.actions || []), step]);
-                } else {
-                  this.insertFront(opt.actions || []);
-                }
-                this.next(state);
-              },
-            })),
+            choices,
             onAdvance: null,
           });
           return;
@@ -307,7 +329,6 @@ export class EventRunner {
           };
           const text = rumor
             ? t('ui.tier_book_text_source_source', {
-                tier: t(rumor.tierLabel),
                 book: t(rumor.book.name),
                 text: t(rumor.text),
                 source: t(rumor.book.rumorSource),

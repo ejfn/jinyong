@@ -10,16 +10,9 @@ export const LANDMARK_EVENTS = {
       type: 'choice',
       options: [
         {
-          label: 'ev.beichou_talk.opt_3',
-          actions: [{ type: 'buyBookIntel', tier: 'early', speaker: 'char.beichou.name', profile: 'beichou' }],
-        },
-        {
-          label: 'ev.beichou_talk.opt_4',
-          actions: [{ type: 'buyBookIntel', tier: 'mid', speaker: 'char.beichou.name', profile: 'beichou' }],
-        },
-        {
-          label: 'ev.beichou_talk.opt_5',
-          actions: [{ type: 'buyBookIntel', tier: 'late', speaker: 'char.beichou.name', profile: 'beichou' }],
+          label: 'ev.beichou_talk.opt_intel',
+          dynamicBookIntel: true,
+          actions: [{ type: 'buyBookIntel', speaker: 'char.beichou.name', profile: 'beichou' }],
         },
         {
           label: 'ev.beichou_talk.opt_6',
