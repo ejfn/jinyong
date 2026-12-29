@@ -1783,3 +1783,11 @@ test('Dalun Temple chest awards supreme manual_flame_blade', () => {
   const chest = SCENES.xueshan_sect.chests.find((c) => c.id === 'chest_xueshan');
   assert.ok(chest?.items.some((i) => i.id === 'manual_flame_blade' && i.qty === 1));
 });
+
+test('Shenlong Island battle uses two shenlong_elder guardians with no Ding Chunqiu text left', () => {
+  assert.deepEqual(BATTLES.book_07_battle.enemies, ['hong_antong', 'shenlong_elder', 'shenlong_elder']);
+  for (const key of ['ev.book_07_event.line_4', 'book.book_07.rumor', 'book.book_07.intel'] as const) {
+    const text = t(key);
+    assert.equal(/丁春秋|星宿/.test(text), false, `${key} must not mention Ding Chunqiu or Xingxiu`);
+  }
+});

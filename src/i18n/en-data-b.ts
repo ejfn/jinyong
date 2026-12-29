@@ -44,7 +44,7 @@ export const EN_DATA_B: Record<string, string> = {
   "book.book_07.char": 'VII',
   "book.book_07.name": 'The Deer and the Cauldron',
   "book.book_07.rumor":
-    'In the northern East Sea is a foggy island whose cultists move in secret. Rumour says even the Old Monster of the Star Constellation Sect has crossed the sea to join them.',
+    'In the northern East Sea lies a miasma-shrouded island whose Divine Dragon Cult moves in secret, with Leader Hong Antong guarded day and night by his elders.',
   "book.book_07.rumor_source": 'Fuwei Escort Agency · Escort Tidings',
   "book.book_07.hint":
     'Set sail for Divine Dragon Island in the East Sea and battle Hong Antong.',
@@ -110,7 +110,7 @@ export const EN_DATA_B: Record<string, string> = {
   "book.book_06.intel":
     'Enter Gaochang Labyrinth in the western desert and defeat the Desert Guardians for the book; the stone casket also holds the Gaochang Fragment and Crocodile-Hide Armour.',
   "book.book_07.intel":
-    'Sail to Divine Dragon Island in the East Sea and fight Hong Antong and Ding Chunqiu (bring Antidote Arts); the Five Dragons Casket holds the Classic of Poisons and Ice-Soul Silver Needles.',
+    'Sail to Divine Dragon Island in the East Sea and defeat Hong Antong and his two Divine Dragon Elders (bring Antidote Arts) for the book; the Five Dragons Casket holds the Classic of Poisons and Ice-Soul Silver Needles.',
   "book.book_08.intel":
     'Ascend Blackwood Cliff in the Northlands to face Dongfang Bubai and Ren Woxing (high-tier arts recommended). Victory yields the book and Star-Absorbing Great Art.',
   "book.book_09.intel":
