@@ -331,29 +331,37 @@ export const SECT_EVENTS = {
   binghuo_event: [
     {
       type: 'checkFlag',
-      flag: 'binghuo_done',
-      onFalse: [
-        { type: 'dialogue', speaker: 'char.xie_xun.name', profile: 'xie_xun', text: 'ev.binghuo_event.line_4' },
-        { type: 'changeMorality', delta: 2 },
-        { type: 'setFlag', flag: 'binghuo_done', value: true },
-      ],
+      flag: 'binghuo_reunion_done',
       onTrue: [
+        { type: 'dialogue', speaker: 'char.xie_xun.name', profile: 'xie_xun', text: 'ev.binghuo_event.line_2' },
+      ],
+      onFalse: [
         {
-          type: 'checkFlag',
-          flag: 'binghuo_reunion_done',
+          type: 'checkParty',
+          companionId: 'zhang_wuji',
           onTrue: [
-            { type: 'dialogue', speaker: 'char.xie_xun.name', profile: 'xie_xun', text: 'ev.binghuo_event.line_2' },
+            { type: 'dialogue', speaker: 'char.xie_xun.name', profile: 'xie_xun', text: 'ev.binghuo_event.reunion' },
+            {
+              type: 'checkFlag',
+              flag: 'binghuo_done',
+              onFalse: [
+                { type: 'changeMorality', delta: 2 },
+                { type: 'setFlag', flag: 'binghuo_done', value: true },
+              ],
+            },
+            { type: 'setFlag', flag: 'binghuo_reunion_done', value: true },
           ],
           onFalse: [
             {
-              type: 'checkParty',
-              companionId: 'zhang_wuji',
+              type: 'checkFlag',
+              flag: 'binghuo_done',
               onTrue: [
-                { type: 'dialogue', speaker: 'char.xie_xun.name', profile: 'xie_xun', text: 'ev.binghuo_event.reunion' },
-                { type: 'setFlag', flag: 'binghuo_reunion_done', value: true },
+                { type: 'dialogue', speaker: 'char.xie_xun.name', profile: 'xie_xun', text: 'ev.binghuo_event.need_wuji' },
               ],
               onFalse: [
-                { type: 'dialogue', speaker: 'char.xie_xun.name', profile: 'xie_xun', text: 'ev.binghuo_event.need_wuji' },
+                { type: 'dialogue', speaker: 'char.xie_xun.name', profile: 'xie_xun', text: 'ev.binghuo_event.line_4' },
+                { type: 'changeMorality', delta: 2 },
+                { type: 'setFlag', flag: 'binghuo_done', value: true },
               ],
             },
           ],
