@@ -904,6 +904,11 @@ test('using pills reports current HP/MP and refuses when already full', () => {
   hero.poisonLevel = 2;
   const usedDetox = useConsumableOutsideBattle(gs, hero, 'jiedu_san');
   assert.equal(usedDetox.ok, true);
+  assert.match(usedDetox.message || '', /餘毒已解/);
   assert.equal(hero.poisonLevel, 0);
+  assert.equal(qtyOf('jiedu_san'), fullDetoxQty - 1);
+
+  const afterCuredDetox = useConsumableOutsideBattle(gs, hero, 'jiedu_san');
+  assert.equal(afterCuredDetox.ok, false);
   assert.equal(qtyOf('jiedu_san'), fullDetoxQty - 1);
 });

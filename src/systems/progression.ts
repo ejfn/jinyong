@@ -277,13 +277,14 @@ export function useConsumableOutsideBattle(state: GameState, char: CharacterInst
     return { ok: false, reason: t('ui.char_stats_already_full_cannot_use_item', vitals) };
   }
   removeItemFromInventory(state, itemId, 1);
+  const wasPoisoned = (char.poisonLevel || 0) > 0;
   if (item.hpRestore) char.hp = Math.min(char.maxHp, char.hp + item.hpRestore);
   if (item.mpRestore) char.mp = Math.min(char.maxMp, char.mp + item.mpRestore);
   if (item.staminaRestore) char.stamina = Math.min(char.maxStamina, char.stamina + item.staminaRestore);
   if (item.curePoison) char.poisonLevel = 0;
   return {
     ok: true,
-    message: t('ui.char_took_item', {
+    message: t(wasPoisoned && item.curePoison ? 'ui.char_took_item_cured' : 'ui.char_took_item', {
       char: t(char.name),
       item: t(item.name),
       hp: char.hp,

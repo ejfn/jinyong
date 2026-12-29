@@ -18,13 +18,18 @@ export function renderPartyTab(host: MenuTabHost, state: GameState): void {
   const eff = getEffectiveStats(member, state.party);
   const listHtml = state.party
     .map(
-      (m) => `<button type="button" class="list-item-btn ${m.id === member.id ? 'selected' : ''}" data-member="${m.id}">
-        <div class="portrait-frame sm">${generatePortraitSvg(m.portrait, m.name)}</div>
-        <div>
-          <div style="font-weight:700;color:var(--gold-bright)">${escapeHtml(t(m.name))}</div>
-          <div class="list-item-sub">Lv.${m.level} · ${t('ui.hp')} ${m.hp}/${m.maxHp}</div>
-        </div>
-      </button>`
+      (m) => {
+        const poisonBadge = (m.poisonLevel || 0) > 0
+          ? ` <span class="poison-badge">${t('ui.poison_n', { n: m.poisonLevel })}</span>`
+          : '';
+        return `<button type="button" class="list-item-btn ${m.id === member.id ? 'selected' : ''}" data-member="${m.id}">
+          <div class="portrait-frame sm">${generatePortraitSvg(m.portrait, m.name)}</div>
+          <div>
+            <div style="font-weight:700;color:var(--gold-bright)">${escapeHtml(t(m.name))}${poisonBadge}</div>
+            <div class="list-item-sub">Lv.${m.level} · ${t('ui.hp')} ${m.hp}/${m.maxHp}</div>
+          </div>
+        </button>`;
+      }
     )
     .join('');
 
@@ -67,7 +72,7 @@ export function renderPartyTab(host: MenuTabHost, state: GameState): void {
           <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:12px">
             <div class="portrait-frame md">${generatePortraitSvg(member.portrait, member.name)}</div>
             <div style="flex:1;min-width:160px">
-              <div style="font-size:20px;font-weight:700;color:var(--gold-bright)">${escapeHtml(t(member.name))} <span class="item-tag">${t(member.title || 'ui.wanderer')}</span></div>
+              <div style="font-size:20px;font-weight:700;color:var(--gold-bright)">${escapeHtml(t(member.name))} <span class="item-tag">${t(member.title || 'ui.wanderer')}</span>${(member.poisonLevel || 0) > 0 ? ` <span class="item-tag poison-badge">${t('ui.poison_n', { n: member.poisonLevel })}</span>` : ''}</div>
               <div class="party-meta-line">
                 ${t('ui.lv_lv_exp_internal_energy_align', { lv: member.level, exp: expLabel, align: t(ALIGNMENTS[member.alignment]?.label || 'align.neutral.label') })}
               </div>

@@ -910,6 +910,7 @@ export const ZH_HANT: Record<string, string> = {
   "ui.char_s_skill_reached_lv_lv": "{char}的「{skill}」突破至 {lv} 級",
   "ui.char_stats_already_full_cannot_use_item": "{char}當前氣血 {hp}/{maxHp}、內力 {mp}/{maxMp}，已無需服用「{item}」。",
   "ui.char_took_item": "{char}服用了「{item}」。當前氣血 {hp}/{maxHp}，內力 {mp}/{maxMp}",
+  "ui.char_took_item_cured": "{char}服用了「{item}」，餘毒已解！當前氣血 {hp}/{maxHp}，內力 {mp}/{maxMp}",
   "ui.char_trained_skill_gain_remain_to_lv_next": "{char}修煉「{skill}」+{gain}（距 {next} 級差 {remain}）",
   "ui.char_unequipped_item": "{char}卸下了「{item}」",
   "ui.character": "角色",

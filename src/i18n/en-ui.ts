@@ -148,6 +148,7 @@ export const EN_UI: Record<string, string> = {
   "ui.cannot_equip_this_item": "Cannot equip this item",
   "ui.cannot_use_this_item": "Cannot use this item",
   "ui.char_took_item": "{char} took {item}. HP {hp}/{maxHp}, MP {mp}/{maxMp}",
+  "ui.char_took_item_cured": "{char} took {item} and cured the poison! HP {hp}/{maxHp}, MP {mp}/{maxMp}",
   "ui.char_stats_already_full_cannot_use_item": "{char} does not need {item} right now (HP {hp}/{maxHp}, MP {mp}/{maxMp}).",
   "ui.char_reached_lv_lv": "{char} reached Lv.{lv}",
   "ui.char_s_skill_reached_lv_lv": "{char}'s {skill} reached Lv.{lv}",
