@@ -2,10 +2,11 @@ import type { BattlePhase, BattleResult, BattleState, BattleUnit, ItemDef, Skill
 import { ALIGNMENTS } from '../core/constants.ts';
 import { SKILLS, getSkillPowerAtLevel, getSkillHealAtLevel } from '../data/skills.ts';
 import { ITEMS } from '../data/items.ts';
-import { getActiveUnit, getDefaultBattleSkillId, getLivingUnits } from '../systems/battle.ts';
+import { getActiveUnit, getBattleHintLines, getDefaultBattleSkillId, getLivingUnits } from '../systems/battle.ts';
 import { getEffectiveStats, hasZuoyouHubo } from '../systems/progression.ts';
 import { generatePortraitSvg } from '../render/sprites.ts';
 import { byId } from './dom.ts';
+import { escapeHtml } from './html.ts';
 import { t } from '../i18n/index.ts';
 
 const SKILLS_RECORD: Record<string, SkillDef> = SKILLS;
@@ -40,6 +41,7 @@ export class BattleUI {
   btnRetreat: HTMLButtonElement;
   popoverMode: 'skills' | 'items' | null;
   inspectedUnitUid: string | null;
+  lastHintKey: string;
 
   constructor(handlers: BattleUIHandlers) {
     this.handlers = handlers;
@@ -60,6 +62,7 @@ export class BattleUI {
 
     this.popoverMode = null;
     this.inspectedUnitUid = null;
+    this.lastHintKey = '';
 
     this.btnMove.addEventListener('click', () => {
       this.closePopover();
@@ -105,6 +108,7 @@ export class BattleUI {
   hide(): void {
     this.closePopover();
     this.clearInspection();
+    this.lastHintKey = '';
     this.hud.classList.add('hidden');
   }
 
@@ -242,20 +246,43 @@ export class BattleUI {
     this.btnAuto.classList.toggle('active', battle.autoBattle);
     this.btnAuto.textContent = battle.autoBattle ? t('ui.auto_2') : t('ui.auto');
 
-    const latestLog = battle.logs[0] || '';
-    if (battle.phase === 'move') {
-      this.hintEl.textContent =
-        isPlayerTurn && active
-          ? t('ui.name_choose_to_move_or_act', { name: t(active.name) })
-          : latestLog || (battle.autoBattle ? t('ui.auto_battle_in_progress') : t('ui.enemy_acting'));
+    let promptLine: string | null = null;
+    if (battle.phase === 'move' && isPlayerTurn && active) {
+      promptLine = t('ui.name_choose_to_move_or_act', { name: t(active.name) });
     } else if (battle.phase === 'skill_target') {
       const sk = battle.selectedSkillId ? SKILLS_RECORD[battle.selectedSkillId] : undefined;
-      this.hintEl.textContent = t('ui.select_target_for_name', { name: sk ? t(sk.name) : t('ui.arts') });
+      promptLine = t('ui.select_target_for_name', { name: sk ? t(sk.name) : t('ui.arts') });
     } else if (battle.phase === 'item_target') {
       const it = battle.selectedItemId ? ITEMS_RECORD[battle.selectedItemId] : undefined;
-      this.hintEl.textContent = t('ui.select_target_for_name', { name: it ? t(it.name) : t('ui.items') });
-    } else {
-      this.hintEl.textContent = latestLog || (battle.autoBattle ? t('ui.auto_battle_in_progress') : t('ui.resolving_turn'));
+      promptLine = t('ui.select_target_for_name', { name: it ? t(it.name) : t('ui.items') });
+    }
+
+    let lines = getBattleHintLines(battle.logs, promptLine);
+    if (lines.length === 0) {
+      lines = [
+        battle.autoBattle
+          ? t('ui.auto_battle_in_progress')
+          : battle.phase === 'busy'
+            ? t('ui.resolving_turn')
+            : t('ui.enemy_acting'),
+      ];
+    }
+
+    const hintKey = lines.join('\n');
+    if (hintKey !== this.lastHintKey) {
+      this.lastHintKey = hintKey;
+      this.hintEl.innerHTML = lines
+        .map((line, idx) => {
+          const cls =
+            idx === lines.length - 1
+              ? ' latest'
+              : idx === lines.length - 2
+                ? ' recent'
+                : '';
+          return `<div class="battle-hint-line${cls}">${escapeHtml(line)}</div>`;
+        })
+        .join('');
+      this.hintEl.scrollTop = this.hintEl.scrollHeight;
     }
     this.hintEl.classList.toggle('holding', battle.phase === 'busy');
 

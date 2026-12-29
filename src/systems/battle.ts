@@ -55,6 +55,24 @@ export function getBattleVfxFocusCoord(events: readonly VfxEvent[]): Coord | nul
   return { x: sumX / pool.length, y: sumY / pool.length };
 }
 
+export function getBattleHintLines(
+  logs: readonly string[],
+  promptLine: string | null,
+  maxLines = 12
+): string[] {
+  const cap = Math.max(1, maxLines);
+  const cleanPrompt = promptLine && promptLine.trim().length > 0 ? promptLine : null;
+  const logQuota = cleanPrompt ? cap - 1 : cap;
+  const recentLogs = logs
+    .slice(0, logQuota)
+    .filter((line) => line.trim().length > 0)
+    .reverse();
+  if (cleanPrompt) {
+    recentLogs.push(cleanPrompt);
+  }
+  return recentLogs;
+}
+
 function buildArenaGrid(arena: BattleArena = 'plains'): Grid {
   const size = BATTLE_GRID_SIZE;
   const floorMap: Record<BattleArena, TileId> = {

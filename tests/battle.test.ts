@@ -7,6 +7,7 @@ import { SKILLS, getSkillPowerAtLevel } from '../src/data/skills.ts';
 import {
   createBattleState,
   getActiveUnit,
+  getBattleHintLines,
   getBattleVfxFocusCoord,
   getDefaultBattleSkillId,
   getUnitAt,
@@ -806,4 +807,23 @@ test('poison battles and late-game sparring battles reliably drop jiedu_san', ()
       `${bid} should still drop at least 1 jiedu_san on 3rd+ win`
     );
   }
+});
+
+test('getBattleHintLines orders newest-first logs chronologically, appends promptLine, and respects maxLines', () => {
+  // Reverses newest-first logs and appends trailing prompt within maxLines
+  assert.deepEqual(
+    getBattleHintLines(['newest', 'middle', 'oldest', 'dropped'], 'choose action', 3),
+    ['middle', 'newest', 'choose action']
+  );
+
+  // Without a promptLine, all maxLines slots go to recent logs
+  assert.deepEqual(
+    getBattleHintLines(['newest', 'middle', 'oldest', 'dropped'], null, 3),
+    ['oldest', 'middle', 'newest']
+  );
+
+  // Filters blank entries and handles empty logs cleanly
+  assert.deepEqual(getBattleHintLines(['', '   ', 'entry'], 'prompt', 5), ['entry', 'prompt']);
+  assert.deepEqual(getBattleHintLines([], null, 3), []);
+  assert.deepEqual(getBattleHintLines([], 'prompt', 3), ['prompt']);
 });
