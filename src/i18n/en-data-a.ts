@@ -49,7 +49,6 @@ export const EN_DATA_A: Record<string, string> = {
   "npc.npc_wuliang_stele.name": 'Langhuan Stone Wall',
   "loc.lingshe_island.name": 'Spirit Snake Island',
   "npc.npc_lingshe_stele.name": 'Spirit Snake Stele',
-  "chest.chest_heimu_secret.label": 'Hidden Star-Absorbing Casket',
   "chest.chest_xueshan.label": 'Esoteric Sutra Casket',
   "chest.chest_motian.label": 'Dark Iron Stone Casket',
   "chest.chest_shendiao.label": 'Dugu Sword Casket',

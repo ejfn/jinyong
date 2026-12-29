@@ -1068,7 +1068,21 @@ export class GameRenderer {
         const ty = sum - tx;
         if (ty < 0 || ty >= h) continue;
         const p = tileToScreen(tx, ty);
-        drawIsoTile(ctx, grid[ty][tx], p.sx, p.sy, tx, ty, time);
+        const neighbors = {
+          n: grid[ty - 1]?.[tx],
+          s: grid[ty + 1]?.[tx],
+          e: grid[ty]?.[tx + 1],
+          w: grid[ty]?.[tx - 1],
+          ne: grid[ty - 1]?.[tx + 1],
+          nw: grid[ty - 1]?.[tx - 1],
+          se: grid[ty + 1]?.[tx + 1],
+          sw: grid[ty + 1]?.[tx - 1],
+        };
+        drawIsoTile(ctx, grid[ty][tx], p.sx, p.sy, tx, ty, time, {
+          neighbors,
+          isIndoor: true,
+          alwaysDrawProp: true,
+        });
 
         const k = tileKey(tx, ty);
         if (reachable && reachable.has(k)) {

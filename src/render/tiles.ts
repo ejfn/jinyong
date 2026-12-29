@@ -87,6 +87,7 @@ export type TileDrawOptions = {
   hasUncollectedBook?: boolean;
   neighbors?: TileNeighbors;
   isIndoor?: boolean;
+  alwaysDrawProp?: boolean;
   layer?: 'all' | 'ground' | 'props';
 };
 
@@ -576,7 +577,7 @@ function inferSurroundingBiome(
       [neighbors.sw, tx - 1, ty + 1, 1],
     ];
     for (const [tile, ntx, nty, weight] of samples) {
-      const b = getTileGroundBiome(tile, ntx, nty);
+      const b = getTileGroundBiome(tile, ntx, nty, useOverworldFallback);
       if (b === 'grass') grass += weight;
       else if (b === 'snow') snow += weight;
       else if (b === 'desert') desert += weight;
@@ -616,7 +617,7 @@ function drawOrganicRiverWater(
     baseBiome,
     baseBiome === 'snow' ? '#d6e3ed' : baseBiome === 'desert' ? '#c89e5d' : '#557b40'
   );
-  drawBiomeTransitions(ctx, baseBiome, sx, sy, tx, ty, neighbors);
+  drawBiomeTransitions(ctx, baseBiome, sx, sy, tx, ty, neighbors, useOverworldFallback);
 
   const dirs: [number, number][] = [];
   if (isWaterConnected(neighbors?.n)) dirs.push([16, -16]);
@@ -784,7 +785,12 @@ function drawOrganicRiverWater(
 
 type GroundBiome = 'grass' | 'snow' | 'desert' | 'none';
 
-function getTileGroundBiome(tile: TileId | undefined, tx: number, ty: number): GroundBiome {
+function getTileGroundBiome(
+  tile: TileId | undefined,
+  tx: number,
+  ty: number,
+  useOverworldFallback = true
+): GroundBiome {
   if (tile === undefined) return 'none';
   switch (tile) {
     case TILES.GRASS:
@@ -796,8 +802,9 @@ function getTileGroundBiome(tile: TileId | undefined, tx: number, ty: number): G
     case TILES.DESERT:
       return 'desert';
     case TILES.FOREST:
-      return ty < 22 ? 'snow' : 'grass';
+      return useOverworldFallback ? (ty < 22 ? 'snow' : 'grass') : 'none';
     case TILES.MOUNTAIN:
+      if (!useOverworldFallback) return 'none';
       if (ty < 23) return 'snow';
       if (tx < 23 && ty <= 50) return 'desert';
       return 'grass';
@@ -823,7 +830,8 @@ function drawBiomeTransitions(
   sy: number,
   tx: number,
   ty: number,
-  neighbors?: TileNeighbors
+  neighbors?: TileNeighbors,
+  useOverworldFallback = true
 ): void {
   if (!neighbors) return;
   const hw = TILE_W / 2;
@@ -836,7 +844,7 @@ function drawBiomeTransitions(
   ];
 
   for (const [nbTile, ntx, nty, x1, y1, x2, y2, seed] of edges) {
-    const nbBiome = getTileGroundBiome(nbTile, ntx, nty);
+    const nbBiome = getTileGroundBiome(nbTile, ntx, nty, useOverworldFallback);
     if (nbBiome === 'none' || nbBiome === selfBiome) continue;
 
     const mx = (x1 + x2) * 0.5;
@@ -892,7 +900,7 @@ function drawBiomeTransitions(
     [neighbors.sw, tx - 1, ty + 1, sx - hw, sy],
   ];
   for (const [dTile, dtx, dty, vx, vy] of diagCorners) {
-    const dBiome = getTileGroundBiome(dTile, dtx, dty);
+    const dBiome = getTileGroundBiome(dTile, dtx, dty, useOverworldFallback);
     if (dBiome === 'none' || dBiome === selfBiome) continue;
     const rgb = BIOME_BLEND_RGB[dBiome];
     const alpha = dBiome === 'snow' ? 0.42 : dBiome === 'desert' ? 0.36 : 0.24;
@@ -1507,7 +1515,7 @@ export function drawIsoTile(
 
     case TILES.GRASS: {
       fillGroundDiamond(ctx, sx, sy, 'grass', n > 0.5 ? '#587e42' : '#50753c');
-      drawBiomeTransitions(ctx, 'grass', sx, sy, tx, ty, options.neighbors);
+      drawBiomeTransitions(ctx, 'grass', sx, sy, tx, ty, options.neighbors, !options.isIndoor);
       drawLandCoastRounding(ctx, sx, sy, tx, ty, time, options.neighbors);
 
       // Subtle painterly grass tufts on scattered tiles
@@ -1531,7 +1539,7 @@ export function drawIsoTile(
 
     case TILES.FLOWER: {
       fillGroundDiamond(ctx, sx, sy, 'grass', n > 0.5 ? '#618748' : '#597f43');
-      drawBiomeTransitions(ctx, 'grass', sx, sy, tx, ty, options.neighbors);
+      drawBiomeTransitions(ctx, 'grass', sx, sy, tx, ty, options.neighbors, !options.isIndoor);
       drawLandCoastRounding(ctx, sx, sy, tx, ty, time, options.neighbors);
       const sway = Math.sin(time * 0.0028 + tx * 0.9 + ty) * 1.1;
       const petals = n > 0.6 ? ['#f09ab0', '#ffd0dc'] : n > 0.3 ? ['#f6c85f', '#ffe8a3'] : ['#f5a9c4', '#ffffff'];
@@ -1567,7 +1575,7 @@ export function drawIsoTile(
       const isNorthern = inferSurroundingBiome(tx, ty, nb, !options.isIndoor) === 'snow';
       if (layer !== 'props') {
         fillGroundDiamond(ctx, sx, sy, isNorthern ? 'snow' : 'grass', isNorthern ? '#cedbe5' : '#4a6d37');
-        drawBiomeTransitions(ctx, isNorthern ? 'snow' : 'grass', sx, sy, tx, ty, nb);
+        drawBiomeTransitions(ctx, isNorthern ? 'snow' : 'grass', sx, sy, tx, ty, nb, !options.isIndoor);
         drawLandCoastRounding(ctx, sx, sy, tx, ty, time, nb);
       }
       if (layer === 'ground') break;
@@ -1602,13 +1610,13 @@ export function drawIsoTile(
     case TILES.BAMBOO: {
       if (layer !== 'props') {
         fillGroundDiamond(ctx, sx, sy, 'grass', n > 0.5 ? '#4a7041' : '#44683c');
-        drawBiomeTransitions(ctx, 'grass', sx, sy, tx, ty, options.neighbors);
+        drawBiomeTransitions(ctx, 'grass', sx, sy, tx, ty, options.neighbors, !options.isIndoor);
         drawLandCoastRounding(ctx, sx, sy, tx, ty, time, options.neighbors);
       }
       if (layer === 'ground') break;
 
       // Leave ~28% of tiles as sunlit mossy glades so bamboo groves breathe naturally
-      if (n < 0.28) {
+      if (!options.alwaysDrawProp && n < 0.28) {
         ctx.fillStyle = 'rgba(28, 52, 24, 0.16)';
         ctx.beginPath();
         ctx.ellipse(sx + (n2 - 0.5) * 10, sy + (n - 0.14) * 8, 12, 5.5, 0, 0, Math.PI * 2);
@@ -1616,7 +1624,7 @@ export function drawIsoTile(
         break;
       }
 
-      const bKey: TerrainSpriteKey = n < 0.76 ? 'bamboo_sparse' : 'bamboo';
+      const bKey: TerrainSpriteKey = options.alwaysDrawProp || n >= 0.76 ? 'bamboo' : 'bamboo_sparse';
       const jitterX = (n2 - 0.5) * 10;
       const jitterY = (n - 0.5) * 5;
       const scale = 0.86 + n2 * 0.16;
@@ -1630,7 +1638,7 @@ export function drawIsoTile(
 
     case TILES.SNOW: {
       fillGroundDiamond(ctx, sx, sy, 'snow', n > 0.5 ? '#e2ecf4' : '#d6e3ed');
-      drawBiomeTransitions(ctx, 'snow', sx, sy, tx, ty, options.neighbors);
+      drawBiomeTransitions(ctx, 'snow', sx, sy, tx, ty, options.neighbors, !options.isIndoor);
       drawLandCoastRounding(ctx, sx, sy, tx, ty, time, options.neighbors);
 
       // Crisp frost sparkle
@@ -1643,7 +1651,7 @@ export function drawIsoTile(
 
     case TILES.DESERT: {
       fillGroundDiamond(ctx, sx, sy, 'desert', n > 0.5 ? '#cfa564' : '#c69b5b');
-      drawBiomeTransitions(ctx, 'desert', sx, sy, tx, ty, options.neighbors);
+      drawBiomeTransitions(ctx, 'desert', sx, sy, tx, ty, options.neighbors, !options.isIndoor);
       drawLandCoastRounding(ctx, sx, sy, tx, ty, time, options.neighbors);
 
       // Subtle sunlit sand-ripple glint
@@ -1671,7 +1679,7 @@ export function drawIsoTile(
           mountainBiome,
           isSnow ? '#cddae4' : isDesert ? '#c99f5e' : '#557542'
         );
-        drawBiomeTransitions(ctx, mountainBiome, sx, sy, tx, ty, nb);
+        drawBiomeTransitions(ctx, mountainBiome, sx, sy, tx, ty, nb, !options.isIndoor);
         drawLandCoastRounding(ctx, sx, sy, tx, ty, time, nb);
       }
       if (layer === 'ground') break;

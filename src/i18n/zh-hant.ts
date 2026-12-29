@@ -252,7 +252,6 @@ export const ZH_HANT: Record<string, string> = {
   "chest.chest_chuangwang.label": "黃金寶箱",
   "chest.chest_fuwei_bixie.label": "祖屋暗匣",
   "chest.chest_gaochang.label": "西域古匣",
-  "chest.chest_heimu_secret.label": "吸星暗匣",
   "chest.chest_heimu.label": "日月寶匣",
   "chest.chest_heluo.label": "櫃檯暗格",
   "chest.chest_home_starter.label": "舊木箱",
