@@ -979,6 +979,8 @@ test('Jiumozhi does not overlap between Yanziwu and Xueshan Sect, and Taohua duo
   const lateRes = runChoices(EVENTS.huang_yaoshi_trial, lateTaohua);
   assert.deepEqual(lateRes.battles, ['taohua_duo_trial']);
   assert.ok(lateRes.labels.some((l) => l.includes('東邪') && l.includes('賜教')));
+  assert.ok(lateRes.labels.some((l) => l.includes('聯手')));
+  assert.equal(lateRes.labels.some((l) => l.includes('喚出周伯通')), false);
   assert.deepEqual(BATTLES.taohua_duo_trial.enemies, ['huang_yaoshi', 'zhou_botong']);
 });
 
