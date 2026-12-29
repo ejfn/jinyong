@@ -1089,11 +1089,6 @@ html, body {
   gap: 5px;
 }
 
-.item-card.equipped-slot-empty {
-  border-style: dashed;
-  opacity: 0.72;
-}
-
 .gear-delta-row {
   display: flex;
   flex-wrap: wrap;
