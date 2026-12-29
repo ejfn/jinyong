@@ -5,6 +5,7 @@ import type {
   GameState,
   ItemDef,
   SkillDef,
+  SkillEntry,
   SkillInnateScope,
   StatKey,
 } from '../types.ts';
@@ -189,6 +190,34 @@ export function getSkillCultivationStatus(
   }
 
   return { status: 'innate_only', scope: 'character' };
+}
+
+export interface LearnedSkillWithStatus {
+  entry: SkillEntry;
+  status: SkillCultivationStatus;
+}
+
+const SKILL_CULTIVATION_SORT_RANK: Record<SkillCultivationStatus['status'], number> = {
+  cultivating: 0,
+  maxed: 1,
+  ready: 2,
+  missing_manual: 3,
+  aptitude_blocked: 4,
+  innate_only: 5,
+};
+
+export function getSortedLearnedSkills(
+  state: Pick<GameState, 'inventory'>,
+  char: CharacterInstance
+): LearnedSkillWithStatus[] {
+  return (char.skills || [])
+    .map((entry, index) => ({
+      entry,
+      status: getSkillCultivationStatus(state, char, entry.id),
+      index,
+    }))
+    .sort((a, b) => SKILL_CULTIVATION_SORT_RANK[a.status.status] - SKILL_CULTIVATION_SORT_RANK[b.status.status] || a.index - b.index)
+    .map(({ entry, status }) => ({ entry, status }));
 }
 
 export function equipManual(char: CharacterInstance, manualId: string | null): ActionResult {

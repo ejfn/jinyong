@@ -13,6 +13,7 @@ import {
   equipManual,
   getCultivatingSkillId,
   getSkillCultivationStatus,
+  getSortedLearnedSkills,
   hasZuoyouHubo,
   equipGear,
   unequipGear,
@@ -918,3 +919,57 @@ test('using pills reports current HP/MP and refuses when already full', () => {
   assert.equal(afterCuredDetox.ok, false);
   assert.equal(qtyOf('jiedu_san'), fullDetoxQty - 1);
 });
+
+test('getSortedLearnedSkills orders cultivating, maxed, ready, and remaining skills stably without mutating char.skills', () => {
+  const gs = createNewGameState('測試少俠');
+  const hero = gs.party[0];
+  gs.inventory = [];
+  addItemToInventory(gs, 'manual_baseball', 1);
+  addItemToInventory(gs, 'manual_lingbo', 1);
+  addItemToInventory(gs, 'manual_flame_blade', 1);
+
+  hero.skills = [
+    { id: 'toad_gong', level: 1, exp: 0 }, // innate_only
+    { id: 'hujia_blade', level: 10, exp: 0 }, // maxed (1st)
+    { id: 'yunv_heart', level: 1, exp: 0 }, // missing_manual
+    { id: 'baseball_fist', level: 1, exp: 0 }, // ready (1st)
+    { id: 'jiuyang_gong', level: 10, exp: 0 }, // maxed (2nd)
+    { id: 'lingbo_steps', level: 4, exp: 69 }, // ready (2nd)
+    { id: 'flame_blade', level: 7, exp: 252 }, // cultivating
+  ];
+  hero.equippedManual = 'manual_flame_blade';
+
+  const originalIds = hero.skills.map((s) => s.id);
+  const sorted = getSortedLearnedSkills(gs, hero);
+
+  assert.deepEqual(
+    sorted.map((s) => s.entry.id),
+    [
+      'flame_blade',
+      'hujia_blade',
+      'jiuyang_gong',
+      'baseball_fist',
+      'lingbo_steps',
+      'yunv_heart',
+      'toad_gong',
+    ]
+  );
+  assert.deepEqual(
+    sorted.map((s) => s.status.status),
+    [
+      'cultivating',
+      'maxed',
+      'maxed',
+      'ready',
+      'ready',
+      'missing_manual',
+      'innate_only',
+    ]
+  );
+  assert.deepEqual(
+    hero.skills.map((s) => s.id),
+    originalIds,
+    'char.skills must not be mutated in place'
+  );
+});
+
