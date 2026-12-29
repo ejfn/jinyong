@@ -365,8 +365,7 @@ export function buildScenes(): Record<string, SceneDef> {
       exit: { x: 9, y: 15 },
       grid: g,
       chests: [
-        { id: 'chest_heimu', x: 15, y: 3, silver: 350, items: [{ id: 'manual_sunflower', qty: 1 }], moralityDelta: 0, label: 'chest.chest_heimu.label', owner: 'villain', stealing: false, unlockFlag: 'book_08_done', lockedUntilUnlocked: true },
-        { id: 'chest_heimu_secret', x: 2, y: 3, silver: 260, items: [{ id: 'manual_xixing', qty: 1 }], moralityDelta: 0, label: 'chest.chest_heimu_secret.label', owner: 'villain', stealing: false, unlockFlag: 'book_08_done', lockedUntilUnlocked: true },
+        { id: 'chest_heimu', x: 2, y: 3, silver: 610, items: [{ id: 'manual_sunflower', qty: 1 }, { id: 'manual_xixing', qty: 1 }], moralityDelta: 0, label: 'chest.chest_heimu.label', owner: 'villain', stealing: false, unlockFlag: 'book_08_done', lockedUntilUnlocked: true },
       ],
       npcs: [
         { id: 'npc_dongfang', name: 'char.dongfang_bubai.name', enemyProfile: 'dongfang_bubai', x: 9, y: 4, eventId: 'book_08_event' },

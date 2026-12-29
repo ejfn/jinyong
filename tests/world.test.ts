@@ -834,7 +834,7 @@ test('defeated bosses leave scenes, legacy cleared saves receive backfilled gear
     assert.equal(summaryIds.has(npcId), false, `defeated ${npcId} must not appear in whereabouts summary`);
   }
 
-  // 2. Legacy v1 cleared save backfill: signature gear, lingshe_island discovery, and 6 new unopened chests
+  // 2. Legacy v1 cleared save backfill: signature gear, lingshe_island discovery, and 5 new unopened chests
   const legacy = createNewGameState('老侠客');
   legacy.version = 1;
   legacy.endingReached = true;
@@ -868,7 +868,6 @@ test('defeated bosses leave scenes, legacy cleared saves receive backfilled gear
     ['xueshan_sect', 'chest_xueshan', ['manual_blood_blade']],
     ['wuliang_cave', 'chest_wuliang', ['manual_tianshan_liuyang', 'ezui_jian']],
     ['motian_cliff', 'chest_motian', ['manual_shenzhao', 'manual_miaojia_sword']],
-    ['heimu_cliff', 'chest_heimu_secret', ['manual_xixing']],
     ['lingshe_island', 'chest_lingshe', ['tianwang_pill', 'heiyu_ointment']],
   ];
   for (const [sceneId, chestId, expectedItems] of newChestTargets) {
@@ -882,6 +881,21 @@ test('defeated bosses leave scenes, legacy cleared saves receive backfilled gear
       assert.ok(ch.items.some((i) => i.id === itemId), `${chestId} missing ${itemId}`);
     }
   }
+
+  // Merged Heimuya chest holds both manuals and 610 silver at (2, 3), and legacy saves backfill both manuals
+  const heimuScene = SCENES.heimu_cliff;
+  assert.equal(heimuScene.chests.length, 1);
+  const heimuChest = heimuScene.chests[0];
+  assert.equal(heimuChest.id, 'chest_heimu');
+  assert.equal(heimuChest.x, 2);
+  assert.equal(heimuChest.y, 3);
+  assert.equal(heimuChest.silver, 610);
+  assert.ok(WALKABLE_LAND.has(heimuScene.grid[heimuChest.y][heimuChest.x]), 'chest_heimu tile not walkable');
+  assert.equal(heimuScene.npcs.some((n) => n.x === heimuChest.x && n.y === heimuChest.y), false, 'chest_heimu overlaps NPC');
+  assert.ok(heimuChest.items.some((i) => i.id === 'manual_sunflower'));
+  assert.ok(heimuChest.items.some((i) => i.id === 'manual_xixing'));
+  assert.ok(migrated.inventory.some((i) => i.id === 'manual_sunflower'));
+  assert.ok(migrated.inventory.some((i) => i.id === 'manual_xixing'));
 
   // 3. Yang Guo already in party can still be cured at Condor Sword Tomb stele
   const cureGs = createNewGameState('解毒侠');
