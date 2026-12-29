@@ -50,6 +50,7 @@ export type NpcLocationInfo = {
   name: string;
   sceneId: string | null;
   sceneName: string;
+  region: string | null;
   coord: Coord | null;
   inParty: boolean;
   migrated: boolean;
@@ -310,6 +311,13 @@ function getSceneWorldCoord(sceneId: string): Coord | null {
   return null;
 }
 
+function getSceneRegion(sceneId: string): string | null {
+  for (const loc of Object.values(LOCATION_MAP)) {
+    if (loc.sceneId === sceneId) return loc.region;
+  }
+  return null;
+}
+
 /**
  * 解析指定场景当前实际现身的 NPC 列表（已过滤入队同伴、应用动态迁徙规则）。
  */
@@ -367,6 +375,7 @@ export function getNpcCurrentLocation(npcId: string, state: NpcQueryState): NpcL
       name: base.npc.name,
       sceneId: null,
       sceneName: 'ui.in_party',
+      region: null,
       coord: null,
       inParty: true,
       migrated: false,
@@ -382,6 +391,7 @@ export function getNpcCurrentLocation(npcId: string, state: NpcQueryState): NpcL
       name: base.npc.name,
       sceneId: stage.sceneId,
       sceneName: stage.sceneId ? getSceneDisplayName(stage.sceneId) : 'ui.whereabouts_unknown',
+      region: stage.sceneId ? getSceneRegion(stage.sceneId) : null,
       coord: stage.sceneId ? getSceneWorldCoord(stage.sceneId) : null,
       inParty: false,
       migrated: true,
@@ -394,6 +404,7 @@ export function getNpcCurrentLocation(npcId: string, state: NpcQueryState): NpcL
     name: base.npc.name,
     sceneId: base.sceneId,
     sceneName: getSceneDisplayName(base.sceneId),
+    region: getSceneRegion(base.sceneId),
     coord: getSceneWorldCoord(base.sceneId),
     inParty: false,
     migrated: false,

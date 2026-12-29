@@ -13,7 +13,6 @@ import type {
   SfxName,
   SkillDef,
   StarterStats,
-  VfxEvent,
 } from './types.ts';
 import { OVERWORLD_SIZE, WALKABLE_LAND, DIRS } from './core/constants.ts';
 import { BALANCE } from './config/balance.ts';
@@ -45,7 +44,6 @@ import { getSceneNpcs } from './systems/npcMigration.ts';
 import {
   createBattleState,
   getActiveUnit,
-  getBattleVfxFocusCoord,
   getDefaultBattleSkillId,
   getUnitAt,
   moveUnit,
@@ -100,14 +98,12 @@ const OVERWORLD_STEP_MS = 115;
 const SCENE_STEP_MS = 105;
 const BATTLE_ACTION_HOLD_MS = 750;
 const BATTLE_AUTO_ACTION_HOLD_MS = 480;
-const BATTLE_AI_PRE_ACT_MS = 280;
-const BATTLE_AUTO_PRE_ACT_MS = 200;
+const BATTLE_OPENING_AI_DELAY_MS = 320;
 let heldDirs: Facing[] = [];
 let pendingInteract: InteractTarget | null = null;
 let autoTravelLocId: string | null = null;
 let lastFrameTime = performance.now();
 let aiTimer: ReturnType<typeof setTimeout> | null = null;
-let battleActionFocus: Coord | null = null;
 let battleTurnTimer: ReturnType<typeof setTimeout> | null = null;
 
 // === DOM Refs ===
@@ -237,9 +233,9 @@ const battleUI = new BattleUI({
       const active = getActiveUnit(battle);
       if (!active) return;
       executeBattleItem(battle, active, itemId, active.x, active.y);
-      const focus = flushBattleVfx();
+      flushBattleVfx();
       audio.sfx('heal');
-      scheduleBattleTurnAdvance(focus ?? { x: active.x, y: active.y });
+      scheduleBattleTurnAdvance();
       return;
     }
     battle.selectedItemId = itemId;
@@ -251,9 +247,9 @@ const battleUI = new BattleUI({
     const active = getActiveUnit(battle);
     if (!active) return;
     executeRest(battle, active);
-    const focus = flushBattleVfx();
+    flushBattleVfx();
     audio.sfx('heal');
-    scheduleBattleTurnAdvance(focus ?? { x: active.x, y: active.y });
+    scheduleBattleTurnAdvance();
   },
   onToggleAuto: () => {
     if (!battle) return;
@@ -724,21 +720,17 @@ function clearBattleTimers(): void {
     clearTimeout(battleTurnTimer);
     battleTurnTimer = null;
   }
-  battleActionFocus = null;
 }
 
-function flushBattleVfx(): Coord | null {
-  if (!battle) return null;
-  const flushed: VfxEvent[] = [];
+function flushBattleVfx(): void {
+  if (!battle) return;
   while (battle.vfxQueue.length > 0) {
     const v = battle.vfxQueue.shift()!;
-    flushed.push(v);
     const pt = renderer.tileToCanvasPoint(v.x, v.y);
     const worldX = pt.x - renderer.width / 2 + renderer.camX;
     const worldY = pt.y - renderer.height / 2 + renderer.camY;
     effects.add(v, worldX, worldY);
   }
-  return getBattleVfxFocusCoord(flushed);
 }
 
 function beginBattle(battleId: string): void {
@@ -754,12 +746,11 @@ function beginBattle(battleId: string): void {
   snapCameraToPlayer();
   battleUI.render(battle);
   audio.playBgm('battle');
-  maybeScheduleAiTurn();
+  maybeScheduleAiTurn(BATTLE_OPENING_AI_DELAY_MS);
 }
 
 function finalizeBattleTurnAdvance(): void {
   if (!battle || !gameState) return;
-  battleActionFocus = null;
   const stateCode = advanceTurn(battle, false);
   flushBattleVfx();
   if ((stateCode === 'victory' || stateCode === 'defeat') && battle.result) {
@@ -787,7 +778,7 @@ function finalizeBattleTurnAdvance(): void {
   maybeScheduleAiTurn();
 }
 
-function scheduleBattleTurnAdvance(focusTile: Coord | null): void {
+function scheduleBattleTurnAdvance(): void {
   if (!battle || !gameState) return;
   if (aiTimer) {
     clearTimeout(aiTimer);
@@ -801,7 +792,6 @@ function scheduleBattleTurnAdvance(focusTile: Coord | null): void {
   battle.selectedSkillId = null;
   battle.selectedItemId = null;
   battleFocusUid = null;
-  battleActionFocus = focusTile;
   battleUI.clearInspection();
   battleUI.render(battle);
   const holdMs = battle.autoBattle ? BATTLE_AUTO_ACTION_HOLD_MS : BATTLE_ACTION_HOLD_MS;
@@ -819,7 +809,15 @@ function skipBattleActionHold(): boolean {
   return true;
 }
 
-function maybeScheduleAiTurn(): void {
+function executeAiTurnNow(): void {
+  if (!battle) return;
+  runAiTurn(battle);
+  flushBattleVfx();
+  audio.sfx('palm');
+  scheduleBattleTurnAdvance();
+}
+
+function maybeScheduleAiTurn(openingDelayMs = 0): void {
   if (aiTimer) {
     clearTimeout(aiTimer);
     aiTimer = null;
@@ -828,15 +826,14 @@ function maybeScheduleAiTurn(): void {
   const active = getActiveUnit(battle);
   if (!active) return;
   if (active.team === 'enemy' || battle.autoBattle) {
-    const delay = battle.autoBattle ? BATTLE_AUTO_PRE_ACT_MS : BATTLE_AI_PRE_ACT_MS;
-    aiTimer = setTimeout(() => {
-      aiTimer = null;
-      if (!battle) return;
-      runAiTurn(battle);
-      const focus = flushBattleVfx();
-      audio.sfx('palm');
-      scheduleBattleTurnAdvance(focus);
-    }, delay);
+    if (openingDelayMs > 0) {
+      aiTimer = setTimeout(() => {
+        aiTimer = null;
+        executeAiTurnNow();
+      }, openingDelayMs);
+    } else {
+      executeAiTurnNow();
+    }
   }
 }
 
@@ -856,9 +853,9 @@ function handleBattleClick(tile: Coord): void {
         const quickRange = quickDef ? (quickDef.pattern === 'self_aoe' ? quickDef.radius : quickDef.range) || 1 : 0;
         if (quickSkillId && quickDef && manhattan(active, clickedUnit) <= quickRange) {
           executeSkill(battle, active, quickSkillId, clickedUnit.x, clickedUnit.y);
-          const focus = flushBattleVfx();
+          flushBattleVfx();
           audio.sfx(quickDef.vfxType === 'slash' ? 'slash' : 'palm');
-          scheduleBattleTurnAdvance(focus ?? { x: clickedUnit.x, y: clickedUnit.y });
+          scheduleBattleTurnAdvance();
           return;
         }
         // Out of range enemy: focus camera and inspect full stats
@@ -899,8 +896,8 @@ function handleBattleClick(tile: Coord): void {
                 ? 'fire'
                 : 'palm'
       );
-      const focus = flushBattleVfx();
-      scheduleBattleTurnAdvance(focus ?? tile);
+      flushBattleVfx();
+      scheduleBattleTurnAdvance();
     } else {
       showToast(res.reason || t('ui.cannot_cast'));
     }
@@ -911,8 +908,8 @@ function handleBattleClick(tile: Coord): void {
     const res = executeBattleItem(battle, active, battle.selectedItemId, tile.x, tile.y);
     if (res.ok) {
       audio.sfx('fire');
-      const focus = flushBattleVfx();
-      scheduleBattleTurnAdvance(focus ?? tile);
+      flushBattleVfx();
+      scheduleBattleTurnAdvance();
     } else {
       showToast(res.reason || t('ui.cannot_use'));
     }
@@ -1438,8 +1435,6 @@ function tick(now: number): void {
     if (battleFocusUid && !focusUnit) battleFocusUid = null;
     if (focusUnit) {
       renderer.updateCamera(focusUnit.x, focusUnit.y, dt);
-    } else if (renderer.width < 820 && battleActionFocus) {
-      renderer.updateCamera(battleActionFocus.x, battleActionFocus.y, dt * 1.15);
     } else if (renderer.width < 820 && active) {
       renderer.updateCamera(active.x, active.y, dt * 0.85);
     } else {

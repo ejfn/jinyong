@@ -17,9 +17,6 @@ export const EN_EVENTS: Record<string, string> = {
     "Young hero, you are awake at last! You come from another world. Gather all fourteen books and go to Mount Hua Sacred Hall, and you can return home.",
   "ev.nanxian_talk.line_22":
     "Here's a Ship Deed so you can sail the East Sea to Peach Blossom, Divine Dragon, Spirit Snake, Mandarin Duck, and Ice and Fire Islands. Once you have gathered 5 books, return for the Reward-Good-Punish-Evil Tokens to visit Xiake Island. First, visit Heluo Inn next door and ask Hu Fei to join you.",
-  "ev.nanxian_talk.opt_7": "Ask about martial cultivation",
-  "ev.nanxian_talk.line_9":
-    "Equip a manual before battle, and winning fights levels it up for good. Internal arts such as Taixuan Sutra, Nine Yang Divine Skill, Great Shift of Heaven and Earth, and Beiming Divine Skill raise HP, MP, and DEF. Fist, weapon, and lightness manuals raise ATK, Qinggong, and skill.",
   "ev.inn_rest_heluo.line_2":
     "Stopping for a meal or staying the night, honoured guest? Just 20 gold will leave you in fine spirits! Hero Hu over there seems to be waiting for the right person.",
   "ev.inn_rest_heluo.opt_3": "Stay the night (20 gold)",
@@ -152,16 +149,21 @@ export const EN_EVENTS: Record<string, string> = {
     "You have travelled far, young hero. Want to try a few moves of Tai Chi Fist with this old Taoist? I may be old, but my fists are still sharp—do not take this lightly. Even a little of the art will help you.",
   "ev.wudang_event.opt_3": "Seek guidance from Master Zhang!",
   "ev.wudang_event.opt_4": "Another day",
+  "ev.wudang_event.opt_insights": "Ask about internal arts",
+  "ev.wudang_event.insight_1":
+    "Before mastering forms, build your foundation—internal arts are the root of all martial skill. Equipping and leveling internal manuals such as Taixuan Sutra, Nine Yang True Sutra, Great Shift of Heaven and Earth, Beiming Divine Skill, or Divine Illumination Sutra permanently raises HP, MP, and DEF, letting softness overcome strength.",
+  "ev.wudang_event.insight_2":
+    "In battle, never drain yourself dry: matching your alignment with a martial art boosts its power, while low Stamina weakens your strikes—use Rest when needed to recover HP, MP, and Stamina. Higher Aptitude speeds manual training, and even at max level you can keep mastering manuals by sparring at Heluo Inn, Shaolin Temple, Peach Blossom Island, Repentance Cliff, and Wudang Mountain.",
   "ev.huashan_sect_event.line_2":
     "Senior Brother Linghu is confined on Repentance Cliff to the west, where Senior Feng also teaches swordplay. Once you gather all fourteen books, go north to Mount Hua Sacred Hall. The Mount Hua Duel is a fight against several grandmasters at once, and it is even harder if you walk the evil path. Bring strong allies!",
   "ev.feng_qingyang_event.line_2":
     "You wish to learn Dugu Nine Swords? Take a few of my strokes first!",
   "ev.feng_qingyang_event.opt_3": "Please enlighten me, Senior!",
-  "ev.feng_qingyang_event.opt_4": "Ask about martial cultivation",
+  "ev.feng_qingyang_event.opt_4": "Ask about combat techniques",
   "ev.feng_qingyang_event.line_6":
-    "You do not have to use a manual's own moves in battle. Equip the manual you want to train; after each win, that manual gains experience. Fight with whatever art works best!",
+    "Techniques are meant to be used freely, not rigidly! Manual training only settles after battle, so equip whichever manual you want to level and fight with your sharpest art. Raising fist, sword, sabre, and special manuals also permanently boosts ATK and weapon mastery.",
   "ev.feng_qingyang_event.line_8":
-    "Also, training lightness manuals such as Lingbo Weibu permanently raises Qinggong, so you act earlier and can move farther in battle (up to 6 tiles). Even at max level you can keep training manuals. Heluo Inn, Shaolin Temple, Peach Blossom Island, Repentance Cliff, and Wudang Mountain all offer sparring you can repeat.",
+    "True mastery also pairs weapon with footwork. Wielding a renowned weapon with a matching art—such as Dark Iron Heavy Sword with Dugu Nine Swords, or Dragon Sabre with sabre arts—unleashes bonus power. Training lightness manuals like Lingbo Weibu permanently raises Qinggong, letting you strike first, move farther (up to 6 tiles), and land more critical hits!",
   "ev.feng_qingyang_event.opt_9": "Withdraw for now",
   "ev.leigu_event.line_2":
     "The Carefree Sect's arts are powerful—use them well, young hero.",
@@ -302,7 +304,7 @@ export const EN_EVENTS: Record<string, string> = {
   "ev.nanxian_talk.line_14":
     "Your deeds are ruthless, so you now walk the Evil path. At the summit of Mount Hua, righteous heroes will surround you. If you have gold to spare, visit Beichou's Abode for exact intel and rare elixirs.",
   "ev.nanxian_talk.line_16":
-    "You stand between good and evil on the Neutral path (Morality ≥60 is Righteous, below 40 is Evil). For exact book locations and clues, buy intel at Beichou's Abode in the north.",
+    "You stand between good and evil on the Neutral path (Morality ≥60 is Righteous, below 40 is Evil). For exact book intel and clues, visit Beichou's Abode in the north.",
   "ev.beichou_talk.line_2":
     "Heh heh! That old man at Nanxian's Abode watches the Central Plains. The secrets of the frozen Northlands belong to me—Beichou! Fair prices, no haggling!",
   "ev.beichou_talk.opt_intel": "Buy Heavenly Book Intel ({price} gold)",

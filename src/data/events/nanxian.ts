@@ -79,17 +79,6 @@ export const NANXIAN_EVENTS = {
               actions: [{ type: 'showRumor', speaker: 'char.nanxian.name', profile: 'nanxian' }],
             },
             {
-              label: 'ev.nanxian_talk.opt_7',
-              actions: [
-                {
-                  type: 'dialogue',
-                  speaker: 'char.nanxian.name',
-                  profile: 'nanxian',
-                  text: 'ev.nanxian_talk.line_9',
-                },
-              ],
-            },
-            {
               label: 'ev.nanxian_talk.opt_10',
               actions: [
                 {
