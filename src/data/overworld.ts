@@ -33,9 +33,9 @@ const LOCATION_DATA = [
 
   // Southwest & Valley
   { id: 'jueqing_valley', name: 'loc.jueqing_valley.name', region: 'region.southwest', x: 37, y: 81, sceneId: 'jueqing_valley', roofColor: '#4e7562', icon: 'garden', fastTravelHub: true, bookId: 'book_10' },
-  { id: 'shendiao_cave', name: 'loc.shendiao_cave.name', region: 'region.southwest', x: 26, y: 89, sceneId: 'shendiao_cave', roofColor: '#545e66', icon: 'cave' },
-  { id: 'jinshe_cave', name: 'loc.jinshe_cave.name', region: 'region.southwest', x: 49, y: 87, sceneId: 'jinshe_cave', roofColor: '#8c7238', icon: 'cave', bookId: 'book_13' },
-  { id: 'wuliang_cave', name: 'loc.wuliang_cave.name', region: 'region.southwest', x: 43, y: 97, sceneId: 'wuliang_cave', roofColor: '#4a6b5d', icon: 'cave' },
+  { id: 'shendiao_cave', name: 'loc.shendiao_cave.name', region: 'region.southwest', x: 16, y: 86, sceneId: 'shendiao_cave', roofColor: '#545e66', icon: 'cave' },
+  { id: 'jinshe_cave', name: 'loc.jinshe_cave.name', region: 'region.southwest', x: 57, y: 94, sceneId: 'jinshe_cave', roofColor: '#8c7238', icon: 'cave', bookId: 'book_13' },
+  { id: 'wuliang_cave', name: 'loc.wuliang_cave.name', region: 'region.southwest', x: 32, y: 108, sceneId: 'wuliang_cave', roofColor: '#4a6b5d', icon: 'cave' },
   { id: 'pili_hall', name: 'loc.pili_hall.name', region: 'region.jiangnan', x: 73, y: 86, sceneId: 'pili_hall', roofColor: '#7a3b2a', icon: 'hall', fastTravelHub: true },
 
   // East Sea Islands (accessible by boat!)
