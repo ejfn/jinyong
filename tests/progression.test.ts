@@ -13,6 +13,7 @@ import {
   equipManual,
   getCultivatingSkillId,
   getSkillCultivationStatus,
+  getSortedGearEntries,
   getSortedLearnedSkills,
   hasZuoyouHubo,
   equipGear,
@@ -970,6 +971,58 @@ test('getSortedLearnedSkills orders cultivating, maxed, ready, and remaining ski
     hero.skills.map((s) => s.id),
     originalIds,
     'char.skills must not be mutated in place'
+  );
+});
+
+test('getSortedGearEntries pins equipped weapon and armor above backpack gear without mutating inventory', () => {
+  const gs = createNewGameState('測試少俠');
+  const hero = gs.party[0];
+  gs.inventory = [];
+  addItemToInventory(gs, 'zhixue_cao', 2);
+  addItemToInventory(gs, 'manual_baseball', 1);
+  addItemToInventory(gs, 'jiachuan_jian', 1);
+  addItemToInventory(gs, 'wucan_cloth', 1);
+
+  hero.equippedWeapon = 'tulong_dao';
+  hero.equippedArmor = 'ruanwei_armor';
+
+  const originalInv = gs.inventory.map((i) => ({ ...i }));
+  const sorted = getSortedGearEntries(gs, hero);
+
+  assert.deepEqual(
+    sorted.map((e) => (e.kind === 'equipped' ? `equipped:${e.slot}:${e.id}` : `backpack:${e.id}:${e.qty}`)),
+    [
+      'equipped:weapon:tulong_dao',
+      'equipped:armor:ruanwei_armor',
+      'backpack:jiachuan_jian:1',
+      'backpack:wucan_cloth:1',
+    ]
+  );
+  assert.deepEqual(gs.inventory, originalInv, 'inventory must not be mutated');
+
+  // After unequipping weapon, only armor stays pinned and tulong_dao moves to backpack
+  const res = unequipGear(gs, hero, 'weapon');
+  assert.equal(res.ok, true);
+  assert.deepEqual(
+    getSortedGearEntries(gs, hero).map((e) => (e.kind === 'equipped' ? `equipped:${e.slot}:${e.id}` : `backpack:${e.id}:${e.qty}`)),
+    [
+      'equipped:armor:ruanwei_armor',
+      'backpack:jiachuan_jian:1',
+      'backpack:wucan_cloth:1',
+      'backpack:tulong_dao:1',
+    ]
+  );
+
+  // With nothing equipped, only backpack gear entries are returned (no empty placeholders)
+  assert.equal(unequipGear(gs, hero, 'armor').ok, true);
+  assert.deepEqual(
+    getSortedGearEntries(gs, hero).map((e) => (e.kind === 'equipped' ? `equipped:${e.slot}:${e.id}` : `backpack:${e.id}:${e.qty}`)),
+    [
+      'backpack:jiachuan_jian:1',
+      'backpack:wucan_cloth:1',
+      'backpack:tulong_dao:1',
+      'backpack:ruanwei_armor:1',
+    ]
   );
 });
 

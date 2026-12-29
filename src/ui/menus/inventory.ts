@@ -8,7 +8,7 @@ import { BALANCE } from '../../config/balance.ts';
 import type { InventoryFilter } from './context.ts';
 import { ITEMS } from '../../data/items.ts';
 import { generatePortraitSvg } from '../../render/sprites.ts';
-import { equipGear, useConsumableOutsideBattle } from '../../systems/progression.ts';
+import { equipGear, getSortedGearEntries, unequipGear, useConsumableOutsideBattle } from '../../systems/progression.ts';
 
 const ITEMS_RECORD: Record<string, ItemDef> = ITEMS;
 const SKILLS_RECORD: Record<string, SkillDef> = SKILLS;
@@ -112,60 +112,86 @@ export function renderInventoryTab(host: MenuTabHost, state: GameState): void {
 
   const activeFilter = filterTabs.find((f) => f.id === host.inventoryFilter) || filterTabs[0];
 
+  const gearEntries = getSortedGearEntries(state, member);
+
   const filterBarHtml = filterTabs
     .map((tab) => {
-      const count = backpackEntries.filter((entry) => {
-        const def = ITEMS_RECORD[entry.id];
-        return def && tab.match(def.type);
-      }).length;
+      const count =
+        tab.id === 'gear'
+          ? gearEntries.length
+          : backpackEntries.filter((entry) => {
+              const def = ITEMS_RECORD[entry.id];
+              return def && tab.match(def.type);
+            }).length;
       return `<button type="button" class="inv-filter-btn ${tab.id === activeFilter.id ? 'active' : ''}" data-inv-filter="${tab.id}">${tab.label} <span>(${count})</span></button>`;
     })
     .join('');
 
-  const visibleEntries = backpackEntries.filter((entry) => {
-    const def = ITEMS_RECORD[entry.id];
-    return def && activeFilter.match(def.type);
-  });
-
-  const cards = visibleEntries
-    .map((entry) => {
-      const def = ITEMS_RECORD[entry.id];
-      if (!def) return '';
-      let actionBtn = '';
-      let traitLine = '';
-      let deltaHtml = '';
-      let synergyBadge = '';
-      let highlightClass = '';
-      if (def.type === 'consumable') {
-        actionBtn = `<button type="button" class="wuxia-btn sm primary" data-use="${def.id}">${t('ui.use')}</button>`;
-      } else if (def.type === 'weapon' || def.type === 'armor') {
-        const curGear = def.type === 'weapon' ? equippedWeaponDef : equippedArmorDef;
-        const btnLabel = curGear
-          ? t('ui.replace_name', { name: t(curGear.name) })
-          : t('ui.equip');
-        actionBtn = `<button type="button" class="wuxia-btn sm" data-equip="${def.id}">${btnLabel}</button>`;
-        if (curGear) {
-          deltaHtml = buildGearDeltaRow(def, curGear);
-        }
-        const trait = buildGearTraitLine(def);
-        traitLine = trait.traitLine;
-        if (trait.isSynergyMatch) {
-          synergyBadge = ` <span class="item-tag synergy-match-badge">${t('ui.synergy')}</span>`;
-          highlightClass = ' cultivating';
-        }
-      }
-      return `<div class="item-card${highlightClass}">
+  const cards =
+    activeFilter.id === 'gear'
+      ? gearEntries
+          .map((entry) => {
+            if (entry.kind === 'equipped') {
+              const trait = buildGearTraitLine(entry.item);
+              const synergyBadge = trait.isSynergyMatch
+                ? ` <span class="item-tag synergy-match-badge">${t('ui.synergy')}</span>`
+                : '';
+              return `<div class="item-card cultivating">
+        <div class="item-card-top">
+          <span class="item-name">${t(entry.item.name)} <span class="item-tag cultivating-badge">${t('ui.equipped')}</span>${synergyBadge}</span>
+          <span class="item-tag">${typeLabels[entry.item.type]}</span>
+        </div>
+        <div class="item-desc">${t(entry.item.description)}</div>
+        ${trait.traitLine}
+        <div style="margin-top:auto;padding-top:4px"><button type="button" class="wuxia-btn sm ghost" data-unequip="${entry.slot}">${t('ui.unequip')}</button></div>
+      </div>`;
+            }
+            const def = entry.item;
+            const curGear = def.type === 'weapon' ? equippedWeaponDef : equippedArmorDef;
+            const btnLabel = curGear
+              ? t('ui.replace_name', { name: t(curGear.name) })
+              : t('ui.equip');
+            const actionBtn = `<button type="button" class="wuxia-btn sm" data-equip="${entry.id}">${btnLabel}</button>`;
+            const deltaHtml = curGear ? buildGearDeltaRow(def, curGear) : '';
+            const trait = buildGearTraitLine(def);
+            const synergyBadge = trait.isSynergyMatch
+              ? ` <span class="item-tag synergy-match-badge">${t('ui.synergy')}</span>`
+              : '';
+            const highlightClass = trait.isSynergyMatch ? ' cultivating' : '';
+            return `<div class="item-card${highlightClass}">
         <div class="item-card-top">
           <span class="item-name">${t(def.name)}${synergyBadge}</span>
           <span class="item-tag">${typeLabels[def.type] || t('ui.misc')} ×${entry.qty}</span>
         </div>
         <div class="item-desc">${t(def.description)}</div>
         ${deltaHtml}
-        ${traitLine}
+        ${trait.traitLine}
+        <div style="margin-top:auto;padding-top:4px">${actionBtn}</div>
+      </div>`;
+          })
+          .join('')
+      : backpackEntries
+          .filter((entry) => {
+            const def = ITEMS_RECORD[entry.id];
+            return def && activeFilter.match(def.type);
+          })
+          .map((entry) => {
+            const def = ITEMS_RECORD[entry.id];
+            if (!def) return '';
+            const actionBtn =
+              def.type === 'consumable'
+                ? `<button type="button" class="wuxia-btn sm primary" data-use="${def.id}">${t('ui.use')}</button>`
+                : '';
+            return `<div class="item-card">
+        <div class="item-card-top">
+          <span class="item-name">${t(def.name)}</span>
+          <span class="item-tag">${typeLabels[def.type] || t('ui.misc')} ×${entry.qty}</span>
+        </div>
+        <div class="item-desc">${t(def.description)}</div>
         ${actionBtn ? `<div style="margin-top:auto;padding-top:4px">${actionBtn}</div>` : ''}
       </div>`;
-    })
-    .join('');
+          })
+          .join('');
 
   const emptyText = backpackEntries.length === 0 ? t('ui.your_bag_is_empty') : t('ui.no_items_in_this_category');
   const silverMetaHtml = t('ui.silver_n_4', { n: state.silver });
@@ -214,6 +240,16 @@ export function renderInventoryTab(host: MenuTabHost, state: GameState): void {
   host.body.querySelectorAll<HTMLButtonElement>('[data-equip]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const res = equipGear(state, selectedMember(host, state), btn.dataset.equip || '');
+      host.cb.showToast(res.ok ? res.message || '' : res.reason);
+      host.cb.onRefresh?.();
+      host.render();
+    });
+  });
+
+  host.body.querySelectorAll<HTMLButtonElement>('[data-unequip]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const slot = btn.dataset.unequip === 'armor' ? 'armor' : 'weapon';
+      const res = unequipGear(state, selectedMember(host, state), slot);
       host.cb.showToast(res.ok ? res.message || '' : res.reason);
       host.cb.onRefresh?.();
       host.render();
