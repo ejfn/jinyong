@@ -886,6 +886,13 @@ test('Jiumozhi does not overlap between Yanziwu and Xueshan Sect, and Taohua duo
   assert.equal(BATTLES.xueshan_spar.enemies.includes('jiumozhi'), true);
   assert.equal(BATTLES.xueshan_spar.enemies.includes('dalun_lama'), true);
 
+  // After winning once: Xueshan Sect is cleared and no longer offers repeatable sparring
+  const wonGs = createNewGameState('雪山侠');
+  wonGs.flags.book_04_done = true;
+  wonGs.flags.xueshan_spar_won = true;
+  const wonRes = runChoices(EVENTS.xueshan_sect_event, wonGs);
+  assert.deepEqual(wonRes.battles, []);
+
   // Taohua Island solo trials remain available (once matched); too weak politely declines; duo trial unlocks mid-late game
   const weakTaohua = createNewGameState('初入侠');
   const weakRes = runChoices(EVENTS.huang_yaoshi_trial, weakTaohua);

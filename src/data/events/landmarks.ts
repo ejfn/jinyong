@@ -102,17 +102,26 @@ export const LANDMARK_EVENTS = {
   xueshan_sect_event: [
     {
       type: 'checkFlag',
-      flag: 'book_04_done',
-      onFalse: [
-        { type: 'dialogue', speaker: 'char.monk_guide.name', profile: 'monk_guide', text: 'ev.xueshan_sect_event.away' },
-      ],
+      flag: 'xueshan_spar_won',
       onTrue: [
-        { type: 'dialogue', speaker: 'char.monk_guide.name', profile: 'monk_guide', text: 'ev.xueshan_sect_event.line_2' },
+        { type: 'dialogue', speaker: 'char.monk_guide.name', profile: 'monk_guide', text: 'ev.xueshan_sect_event.done' },
+      ],
+      onFalse: [
         {
-          type: 'choice',
-          options: [
-            { label: 'ev.xueshan_sect_event.opt_3', actions: [{ type: 'startBattle', battleId: 'xueshan_spar' }] },
-            { label: 'ev.xueshan_sect_event.opt_4', actions: [] },
+          type: 'checkFlag',
+          flag: 'book_04_done',
+          onFalse: [
+            { type: 'dialogue', speaker: 'char.monk_guide.name', profile: 'monk_guide', text: 'ev.xueshan_sect_event.away' },
+          ],
+          onTrue: [
+            { type: 'dialogue', speaker: 'char.monk_guide.name', profile: 'monk_guide', text: 'ev.xueshan_sect_event.line_2' },
+            {
+              type: 'choice',
+              options: [
+                { label: 'ev.xueshan_sect_event.opt_3', actions: [{ type: 'startBattle', battleId: 'xueshan_spar' }] },
+                { label: 'ev.xueshan_sect_event.opt_4', actions: [] },
+              ],
+            },
           ],
         },
       ],
