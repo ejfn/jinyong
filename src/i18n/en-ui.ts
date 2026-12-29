@@ -370,6 +370,8 @@ export const EN_UI: Record<string, string> = {
   "ui.no_weapon_equipped": "No weapon equipped.",
   "ui.no_armour_equipped": "No armour equipped.",
   "ui.char_unequipped_item": "{char} unequipped {item}.",
+  "ui.equipped": "Equipped",
+  "ui.unequip": "Unequip",
   "ui.unequipped": "Unequipped",
   "ui.backpack_items": "Backpack Items",
   "ui.replace_name": "Replace ({name})",

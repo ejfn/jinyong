@@ -1,5 +1,6 @@
 import type {
   ActionResult,
+  ArmorItem,
   CharacterInstance,
   EffectiveStats,
   GameState,
@@ -8,6 +9,7 @@ import type {
   SkillEntry,
   SkillInnateScope,
   StatKey,
+  WeaponItem,
 } from '../types.ts';
 import { ITEMS } from '../data/items.ts';
 import { SKILLS } from '../data/skills.ts';
@@ -280,6 +282,38 @@ export function unequipGear(
   char.equippedArmor = null;
   return { ok: true, message: t('ui.char_unequipped_item', { char: t(char.name), item: item ? t(item.name) : prevId }) };
 }
+
+export type GearListEntry =
+  | { kind: 'equipped'; slot: 'weapon' | 'armor'; id: string; item: WeaponItem | ArmorItem }
+  | { kind: 'backpack'; id: string; qty: number; item: WeaponItem | ArmorItem };
+
+export function getSortedGearEntries(
+  state: Pick<GameState, 'inventory'>,
+  char: Pick<CharacterInstance, 'equippedWeapon' | 'equippedArmor'>
+): GearListEntry[] {
+  const entries: GearListEntry[] = [];
+  if (char.equippedWeapon) {
+    const def = ITEMS_RECORD[char.equippedWeapon];
+    if (def && def.type === 'weapon') {
+      entries.push({ kind: 'equipped', slot: 'weapon', id: def.id, item: def });
+    }
+  }
+  if (char.equippedArmor) {
+    const def = ITEMS_RECORD[char.equippedArmor];
+    if (def && def.type === 'armor') {
+      entries.push({ kind: 'equipped', slot: 'armor', id: def.id, item: def });
+    }
+  }
+  for (const inv of state.inventory || []) {
+    if (inv.qty <= 0) continue;
+    const def = ITEMS_RECORD[inv.id];
+    if (def && (def.type === 'weapon' || def.type === 'armor')) {
+      entries.push({ kind: 'backpack', id: def.id, qty: inv.qty, item: def });
+    }
+  }
+  return entries;
+}
+
 
 function consumableWouldHelp(char: CharacterInstance, item: Extract<ItemDef, { type: 'consumable' }>): boolean {
   if (item.hpRestore && char.hp < char.maxHp) return true;
