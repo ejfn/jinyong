@@ -22,7 +22,7 @@ export function renderPartyTab(host: MenuTabHost, state: GameState): void {
         <div class="portrait-frame sm">${generatePortraitSvg(m.portrait, m.name)}</div>
         <div>
           <div style="font-weight:700;color:var(--gold-bright)">${escapeHtml(t(m.name))}</div>
-          <div class="list-item-sub">Lv.${m.level} · HP ${m.hp}/${m.maxHp}</div>
+          <div class="list-item-sub">Lv.${m.level} · ${t('ui.hp')} ${m.hp}/${m.maxHp}</div>
         </div>
       </button>`
     )

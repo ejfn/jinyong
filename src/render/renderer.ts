@@ -620,32 +620,48 @@ export class GameRenderer {
       }
 
       // Draw hidden landmarks dynamically on top of baked desert chunks
-      // (unrevealed hidden landmarks render as mountain terrain until discovered)
+      // (unrevealed hidden landmarks fill the 2-tile back-row notch flush with the ridge)
       for (const loc of LOCATIONS) {
         if (!loc.hidden) continue;
-        const p = tileToScreen(loc.x, loc.y);
-        if (Math.abs(p.sx - this.camX) > halfW) continue;
-        const dy = p.sy - this.camY;
-        if (dy < topCull || dy > botCull) continue;
-        const revealed = isLocationRevealed(loc, state);
-        drawIsoTile(ctx, revealed ? TILES.LANDMARK : TILES.MOUNTAIN, p.sx, p.sy, loc.x, loc.y, time, {
-          location: revealed ? loc : null,
-          hasUncollectedBook: false,
-          neighbors: revealed
-            ? undefined
-            : {
-                n: grid[loc.y - 1]?.[loc.x],
-                s: grid[loc.y + 1]?.[loc.x],
-                e: grid[loc.y]?.[loc.x + 1],
-                w: grid[loc.y]?.[loc.x - 1],
-                ne: grid[loc.y - 1]?.[loc.x + 1],
-                nw: grid[loc.y - 1]?.[loc.x - 1],
-                se: grid[loc.y + 1]?.[loc.x + 1],
-                sw: grid[loc.y + 1]?.[loc.x - 1],
+        if (isLocationRevealed(loc, state)) {
+          const p = tileToScreen(loc.x, loc.y);
+          if (Math.abs(p.sx - this.camX) > halfW) continue;
+          const dy = p.sy - this.camY;
+          if (dy < topCull || dy > botCull) continue;
+          drawIsoTile(ctx, TILES.LANDMARK, p.sx, p.sy, loc.x, loc.y, time, {
+            location: loc,
+            hasUncollectedBook: false,
+            isIndoor: false,
+            layer: 'props',
+          });
+        } else {
+          for (const [mx, my] of [
+            [loc.x - 1, loc.y - 1],
+            [loc.x, loc.y - 1],
+          ] as const) {
+            if (mx < 0 || my < 0 || mx >= w || my >= h) continue;
+            const p = tileToScreen(mx, my);
+            if (Math.abs(p.sx - this.camX) > halfW) continue;
+            const dy = p.sy - this.camY;
+            if (dy < topCull || dy > botCull) continue;
+            drawIsoTile(ctx, TILES.MOUNTAIN, p.sx, p.sy, mx, my, time, {
+              location: null,
+              hasUncollectedBook: false,
+              neighbors: {
+                n: grid[my - 1]?.[mx],
+                s: grid[my + 1]?.[mx],
+                e: grid[my]?.[mx + 1],
+                w: grid[my]?.[mx - 1],
+                ne: grid[my - 1]?.[mx + 1],
+                nw: grid[my - 1]?.[mx - 1],
+                se: grid[my + 1]?.[mx + 1],
+                sw: grid[my + 1]?.[mx - 1],
               },
-          isIndoor: false,
-          layer: 'props',
-        });
+              isIndoor: false,
+              layer: 'props',
+            });
+          }
+        }
       }
 
       // Draw player (and boat wake)
@@ -681,10 +697,8 @@ export class GameRenderer {
           if (Math.abs(p.sx - playerDrawScreen.sx) > 105) continue;
           if (p.sy < playerDrawScreen.sy - 8 || p.sy > playerDrawScreen.sy + 145) continue;
           const loc = tile === TILES.LANDMARK ? getLocationAt(tx, ty) : null;
-          const hiddenUnrevealed = Boolean(loc?.hidden && !isLocationRevealed(loc, state));
-          const drawTile = hiddenUnrevealed ? TILES.MOUNTAIN : tile;
-          const needNeighbors =
-            drawTile === TILES.FOREST || drawTile === TILES.MOUNTAIN || drawTile === TILES.DOCK;
+          if (loc?.hidden && !isLocationRevealed(loc, state)) continue;
+          const needNeighbors = tile === TILES.FOREST || tile === TILES.MOUNTAIN || tile === TILES.DOCK;
           const neighbors = needNeighbors
             ? {
                 n: grid[ty - 1]?.[tx],
@@ -697,8 +711,8 @@ export class GameRenderer {
                 sw: grid[ty + 1]?.[tx - 1],
               }
             : undefined;
-          drawIsoTile(ctx, drawTile, p.sx, p.sy, tx, ty, time, {
-            location: hiddenUnrevealed ? null : loc,
+          drawIsoTile(ctx, tile, p.sx, p.sy, tx, ty, time, {
+            location: loc,
             hasUncollectedBook: false,
             neighbors,
             isIndoor: false,
