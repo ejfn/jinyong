@@ -24,6 +24,7 @@ export const INN_EVENTS = {
         },
         {
           label: 'ev.inn_rest_heluo.opt_16',
+          hideWhenAllBooksCollected: true,
           actions: [{ type: 'showRumor', speaker: 'char.innkeeper.name', profile: 'innkeeper' }],
         },
         { label: 'ev.inn_rest_heluo.opt_18', actions: [] },
@@ -53,6 +54,7 @@ export const INN_EVENTS = {
         },
         {
           label: 'ev.inn_rest_heluo.opt_16',
+          hideWhenAllBooksCollected: true,
           actions: [{ type: 'showRumor', speaker: 'char.innkeeper.name', profile: 'innkeeper' }],
         },
         { label: 'ev.inn_rest_yuelai.opt_13', actions: [] },

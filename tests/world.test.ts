@@ -34,7 +34,7 @@ import {
 } from '../src/systems/npcMigration.ts';
 import { LANDMARK_SPRITE_METRICS, resolveLandmarkSpriteKey } from '../src/render/landmarkMeta.ts';
 import { t } from '../src/i18n/index.ts';
-import type { BattleDef, BookTier, CharacterTemplate, ChestOwner, DialogueChoice, DialogueShowOptions, EventStep, ItemDef, SkillDef } from '../src/types.ts';
+import type { BattleDef, BookTier, CharacterTemplate, ChestOwner, DialogueChoice, DialogueShowOptions, EventStep, GameState, ItemDef, SkillDef } from '../src/types.ts';
 
 const BATTLES_RECORD: Record<string, BattleDef> = BATTLES;
 const EVENTS_RECORD: Record<string, EventStep[]> = EVENTS;
@@ -1791,5 +1791,117 @@ test('Shenlong Island battle uses two shenlong_elder guardians with no Ding Chun
   for (const key of ['ev.book_07_event.line_4', 'book.book_07.rumor', 'book.book_07.intel'] as const) {
     const text = t(key);
     assert.equal(/丁春秋|星宿/.test(text), false, `${key} must not mention Ding Chunqiu or Xingxiu`);
+  }
+});
+
+test('Nanxian, Beichou, and inns hide Heavenly Book rumors, intel, and Gaochang clue once all 14 books are collected', () => {
+  const runUntilChoice = (steps: EventStep[], state: GameState): { greeting: string; choices: NonNullable<DialogueShowOptions['choices']> } => {
+    let dlg: DialogueShowOptions | null = null;
+    const runner = new EventRunner({
+      showDialogue: (opts) => {
+        dlg = opts;
+      },
+      showToast: () => {},
+      startBattle: () => {},
+      openEnding: () => {},
+      onStateChange: () => {},
+    });
+    runner.run(steps, state);
+    let greeting = '';
+    let guard = 0;
+    while (dlg && !(dlg as DialogueShowOptions).choices && (dlg as DialogueShowOptions).onAdvance && guard++ < 8) {
+      const cur: DialogueShowOptions = dlg;
+      greeting = cur.text;
+      dlg = null;
+      cur.onAdvance!();
+    }
+    return { greeting, choices: (dlg as DialogueShowOptions | null)?.choices || [] };
+  };
+
+  // Before all 14 books are collected, rumor/intel/Gaochang choices are visible
+  const earlyGs = createNewGameState('問書俠');
+  earlyGs.flags.nanxian_met = true;
+  const nanxianEarly = runUntilChoice(EVENTS.nanxian_talk, earlyGs);
+  assert.ok(nanxianEarly.choices.some((c) => c.label === 'ev.nanxian_talk.opt_5'));
+
+  const beichouEarly = runUntilChoice(EVENTS.beichou_talk, earlyGs);
+  assert.ok(beichouEarly.choices.some((c) => c.label.includes('打探天書精準情報')));
+  assert.ok(beichouEarly.choices.some((c) => c.label === 'ev.beichou_talk.opt_21'));
+  assert.ok(beichouEarly.choices.some((c) => c.label === 'ev.beichou_talk.opt_gaochang'));
+
+  for (const innEv of [EVENTS.inn_rest_heluo, EVENTS.inn_rest_yuelai]) {
+    const innEarly = runUntilChoice(innEv, earlyGs);
+    assert.ok(innEarly.choices.some((c) => c.label === 'ev.inn_rest_heluo.opt_16'));
+  }
+
+  // After all 14 books are collected, rumors/intel/Gaochang are hidden and Nanxian switches copy
+  const doneGs = createNewGameState('集書俠');
+  doneGs.collectedBooks = BOOKS.map((b) => b.id);
+  doneGs.flags.nanxian_met = true;
+  doneGs.flags.shangshan_token_given = true;
+  doneGs.flags.hero_invite_given = true;
+  doneGs.morality = BALANCE.morality.righteousThreshold;
+
+  const nanxianDone = runUntilChoice(EVENTS.nanxian_talk, doneGs);
+  assert.equal(nanxianDone.greeting, t('ev.nanxian_talk.line_all_books'));
+  assert.equal(nanxianDone.choices.some((c) => c.label === 'ev.nanxian_talk.opt_5'), false);
+  for (const kept of [
+    'ev.nanxian_talk.opt_3',
+    'ev.nanxian_talk.opt_7',
+    'ev.nanxian_talk.opt_10',
+    'ev.nanxian_talk.opt_17',
+    'ev.nanxian_talk.opt_18',
+  ]) {
+    assert.ok(nanxianDone.choices.some((c) => c.label === kept), `expected Nanxian to keep ${kept}`);
+  }
+
+  // Verify all 3 morality route texts after 14 books omit book intel/coordinate prompts
+  const routeChecks: [number, string][] = [
+    [BALANCE.morality.righteousThreshold, 'ev.nanxian_talk.route_righteous_final'],
+    [BALANCE.morality.evilThreshold - 1, 'ev.nanxian_talk.route_evil_final'],
+    [Math.floor((BALANCE.morality.righteousThreshold + BALANCE.morality.evilThreshold) / 2), 'ev.nanxian_talk.route_neutral_final'],
+  ];
+  for (const [morality, expectedKey] of routeChecks) {
+    doneGs.morality = morality;
+    let routeText = '';
+    let dlg: DialogueShowOptions | null = null;
+    const runner = new EventRunner({
+      showDialogue: (opts) => {
+        dlg = opts;
+      },
+      showToast: () => {},
+      startBattle: () => {},
+      openEnding: () => {},
+      onStateChange: () => {},
+    });
+    runner.run(EVENTS.nanxian_talk, doneGs);
+    let guard = 0;
+    while (dlg && guard++ < 8) {
+      const cur: DialogueShowOptions = dlg;
+      dlg = null;
+      if (cur.choices) {
+        const routeOpt = cur.choices.find((c) => c.label === 'ev.nanxian_talk.opt_10');
+        assert.ok(routeOpt);
+        routeOpt.onSelect();
+      } else {
+        routeText = cur.text;
+        if (cur.onAdvance) cur.onAdvance();
+      }
+    }
+    assert.equal(routeText, t(expectedKey));
+    assert.equal(/精準情報|天書座標/.test(routeText), false);
+  }
+
+  const beichouDone = runUntilChoice(EVENTS.beichou_talk, doneGs);
+  assert.equal(beichouDone.choices.some((c) => c.label.includes('打探天書精準情報')), false);
+  assert.equal(beichouDone.choices.some((c) => c.label === 'ev.beichou_talk.opt_21'), false);
+  assert.equal(beichouDone.choices.some((c) => c.label === 'ev.beichou_talk.opt_gaochang'), false);
+  assert.ok(beichouDone.choices.some((c) => c.label === 'ev.beichou_talk.opt_6'));
+  assert.ok(beichouDone.choices.some((c) => c.label === 'ev.nanxian_talk.opt_17'));
+
+  for (const innEv of [EVENTS.inn_rest_heluo, EVENTS.inn_rest_yuelai]) {
+    const innDone = runUntilChoice(innEv, doneGs);
+    assert.equal(innDone.choices.some((c) => c.label === 'ev.inn_rest_heluo.opt_16'), false);
+    assert.ok(innDone.choices.length >= 2);
   }
 });
