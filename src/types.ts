@@ -410,6 +410,7 @@ export type EventChoiceOption<I extends EventIds = EventIds> = {
   actions: EventStep<I>[];
   exitLoop?: boolean;
   dynamicBookIntel?: boolean;
+  hideWhenAllBooksCollected?: boolean;
 };
 
 export type EventStep<I extends EventIds = EventIds> =

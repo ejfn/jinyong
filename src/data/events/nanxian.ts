@@ -53,7 +53,16 @@ export const NANXIAN_EVENTS = {
             },
           ],
         },
-        { type: 'dialogue', speaker: 'char.nanxian.name', profile: 'nanxian', text: 'ev.nanxian_talk.line_2' },
+        {
+          type: 'checkBooks',
+          count: 14,
+          onTrue: [
+            { type: 'dialogue', speaker: 'char.nanxian.name', profile: 'nanxian', text: 'ev.nanxian_talk.line_all_books' },
+          ],
+          onFalse: [
+            { type: 'dialogue', speaker: 'char.nanxian.name', profile: 'nanxian', text: 'ev.nanxian_talk.line_2' },
+          ],
+        },
         {
           type: 'choice',
           options: [
@@ -66,6 +75,7 @@ export const NANXIAN_EVENTS = {
             },
             {
               label: 'ev.nanxian_talk.opt_5',
+              hideWhenAllBooksCollected: true,
               actions: [{ type: 'showRumor', speaker: 'char.nanxian.name', profile: 'nanxian' }],
             },
             {
@@ -88,10 +98,24 @@ export const NANXIAN_EVENTS = {
                   value: BALANCE.morality.righteousThreshold,
                   onTrue: [
                     {
-                      type: 'dialogue',
-                      speaker: 'char.nanxian.name',
-                      profile: 'nanxian',
-                      text: 'ev.nanxian_talk.line_12',
+                      type: 'checkBooks',
+                      count: 14,
+                      onTrue: [
+                        {
+                          type: 'dialogue',
+                          speaker: 'char.nanxian.name',
+                          profile: 'nanxian',
+                          text: 'ev.nanxian_talk.route_righteous_final',
+                        },
+                      ],
+                      onFalse: [
+                        {
+                          type: 'dialogue',
+                          speaker: 'char.nanxian.name',
+                          profile: 'nanxian',
+                          text: 'ev.nanxian_talk.line_12',
+                        },
+                      ],
                     },
                   ],
                   onFalse: [
@@ -101,18 +125,46 @@ export const NANXIAN_EVENTS = {
                       value: BALANCE.morality.evilThreshold,
                       onTrue: [
                         {
-                          type: 'dialogue',
-                          speaker: 'char.nanxian.name',
-                          profile: 'nanxian',
-                          text: 'ev.nanxian_talk.line_14',
+                          type: 'checkBooks',
+                          count: 14,
+                          onTrue: [
+                            {
+                              type: 'dialogue',
+                              speaker: 'char.nanxian.name',
+                              profile: 'nanxian',
+                              text: 'ev.nanxian_talk.route_evil_final',
+                            },
+                          ],
+                          onFalse: [
+                            {
+                              type: 'dialogue',
+                              speaker: 'char.nanxian.name',
+                              profile: 'nanxian',
+                              text: 'ev.nanxian_talk.line_14',
+                            },
+                          ],
                         },
                       ],
                       onFalse: [
                         {
-                          type: 'dialogue',
-                          speaker: 'char.nanxian.name',
-                          profile: 'nanxian',
-                          text: 'ev.nanxian_talk.line_16',
+                          type: 'checkBooks',
+                          count: 14,
+                          onTrue: [
+                            {
+                              type: 'dialogue',
+                              speaker: 'char.nanxian.name',
+                              profile: 'nanxian',
+                              text: 'ev.nanxian_talk.route_neutral_final',
+                            },
+                          ],
+                          onFalse: [
+                            {
+                              type: 'dialogue',
+                              speaker: 'char.nanxian.name',
+                              profile: 'nanxian',
+                              text: 'ev.nanxian_talk.line_16',
+                            },
+                          ],
                         },
                       ],
                     },

@@ -63,6 +63,7 @@ export const LANDMARK_EVENTS = {
         },
         {
           label: 'ev.beichou_talk.opt_gaochang',
+          hideWhenAllBooksCollected: true,
           actions: [
             {
               type: 'checkFlag',
@@ -78,6 +79,7 @@ export const LANDMARK_EVENTS = {
         },
         {
           label: 'ev.beichou_talk.opt_21',
+          hideWhenAllBooksCollected: true,
           actions: [{ type: 'showRumor', speaker: 'char.beichou.name', profile: 'beichou' }],
         },
         {

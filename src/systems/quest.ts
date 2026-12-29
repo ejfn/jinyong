@@ -145,6 +145,9 @@ export class EventRunner {
             ? t('ui.prompt_silver_n', { prompt: basePrompt, n: state.silver })
             : basePrompt;
           const choices = step.options.flatMap((opt) => {
+            if (opt.hideWhenAllBooksCollected && !getNextBookRumor(state)) {
+              return [];
+            }
             if (opt.dynamicBookIntel) {
               const nextBook = getNextLockedIntelBook(state);
               if (!nextBook) return [];

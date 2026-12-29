@@ -459,4 +459,8 @@ export const EN_EVENTS: Record<string, string> = {
   "ev.huang_yaoshi_trial.opt_summon_zhou": "Ask Master Huang to summon Zhou Botong to spar!",
   "ev.lingshe_persian_event.jinhua_intro": "Granny Golden Flower taps her cane coldly as two Persian envoys step forward: 'Trespassing on Spirit Snake Island? Hand over the Dragon Sabre or sink beneath the East Sea!'",
   "ev.lingshe_persian_event.jinhua_after": "Granny Golden Flower sighs: 'To break both my art and the Persian envoys... take this Sacred Fire Order.'",
+  "ev.nanxian_talk.line_all_books": "With all fourteen Heavenly Books gathered, the Sacred Hall atop Mount Hua awaits you. Rest and recover here if you wish before heading to the final duel!",
+  "ev.nanxian_talk.route_righteous_final": "Your Morality is high, so you walk the Righteous path. At the Mount Hua Duel, villains like Dongfang Bubai will unite against you—stock up on elixirs and bring strong companions.",
+  "ev.nanxian_talk.route_evil_final": "Your deeds are ruthless, so you walk the Evil path. Righteous heroes will surround you atop Mount Hua—if you have gold to spare, buy rare elixirs from Beichou before the finale.",
+  "ev.nanxian_talk.route_neutral_final": "You stand between good and evil on the Neutral path (Morality ≥60 is Righteous, below 40 is Evil). Formidable masters await at the Mount Hua Duel—ready your gear and party before ascending.",
 };

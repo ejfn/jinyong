@@ -1302,4 +1302,8 @@ export const ZH_HANT: Record<string, string> = {
   "ev.huang_yaoshi_trial.opt_summon_zhou": "請黃島主喚出周伯通切磋！",
   "ev.lingshe_persian_event.jinhua_intro": "金花婆婆拄著拐杖陰冷一笑，身旁二名波斯使者緩緩逼近：「敢闖靈蛇島？交出屠龍刀，否則今日便叫你們葬身東海！」",
   "ev.lingshe_persian_event.jinhua_after": "金花婆婆長嘆一聲：「既能破我與波斯使者聯手，這枚『聖火令』便歸你吧……」",
+  "ev.nanxian_talk.line_all_books": "十四部天書既已齊聚，華山絕頂聖堂正候少俠駕臨。行前不妨在此調理內息，再赴最終論劍！",
+  "ev.nanxian_talk.route_righteous_final": "少俠正氣凜然，當前已踏入「正道」之路。華山論劍之時，東方不敗等魔頭必聯手阻道，切記備足丹藥與得力同伴同行。",
+  "ev.nanxian_talk.route_evil_final": "少俠行事凌厲，當前已入「邪道」之途。華山絕頂必遭正道群俠圍剿，若有銀兩富餘，不妨先到北醜居購些秘藥以備決戰。",
+  "ev.nanxian_talk.route_neutral_final": "少俠亦正亦邪，當前處於「中立」之境（道德 ≥60 為正道、<40 為邪道）。華山論劍群雄並起，行前務必整頓裝備與陣容。",
 };
