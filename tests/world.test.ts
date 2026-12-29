@@ -1002,14 +1002,19 @@ test('sparring tier gates politely decline mismatched levels and allow bond comp
   assert.equal(getSceneNpcs('siguo_cliff', fresh).some((n) => n.id === 'npc_feng_qingyang'), false);
 
   // Shaolin Luohan Array stays open at avg level 19 even after first win, closes at >= 20
+  // and Sweeper Monk seamlessly replaces it at >= 20 (hidden while Arhat Array is still open)
   const midShaolin = createNewGameState('少林侠');
   midShaolin.flags.shaolin_spar_won = true;
   midShaolin.party[0].level = 19;
   assert.equal(evaluateSparringGate(midShaolin, 'shaolin_spar'), 'allowed');
+  assert.equal(evaluateSparringGate(midShaolin, 'saodi_spar'), 'too_weak');
+  assert.equal(getSceneNpcs('shaolin_temple', midShaolin).some((n) => n.id === 'npc_saodi_monk'), false);
   midShaolin.party[0].level = 20;
   assert.equal(evaluateSparringGate(midShaolin, 'shaolin_spar'), 'too_strong');
+  assert.equal(evaluateSparringGate(midShaolin, 'saodi_spar'), 'allowed');
+  assert.equal(getSceneNpcs('shaolin_temple', midShaolin).some((n) => n.id === 'npc_saodi_monk'), true);
 
-  // Bond companions unlock grandmaster spars early & reveal reclusive masters
+  // Bond companions unlock grandmaster spars early & reveal reclusive masters (Xuzhu no longer unlocks Sweeper Monk early)
   const bondGs = createNewGameState('羁绊侠');
   bondGs.flags.book_05_done = true;
   bondGs.party.push(
@@ -1020,8 +1025,8 @@ test('sparring tier gates politely decline mismatched levels and allow bond comp
   assert.equal(evaluateSparringGate(bondGs, 'hong_qigong_trial'), 'allowed');
   assert.equal(evaluateSparringGate(bondGs, 'feng_qingyang_spar'), 'allowed');
   assert.equal(evaluateSparringGate(bondGs, 'huang_yaoshi_trial'), 'allowed');
-  assert.equal(evaluateSparringGate(bondGs, 'saodi_spar'), 'allowed');
-  assert.equal(getSceneNpcs('shaolin_temple', bondGs).some((n) => n.id === 'npc_saodi_monk'), true);
+  assert.equal(evaluateSparringGate(bondGs, 'saodi_spar'), 'too_weak');
+  assert.equal(getSceneNpcs('shaolin_temple', bondGs).some((n) => n.id === 'npc_saodi_monk'), false);
   assert.equal(getSceneNpcs('siguo_cliff', bondGs).some((n) => n.id === 'npc_feng_qingyang'), true);
 
   // High-level cleared save: low-tier spars return too_strong & novice sparrer retires, all grandmasters visible & allowed

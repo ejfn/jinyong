@@ -304,6 +304,21 @@ test('issue #144: grandmaster tiers, summit +2 level bonus, and staggered sparri
   assert.equal(evaluateSparringGate(mid4, 'saodi_spar'), 'too_weak');
 
   const late6 = createNewGameState('宗师侠');
+  late6.flags.shaolin_spar_won = true;
   late6.collectedBooks = ['book_01', 'book_02', 'book_03', 'book_04', 'book_05', 'book_06'];
-  assert.equal(evaluateSparringGate(late6, 'saodi_spar'), 'allowed');
+  assert.equal(evaluateSparringGate(late6, 'saodi_spar'), 'too_weak');
+
+  const late9NoFlag = createNewGameState('九书未破阵');
+  late9NoFlag.collectedBooks = Array.from({ length: 9 }, (_, i) => `book_0${i + 1}`);
+  assert.equal(evaluateSparringGate(late9NoFlag, 'saodi_spar'), 'too_weak');
+
+  const late9 = createNewGameState('九书侠');
+  late9.flags.shaolin_spar_won = true;
+  late9.collectedBooks = Array.from({ length: 9 }, (_, i) => `book_0${i + 1}`);
+  assert.equal(evaluateSparringGate(late9, 'saodi_spar'), 'allowed');
+
+  const lv20 = createNewGameState('二十级侠');
+  lv20.flags.shaolin_spar_won = true;
+  lv20.party[0].level = 20;
+  assert.equal(evaluateSparringGate(lv20, 'saodi_spar'), 'allowed');
 });

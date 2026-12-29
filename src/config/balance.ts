@@ -189,9 +189,9 @@ export const BALANCE = {
         bypassFlag: 'wudang_spar_won',
       },
       saodi_spar: {
-        minAvgLevel: 16,
-        minBooks: 6,
-        bondCompanions: ['xu_zhu'] as readonly string[],
+        minAvgLevel: 20,
+        minBooks: 9,
+        requireFlag: 'shaolin_spar_won',
         bypassFlag: 'saodi_spar_won',
       },
     },
