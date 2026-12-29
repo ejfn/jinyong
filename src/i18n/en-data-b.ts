@@ -126,7 +126,7 @@ export const EN_DATA_B: Record<string, string> = {
   "book.book_14.intel":
     'Sail to nearby Mandarin Duck Island with the Ship Deed and best Xiao Zhonghui to earn the book—an ideal first island trial once you have a Ship Deed.',
   "mig.npc_yang_guo.0":
-    'Cured of Passion Flower poison and reunited with Xiaolongnü, he now stays with her in Heartless Valley in the southwest—you may still recruit them there.',
+    'Cured of Passion Flower poison and after the Heartless Valley crisis, he moved to Heartless Valley in the southwest to stay with Xiaolongnü—you may still recruit him there.',
   "mig.npc_duan_yu.0":
     'After the Swallow Villa crisis, he headed to Wuliang Cavern in the southwest to revisit the jade statue—you may still recruit him there.',
   "mig.npc_xuzhu.0":

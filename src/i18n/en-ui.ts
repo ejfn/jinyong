@@ -396,7 +396,4 @@ export const EN_UI: Record<string, string> = {
   "ui.locked_chest_role": "Sealed Chest",
   "ui.locked_chest_text": "This {label} is sealed or closely guarded. Defeat its guardian or complete its storyline event first.",
   "ui.discovered_hidden_location": "Hidden entrance discovered: {name}!",
-  "ui.couple_joined_party_together": "{a} and {b} joined the party together!",
-  "ui.couple_left_party_together": "{a} and {b} refuse to be parted again and leave together for Heartless Valley.",
-  "ui.couple_need_two_party_slots": "{a} and {b} refuse to be separated—free up 2 party slots to invite them both.",
 };

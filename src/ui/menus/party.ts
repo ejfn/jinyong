@@ -114,16 +114,7 @@ export function renderPartyTab(host: MenuTabHost, state: GameState): void {
     dismissBtn.addEventListener('click', () => {
       const res = dismissCompanion(state, member.id);
       if (res.ok) {
-        if (res.alsoDismissed && res.alsoDismissed.length > 0) {
-          host.cb.showToast(
-            t('ui.couple_left_party_together', {
-              a: t(member.name),
-              b: t(res.alsoDismissed[0].name),
-            })
-          );
-        } else {
-          host.cb.showToast(t('ui.name_has_left_the_party', { name: t(member.name) }));
-        }
+        host.cb.showToast(t('ui.name_has_left_the_party', { name: t(member.name) }));
         host.selectedMemberId = state.party[0].id;
         host.render();
       }
