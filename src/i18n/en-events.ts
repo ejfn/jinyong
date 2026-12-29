@@ -418,6 +418,7 @@ export const EN_EVENTS: Record<string, string> = {
   "ev.book_10_event.xl_recruit": "With Jinlun repelled, let me travel with you to find Guo'er at the Condor Sword Tomb!",
   "ev.book_11_event.need_token": "Masters Long and Mu say coldly: 'Without the Reward-Good-Punish-Evil Tokens from Nanxian, you may not challenge us. Gather 5 books and earn them first.'",
   "ev.xueshan_sect_event.away": "The Dharma King is away in Suzhou at Swallow Villa. No sparring is permitted until he returns.",
+  "ev.xueshan_sect_event.done": "Having already bested the Dharma King, the trial is settled. You may inspect the scripture chest freely; no further sparring is needed.",
   "ev.wuliang_cave_event.statue_first": "Inside the cavern stands a lifelike jade statue. You bow respectfully—and discover a hidden scroll of Micro-Steps on the cushion!",
   "ev.recruit_duan_yu.need_statue": "I can never forget the Fairy Sister's jade statue I once found in Wuliang Cavern to the southwest. If fate ever brings you before her likeness too, we'll travel together!",
   "ev.recruit_duan_yu.after_yanziwu": "Duan Yu smiles: 'You have seen the jade statue too! With Swallow Villa settled, I gladly join your journey!'",

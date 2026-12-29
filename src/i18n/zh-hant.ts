@@ -1261,6 +1261,7 @@ export const ZH_HANT: Record<string, string> = {
   "ev.book_10_event.xl_recruit": "金輪既退，我願隨少俠同行，一同赴「神鵰劍冢」尋回過兒！",
   "ev.book_11_event.need_token": "龍木二位島主冷聲道：「沒有南賢親授的『賞善罰惡令』，恕不奉陪！先在江湖立下威名（集齊 5 部天書後回訪南賢）再來吧。」",
   "ev.xueshan_sect_event.away": "大輪明王正南下姑蘇燕子塢論武，未歸寺前恕不接待切磋。",
+  "ev.xueshan_sect_event.done": "少俠既已勝過大輪明王，密宗武學高下已分，經匣任由少俠參詳，本寺不再切磋。",
   "ev.wuliang_cave_event.statue_first": "洞中石室宛如仙境，正中立著一座栩栩如生的玉像。你虔誠叩首，蒲團下竟藏著一卷《凌波微步》！",
   "ev.recruit_duan_yu.need_statue": "小生平生最難忘的，便是昔日在西南「無量山洞」巧遇的神仙姐姐玉像。少俠若也有緣得見玉像真容，屆時咱們自當結伴同行！",
   "ev.recruit_duan_yu.after_yanziwu": "段譽笑道：「原來少俠也拜見過玉像！燕子塢風波已平，如今在下正留在無量山洞潛心參悟，願隨少俠同行！」",

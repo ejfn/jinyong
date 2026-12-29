@@ -155,7 +155,7 @@ export function renderMapTab(host: MenuTabHost, state: GameState): void {
           ${pfText}
         </button>
         ${
-          ft.atCurrentLocation
+          pf.atCurrentLocation || ft.atCurrentLocation
             ? ''
             : `<button type="button" class="wuxia-btn sm ${ft.available ? 'primary' : 'ghost'}" data-fast-travel="${loc.id}" ${!ft.available ? 'disabled' : ''} title="${ft.reason || ''}">
           ${ftText}
@@ -196,7 +196,7 @@ export function renderMapTab(host: MenuTabHost, state: GameState): void {
               ${selPfLabel}
             </button>
             ${
-              selFt.atCurrentLocation
+              selPf.atCurrentLocation || selFt.atCurrentLocation
                 ? ''
                 : `<button type="button" class="wuxia-btn sm ${selFt.available ? 'primary' : 'ghost'}" data-fast-travel="${selectedLoc.id}" ${!selFt.available ? 'disabled' : ''} title="${selFt.reason || ''}">
               ${selFtLabel}
