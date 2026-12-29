@@ -225,7 +225,7 @@ const BATTLE_DATA = {
     id: 'book_07_battle',
     name: 'battle.book_07_battle.name',
     arena: 'island',
-    enemies: ['hong_antong', 'ding_chunqiu'],
+    enemies: ['hong_antong', 'shenlong_elder'],
     silverReward: 560,
     expReward: 440,
     drops: [{ id: 'book_07', qty: 1 }],

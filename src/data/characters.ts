@@ -618,6 +618,13 @@ export const ENEMIES = {
     sprite: { robe: '#47365c', trim: '#7fd18b', hair: '#1f1b1f', skin: '#dfd0bc', weapon: 'none' },
     portrait: { robe: '#47365c', accent: '#7fd18b', hair: '#1f1b1f', style: 'rogue', gender: 'm' },
   },
+  shenlong_elder: {
+    id: 'shenlong_elder', name: 'char.shenlong_elder.name', title: 'char.shenlong_elder.title', alignment: 'yin',
+    level: 11, maxHp: 560, maxMp: 260, atk: 80, def: 62, spd: 56, fist: 78, poison: 88,
+    skills: [{ id: 'shenlong_hook', level: 5 }, { id: 'five_poisons', level: 5 }],
+    sprite: { robe: '#2f5a44', trim: '#d8b25c', hair: '#26211e', skin: '#dfd0bc', weapon: 'staff' },
+    portrait: { robe: '#2f5a44', accent: '#d8b25c', hair: '#26211e', style: 'elder', gender: 'm' },
+  },
 } satisfies Record<string, CharacterTemplate>;
 
 export type EnemyId = keyof typeof ENEMIES;

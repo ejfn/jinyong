@@ -309,6 +309,8 @@ export const EN_DATA_B: Record<string, string> = {
   "char.jiumozhi.title": 'Great Wheel Wisdom King',
   "char.ding_chunqiu.name": 'Ding Chunqiu',
   "char.ding_chunqiu.title": 'Old Monster of the Star Constellation Sect',
+  "char.shenlong_elder.name": 'Divine Dragon Guardian',
+  "char.shenlong_elder.title": 'Divine Dragon Elder',
   "char.hong_antong.title": 'Leader of the Divine Dragon Sect',
   "char.dongfang_bubai.title": 'Leader of the Sun Moon Holy Cult',
   "char.ren_woxing.name": 'Ren Woxing',
