@@ -81,10 +81,13 @@ export function renderInventoryTab(host: MenuTabHost, state: GameState): void {
       const aDef = m.equippedArmor ? ITEMS_RECORD[m.equippedArmor] : null;
       const gearNames = [wDef ? t(wDef.name) : '', aDef ? t(aDef.name) : ''].filter(Boolean);
       const gearSummary = gearNames.length > 0 ? gearNames.join(' · ') : t('ui.unequipped');
+      const poisonBadge = (m.poisonLevel || 0) > 0
+        ? ` <span class="poison-badge">${t('ui.poison_n', { n: m.poisonLevel })}</span>`
+        : '';
       return `<button type="button" class="list-item-btn ${m.id === member.id ? 'selected' : ''}" data-member="${m.id}">
         <div class="portrait-frame sm">${generatePortraitSvg(m.portrait, m.name)}</div>
         <div style="min-width:0">
-          <div style="font-weight:700;color:var(--gold-bright)">${escapeHtml(t(m.name))}</div>
+          <div style="font-weight:700;color:var(--gold-bright)">${escapeHtml(t(m.name))}${poisonBadge}</div>
           <div class="list-item-sub">${t('ui.hp')} ${m.hp}/${m.maxHp}</div>
           <div class="list-item-sub">${t('ui.mp')} ${m.mp}/${m.maxMp}</div>
           <div class="list-item-sub">${gearSummary}</div>
@@ -214,7 +217,7 @@ export function renderInventoryTab(host: MenuTabHost, state: GameState): void {
         <div class="panel-card">
           <div class="panel-title panel-title-row">
             <span>${t('ui.name_equipped_gear', { name: t(member.name) })}</span>
-            <span class="panel-title-meta">${t('ui.hp')} ${member.hp}/${member.maxHp} · ${t('ui.mp')} ${member.mp}/${member.maxMp} · ${t('ui.silver_n_4', { n: state.silver })}</span>
+            <span class="panel-title-meta">${t('ui.hp')} ${member.hp}/${member.maxHp} · ${t('ui.mp')} ${member.mp}/${member.maxMp}${(member.poisonLevel || 0) > 0 ? ` · <span class="poison-badge">${t('ui.poison_n', { n: member.poisonLevel })}</span>` : ''} · ${t('ui.silver_n_4', { n: state.silver })}</span>
           </div>
           <div class="item-grid">${renderEquippedSlot('weapon')}${renderEquippedSlot('armor')}</div>
         </div>

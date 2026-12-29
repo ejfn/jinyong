@@ -57,15 +57,19 @@ export function updateHud(
   strip.innerHTML = '';
   for (const m of state.party) {
     const card = document.createElement('div');
-    card.className = 'party-mini-card';
+    const isPoisoned = (m.poisonLevel || 0) > 0;
+    card.className = isPoisoned ? 'party-mini-card poisoned' : 'party-mini-card';
     const hpPct = Math.round((m.hp / Math.max(1, m.maxHp)) * 100);
     const mpPct = Math.round((m.mp / Math.max(1, m.maxMp)) * 100);
+    const poisonBadge = isPoisoned
+      ? `<span class="poison-badge">${t('ui.poison_n', { n: m.poisonLevel })}</span>`
+      : '';
     card.innerHTML = `
       <div class="portrait-frame xs">${generatePortraitSvg(m.portrait, m.name)}</div>
       <div class="party-mini-info">
         <div class="name-row">
           <span>${t(m.name)}</span>
-          <span>Lv.${m.level}</span>
+          <span>${poisonBadge} Lv.${m.level}</span>
         </div>
         <div class="bar-track"><div class="bar-fill hp" style="width:${hpPct}%"></div></div>
         <div class="bar-track"><div class="bar-fill mp" style="width:${mpPct}%"></div></div>
