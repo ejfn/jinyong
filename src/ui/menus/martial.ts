@@ -8,7 +8,7 @@ import { SKILLS, getSkillPowerAtLevel, getSkillHealAtLevel } from '../../data/sk
 import { SKILL_CATEGORIES, ALIGNMENTS, MAX_SKILL_LEVEL, ZUOYOU_HUBO_MAX_APTITUDE } from '../../core/constants.ts';
 import { BALANCE, getSkillExpForNextLevel } from '../../config/balance.ts';
 import { generatePortraitSvg } from '../../render/sprites.ts';
-import { getSkillCultivationStatus, canEquipManual, equipManual } from '../../systems/progression.ts';
+import { getSortedLearnedSkills, canEquipManual, equipManual } from '../../systems/progression.ts';
 
 const ITEMS_RECORD: Record<string, ItemDef> = ITEMS;
 const SKILLS_RECORD: Record<string, SkillDef> = SKILLS;
@@ -27,8 +27,8 @@ export function renderMartialTab(host: MenuTabHost, state: GameState): void {
     )
     .join('');
 
-  const learnedHtml = (member.skills || [])
-    .map((entry) => {
+  const learnedHtml = getSortedLearnedSkills(state, member)
+    .map(({ entry, status }) => {
       const sk = SKILLS_RECORD[entry.id];
       if (!sk) return '';
       const pwr =
@@ -37,7 +37,6 @@ export function renderMartialTab(host: MenuTabHost, state: GameState): void {
           : sk.passive
             ? t('ui.passive_double_strike')
             : t('ui.power_n', { n: getSkillPowerAtLevel(sk, entry.level) });
-      const status = getSkillCultivationStatus(state, member, entry.id);
       const isCultivating = status.status === 'cultivating';
       const isMaxed = status.status === 'maxed';
       const curExp = entry.exp || 0;
