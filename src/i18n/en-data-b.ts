@@ -124,7 +124,7 @@ export const EN_DATA_B: Record<string, string> = {
   "book.book_13.intel":
     'Visit Golden Snake Cave in the southwest and best Yuan Chengzhi for the book; the Golden Snake Casket holds the Golden Snake Sword and Secret Manual.',
   "book.book_14.intel":
-    'Sail to nearby Mandarin Duck Island with the Ship Deed and best Xiao Zhonghui to earn the book—an ideal first island trial early on.',
+    'Sail to nearby Mandarin Duck Island with the Ship Deed and best Xiao Zhonghui to earn the book—an ideal first island trial once you have a Ship Deed.',
   "mig.npc_yang_guo.0":
     'After Heartless Valley, he took his heavy sword to Condor Sword Tomb in the southwest to honor Dugu Qiubai—you may still recruit him there.',
   "mig.npc_duan_yu.0":

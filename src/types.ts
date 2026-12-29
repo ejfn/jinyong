@@ -409,6 +409,7 @@ export type EventChoiceOption<I extends EventIds = EventIds> = {
   label: string;
   actions: EventStep<I>[];
   exitLoop?: boolean;
+  dynamicBookIntel?: boolean;
 };
 
 export type EventStep<I extends EventIds = EventIds> =

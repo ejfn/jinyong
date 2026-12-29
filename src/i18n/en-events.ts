@@ -256,7 +256,7 @@ export const EN_EVENTS: Record<string, string> = {
   "ev.book_10_event.opt_7": "Join us again, Brother Yang!",
   "ev.book_10_event.opt_8": "Meet again another day",
   "ev.book_10_event.line_10":
-    "Thank you for helping me drive off Jinlun Fawang, brother! Auntie and I have only just reunited. Once you have gathered at least 4 books and gained more experience, I will take up my Dark Iron Heavy Sword and follow you!",
+    "Thank you for curing my poison, brother! Let me catch my breath—once you have gathered at least 4 Heavenly Books, I will gladly draw my Heavy Iron Sword and ride beside you!",
   "ev.book_10_event.line_12":
     "Jinlun Fawang has tracked us to Heartless Valley! Help Auntie and me drive him back, and I will give you The Return of the Condor Heroes!",
   "ev.book_10_event.opt_13": "Face Jinlun Fawang!",
@@ -305,9 +305,7 @@ export const EN_EVENTS: Record<string, string> = {
     "You stand between good and evil on the Neutral path (Morality ≥60 is Righteous, below 40 is Evil). For exact book locations and clues, buy intel at Beichou's Abode in the north.",
   "ev.beichou_talk.line_2":
     "Heh heh! That old man at Nanxian's Abode watches the Central Plains. The secrets of the frozen Northlands belong to me—Beichou! Fair prices, no haggling!",
-  "ev.beichou_talk.opt_3": "Buy Early-Tier Book Intel (80 gold)",
-  "ev.beichou_talk.opt_4": "Buy Mid-Tier Book Intel (140 gold)",
-  "ev.beichou_talk.opt_5": "Buy Late-Tier Book Intel (220 gold)",
+  "ev.beichou_talk.opt_intel": "Buy Heavenly Book Intel ({price} gold)",
   "ev.beichou_talk.opt_6": "Browse Beichou's Rare Goods",
   "ev.beichou_talk.prompt_7":
     "Northland rarities and hidden weapons, always in stock—fair prices, no haggling!",
@@ -410,9 +408,9 @@ export const EN_EVENTS: Record<string, string> = {
   "mig.npc_huang_yaoshi.0": "Hidden in Peach Blossom formations until you defeat Zhou Botong once and repel Ouyang Feng.",
   "mig.npc_zhou_botong.0": "Called back behind the hill by Huang Yaoshi; ask the Island Master to summon him for sparring.",
   "ev.beichou_talk.opt_gaochang": "Ask about Gaochang Labyrinth",
-  "ev.beichou_talk.gaochang_clue": "Beichou lowers his voice: 'North of the Hui Tribe beneath the desert cliff face (around 18, 40) lies the hidden Gaochang Labyrinth. Walk right up to that spot to reveal its entrance.'",
+  "ev.beichou_talk.gaochang_clue": "Beichou lowers his voice: 'North of the Hui Tribe, beneath the desert cliff face, lies the hidden Gaochang Labyrinth. Its entrance blends into the rock wall—you must walk right along the cliff face to uncover it.'",
   "ev.beichou_talk.gaochang_found": "Beichou chuckles: 'You have already uncovered Gaochang Labyrinth's entrance—no need to ask me!'",
-  "ev.book_09_event.gaochang_clue": "Huo Qingtong mentions quietly: 'Our elders say the ancient Gaochang Labyrinth lies north beneath the desert cliff face (around 18, 40). Only walking right up to that spot reveals it.'",
+  "ev.book_09_event.gaochang_clue": "Huo Qingtong mentions quietly: 'Our elders say the ancient Gaochang Labyrinth lies further north beneath the desert cliff face. It blends into the rock and only reveals itself when you walk right up to it.'",
   "ev.book_10_event.xl_intro": "I have waited for Guo'er so long, yet Jinlun Fawang and Huo Du found us first! Help me drive them off—Guo'er awaits at the Condor Sword Tomb to the southwest.",
   "ev.book_10_event.xl_wait_yangguo": "Thank you for driving them back. Guo'er is still suffering from Passion Flower poison at the Condor Sword Tomb to the southwest—gather at least 4 books first, then return and we will go find him together.",
   "ev.book_10_event.xl_recruit": "With Jinlun repelled, let me travel with you to find Guo'er at the Condor Sword Tomb!",
@@ -425,8 +423,8 @@ export const EN_EVENTS: Record<string, string> = {
   "ev.recruit_linghu.post_heimu": "Ha! What a fight at Blackwood Cliff! With Dongfang Bubai defeated, let us roam the jianghu with wine and sword!",
   "ev.recruit_linghu.post_heimu_short": "Ha! Dongfang Bubai has already fallen, and I am back at Mount Hua. Gather at least 2 books and we shall ride together!",
   "ev.recruit_linghu.post_heimu_party": "With Dongfang Bubai retired from the world, the jianghu is quiet enough for good wine and swordplay!",
-  "ev.recruit_yang_guo.wait_jueqing": "Yang Guo grips his Heavy Iron Sword: 'Gugu is still waiting in Heartless Valley. I cannot leave until Jinlun Fawang is driven off.'",
-  "ev.recruit_yang_guo.need_herb": "Yang Guo winces through the pain: 'Thank you for defeating Jinlun Fawang, yet Passion Flower poison still eats at me. Bring Heartbreak Grass from Heartless Valley to cure me.'",
+  "ev.recruit_yang_guo.join_save_gugu": "Now that the Passion Flower poison is gone, I am heading straight to Heartless Valley to stand beside Gugu! If you are with me, let us set out at once!",
+  "ev.recruit_yang_guo.need_herb": "Yang Guo clenches his jaw around the Heavy Iron Sword: 'Passion Flower poison has pinned me here while Gugu is trapped in Heartless Valley... Only Heartbreak Grass from Heartless Valley can cure me. If you head there, please bring some back!'",
   "ev.huashan_sect_event.post_heimu": "Word reached us of the victory at Blackwood Cliff! Senior Brother Linghu has returned to Mount Hua to rest.",
   "ev.shaolin_event.evil_refuse_blessing": "Amitabha. One who has walked the wicked path cannot receive Shaolin's blessing. You may still test the Arhat Array if you insist.",
   "ev.leigu_event.xuzhu_solve": "Su Xinghe beams: 'Little Master Xu Zhu broke the Precious Chess Game by sheer chance! Please accept the Carefree Sect's treasure!'",
