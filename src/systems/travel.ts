@@ -33,6 +33,21 @@ export function isPlayerAtLocation(state: GameState, loc: LocationDef): boolean 
   return getLocationInFootprint(state.overworldPos.x, state.overworldPos.y)?.id === loc.id;
 }
 
+export function isEastSeaIsland(loc: LocationDef): boolean {
+  return Boolean(loc.requiresBoat && loc.region === 'region.east_sea');
+}
+
+export function isLakeIsland(loc: LocationDef): boolean {
+  return Boolean(loc.requiresBoat && loc.region !== 'region.east_sea');
+}
+
+export function getLocationKindKey(loc: LocationDef): string {
+  if (loc.fastTravelHub) return 'ui.relay_station';
+  if (isEastSeaIsland(loc)) return 'ui.east_sea_island';
+  if (isLakeIsland(loc)) return 'ui.lake_island';
+  return 'ui.hidden_realm';
+}
+
 /** True when player is currently on an East Sea island or at sea (no post-horse relay stations). */
 export function isPlayerOnIslandOrSea(state: GameState): boolean {
   if (state.mode === 'scene') {
@@ -48,6 +63,19 @@ export function isPlayerOnIslandOrSea(state: GameState): boolean {
   return !isOnMainlandLand(state.overworldPos.x, state.overworldPos.y);
 }
 
+/** True when player is currently on an inland lake island or lake water (Taihu Lake / Swallow Villa). */
+export function isPlayerOnLakeIsland(state: GameState): boolean {
+  if (!isPlayerOnIslandOrSea(state)) return false;
+  if (state.mode === 'scene') {
+    const loc = LOCATIONS.find((l) => l.sceneId === state.sceneId);
+    return Boolean(loc && isLakeIsland(loc));
+  }
+  const fp = getLocationInFootprint(state.overworldPos.x, state.overworldPos.y);
+  if (fp) return isLakeIsland(fp);
+  const { x, y } = state.overworldPos;
+  return ((x - 73) / 4.3) ** 2 + ((y - 73) / 4.2) ** 2 <= 1.0;
+}
+
 export function getFastTravelInfo(state: GameState, loc: LocationDef): FastTravelInfo {
   if (isPlayerOnIslandOrSea(state)) {
     return {
@@ -55,7 +83,11 @@ export function getFastTravelInfo(state: GameState, loc: LocationDef): FastTrave
       atCurrentLocation: false,
       fee: 0,
       shortfall: 0,
-      reason: t('ui.overseas_sail_back_to_the_mainland_to_use_th'),
+      reason: t(
+        isPlayerOnLakeIsland(state)
+          ? 'ui.lake_sail_back_to_shore_to_use_relay'
+          : 'ui.overseas_sail_back_to_the_mainland_to_use_th'
+      ),
     };
   }
   if (loc.requiresBoat && !loc.fastTravelHub) {
@@ -64,7 +96,11 @@ export function getFastTravelInfo(state: GameState, loc: LocationDef): FastTrave
       atCurrentLocation: false,
       fee: 0,
       shortfall: 0,
-      reason: t('ui.no_post_horse_relay_to_overseas_islands'),
+      reason: t(
+        isLakeIsland(loc)
+          ? 'ui.no_post_horse_relay_to_lake_islands'
+          : 'ui.no_post_horse_relay_to_overseas_islands'
+      ),
     };
   }
   if (!loc.fastTravelHub) {
@@ -123,7 +159,11 @@ export function getPathfindInfo(state: GameState, loc: LocationDef): PathfindInf
     return {
       available: false,
       atCurrentLocation: false,
-      reason: t('ui.requires_the_boat_deed_to_cross_the_sea'),
+      reason: t(
+        isLakeIsland(loc)
+          ? 'ui.requires_the_boat_deed_to_cross_the_lake'
+          : 'ui.requires_the_boat_deed_to_cross_the_sea'
+      ),
     };
   }
   return {
