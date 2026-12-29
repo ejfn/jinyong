@@ -29,6 +29,7 @@ export const FLAGS = [
   'hong_qigong_trial_won',
   'huang_yaoshi_trial_won',
   'huashan_won',
+  'leigu_ding_triggered',
   'leigu_done',
   'lingshe_done',
   'nanxian_met',
