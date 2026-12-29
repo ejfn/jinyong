@@ -23,10 +23,10 @@ export const EN_DATA_B: Record<string, string> = {
   "book.book_04.char": 'IV',
   "book.book_04.name": 'Demi-Gods and Semi-Devils',
   "book.book_04.rumor":
-    'In Jiangnan there is a famous manor known for turning an opponent\'s own moves back on them. A Tibetan high monk has recently visited, and seems to be planning trouble in the wulin.',
+    'In the Southeast there is a famous manor known for turning an opponent\'s own moves back on them. A Tibetan high monk has recently visited, and seems to be planning trouble in the wulin.',
   "book.book_04.rumor_source": 'Yuelai Inn · Young Master Duan\'s Passing Remark',
   "book.book_04.hint":
-    'Travel to Swallow Villa in Jiangnan to defeat Murong Fu and Jiumozhi.',
+    'Travel to Swallow Villa in the Southeast to defeat Murong Fu and Jiumozhi.',
   "book.book_05.char": 'V',
   "book.book_05.name": 'The Legend of the Condor Heroes',
   "book.book_05.rumor":

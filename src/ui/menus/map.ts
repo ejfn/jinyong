@@ -3,7 +3,14 @@ import type { MenuTabHost } from './context.ts';
 import { LOCATIONS, LOCATION_MAP, MAINLAND_HARBORS, OVERWORLD_GRID, isLocationRevealed } from '../../data/overworld.ts';
 import { OVERWORLD_SIZE, TILES } from '../../core/constants.ts';
 import { hash2D } from '../../core/rng.ts';
-import { getFastTravelInfo, getPathfindInfo, isPlayerOnIslandOrSea } from '../../systems/travel.ts';
+import {
+  getFastTravelInfo,
+  getLocationKindKey,
+  getPathfindInfo,
+  isLakeIsland,
+  isPlayerOnIslandOrSea,
+  isPlayerOnLakeIsland,
+} from '../../systems/travel.ts';
 import { getLang, t, tLocationName } from '../../i18n/index.ts';
 
 const SCROLL_MAP_COLORS: Record<number, string> = {
@@ -75,6 +82,7 @@ export function renderMapTab(host: MenuTabHost, state: GameState): void {
   const filtered = visibleLocations.filter((loc) => loc.region === host.mapRegionFilter);
 
   const onIslandOrSea = isPlayerOnIslandOrSea(state);
+  const onLakeIsland = isPlayerOnLakeIsland(state);
   const selDiscovered = state.discoveredLocations.includes(selectedLoc.id);
   const selPf = getPathfindInfo(state, selectedLoc);
   const selFt = getFastTravelInfo(state, selectedLoc);
@@ -93,16 +101,20 @@ export function renderMapTab(host: MenuTabHost, state: GameState): void {
       : selFt.shortfall > 0
         ? t('ui.relay_need_n', { n: selFt.shortfall })
         : selectedLoc.requiresBoat && !selectedLoc.fastTravelHub
-          ? t('ui.overseas_no_relay')
+          ? t(isLakeIsland(selectedLoc) ? 'ui.lake_no_relay' : 'ui.overseas_no_relay')
           : !selectedLoc.fastTravelHub
             ? t('ui.no_relay')
             : !selDiscovered
               ? t('ui.unvisited')
               : onIslandOrSea
-                ? t('ui.overseas_no_relay')
+                ? t(onLakeIsland ? 'ui.lake_no_relay' : 'ui.overseas_no_relay')
                 : t('ui.no_relay');
   const selDesc = !selPf.available
-    ? t('ui.located_in_the_east_sea_obtain_the_boat_deed')
+    ? t(
+        isLakeIsland(selectedLoc)
+          ? 'ui.located_in_lake_tai_obtain_the_boat_deed'
+          : 'ui.located_in_the_east_sea_obtain_the_boat_deed'
+      )
     : selInsideHere
       ? t('ui.you_are_currently_here')
       : selFt.available
@@ -135,13 +147,13 @@ export function renderMapTab(host: MenuTabHost, state: GameState): void {
           : ft.shortfall > 0
             ? t('ui.need_n', { n: ft.shortfall })
             : loc.requiresBoat && !loc.fastTravelHub
-              ? t('ui.overseas_no_relay')
+              ? t(isLakeIsland(loc) ? 'ui.lake_no_relay' : 'ui.overseas_no_relay')
               : !loc.fastTravelHub
                 ? t('ui.no_relay_2')
                 : !discovered
                   ? t('ui.unvisited_2')
                   : onIslandOrSea
-                    ? t('ui.overseas_no_relay')
+                    ? t(onLakeIsland ? 'ui.lake_no_relay' : 'ui.overseas_no_relay')
                     : t('ui.no_relay_2');
       const isSel = loc.id === selectedLoc.id;
       return `<div class="map-loc-card ${discovered ? 'discovered' : ''} ${isSel ? 'selected' : ''}" data-select-loc="${loc.id}">
@@ -186,7 +198,7 @@ export function renderMapTab(host: MenuTabHost, state: GameState): void {
           <div class="item-desc" style="margin-bottom:6px">
             ${t('ui.status_status_kind_silver_silver', {
               status: selDiscovered ? t('ui.visited') : t('ui.unvisited_2'),
-              kind: selectedLoc.fastTravelHub ? t('ui.relay_station') : selectedLoc.requiresBoat ? t('ui.east_sea_island') : t('ui.hidden_realm'),
+              kind: t(getLocationKindKey(selectedLoc)),
               silver: state.silver,
             })}
           </div>
