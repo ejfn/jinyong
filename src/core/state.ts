@@ -386,7 +386,7 @@ export function deserializeState(json: string): GameState {
     { chestId: 'chest_tangshi', items: ['manual_shenzhao'] },
     { chestId: 'chest_taohua', items: ['manual_dragon_palm', 'manual_dog_beating'] },
     { chestId: 'chest_heimu_secret', items: ['manual_xixing'] },
-    { chestId: 'chest_xueshan', items: ['manual_blood_blade'] },
+    { chestId: 'chest_xueshan', items: ['manual_blood_blade', 'manual_flame_blade'] },
     { chestId: 'chest_motian', items: ['manual_shenzhao', 'manual_miaojia_sword'] },
     { chestId: 'chest_shendiao', items: ['manual_xuantie_sword'] },
   ];

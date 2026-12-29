@@ -1776,3 +1776,10 @@ test('leigu_zhenlong_battle drops manual_six_meridian and evil puzzle path also 
   // Expect manual_six_meridian on Xuzhu solve, righteous puzzle solve, and evil puzzle solve
   assert.equal(gaveItems.filter((id) => id === 'manual_six_meridian').length, 3);
 });
+
+test('Dalun Temple chest awards supreme manual_flame_blade', () => {
+  assert.equal(SKILLS.flame_blade.tier, 'supreme');
+  assert.equal(SKILLS.flame_blade.manualId, 'manual_flame_blade');
+  const chest = SCENES.xueshan_sect.chests.find((c) => c.id === 'chest_xueshan');
+  assert.ok(chest?.items.some((i) => i.id === 'manual_flame_blade' && i.qty === 1));
+});

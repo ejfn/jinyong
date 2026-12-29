@@ -243,6 +243,8 @@ export const EN_DATA_A: Record<string, string> = {
   "item.manual_miaojia_sword.desc": "Heirloom sword manual of the Golden-Faced Buddha Miao Renfeng—tightly structured, razor-sharp, and unstoppable.",
   "item.manual_blood_blade.name": 'Blood Sabre Sutra',
   "item.manual_blood_blade.desc": 'Secret sabre scripture of the Blood Sabre Sect, ferocious and steeped in killing intent.',
+  "item.manual_flame_blade.name": 'Flame Sabre Manual',
+  "item.manual_flame_blade.desc": 'Supreme secret manual of Tibetan Dalun Temple, projecting invisible internal energy as blazing sabre waves of unrivalled reach and might.',
   "item.manual_tianshan_zhemei.name": 'Tianshan Plum-Plucking Hand Manual',
   "item.manual_tianshan_zhemei.desc": 'Secret Carefree Sect manual encompassing myriad techniques, agile and unpredictable.',
   "item.manual_tanzhi_finger.name": 'Flicking Finger Divine Power Manual',
