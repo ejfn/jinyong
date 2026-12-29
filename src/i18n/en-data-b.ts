@@ -26,7 +26,7 @@ export const EN_DATA_B: Record<string, string> = {
     'In Jiangnan there is a famous manor known for turning an opponent\'s own moves back on them. A Tibetan high monk has recently visited, and seems to be planning trouble in the wulin.',
   "book.book_04.rumor_source": 'Yuelai Inn · Young Master Duan\'s Passing Remark',
   "book.book_04.hint":
-    'Journey to Swallow Villa in Jiangnan and join Qiao Feng and Duan Yu to foil Murong Fu\'s scheme.',
+    'Travel to Swallow Villa in Jiangnan to defeat Murong Fu and Jiumozhi.',
   "book.book_05.char": 'V',
   "book.book_05.name": 'The Legend of the Condor Heroes',
   "book.book_05.rumor":
@@ -65,7 +65,7 @@ export const EN_DATA_B: Record<string, string> = {
   "book.book_10.char": 'X',
   "book.book_10.name": 'The Return of the Condor Heroes',
   "book.book_10.rumor":
-    'Deep in the southwestern mountains is a valley hidden by flowers. Rumour says the Condor Hero and a maiden in white are fighting the Imperial Preceptor of the Mongols there. Only strong fighters dare to help.',
+    'Deep in the southwestern mountains lies a flower-veiled valley where a maiden in white fends off the Mongol Imperial Preceptor alone, while the Condor Hero lies poisoned at a nearby sword tomb.',
   "book.book_10.rumor_source": 'Nanxian\'s Abode · Urgent Jianghu Dispatch',
   "book.book_10.hint":
     'Venture to Heartless Valley to find Heartbreak Grass and help reunite Yang Guo and Xiaolongnü.',
@@ -116,7 +116,7 @@ export const EN_DATA_B: Record<string, string> = {
   "book.book_09.intel":
     'Travel to the Hui Tribe in the Western Regions and help the Fragrant Princess repel the Qing vanguard for the book; victory lets you open the desert chest without morality loss.',
   "book.book_10.intel":
-    'Head southwest to Heartless Valley to help Yang Guo and Xiaolongnü defeat Jinlun Fawang and Huo Du for the book and Dark Iron Swordplay Manual. With 4+ books, both may join your party.',
+    'Head southwest to Heartless Valley to help Xiaolongnü repel Jinlun Fawang and Huo Du for the book. Gather Heartbreak Grass in the valley to cure Yang Guo at Condor Sword Tomb—once repelled and cured, he moves to Heartless Valley, the tomb casket unlocks Dark Iron Swordplay Manual, and with 4+ books either may join.',
   "book.book_11.intel":
     "Sail far southeast to Xiake Island with Nanxian's Reward-Good-Punish-Evil Tokens and defeat Masters Long and Mu for the book; the stone casket holds the Taixuan Sutra Stone Rubbing.",
   "book.book_12.intel":
