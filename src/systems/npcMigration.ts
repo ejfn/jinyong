@@ -92,6 +92,29 @@ export const NPC_MIGRATION_RULES: readonly NpcMigrationRule[] = [
     ],
   },
   {
+    npcId: 'npc_yang_guo',
+    name: 'char.yang_guo.name',
+    homeSceneId: 'shendiao_cave',
+    stages: [
+      {
+        when: { flagsAllTrue: ['book_10_done', 'yang_guo_cured'] },
+        sceneId: 'jueqing_valley',
+        x: 6,
+        y: 5,
+        eventId: 'recruit_yang_guo',
+        whereaboutsNote: 'mig.npc_yang_guo.0',
+      },
+      {
+        when: { flagsAllTrue: ['book_10_done', 'recruited_yang_guo'] },
+        sceneId: 'jueqing_valley',
+        x: 6,
+        y: 5,
+        eventId: 'recruit_yang_guo',
+        whereaboutsNote: 'mig.npc_yang_guo.0',
+      },
+    ],
+  },
+  {
     npcId: 'npc_duan_yu',
     name: 'char.duan_yu.name',
     homeSceneId: 'yuelai_inn',

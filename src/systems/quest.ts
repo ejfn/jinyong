@@ -277,7 +277,16 @@ export class EventRunner {
           const res = recruitCompanion(state, step.companionId);
           if (res.ok) {
             this.handlers.playSfx?.('levelup');
-            this.handlers.showToast(t('ui.name_joined_the_party', { name: t(res.member.name) }));
+            if (res.alsoRecruited && res.alsoRecruited.length > 0) {
+              this.handlers.showToast(
+                t('ui.couple_joined_party_together', {
+                  a: t(res.member.name),
+                  b: t(res.alsoRecruited[0].name),
+                })
+              );
+            } else {
+              this.handlers.showToast(t('ui.name_joined_the_party', { name: t(res.member.name) }));
+            }
             this.insertFront(step.onSuccess || []);
           } else {
             this.handlers.showToast(res.reason);

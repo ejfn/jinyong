@@ -252,10 +252,10 @@ export const EN_EVENTS: Record<string, string> = {
   "ev.book_09_event.opt_5": "Draw your blade to help!",
   "ev.book_09_event.opt_6": "Return later",
   "ev.book_10_event.line_4":
-    "Our sixteen-year vow is fulfilled at last—thank you, my brother!",
+    "Reuniting with Gugu and travelling side by side—we owe it all to you, brother!",
   "ev.book_10_event.line_6":
-    "Our sixteen-year vow is fulfilled at last—thank you, my brother! Whenever you wish to roam the jianghu again, just call on me!",
-  "ev.book_10_event.opt_7": "Join us again, Brother Yang!",
+    "Thanks to you curing my poison and driving off our foes, Gugu and I are reunited at last—we will never part again! Whenever you wish to roam the jianghu, invite both of us along!",
+  "ev.book_10_event.opt_7": "Invite Brother Yang to join!",
   "ev.book_10_event.opt_8": "Meet again another day",
   "ev.book_10_event.line_10":
     "Thank you for curing my poison, brother! Let me catch my breath—once you have gathered at least 4 Heavenly Books, I will gladly draw my Heavy Iron Sword and ride beside you!",
@@ -416,6 +416,10 @@ export const EN_EVENTS: Record<string, string> = {
   "ev.book_10_event.xl_intro": "I have waited for Guo'er so long, yet Jinlun Fawang and Huo Du found us first! Help me drive them off—Guo'er awaits at the Condor Sword Tomb to the southwest.",
   "ev.book_10_event.xl_wait_yangguo": "Thank you for driving them back. Guo'er is still suffering from Passion Flower poison at the Condor Sword Tomb to the southwest—gather at least 4 books first, then return and we will go find him together.",
   "ev.book_10_event.xl_recruit": "With Jinlun repelled, let me travel with you to find Guo'er at the Condor Sword Tomb!",
+  "ev.book_10_event.opt_pair": "Invite Yang Guo & Xiaolongnü!",
+  "ev.book_10_event.xl_reunited_wait": "Guo'er is cured and we are reunited at last—we will never part again. The world outside is dangerous; gather at least 4 books and return to Heartless Valley, and Guo'er and I will gladly travel with you.",
+  "ev.book_10_event.xl_reunited_join": "Now that Guo'er has returned safely, we will never be separated again. If you are heading out into the jianghu, I will gladly travel alongside Guo'er and you.",
+  "ev.book_10_event.xl_reunited_pair": "Guo'er is cured and we are reunited in Heartless Valley—we will never part again. If you would have us travel with you, please invite Guo'er and me together.",
   "ev.book_11_event.need_token": "Masters Long and Mu say coldly: 'Without the Reward-Good-Punish-Evil Tokens from Nanxian, you may not challenge us. Gather 5 books and earn them first.'",
   "ev.xueshan_sect_event.away": "The Dharma King is away in Suzhou at Swallow Villa. No sparring is permitted until he returns.",
   "ev.xueshan_sect_event.done": "Having already bested the Dharma King, the trial is settled. You may inspect the scripture chest freely; no further sparring is needed.",
@@ -426,6 +430,8 @@ export const EN_EVENTS: Record<string, string> = {
   "ev.recruit_linghu.post_heimu_short": "Ha! Dongfang Bubai has already fallen, and I am back at Mount Hua. Gather at least 2 books and we shall ride together!",
   "ev.recruit_linghu.post_heimu_party": "With Dongfang Bubai retired from the world, the jianghu is quiet enough for good wine and swordplay!",
   "ev.recruit_yang_guo.join_save_gugu": "Now that the Passion Flower poison is gone, I am heading straight to Heartless Valley to stand beside Gugu! If you are with me, let us set out at once!",
+  "ev.recruit_yang_guo.reunited_wait": "Thank you for curing my poison and driving off our foes! I will return to Heartless Valley to stay by Gugu's side—we will never part again. Gather at least 4 books and visit us in Heartless Valley, and we will gladly ride with you!",
+  "ev.recruit_yang_guo.reunited_join": "Gugu is safe and the Passion Flower poison is gone! From now on Gugu and I will never part again—let me travel alongside you both!",
   "ev.recruit_yang_guo.need_herb": "Yang Guo clenches his jaw around the Heavy Iron Sword: 'Passion Flower poison has pinned me here while Gugu is trapped in Heartless Valley... Only Heartbreak Grass from Heartless Valley can cure me. If you head there, please bring some back!'",
   "ev.huashan_sect_event.post_heimu": "Word reached us of the victory at Blackwood Cliff! Senior Brother Linghu has returned to Mount Hua to rest.",
   "ev.shaolin_event.evil_refuse_blessing": "Amitabha. One who has walked the wicked path cannot receive Shaolin's blessing. You may still test the Arhat Array if you insist.",

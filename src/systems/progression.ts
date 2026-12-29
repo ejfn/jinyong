@@ -517,12 +517,58 @@ export function changeMorality(state: GameState, delta: number): number {
   return state.morality;
 }
 
+export function areYangLongReunited(state: Pick<GameState, 'flags' | 'party'>): boolean {
+  const flags = state.flags || {};
+  if (flags.book_10_done && (flags.yang_guo_cured || flags.recruited_yang_guo)) return true;
+  const hasYang = (state.party || []).some((m) => m.id === 'yang_guo');
+  const hasLong = (state.party || []).some((m) => m.id === 'xiao_longnv');
+  return hasYang && hasLong;
+}
+
+function getYangLongPartnerId(memberId: string): 'yang_guo' | 'xiao_longnv' | null {
+  if (memberId === 'yang_guo') return 'xiao_longnv';
+  if (memberId === 'xiao_longnv') return 'yang_guo';
+  return null;
+}
+
+function loadCompanionInstance(state: GameState, companionId: string): CharacterInstance | null {
+  if (state.roster && state.roster[companionId]) {
+    const member = state.roster[companionId];
+    delete state.roster[companionId];
+    return member;
+  }
+  const tpl = (COMPANIONS as Record<string, (typeof COMPANIONS)[keyof typeof COMPANIONS] | undefined>)[companionId];
+  if (!tpl) return null;
+  return createCharacterInstance(tpl);
+}
+
 export function recruitCompanion(
   state: GameState,
   companionId: string
-): { ok: true; member: CharacterInstance } | { ok: false; reason: string } {
+): { ok: true; member: CharacterInstance; alsoRecruited?: CharacterInstance[] } | { ok: false; reason: string } {
   if (state.party.some((m) => m.id === companionId)) {
     return { ok: false, reason: t('ui.this_companion_is_already_in_the_party') };
+  }
+  const partnerId = getYangLongPartnerId(companionId);
+  const shouldPair = Boolean(
+    partnerId && areYangLongReunited(state) && !state.party.some((m) => m.id === partnerId)
+  );
+  if (shouldPair && partnerId) {
+    if (state.party.length + 2 > MAX_PARTY_SIZE) {
+      return {
+        ok: false,
+        reason: t('ui.couple_need_two_party_slots', {
+          a: t(COMPANIONS[companionId as keyof typeof COMPANIONS].name),
+          b: t(COMPANIONS[partnerId].name),
+        }),
+      };
+    }
+    const member = loadCompanionInstance(state, companionId);
+    if (!member) return { ok: false, reason: t('ui.character_not_found') };
+    const partner = loadCompanionInstance(state, partnerId);
+    if (!partner) return { ok: false, reason: t('ui.character_not_found') };
+    state.party.push(member, partner);
+    return { ok: true, member, alsoRecruited: [partner] };
   }
   if (state.party.length >= MAX_PARTY_SIZE) {
     return {
@@ -530,15 +576,8 @@ export function recruitCompanion(
       reason: t('ui.party_is_full_max_n_dismiss_a_companion_in_t', { n: MAX_PARTY_SIZE }),
     };
   }
-  let member: CharacterInstance;
-  if (state.roster && state.roster[companionId]) {
-    member = state.roster[companionId];
-    delete state.roster[companionId];
-  } else {
-    const tpl = (COMPANIONS as Record<string, (typeof COMPANIONS)[keyof typeof COMPANIONS] | undefined>)[companionId];
-    if (!tpl) return { ok: false, reason: t('ui.character_not_found') };
-    member = createCharacterInstance(tpl);
-  }
+  const member = loadCompanionInstance(state, companionId);
+  if (!member) return { ok: false, reason: t('ui.character_not_found') };
   state.party.push(member);
   return { ok: true, member };
 }
@@ -546,14 +585,25 @@ export function recruitCompanion(
 export function dismissCompanion(
   state: GameState,
   memberId: string
-): { ok: true; member: CharacterInstance } | { ok: false; reason: string } {
+): { ok: true; member: CharacterInstance; alsoDismissed?: CharacterInstance[] } | { ok: false; reason: string } {
   const idx = state.party.findIndex((m) => m.id === memberId);
   if (idx < 0) return { ok: false, reason: t('ui.member_is_not_in_the_party') };
   const member = state.party[idx];
   if (member.isHero) return { ok: false, reason: t('ui.the_protagonist_cannot_leave_the_party') };
+  const reunitedBeforeDismiss = areYangLongReunited(state);
+  const partnerId = getYangLongPartnerId(memberId);
   if (!state.roster) state.roster = {};
   state.roster[memberId] = member;
   state.party.splice(idx, 1);
+  if (partnerId && reunitedBeforeDismiss) {
+    const partnerIdx = state.party.findIndex((m) => m.id === partnerId);
+    if (partnerIdx >= 0) {
+      const partner = state.party[partnerIdx];
+      state.roster[partnerId] = partner;
+      state.party.splice(partnerIdx, 1);
+      return { ok: true, member, alsoDismissed: [partner] };
+    }
+  }
   return { ok: true, member };
 }
 
