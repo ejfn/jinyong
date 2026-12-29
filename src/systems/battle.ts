@@ -11,7 +11,6 @@ import type {
   ReachableNode,
   SkillDef,
   TileId,
-  VfxEvent,
 } from '../types.ts';
 import { BATTLE_GRID_SIZE, TILES } from '../core/constants.ts';
 import { getReachableTiles, reconstructReachablePath, getAffectedTiles, manhattan, tileKey } from '../core/iso.ts';
@@ -41,19 +40,6 @@ import { t } from '../i18n/index.ts';
 const SKILLS_RECORD: Record<string, SkillDef> = SKILLS;
 const ITEMS_RECORD: Record<string, ItemDef> = ITEMS;
 const ENEMIES_RECORD: Record<string, CharacterTemplate> = ENEMIES;
-
-export function getBattleVfxFocusCoord(events: readonly VfxEvent[]): Coord | null {
-  if (!events || events.length === 0) return null;
-  const primary = events.filter((v) => v.color !== '#ff9f43');
-  const pool = primary.length > 0 ? primary : events;
-  let sumX = 0;
-  let sumY = 0;
-  for (const v of pool) {
-    sumX += v.x;
-    sumY += v.y;
-  }
-  return { x: sumX / pool.length, y: sumY / pool.length };
-}
 
 export function getBattleHintLines(
   logs: readonly string[],

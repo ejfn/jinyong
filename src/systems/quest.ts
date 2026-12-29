@@ -365,13 +365,20 @@ export class EventRunner {
               t('ui.purchased_exact_intel_for_book_synced_to_the', { book: t(res.book.name) })
             );
             this.handlers.onStateChange();
-            const coordStr = res.coord ? `(${res.coord.x}, ${res.coord.y})` : '';
-            text = t('ui.book_loc_coord_intel', {
-              book: t(res.book.name),
-              loc: tLocationName({ id: res.book.locationId, name: res.locationName }, state.playerName),
-              coord: coordStr,
-              intel: t(res.book.intel),
-            });
+            const locName = tLocationName({ id: res.book.locationId, name: res.locationName }, state.playerName);
+            const regionName = res.region ? t(res.region) : '';
+            text = regionName
+              ? t('ui.book_region_loc_intel', {
+                  book: t(res.book.name),
+                  region: regionName,
+                  loc: locName,
+                  intel: t(res.book.intel),
+                })
+              : t('ui.book_loc_intel', {
+                  book: t(res.book.name),
+                  loc: locName,
+                  intel: t(res.book.intel),
+                });
           } else if (res.reason === 'all_unlocked') {
             const collectedSet = new Set(state.collectedBooks || []);
             const unlockedSet = new Set(state.unlockedIntel || []);
@@ -423,13 +430,21 @@ export class EventRunner {
             moved.length > 0
               ? moved
                   .map((info) => {
-                    const coordStr = info.coord ? ` (${info.coord.x}, ${info.coord.y})` : '';
-                    return t('ui.name_scene_coord_note', {
-                      name: t(info.name),
-                      scene: tPlaceNameKey(info.sceneName, state.playerName),
-                      coord: coordStr,
-                      note: info.whereaboutsNote ? t(info.whereaboutsNote) : '',
-                    });
+                    const sceneName = tPlaceNameKey(info.sceneName, state.playerName);
+                    const regionName = info.region ? t(info.region) : '';
+                    const note = info.whereaboutsNote ? t(info.whereaboutsNote) : '';
+                    return regionName
+                      ? t('ui.name_region_scene_note', {
+                          name: t(info.name),
+                          region: regionName,
+                          scene: sceneName,
+                          note,
+                        })
+                      : t('ui.name_scene_note', {
+                          name: t(info.name),
+                          scene: sceneName,
+                          note,
+                        });
                   })
                   .join('\n')
               : t('ui.all_major_heroes_currently_remain_at_their_o');
@@ -576,7 +591,7 @@ export function getNextLockedIntelBook(state: GameState, tier?: BookTier): BookM
 }
 
 export type IntelPurchaseResult =
-  | { ok: true; book: BookMeta; price: number; locationName: string; coord: Coord | null }
+  | { ok: true; book: BookMeta; price: number; locationName: string; region: string | null; coord: Coord | null }
   | { ok: false; reason: 'all_unlocked' | 'insufficient_silver'; price?: number; shortfall?: number; book?: BookMeta };
 
 export function purchaseBookIntel(state: GameState, tier?: BookTier): IntelPurchaseResult {
@@ -599,6 +614,7 @@ export function purchaseBookIntel(state: GameState, tier?: BookTier): IntelPurch
     book,
     price,
     locationName: loc?.name || book.locationId,
+    region: loc?.region || null,
     coord: loc ? { x: loc.x, y: loc.y } : null,
   };
 }
@@ -623,6 +639,7 @@ export function getBookJournalEntries(state: GameState): BookJournalEntry[] {
       collected: collected.has(b.id),
       intelUnlocked: unlocked.has(b.id),
       locationName: loc?.name || b.locationId,
+      locationRegion: loc?.region || null,
       locationCoord: loc ? { x: loc.x, y: loc.y } : null,
       relatedNpcNote,
     };

@@ -684,6 +684,7 @@ export type BookJournalEntry = BookMeta & {
   collected: boolean;
   intelUnlocked: boolean;
   locationName: string;
+  locationRegion: string | null;
   locationCoord: Coord | null;
   relatedNpcNote?: string | null;
 };

@@ -22,8 +22,12 @@ export function renderBooksTab(host: MenuTabHost, state: GameState): void {
     : '';
 
   const cards = entries
-    .map(
-      (b) => `<div class="book-card ${b.collected ? 'collected' : ''}">
+    .map((b) => {
+      const locName = tLocationName({ id: b.locationId, name: b.locationName }, state.playerName);
+      const locLabel = b.locationRegion
+        ? t('ui.location_region_loc', { region: t(b.locationRegion), loc: locName })
+        : t('ui.location_loc', { loc: locName });
+      return `<div class="book-card ${b.collected ? 'collected' : ''}">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:5px">
           <div>
             <span class="book-char">${t(b.char)}</span>
@@ -35,13 +39,13 @@ export function renderBooksTab(host: MenuTabHost, state: GameState): void {
           b.collected
             ? t('ui.obtained_and_inscribed_on_the_sacred_hall_sc')
             : b.intelUnlocked
-              ? `${t('ui.northern_fool_intel')}${b.locationCoord ? ` · ${t('ui.coords_loc_x_y', { loc: tLocationName({ id: b.locationId, name: b.locationName }, state.playerName), x: b.locationCoord.x, y: b.locationCoord.y })}` : ''}<br>${t(b.intel)}`
+              ? `${t('ui.northern_fool_intel')} · ${locLabel}<br>${t(b.intel)}`
               : t(b.rumor)
         }</div>
         ${b.collected || b.intelUnlocked ? '' : `<div class="book-source-tag">${t('ui.rumor_source', { source: t(b.rumorSource) })}</div>`}
         ${b.relatedNpcNote ? `<div class="book-source-tag">${b.relatedNpcNote}</div>` : ''}
-      </div>`
-    )
+      </div>`;
+    })
     .join('');
 
   host.body.innerHTML = `

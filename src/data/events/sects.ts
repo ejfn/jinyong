@@ -111,6 +111,29 @@ export const SECT_EVENTS = {
           enemyProfile: 'zhang_sanfeng',
           text: 'ev.wudang_event.line_6',
         },
+        {
+          type: 'choice',
+          options: [
+            {
+              label: 'ev.wudang_event.opt_insights',
+              actions: [
+                {
+                  type: 'dialogue',
+                  speaker: 'char.zhang_sanfeng.name',
+                  enemyProfile: 'zhang_sanfeng',
+                  text: 'ev.wudang_event.insight_1',
+                },
+                {
+                  type: 'dialogue',
+                  speaker: 'char.zhang_sanfeng.name',
+                  enemyProfile: 'zhang_sanfeng',
+                  text: 'ev.wudang_event.insight_2',
+                },
+              ],
+            },
+            { label: 'ev.wudang_event.opt_4', actions: [] },
+          ],
+        },
       ],
       onAllowed: [
         { type: 'dialogue', speaker: 'char.zhang_sanfeng.name', enemyProfile: 'zhang_sanfeng', text: 'ev.wudang_event.line_2' },
@@ -118,6 +141,23 @@ export const SECT_EVENTS = {
           type: 'choice',
           options: [
             { label: 'ev.wudang_event.opt_3', actions: [{ type: 'startBattle', battleId: 'wudang_spar' }] },
+            {
+              label: 'ev.wudang_event.opt_insights',
+              actions: [
+                {
+                  type: 'dialogue',
+                  speaker: 'char.zhang_sanfeng.name',
+                  enemyProfile: 'zhang_sanfeng',
+                  text: 'ev.wudang_event.insight_1',
+                },
+                {
+                  type: 'dialogue',
+                  speaker: 'char.zhang_sanfeng.name',
+                  enemyProfile: 'zhang_sanfeng',
+                  text: 'ev.wudang_event.insight_2',
+                },
+              ],
+            },
             { label: 'ev.wudang_event.opt_4', actions: [] },
           ],
         },

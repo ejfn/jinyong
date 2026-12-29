@@ -33,7 +33,9 @@ import {
   getSceneNpcs,
 } from '../src/systems/npcMigration.ts';
 import { LANDMARK_SPRITE_METRICS, resolveLandmarkSpriteKey } from '../src/render/landmarkMeta.ts';
-import { t } from '../src/i18n/index.ts';
+import { getLang, setLang, t } from '../src/i18n/index.ts';
+import { ZH_HANT } from '../src/i18n/zh-hant.ts';
+import { EN } from '../src/i18n/en.ts';
 import type { BattleDef, BookTier, CharacterTemplate, ChestOwner, DialogueChoice, DialogueShowOptions, EventStep, GameState, ItemDef, SkillDef } from '../src/types.ts';
 
 const BATTLES_RECORD: Record<string, BattleDef> = BATTLES;
@@ -1859,9 +1861,9 @@ test('Nanxian, Beichou, and inns hide Heavenly Book rumors, intel, and Gaochang 
   const nanxianDone = runUntilChoice(EVENTS.nanxian_talk, doneGs);
   assert.equal(nanxianDone.greeting, t('ev.nanxian_talk.line_all_books'));
   assert.equal(nanxianDone.choices.some((c) => c.label === 'ev.nanxian_talk.opt_5'), false);
+  assert.equal(nanxianDone.choices.some((c) => c.label === 'ev.nanxian_talk.opt_7'), false);
   for (const kept of [
     'ev.nanxian_talk.opt_3',
-    'ev.nanxian_talk.opt_7',
     'ev.nanxian_talk.opt_10',
     'ev.nanxian_talk.opt_17',
     'ev.nanxian_talk.opt_18',
@@ -1917,5 +1919,173 @@ test('Nanxian, Beichou, and inns hide Heavenly Book rumors, intel, and Gaochang 
     const innDone = runUntilChoice(innEv, doneGs);
     assert.equal(innDone.choices.some((c) => c.label === 'ev.inn_rest_heluo.opt_16'), false);
     assert.ok(innDone.choices.length >= 2);
+  }
+});
+
+test('dialogues omit coordinates and martial arts insights are split between Feng Qingyang and Zhang Sanfeng', () => {
+  const coordLeakRe = /\(\s*\d+\s*,\s*\d+\s*\)|（\s*\d+\s*[,，]\s*\d+\s*）|座標|坐標|坐标|\bcoords?\b|\bcoordinates?\b/i;
+
+  // Static check across all event, book, and migration entries in both languages
+  for (const [lang, dict] of [
+    ['zh-Hant', ZH_HANT],
+    ['en', EN],
+  ] as const) {
+    for (const [k, v] of Object.entries(dict)) {
+      if (k.startsWith('ev.') || k.startsWith('book.') || k.startsWith('mig.')) {
+        assert.equal(coordLeakRe.test(v), false, `${lang} key "${k}" leaked coordinate text: ${v}`);
+      }
+    }
+  }
+
+  // Every journal entry carries a region label
+  const journal = getBookJournalEntries(createNewGameState('檢視俠'));
+  assert.equal(journal.length, 14);
+  for (const entry of journal) {
+    assert.ok(entry.locationRegion, `book ${entry.id} missing locationRegion`);
+  }
+
+  const runStepsCollectText = (steps: EventStep[], state: GameState): string[] => {
+    const lines: string[] = [];
+    let dlg: DialogueShowOptions | null = null;
+    const runner = new EventRunner({
+      showDialogue: (opts) => {
+        dlg = opts;
+      },
+      showToast: () => {},
+      startBattle: () => {},
+      openEnding: () => {},
+      onStateChange: () => {},
+    });
+    runner.run(steps, state);
+    let guard = 0;
+    while (dlg && guard++ < 8) {
+      const cur: DialogueShowOptions = dlg;
+      dlg = null;
+      lines.push(cur.text);
+      if (cur.onAdvance) cur.onAdvance();
+    }
+    return lines;
+  };
+
+  const runChoiceAndCollectLines = (steps: EventStep[], state: GameState, targetLabel: string): { choices: DialogueChoice[]; selectedLines: string[] } => {
+    let dlg: DialogueShowOptions | null = null;
+    const selectedLines: string[] = [];
+    const runner = new EventRunner({
+      showDialogue: (opts) => {
+        dlg = opts;
+      },
+      showToast: () => {},
+      startBattle: () => {},
+      openEnding: () => {},
+      onStateChange: () => {},
+    });
+    runner.run(steps, state);
+    let choices: DialogueChoice[] = [];
+    let guard = 0;
+    while (dlg && guard++ < 10) {
+      const cur: DialogueShowOptions = dlg;
+      dlg = null;
+      if (cur.choices) {
+        choices = cur.choices;
+        const opt = cur.choices.find((c) => c.label === targetLabel);
+        if (!opt) break;
+        opt.onSelect();
+      } else {
+        if (choices.length > 0) selectedLines.push(cur.text);
+        if (cur.onAdvance) cur.onAdvance();
+      }
+    }
+    return { choices, selectedLines };
+  };
+
+  // Dynamic buyBookIntel & showWhereabouts omit numeric coordinates in both languages
+  const prevLang = getLang();
+  try {
+    for (const lang of ['zh-Hant', 'en'] as const) {
+      setLang(lang);
+
+      // Test buying intel for books across different tiers/regions (book_01, book_05, book_10)
+      const intelGs = createNewGameState('情報俠');
+      intelGs.silver = 5000;
+      const targetBookIds = ['book_01', 'book_05', 'book_10'];
+      for (const targetId of targetBookIds) {
+        intelGs.collectedBooks = BOOKS.filter((b) => b.id !== targetId).map((b) => b.id);
+        intelGs.unlockedIntel = [];
+        const lines = runStepsCollectText(
+          [{ type: 'buyBookIntel', speaker: 'char.beichou.name', profile: 'beichou' }],
+          intelGs
+        );
+        assert.equal(lines.length, 1);
+        const book = BOOKS.find((b) => b.id === targetId)!;
+        const loc = LOCATION_MAP[book.locationId];
+        assert.ok(lines[0].includes(t(loc.region)), `${lang} intel for ${targetId} missing region`);
+        assert.ok(lines[0].includes(t(loc.name)), `${lang} intel for ${targetId} missing location`);
+        assert.equal(coordLeakRe.test(lines[0]), false, `${lang} intel for ${targetId} leaked coords: ${lines[0]}`);
+      }
+
+      // Test showWhereabouts with migrated NPCs
+      const migGs = createNewGameState('尋蹤俠');
+      migGs.flags.book_04_done = true;
+      migGs.flags.hong_qigong_trial_won = true;
+      const wbLines = runStepsCollectText(
+        [{ type: 'showWhereabouts', speaker: 'char.nanxian.name', profile: 'nanxian' }],
+        migGs
+      );
+      assert.equal(wbLines.length, 1);
+      assert.ok(wbLines[0].includes(t(LOCATION_MAP.wuliang_cave.region)), `${lang} whereabouts missing region`);
+      assert.ok(wbLines[0].includes(t(LOCATION_MAP.wuliang_cave.name)), `${lang} whereabouts missing scene`);
+      assert.equal(coordLeakRe.test(wbLines[0]), false, `${lang} whereabouts leaked coords: ${wbLines[0]}`);
+    }
+  } finally {
+    setLang(prevLang);
+  }
+
+  // Nanxian no longer offers martial arts insights
+  const nanxianGs = createNewGameState('訪賢俠');
+  nanxianGs.flags.nanxian_met = true;
+  const nanxianRes = runChoiceAndCollectLines(EVENTS.nanxian_talk, nanxianGs, '__none__');
+  assert.equal(nanxianRes.choices.some((c) => c.label === 'ev.nanxian_talk.opt_7'), false);
+
+  // Feng Qingyang offers combat-technique insights (招式相關)
+  const fengGs = createNewGameState('問劍俠');
+  fengGs.party[0].level = 12;
+  const fengRes = runChoiceAndCollectLines(EVENTS.feng_qingyang_event, fengGs, 'ev.feng_qingyang_event.opt_4');
+  assert.ok(fengRes.choices.some((c) => c.label === 'ev.feng_qingyang_event.opt_4'));
+  assert.deepEqual(fengRes.selectedLines, [
+    t('ev.feng_qingyang_event.line_6'),
+    t('ev.feng_qingyang_event.line_8'),
+  ]);
+
+  // Zhang Sanfeng offers internal-arts insights (內功相關) both before and after sparring gate unlocks
+  const weakWudangGs = createNewGameState('求道俠');
+  const weakWudangRes = runChoiceAndCollectLines(EVENTS.wudang_event, weakWudangGs, 'ev.wudang_event.opt_insights');
+  assert.equal(weakWudangRes.choices.some((c) => c.label === 'ev.wudang_event.opt_3'), false);
+  assert.ok(weakWudangRes.choices.some((c) => c.label === 'ev.wudang_event.opt_insights'));
+  assert.deepEqual(weakWudangRes.selectedLines, [
+    t('ev.wudang_event.insight_1'),
+    t('ev.wudang_event.insight_2'),
+  ]);
+
+  const strongWudangGs = createNewGameState('論道俠');
+  strongWudangGs.party[0].level = 15;
+  const strongWudangRes = runChoiceAndCollectLines(EVENTS.wudang_event, strongWudangGs, 'ev.wudang_event.opt_insights');
+  assert.ok(strongWudangRes.choices.some((c) => c.label === 'ev.wudang_event.opt_3'));
+  assert.ok(strongWudangRes.choices.some((c) => c.label === 'ev.wudang_event.opt_insights'));
+  assert.deepEqual(strongWudangRes.selectedLines, [
+    t('ev.wudang_event.insight_1'),
+    t('ev.wudang_event.insight_2'),
+  ]);
+
+  // Five Greats do NOT have martial arts insight choices
+  const greatsGs = createNewGameState('五絕俠');
+  greatsGs.party[0].level = 15;
+  greatsGs.flags.book_05_done = true;
+  const hongRes = runChoiceAndCollectLines(EVENTS.hong_qigong_trial, greatsGs, '__none__');
+  const huangRes = runChoiceAndCollectLines(EVENTS.huang_yaoshi_trial, greatsGs, '__none__');
+  for (const res of [hongRes, huangRes]) {
+    assert.equal(
+      res.choices.some((c) => /心得|cultivation|insights|techniques|internal arts/i.test(t(c.label))),
+      false
+    );
   }
 });
