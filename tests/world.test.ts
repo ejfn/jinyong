@@ -2089,3 +2089,111 @@ test('dialogues omit coordinates and martial arts insights are split between Fen
     );
   }
 });
+
+test('Yang Guo migrates to Heartless Valley after Jinlun defeat without changing solo recruit/dismiss rules', () => {
+  const runEventCollect = (steps: EventStep[], state: GameState, pickFirstChoice = true) => {
+    const lines: string[] = [];
+    let dlg: DialogueShowOptions | null = null;
+    const runner = new EventRunner({
+      showDialogue: (opts) => {
+        dlg = opts;
+      },
+      showToast: () => {},
+      startBattle: () => {},
+      openEnding: () => {},
+      onStateChange: () => {},
+    });
+    runner.run(steps, state);
+    let guard = 0;
+    while (dlg && guard++ < 12) {
+      const cur: DialogueShowOptions = dlg;
+      dlg = null;
+      lines.push(cur.text);
+      if (cur.choices && cur.choices.length > 0) {
+        if (pickFirstChoice) cur.choices[0].onSelect();
+        else break;
+      } else if (cur.onAdvance) {
+        cur.onAdvance();
+      }
+    }
+    return { lines };
+  };
+
+  // 1. Before reunion: fresh state keeps Yang Guo at Sword Tomb and Xiaolongnu at Heartless Valley
+  const fresh = createNewGameState('未逢俠');
+  assert.ok(getSceneNpcs('shendiao_cave', fresh).some((n) => n.id === 'npc_yang_guo'));
+  assert.ok(getSceneNpcs('jueqing_valley', fresh).some((n) => n.id === 'npc_xiaolongnv'));
+  assert.equal(getSceneNpcs('jueqing_valley', fresh).some((n) => n.id === 'npc_yang_guo'), false);
+
+  // Cured Yang Guo without book_10_done stays at Sword Tomb
+  const ygOnly = createNewGameState('尋姑俠');
+  ygOnly.flags.yang_guo_cured = true;
+  assert.equal(recruitCompanion(ygOnly, 'yang_guo').ok, true);
+  assert.equal(ygOnly.party.some((m) => m.id === 'xiao_longnv'), false);
+  assert.equal(dismissCompanion(ygOnly, 'yang_guo').ok, true);
+  assert.ok(getSceneNpcs('shendiao_cave', ygOnly).some((n) => n.id === 'npc_yang_guo'));
+  assert.equal(getSceneNpcs('jueqing_valley', ygOnly).some((n) => n.id === 'npc_yang_guo'), false);
+
+  // Rescued Xiaolongnu without yang_guo_cured leaves Yang Guo at Sword Tomb
+  const xlOnly = createNewGameState('尋過俠');
+  xlOnly.flags.book_10_done = true;
+  assert.equal(recruitCompanion(xlOnly, 'xiao_longnv').ok, true);
+  assert.equal(xlOnly.party.some((m) => m.id === 'yang_guo'), false);
+  assert.equal(dismissCompanion(xlOnly, 'xiao_longnv').ok, true);
+  assert.ok(getSceneNpcs('jueqing_valley', xlOnly).some((n) => n.id === 'npc_xiaolongnv'));
+  assert.ok(getSceneNpcs('shendiao_cave', xlOnly).some((n) => n.id === 'npc_yang_guo'));
+
+  // 2. After book_10_done && yang_guo_cured: Yang Guo migrates beside Xiaolongnu in Heartless Valley
+  const reunited = createNewGameState('雙劍俠');
+  reunited.flags.book_10_done = true;
+  reunited.flags.yang_guo_cured = true;
+  reunited.collectedBooks = BOOKS.slice(0, BALANCE.recruitment.yangGuoMinBooks).map((b) => b.id);
+  assert.equal(getSceneNpcs('shendiao_cave', reunited).some((n) => n.id === 'npc_yang_guo'), false);
+  const jqNpcs = getSceneNpcs('jueqing_valley', reunited);
+  const jqYg = jqNpcs.find((n) => n.id === 'npc_yang_guo');
+  const jqXl = jqNpcs.find((n) => n.id === 'npc_xiaolongnv');
+  assert.ok(jqYg && jqYg.x === 6 && jqYg.y === 5);
+  assert.ok(jqXl && jqXl.x === 8 && jqXl.y === 5);
+
+  // 3. Standard solo recruitment works even with 1 open slot (5/6): Yang Guo joins alone
+  for (const cid of ['hu_fei', 'duan_yu', 'xu_zhu', 'linghu_chong'] as const) {
+    assert.equal(recruitCompanion(reunited, cid).ok, true);
+  }
+  assert.equal(reunited.party.length, 5);
+  const joinYg = runEventCollect(EVENTS.recruit_yang_guo, reunited, true);
+  assert.equal(reunited.party.some((m) => m.id === 'yang_guo'), true);
+  assert.equal(reunited.party.some((m) => m.id === 'xiao_longnv'), false);
+  const ygInParty = runEventCollect(EVENTS.recruit_yang_guo, reunited, true);
+  for (const line of [...joinYg.lines, ...ygInParty.lines]) {
+    assert.equal(/十六年之約|sixteen-year/i.test(line), false, `unexpected vow line: ${line}`);
+  }
+
+  // Free a slot and recruit Xiaolongnu solo; her dialogue omits Sword Tomb
+  assert.equal(dismissCompanion(reunited, 'linghu_chong').ok, true);
+  const joinXl = runEventCollect(EVENTS.book_10_event, reunited, true);
+  assert.equal(reunited.party.some((m) => m.id === 'xiao_longnv'), true);
+  for (const line of joinXl.lines) {
+    assert.equal(/神鵰劍冢|Sword Tomb/i.test(line), false, `unexpected Sword Tomb line: ${line}`);
+  }
+
+  // 4. Standard solo dismissal: dismissing Yang Guo keeps Xiaolongnu in party and returns Yang Guo to Heartless Valley
+  const ygMember = reunited.party.find((m) => m.id === 'yang_guo')!;
+  ygMember.level = 22;
+  ygMember.maxHp = 999;
+  assert.equal(dismissCompanion(reunited, 'yang_guo').ok, true);
+  assert.equal(reunited.party.some((m) => m.id === 'yang_guo'), false);
+  assert.equal(reunited.party.some((m) => m.id === 'xiao_longnv'), true);
+  assert.equal(reunited.roster.yang_guo.level, 22);
+  assert.equal(reunited.roster.yang_guo.maxHp, 999);
+  assert.equal(getSceneNpcs('shendiao_cave', reunited).some((n) => n.id === 'npc_yang_guo'), false);
+  const afterDisYg = getSceneNpcs('jueqing_valley', reunited).find((n) => n.id === 'npc_yang_guo');
+  assert.ok(afterDisYg && afterDisYg.x === 6 && afterDisYg.y === 5);
+
+  // 5. Legacy save fallback (book_10_done && recruited_yang_guo without yang_guo_cured) keeps Yang Guo in Heartless Valley
+  const legacy = createNewGameState('舊檔俠');
+  legacy.flags.book_10_done = true;
+  legacy.flags.recruited_yang_guo = true;
+  assert.equal(getSceneNpcs('shendiao_cave', legacy).some((n) => n.id === 'npc_yang_guo'), false);
+  assert.ok(getSceneNpcs('jueqing_valley', legacy).some((n) => n.id === 'npc_yang_guo'));
+});
+

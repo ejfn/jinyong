@@ -448,7 +448,16 @@ export const RECRUIT_EVENTS = {
               type: 'checkBooks',
               count: BALANCE.recruitment.yangGuoMinBooks,
               onFalse: [
-                { type: 'dialogue', speaker: 'char.yang_guo.name', companionId: 'yang_guo', text: 'ev.book_10_event.line_10' },
+                {
+                  type: 'checkFlag',
+                  flag: 'book_10_done',
+                  onTrue: [
+                    { type: 'dialogue', speaker: 'char.yang_guo.name', companionId: 'yang_guo', text: 'ev.recruit_yang_guo.reunited_wait' },
+                  ],
+                  onFalse: [
+                    { type: 'dialogue', speaker: 'char.yang_guo.name', companionId: 'yang_guo', text: 'ev.book_10_event.line_10' },
+                  ],
+                },
               ],
               onTrue: [
                 {
