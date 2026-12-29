@@ -852,7 +852,6 @@ export const ZH_HANT: Record<string, string> = {
   "tier.mid.label": "中期",
   "ui.14_heavenly_books_mount_hua_duel_path_to_the": "十四天書 · 華山論劍 · 聖堂歸途<br>謹以此作致敬 1996 年河洛工作室經典<span class=\"nowrap\">《金庸群俠傳》</span><br>僅供學習 · 著作權歸原權利方",
   "ui.active_manual_manual_exp_exp_need_remain_to": "當前秘籍：{manual} · 經驗 {exp}/{need}（還差 {remain}）",
-  "ui.all": "全部",
   "ui.all_14_heavenly_books_collected_head_to_moun": "十四部天書已全部集齊！請前往【華山聖堂】開啟華山論劍歸鄉終章！",
   "ui.all_14_heavenly_books_gathered": "十四天書齊",
   "ui.all_14_heavenly_books_have_appeared_word_spr": "十四部天書已悉數現世！江湖中人都在傳言，華山聖堂的時空之門即將開啟！",

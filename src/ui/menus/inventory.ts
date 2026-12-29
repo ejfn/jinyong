@@ -144,7 +144,6 @@ export function renderInventoryTab(host: MenuTabHost, state: GameState): void {
   });
 
   const filterTabs: { id: InventoryFilter; label: string; match: (tp: ItemDef['type']) => boolean }[] = [
-    { id: 'all', label: t('ui.all'), match: () => true },
     { id: 'consumable', label: t('ui.elixirs'), match: (tp) => tp === 'consumable' },
     { id: 'gear', label: t('ui.equip'), match: (tp) => tp === 'weapon' || tp === 'armor' },
     { id: 'throwing', label: t('ui.hidden'), match: (tp) => tp === 'throwing' },
