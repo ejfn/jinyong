@@ -1,6 +1,6 @@
 import type { CharacterInstance, GameState, SfxName } from '../../types.ts';
 
-export type InventoryFilter = 'all' | 'consumable' | 'gear' | 'throwing' | 'key';
+export type InventoryFilter = 'consumable' | 'gear' | 'throwing' | 'key';
 
 export type MenuCallbacks = {
   getState: () => GameState | null;

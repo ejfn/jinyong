@@ -246,7 +246,6 @@ export const EN_UI: Record<string, string> = {
   "ui.weapons": "Weapons",
   "ui.armour": "Armour",
   "ui.key": "Key",
-  "ui.all": "All",
   "ui.equip": "Equip",
   "ui.use": "Use",
   "ui.misc": "Misc",

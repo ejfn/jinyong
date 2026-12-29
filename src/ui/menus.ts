@@ -80,8 +80,8 @@ export class MenuUI implements MenuTabHost {
     this.activeTab = 'party';
     this.selectedMemberId = 'xiao_xiami';
     this.selectedMapLocId = null;
-    this.mapRegionFilter = 'ui.all';
-    this.inventoryFilter = 'all';
+    this.mapRegionFilter = '';
+    this.inventoryFilter = 'consumable';
     this.worldMapCache = null;
 
     this.tabsEl.querySelectorAll<HTMLButtonElement>('.menu-tab').forEach((btn) => {

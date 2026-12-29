@@ -64,15 +64,15 @@ export function currentMapLocation(state: GameState) {
 export function renderMapTab(host: MenuTabHost, state: GameState): void {
   const collected = new Set(state.collectedBooks || []);
   const visibleLocations = LOCATIONS.filter((l) => isLocationRevealed(l, state));
-  const regions = ['ui.all', ...Array.from(new Set(visibleLocations.map((l) => l.region)))];
+  const regions = Array.from(new Set(visibleLocations.map((l) => l.region)));
   const hereLoc = currentMapLocation(state);
   const selectedLoc = visibleLocations.find((l) => l.id === host.selectedMapLocId) || hereLoc;
   host.selectedMapLocId = selectedLoc.id;
+  if (!regions.includes(host.mapRegionFilter)) {
+    host.mapRegionFilter = hereLoc.region;
+  }
 
-  const filtered =
-    host.mapRegionFilter === 'ui.all'
-      ? visibleLocations
-      : visibleLocations.filter((loc) => loc.region === host.mapRegionFilter);
+  const filtered = visibleLocations.filter((loc) => loc.region === host.mapRegionFilter);
 
   const onIslandOrSea = isPlayerOnIslandOrSea(state);
   const selDiscovered = state.discoveredLocations.includes(selectedLoc.id);
@@ -235,7 +235,7 @@ export function renderMapTab(host: MenuTabHost, state: GameState): void {
 
   host.body.querySelectorAll<HTMLButtonElement>('[data-region]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      host.mapRegionFilter = btn.dataset.region || 'ui.all';
+      if (btn.dataset.region) host.mapRegionFilter = btn.dataset.region;
       host.render();
     });
   });
