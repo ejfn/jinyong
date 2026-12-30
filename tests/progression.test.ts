@@ -16,6 +16,7 @@ import {
   getSkillCultivationStatus,
   getSortedGearEntries,
   getSortedLearnedSkills,
+  getZuoyouHuboTriggerChance,
   hasZuoyouHubo,
   equipGear,
   unequipGear,
@@ -29,7 +30,7 @@ import {
 import { EventRunner } from '../src/systems/quest.ts';
 import { advanceTurn, createBattleState, executeSkill } from '../src/systems/battle.ts';
 import { BATTLES, EVENTS } from '../src/data/events.ts';
-import { COMPANIONS } from '../src/data/characters.ts';
+import { COMPANIONS, ENEMIES } from '../src/data/characters.ts';
 import { LOCATIONS } from '../src/data/overworld.ts';
 import { getSceneNpcs } from '../src/systems/npcMigration.ts';
 import {
@@ -38,6 +39,7 @@ import {
   calculateMultiBossExpMultiplier,
   calculateMultiBossSkillExpMultiplier,
   getSkillExpForNextLevel,
+  getZuoyouHuboTriggerRateForLevel,
 } from '../src/config/balance.ts';
 import type { DialogueShowOptions, EventStep, GameState } from '../src/types.ts';
 
@@ -1261,5 +1263,21 @@ test('righteous companions auto-leave on morality drops, block low-morality re-r
   } finally {
     setLang(prevLang);
   }
+});
+
+test('zuoyou_hubo trigger rate helpers and starting master levels match design', () => {
+  assert.equal(getZuoyouHuboTriggerRateForLevel(0), 0.1);
+  assert.equal(getZuoyouHuboTriggerRateForLevel(1), 0.1);
+  assert.equal(getZuoyouHuboTriggerRateForLevel(5), 0.5);
+  assert.equal(getZuoyouHuboTriggerRateForLevel(10), 1.0);
+  assert.equal(getZuoyouHuboTriggerRateForLevel(99), 1.0);
+
+  const hero = createNewGameState('驗證俠').party[0];
+  assert.equal(getZuoyouHuboTriggerChance(hero), 0);
+  assert.equal(getZuoyouHuboTriggerChance(null), 0);
+
+  assert.equal(getZuoyouHuboTriggerChance(COMPANIONS.guo_jing), 0.5);
+  assert.equal(getZuoyouHuboTriggerChance(COMPANIONS.xiao_longnv), 0.5);
+  assert.equal(getZuoyouHuboTriggerChance(ENEMIES.zhou_botong), 1.0);
 });
 

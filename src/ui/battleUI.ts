@@ -3,7 +3,7 @@ import { ALIGNMENTS } from '../core/constants.ts';
 import { SKILLS, getSkillPowerAtLevel, getSkillHealAtLevel } from '../data/skills.ts';
 import { ITEMS } from '../data/items.ts';
 import { getActiveUnit, getBattleHintLines, getDefaultBattleSkillId, getLivingUnits } from '../systems/battle.ts';
-import { getEffectiveStats, hasZuoyouHubo } from '../systems/progression.ts';
+import { getEffectiveStats, getZuoyouHuboTriggerChance } from '../systems/progression.ts';
 import { generatePortraitSvg } from '../render/sprites.ts';
 import { byId } from './dom.ts';
 import { escapeHtml } from './html.ts';
@@ -195,6 +195,7 @@ export class BattleUI {
         ? `<button type="button" class="battle-unit-close" id="btn-battle-close-inspect" title="${t('ui.back_to_active')}">✕</button>`
         : '';
       const alignLabel = t(ALIGNMENTS[showUnit.alignment]?.label || 'align.neutral.label');
+      const huboChance = getZuoyouHuboTriggerChance(showUnit);
 
       this.unitCardEl.innerHTML = `
         <div class="battle-unit-head">
@@ -220,7 +221,7 @@ export class BattleUI {
         </div>
         <div class="battle-unit-details">
           ${showUnit.poisonLevel > 0 ? `<div style="color:#6ee07e;margin-top:4px">${t('ui.poison_n', { n: showUnit.poisonLevel })}</div>` : ''}
-          ${hasZuoyouHubo(showUnit) ? `<div style="color:#ffd166;margin-top:3px">${t('ui.left_right_combat_2x_strike')}</div>` : ''}
+          ${huboChance > 0 ? `<div style="color:#ffd166;margin-top:3px">${t('ui.left_right_combat_2x_strike', { pct: Math.round(huboChance * 100) })}</div>` : ''}
         </div>
       `;
 

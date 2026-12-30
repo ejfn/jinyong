@@ -53,18 +53,54 @@ test('turn order sorts living units by SPD (轻功)', () => {
   assert.equal(active.id, 'xiao_xiami');
 });
 
-test('zuoyou_hubo triggers double strike when aptitude < 45', () => {
-  const gs = createNewGameState('郭二', { maxHp: 200, hp: 200, maxMp: 100, mp: 100, atk: 40, def: 25, spd: 80, aptitude: 35 });
+test('zuoyou_hubo double-strike trigger rate scales with level from 10% at Lv.1 to 100% at Lv.10', () => {
+  const gs = createNewGameState('郭二', { maxHp: 200, hp: 200, maxMp: 300, mp: 300, atk: 40, def: 25, spd: 80, aptitude: 35 });
   gs.party[0].skills.push({ id: 'zuoyou_hubo', level: 1, exp: 0 });
+  gs.party[0].skills.push({ id: 'healing_art', level: 1, exp: 0 });
   const battle = createBattleState(gs, BATTLES.sparring_heluo);
   const hero = getActiveUnit(battle);
   assert.ok(hero);
   const enemy = getLivingUnits(battle, 'enemy')[0];
   hero.x = enemy.x - 1;
   hero.y = enemy.y;
-  const res = executeSkill(battle, hero, 'baseball_fist', enemy.x, enemy.y);
-  assert.equal(res.ok, true);
-  assert.equal(res.strikes, 2);
+  const origRandom = Math.random;
+  const setHuboLevel = (level: number) => {
+    const hubo = hero.skills.find((s) => s.id === 'zuoyou_hubo');
+    assert.ok(hubo);
+    hubo.level = level;
+  };
+  const attackWithRoll = (roll: number): number => {
+    hero.acted = false;
+    hero.mp = hero.maxMp;
+    enemy.hp = enemy.maxHp;
+    Math.random = () => roll;
+    const res = executeSkill(battle, hero, 'baseball_fist', enemy.x, enemy.y);
+    assert.equal(res.ok, true);
+    return res.strikes;
+  };
+  try {
+    setHuboLevel(1);
+    assert.equal(attackWithRoll(0.05), 2);
+    assert.equal(attackWithRoll(0.10), 1);
+
+    setHuboLevel(5);
+    assert.equal(attackWithRoll(0.49), 2);
+    assert.equal(attackWithRoll(0.50), 1);
+
+    setHuboLevel(10);
+    assert.equal(attackWithRoll(0.99), 2);
+
+    // Medical skills never double strike even at Lv.10
+    hero.acted = false;
+    hero.mp = hero.maxMp;
+    hero.hp = 100;
+    Math.random = () => 0.0;
+    const healRes = executeSkill(battle, hero, 'healing_art', hero.x, hero.y);
+    assert.equal(healRes.ok, true);
+    assert.equal(healRes.strikes, 1);
+  } finally {
+    Math.random = origRandom;
+  }
 });
 
 test('Wang Yuyan passive aura boosts ally ATK and DEF by 15%', () => {
@@ -218,7 +254,7 @@ test('T0/T1 bosses take full uncapped damage from skills and throwing items', ()
   });
   gs.party[0].skills = [
     { id: 'baseball_fist', level: 10, exp: 0 },
-    { id: 'zuoyou_hubo', level: 1, exp: 0 },
+    { id: 'zuoyou_hubo', level: 10, exp: 0 },
   ];
   addItemToInventory(gs, 'pili_bomb', 1);
 
@@ -468,7 +504,7 @@ test('ruanwei_armor reflects damage on skill hits, ignores medical/throwing, and
   assert.ok(hero.hp >= heroHpBefore);
 
   // Lethal reflect on 1st strike prevents zuoyou_hubo 2nd strike
-  enemy.skills.push({ id: 'zuoyou_hubo', level: 1, exp: 0 });
+  enemy.skills.push({ id: 'zuoyou_hubo', level: 10, exp: 0 });
   enemy.aptitude = 30;
   enemy.hp = 1;
   hero.hp = hero.maxHp;

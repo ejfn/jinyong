@@ -20,7 +20,7 @@ import { ENEMIES } from '../data/characters.ts';
 import { createCharacterInstance } from '../core/state.ts';
 import {
   getEffectiveStats,
-  hasZuoyouHubo,
+  getZuoyouHuboTriggerChance,
   applyExpAndCultivation,
   addItemToInventory,
   getItemQty,
@@ -627,8 +627,9 @@ export function executeSkill(
     battle.height
   );
 
-  // 左右互搏：资质<45且习得左右互搏者，自动连击两次
-  const strikes = hasZuoyouHubo(attacker) && skill.category !== 'medical' ? 2 : 1;
+  // 左右互搏：习得者按技能等级判定双连击概率（Lv.1 为 10%，每级 +10%，Lv.10 达 100%）
+  const huboChance = skill.category !== 'medical' ? getZuoyouHuboTriggerChance(attacker) : 0;
+  const strikes = huboChance > 0 && (huboChance >= 1 || Math.random() < huboChance) ? 2 : 1;
   const hits: SkillHit[] = [];
   let loggedWeaponSynergy = false;
   let loggedCoupleSynergy = false;
