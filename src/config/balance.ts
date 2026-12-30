@@ -82,6 +82,8 @@ export const BALANCE = {
       elite: [1.0, 1.02, 1.04, 1.07, 1.10, 1.14, 1.19, 1.25, 1.32, 1.44] as readonly number[],
       supreme: [1.0, 1.02, 1.05, 1.08, 1.12, 1.17, 1.24, 1.33, 1.44, 1.62] as readonly number[],
     },
+    /** 左右互搏 Lv.1–10 触发双连击概率（线性递增：Lv.1 为 10%，每级 +10%，Lv.10 达 100%） */
+    zuoyouHuboTriggerRates: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0] as readonly number[],
   },
 
   progression: {
@@ -449,6 +451,15 @@ export function getSkillExpForNextLevel(level: number, tier: SkillTier = 'common
  */
 export function getSkillLevelDamageMultiplier(level: number, tier: SkillTier = 'common'): number {
   const table = BALANCE.combat.skillLevelDamageMultiplier[tier];
+  const idx = clamp(Math.floor(level || 1), 1, table.length) - 1;
+  return table[idx];
+}
+
+/**
+ * 按「左右互搏」等级（Lv.1–10）返回触发双连击的概率（0.10–1.00）。
+ */
+export function getZuoyouHuboTriggerRateForLevel(level: number): number {
+  const table = BALANCE.combat.zuoyouHuboTriggerRates;
   const idx = clamp(Math.floor(level || 1), 1, table.length) - 1;
   return table[idx];
 }

@@ -263,7 +263,7 @@ export const EN_DATA_B: Record<string, string> = {
     'Stepping by the sixty-four hexagrams of the I Ching, regulating breath to restore HP while unsettling nearby foes.',
   "skill.zuoyou_hubo.name": 'Left-Right Combat',
   "skill.zuoyou_hubo.desc":
-    'The Old Urchin\'s unique art (requires Aptitude < 45). Passive: every attack automatically strikes twice!',
+    'The Old Urchin\'s unique art (requires Aptitude < 45). Passive: chance to strike twice on each attack, scaling with level (10% at Lv.1 to 100% at Lv.10)!',
   "skill.shenlong_hook.name": 'Bone-Dissolving Soft Palm',
   "skill.shenlong_hook.desc":
     'An insidious palm art of the Divine Dragon Sect—soft on the outside yet lethal within, turning a victim\'s bones to mush.',

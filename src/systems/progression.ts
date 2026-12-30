@@ -21,6 +21,7 @@ import {
   calculateLowLevelSkillExpMultiplier,
   calculateMultiBossSkillExpMultiplier,
   getSkillExpForNextLevel,
+  getZuoyouHuboTriggerRateForLevel,
 } from '../config/balance.ts';
 import type { EnemyExpProfile } from '../config/balance.ts';
 import type { BossTier } from '../config/balance.ts';
@@ -584,4 +585,13 @@ export function dismissCompanion(
 export function hasZuoyouHubo(char: { aptitude?: number; skills?: { id: string }[] } | null | undefined): boolean {
   if (!char) return false;
   return (char.skills || []).some((s) => s.id === 'zuoyou_hubo');
+}
+
+export function getZuoyouHuboTriggerChance(
+  char: { skills?: { id: string; level?: number }[] } | null | undefined
+): number {
+  if (!char) return 0;
+  const entry = (char.skills || []).find((s) => s.id === 'zuoyou_hubo');
+  if (!entry) return 0;
+  return getZuoyouHuboTriggerRateForLevel(entry.level ?? 1);
 }

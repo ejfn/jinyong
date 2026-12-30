@@ -202,7 +202,7 @@ export const EN_DATA_A: Record<string, string> = {
   "item.manual_sunflower.name": 'Sunflower Manual',
   "item.manual_sunflower.desc": 'Peerless palace art of a former dynasty, unfathomable to gods and ghosts.',
   "item.manual_zuoyou.name": 'Left-Right Combat Technique',
-  "item.manual_zuoyou.desc": "The Old Urchin's supreme art (Aptitude < 45 only): automatically strikes twice each turn!",
+  "item.manual_zuoyou.desc": "The Old Urchin's supreme art (Aptitude < 45 only): chance to strike twice on each attack, scaling from 10% at Lv.1 to 100% at Lv.10!",
   "item.manual_lingbo.name": 'Lingbo Weibu',
   "item.manual_lingbo.desc": 'Peerless qinggong footwork of the Carefree Sect.',
   "item.manual_beiming.name": 'Beiming Divine Skill',
