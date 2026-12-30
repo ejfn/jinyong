@@ -1861,7 +1861,7 @@ test('Nanxian, Beichou, and inns hide Heavenly Book rumors, intel, and Gaochang 
 
   const beichouEarly = runUntilChoice(EVENTS.beichou_talk, earlyGs);
   assert.ok(beichouEarly.choices.some((c) => c.label.includes('打探天書精準情報')));
-  assert.ok(beichouEarly.choices.some((c) => c.label === 'ev.beichou_talk.opt_21'));
+  assert.equal(beichouEarly.choices.some((c) => c.label === 'ev.beichou_talk.opt_21'), false);
 
   for (const innEv of [EVENTS.inn_rest_heluo, EVENTS.inn_rest_yuelai]) {
     const innEarly = runUntilChoice(innEv, earlyGs);

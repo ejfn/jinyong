@@ -284,7 +284,6 @@ export const ZH_HANT: Record<string, string> = {
   "ev.beichou_talk.opt_14": "霹靂彈 ×6（180 兩）",
   "ev.beichou_talk.opt_17": "冰魄銀針 ×6（140 兩）",
   "ev.beichou_talk.opt_20": "返回",
-  "ev.beichou_talk.opt_21": "順道聽聽免費傳聞",
   "ev.beichou_talk.opt_intel": "打探天書精準情報（{price} 兩）",
   "ev.beichou_talk.opt_6": "選購北醜稀貨",
   "ev.beichou_talk.opt_8": "天王保命丹 ×2（260 兩）",
