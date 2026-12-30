@@ -14,6 +14,7 @@ Run from repo root:
 - `npm run typecheck` — `tsc --noEmit` (strict mode)
 - `npm test` — `node --test tests/*.test.ts` (uses Node 24 native type stripping)
 - `npm run build` — runs `typecheck` and `vite build` (outputs to `dist/` for GitHub Pages)
+- `npm run build:bundle` — runs `vite build` only (used by workflows after `typecheck` or during Pages publishing)
 - `npm run preview` — preview built `dist/` on `http://127.0.0.1:4173`
 
 Always run `npm run typecheck && npm test && npm run build` after non-trivial edits.
@@ -112,4 +113,4 @@ Content recipes, the event DSL, the flag table, and overlay gates: `docs/add-con
 
 - `node_modules/` and `dist/` are gitignored; do not commit generated build artifacts.
 - Do not add `npm` runtime dependencies without a strong reason.
-- **Branch & PR workflow**: Treat `main` as protected (server-side branch protection is unavailable while the repo is private on GitHub Free). Work on a feature branch, open a PR targeting `main`, and wait for the `CI` workflow (`.github/workflows/ci.yml`: `typecheck`, `test`, `build`) to pass before merging.
+- **Branch & PR workflow**: Treat `main` as protected (server-side branch protection is unavailable while the repo is private on GitHub Free). Work on a feature branch, open a PR targeting `main`, and wait for the `PR` workflow (`.github/workflows/pr.yml`: `typecheck`, `test`, `build:bundle`) to pass before merging.
