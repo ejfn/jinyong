@@ -1,6 +1,7 @@
 import type {
   BattleDef,
   BattleState,
+  CharacterInstance,
   ChestDef,
   Coord,
   EventStep,
@@ -39,7 +40,7 @@ import { SCENES } from './data/scenes.ts';
 import { BATTLES, EVENTS } from './data/events.ts';
 import { ITEMS } from './data/items.ts';
 import { SKILLS } from './data/skills.ts';
-import { addItemToInventory, changeMorality } from './systems/progression.ts';
+import { addItemToInventory, applyMoralityChange } from './systems/progression.ts';
 import { getSceneNpcs } from './systems/npcMigration.ts';
 import {
   createBattleState,
@@ -529,6 +530,25 @@ function fastTravelTo(locId: string): void {
   );
 }
 
+function showMoralityDepartureDialogues(departed: CharacterInstance[]): void {
+  const showAt = (index: number): void => {
+    if (index >= departed.length) {
+      dialogueUI.hide();
+      return;
+    }
+    const member = departed[index];
+    dialogueUI.show({
+      speaker: member.name,
+      role: member.title || '',
+      portrait: member.portrait,
+      text: t('ui.righteous_companion_farewell'),
+      choices: null,
+      onAdvance: () => showAt(index + 1),
+    });
+  };
+  showAt(0);
+}
+
 function executeOpenChest(chest: ChestDef, evalRes: ChestMoralityEval): void {
   if (!gameState || gameState.openedChests.includes(chest.id)) return;
   gameState.openedChests.push(chest.id);
@@ -542,8 +562,10 @@ function executeOpenChest(chest: ChestDef, evalRes: ChestMoralityEval): void {
     const itName = ITEMS_RECORD[it.id] ? t(ITEMS_RECORD[it.id].name) : it.id;
     parts.push(`${itName}×${it.qty || 1}`);
   }
+  const departed = evalRes.moralityDelta
+    ? applyMoralityChange(gameState, evalRes.moralityDelta).departed
+    : [];
   if (evalRes.moralityDelta) {
-    changeMorality(gameState, evalRes.moralityDelta);
     parts.push(t('ui.morality_delta', { delta: `${evalRes.moralityDelta > 0 ? '+' : ''}${evalRes.moralityDelta}` }));
   }
   audio.sfx('chest');
@@ -556,6 +578,14 @@ function executeOpenChest(chest: ChestDef, evalRes: ChestMoralityEval): void {
   );
   refreshHud();
   saveGameToSlot(0, gameState);
+  if (departed.length > 0) {
+    showToast(
+      t('ui.righteous_companions_left_morality', {
+        names: departed.map((m) => t(m.name)).join(sep),
+      })
+    );
+    showMoralityDepartureDialogues(departed);
+  }
 }
 
 function openChest(chest: ChestDef): void {

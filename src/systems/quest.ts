@@ -27,7 +27,7 @@ import {
   removeItemFromInventory,
   hasItem,
   healParty,
-  changeMorality,
+  applyMoralityChange,
   recruitCompanion,
 } from './progression.ts';
 import { t, tLocationName, tPlaceNameKey } from '../i18n/index.ts';
@@ -263,8 +263,24 @@ export class EventRunner {
           break;
         }
         case 'changeMorality': {
-          changeMorality(state, step.delta || 0);
-          this.handlers.showToast(t('ui.morality_delta', { delta: `${step.delta >= 0 ? '+' : ''}${step.delta}` }));
+          const delta = step.delta || 0;
+          const { departed } = applyMoralityChange(state, delta);
+          this.handlers.showToast(t('ui.morality_delta', { delta: `${delta >= 0 ? '+' : ''}${delta}` }));
+          if (departed.length > 0) {
+            this.handlers.showToast(
+              t('ui.righteous_companions_left_morality', {
+                names: departed.map((m) => t(m.name)).join(t('ui.text')),
+              })
+            );
+            for (const member of departed) {
+              this.stack.push({
+                type: 'dialogue',
+                speaker: member.name,
+                companionId: member.id,
+                text: 'ui.righteous_companion_farewell',
+              });
+            }
+          }
           this.handlers.onStateChange();
           break;
         }

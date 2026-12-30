@@ -25,7 +25,7 @@ import {
   addItemToInventory,
   getItemQty,
   removeItemFromInventory,
-  changeMorality,
+  applyMoralityChange,
 } from './progression.ts';
 import {
   BALANCE,
@@ -1027,8 +1027,15 @@ function finalizeVictory(battle: BattleState): void {
       rewardLogs.push(t('ui.gained_silver_n', { n: silverEarned }));
     }
     if (def.moralityDelta) {
-      changeMorality(gs, def.moralityDelta);
+      const { departed } = applyMoralityChange(gs, def.moralityDelta);
       rewardLogs.push(t('ui.morality_delta', { delta: `${def.moralityDelta > 0 ? '+' : ''}${def.moralityDelta}` }));
+      if (departed.length > 0) {
+        rewardLogs.push(
+          t('ui.righteous_companions_left_morality', {
+            names: departed.map((m) => t(m.name)).join(t('ui.text')),
+          })
+        );
+      }
     }
     if (def.onVictoryFlags) {
       for (const flag of def.onVictoryFlags) {
@@ -1097,8 +1104,15 @@ function finalizeVictory(battle: BattleState): void {
       rewardLogs.push(t('ui.gained_silver_n', { n: silverEarned }));
     }
     if (def.moralityDelta) {
-      changeMorality(gs, def.moralityDelta);
+      const { departed } = applyMoralityChange(gs, def.moralityDelta);
       rewardLogs.push(t('ui.morality_delta', { delta: `${def.moralityDelta > 0 ? '+' : ''}${def.moralityDelta}` }));
+      if (departed.length > 0) {
+        rewardLogs.push(
+          t('ui.righteous_companions_left_morality', {
+            names: departed.map((m) => t(m.name)).join(t('ui.text')),
+          })
+        );
+      }
     }
     if (def.onVictoryFlags) {
       for (const flag of def.onVictoryFlags) {

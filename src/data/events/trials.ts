@@ -161,25 +161,35 @@ export const TRIAL_EVENTS = {
           onFalse: [{ type: 'dialogue', speaker: 'char.shi_potian.name', companionId: 'shi_potian', text: 'ev.recruit_shi_potian.line_10' }],
           onTrue: [
             {
-              type: 'checkBooks',
-              count: BALANCE.recruitment.shiPotianMinBooks,
-              onFalse: [{ type: 'dialogue', speaker: 'char.shi_potian.name', companionId: 'shi_potian', text: 'ev.recruit_shi_potian.line_8' }],
+              type: 'checkMorality',
+              op: 'gte',
+              value: BALANCE.morality.evilThreshold,
+              onFalse: [
+                { type: 'dialogue', speaker: 'char.shi_potian.name', companionId: 'shi_potian', text: 'ev.recruit_shi_potian.low_morality' },
+              ],
               onTrue: [
-                { type: 'dialogue', speaker: 'char.shi_potian.name', companionId: 'shi_potian', text: 'ev.recruit_shi_potian.line_4' },
                 {
-                  type: 'choice',
-                  options: [
+                  type: 'checkBooks',
+                  count: BALANCE.recruitment.shiPotianMinBooks,
+                  onFalse: [{ type: 'dialogue', speaker: 'char.shi_potian.name', companionId: 'shi_potian', text: 'ev.recruit_shi_potian.line_8' }],
+                  onTrue: [
+                    { type: 'dialogue', speaker: 'char.shi_potian.name', companionId: 'shi_potian', text: 'ev.recruit_shi_potian.line_4' },
                     {
-                      label: 'ev.recruit_shi_potian.opt_5',
-                      actions: [
+                      type: 'choice',
+                      options: [
                         {
-                          type: 'recruit',
-                          companionId: 'shi_potian',
-                          onSuccess: [{ type: 'setFlag', flag: 'recruited_shi_potian', value: true }],
+                          label: 'ev.recruit_shi_potian.opt_5',
+                          actions: [
+                            {
+                              type: 'recruit',
+                              companionId: 'shi_potian',
+                              onSuccess: [{ type: 'setFlag', flag: 'recruited_shi_potian', value: true }],
+                            },
+                          ],
                         },
+                        { label: 'ev.recruit_shi_potian.opt_6', actions: [] },
                       ],
                     },
-                    { label: 'ev.recruit_shi_potian.opt_6', actions: [] },
                   ],
                 },
               ],

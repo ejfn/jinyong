@@ -33,6 +33,25 @@ test('BALANCE invariants hold across morality, sparring, travel, bosses, and pro
     'morality thresholds should be strictly ordered'
   );
 
+  const recruitMinByCompanion: Record<string, number> = {
+    guo_jing: BALANCE.recruitment.guoJingMinMorality,
+    zhang_wuji: BALANCE.recruitment.zhangWujiMinMorality,
+    xu_zhu: BALANCE.recruitment.xuZhuMinMorality,
+    di_yun: BALANCE.recruitment.diYunMinMorality,
+  };
+  for (const [id, leaveThreshold] of Object.entries(morality.righteousLeaveThresholds)) {
+    assert.ok(
+      leaveThreshold >= morality.evilThreshold && leaveThreshold <= morality.initial,
+      `righteousLeaveThresholds.${id} (${leaveThreshold}) must stay in [${morality.evilThreshold}, ${morality.initial}]`
+    );
+    if (id in recruitMinByCompanion) {
+      assert.ok(
+        leaveThreshold < recruitMinByCompanion[id],
+        `righteousLeaveThresholds.${id} (${leaveThreshold}) must be strictly below recruit minimum (${recruitMinByCompanion[id]})`
+      );
+    }
+  }
+
   for (const [label, tiers] of [
     ['silverDecayMultipliers', sparring.silverDecayMultipliers],
     ['consumableDecayMultipliers', sparring.consumableDecayMultipliers],
