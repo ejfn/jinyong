@@ -751,11 +751,11 @@ test('NPC dynamic migration rules stay valid, collision-free, and sync with rumo
   assert.ok(duanLoc && duanLoc.migrated && !duanLoc.inParty && duanLoc.sceneId === 'wuliang_cave');
   assert.ok(getMigratedWhereaboutsSummary(gs).some((info) => info.npcId === 'npc_duan_yu'));
 
-  // showWhereabouts event displays migrated NPC destination
-  let whereaboutsText = '';
+  // showWhereabouts event displays a single unpaginated sample of up to 4 absent heroes
+  const whereaboutsPages: string[] = [];
   const runner = new EventRunner({
     showDialogue: (opts) => {
-      whereaboutsText = opts.text;
+      whereaboutsPages.push(opts.text);
     },
     showToast: () => {},
     startBattle: () => {},
@@ -763,7 +763,16 @@ test('NPC dynamic migration rules stay valid, collision-free, and sync with rumo
     onStateChange: () => {},
   });
   runner.run([{ type: 'showWhereabouts', speaker: '南贤', profile: 'nanxian' }], gs);
-  assert.ok(whereaboutsText.includes(t('char.duan_yu.name')) && whereaboutsText.includes(t('loc.wuliang_cave.name')));
+  assert.equal(whereaboutsPages.length, 1);
+  const wbLines = whereaboutsPages[0].split('\n').filter(Boolean);
+  assert.ok(wbLines.length >= 1 && wbLines.length <= 4);
+  const availableEntries = getAllCharacterWhereabouts(gs);
+  for (const line of wbLines) {
+    assert.ok(
+      availableEntries.some((info) => line.includes(t(info.name)) && line.includes(t(info.sceneName))),
+      `unexpected whereabouts line: ${line}`
+    );
+  }
 
   // Recruiting Yang Guo hides him from shendiao_cave and marks him inParty
   assert.equal(recruitCompanion(gs, 'yang_guo').ok, true);
@@ -2052,21 +2061,34 @@ test('dialogues omit coordinates and martial arts insights are split between Fen
         assert.equal(coordLeakRe.test(lines[0]), false, `${lang} intel for ${targetId} leaked coords: ${lines[0]}`);
       }
 
-      // Test showWhereabouts with migrated NPCs
+      // Test showWhereabouts returns a single unpaginated page with valid entries and no coordinates
       const migGs = createNewGameState('尋蹤俠');
       migGs.flags.book_04_done = true;
       migGs.flags.hong_qigong_trial_won = true;
+      const migEntries = getAllCharacterWhereabouts(migGs);
+      assert.ok(
+        migEntries.some((e) => e.sceneId === 'wuliang_cave' && e.region === LOCATION_MAP.wuliang_cave.region),
+        `${lang} whereabouts data missing migrated wuliang_cave entry`
+      );
       const wbLines = runStepsCollectText(
         [{ type: 'showWhereabouts', speaker: 'char.nanxian.name', profile: 'nanxian' }],
         migGs
       );
-      assert.ok(wbLines.length >= 1, `${lang} whereabouts should emit at least one page`);
-      const wbJoined = wbLines.join('\n');
-      assert.ok(wbJoined.includes(t(LOCATION_MAP.wuliang_cave.region)), `${lang} whereabouts missing region`);
-      assert.ok(wbJoined.includes(t(LOCATION_MAP.wuliang_cave.name)), `${lang} whereabouts missing scene`);
-      for (const page of wbLines) {
-        assert.equal(coordLeakRe.test(page), false, `${lang} whereabouts leaked coords: ${page}`);
+      assert.equal(wbLines.length, 1, `${lang} whereabouts should emit a single page`);
+      const shownItems = wbLines[0].split('\n').filter(Boolean);
+      assert.ok(shownItems.length >= 1 && shownItems.length <= 4, `${lang} whereabouts should sample 1..4 entries`);
+      for (const item of shownItems) {
+        assert.ok(
+          migEntries.some(
+            (e) =>
+              item.includes(t(e.name)) &&
+              item.includes(t(e.sceneName)) &&
+              (!e.region || item.includes(t(e.region)))
+          ),
+          `${lang} whereabouts line mismatch: ${item}`
+        );
       }
+      assert.equal(coordLeakRe.test(wbLines[0]), false, `${lang} whereabouts leaked coords: ${wbLines[0]}`);
     }
   } finally {
     setLang(prevLang);
@@ -2293,26 +2315,27 @@ test('Character whereabouts engine and book clues stay accurate with no stale re
     );
   }
 
-  // 2. showWhereabouts reports Yang Guo at Heartless Valley (never Sword Tomb),
+  // 2. getAllCharacterWhereabouts reports Yang Guo at Heartless Valley (never Sword Tomb),
   //    stays accurate after recruit + dismiss, and omits Yang Guo while in party
   const verifyWhereabouts = (expectYangGuoAtValley: boolean) => {
-    const lines = runShowWhereabouts('char.nanxian.name', 'nanxian', gs);
-    const ygLines = lines
-      .flatMap((text) => text.split('\n'))
-      .filter((line) => line.includes(t('char.yang_guo.name')));
+    const entries = getAllCharacterWhereabouts(gs);
+    const ygEntries = entries.filter((info) => info.npcId === 'npc_yang_guo');
     if (expectYangGuoAtValley) {
-      assert.equal(ygLines.length, 1, 'showWhereabouts should report Yang Guo once');
-      assert.ok(
-        ygLines[0].includes(t('loc.jueqing_valley.name')),
-        `showWhereabouts should report Heartless Valley for Yang Guo: ${ygLines[0]}`
-      );
-      assert.equal(
-        ygLines[0].includes(t('loc.shendiao_cave.name')),
-        false,
-        `showWhereabouts should not report Sword Tomb for Yang Guo: ${ygLines[0]}`
-      );
+      assert.equal(ygEntries.length, 1, 'getAllCharacterWhereabouts should report Yang Guo once');
+      assert.equal(ygEntries[0].sceneId, 'jueqing_valley');
     } else {
-      assert.equal(ygLines.length, 0, 'showWhereabouts should omit in-party Yang Guo');
+      assert.equal(ygEntries.length, 0, 'getAllCharacterWhereabouts should omit in-party Yang Guo');
+    }
+    const pages = runShowWhereabouts('char.nanxian.name', 'nanxian', gs);
+    assert.equal(pages.length, 1, 'showWhereabouts should emit a single page');
+    const lines = pages[0].split('\n').filter(Boolean);
+    assert.ok(lines.length >= 1 && lines.length <= 4, `expected 1..4 sampled lines, got ${lines.length}`);
+    if (!expectYangGuoAtValley) {
+      assert.equal(
+        lines.some((line) => line.includes(t('char.yang_guo.name'))),
+        false,
+        'showWhereabouts should never mention in-party Yang Guo'
+      );
     }
   };
 
@@ -2322,8 +2345,9 @@ test('Character whereabouts engine and book clues stay accurate with no stale re
   assert.equal(dismissCompanion(gs, 'yang_guo').ok, true);
   verifyWhereabouts(true);
 
-  // 2b. Fresh state: Nanxian's whereabouts covers all 15 unrecruited companions + active masters,
-  //     paginated, omits hidden/absent NPCs, and every entry matches live getSceneNpcs placement
+  // 2b. Fresh state: getAllCharacterWhereabouts covers all 15 unrecruited companions + active masters,
+  //     omits hidden/absent NPCs, and every entry matches live getSceneNpcs placement;
+  //     showWhereabouts randomly samples up to 4 on a single page (no pagination header)
   const fresh = createNewGameState('全圖俠');
   const allFresh = getAllCharacterWhereabouts(fresh);
   const allFreshIds = new Set(allFresh.map((info) => info.npcId));
@@ -2349,10 +2373,15 @@ test('Character whereabouts engine and book clues stay accurate with no stale re
   }
   assert.ok(allFresh.length >= 16, `expected at least 16 entries on fresh state, got ${allFresh.length}`);
   const freshPages = runShowWhereabouts('char.nanxian.name', 'nanxian', fresh);
-  assert.ok(freshPages.length >= 2, `expected paginated whereabouts, got ${freshPages.length} page(s)`);
-  const freshJoined = freshPages.join('\n');
-  assert.ok(freshJoined.includes(t('char.hu_fei.name')) && freshJoined.includes(t('loc.heluo_inn.name')));
-  assert.ok(freshJoined.includes(t('char.yang_guo.name')) && freshJoined.includes(t('loc.shendiao_cave.name')));
+  assert.equal(freshPages.length, 1, `expected single-page whereabouts, got ${freshPages.length} page(s)`);
+  const freshLines = freshPages[0].split('\n').filter(Boolean);
+  assert.equal(freshLines.length, 4, `expected 4 sampled whereabouts lines, got ${freshLines.length}`);
+  for (const line of freshLines) {
+    assert.ok(
+      allFresh.some((info) => line.includes(t(info.name)) && line.includes(t(info.sceneName))),
+      `sampled line does not match any active entry: ${line}`
+    );
+  }
 
   // 2c. Beichou can sell exact intel for all 14 Heavenly Books
   const intelAll = createNewGameState('購情報俠');

@@ -1054,7 +1054,6 @@ export const ZH_HANT: Record<string, string> = {
   "ui.name_scene": "· {name}：「{scene}」",
   "ui.name_region_scene_note": "· {name} → {region}「{scene}」：{note}",
   "ui.name_scene_note": "· {name} → 「{scene}」：{note}",
-  "ui.whereabouts_page_header": "【江湖人物去向（{page}/{total}）】",
   "ui.name_smiles_and_nods": "{name}微笑點頭。",
   "ui.name_succumbs_to_poison": "{name}毒發身亡！",
   "ui.name_suffers_from_poison_losing_n_vitality": "{name}毒發，流失 {n} 點氣血！",

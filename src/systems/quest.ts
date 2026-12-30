@@ -429,7 +429,7 @@ export class EventRunner {
           return;
         }
         case 'showWhereabouts': {
-          const entries = getAllCharacterWhereabouts(state);
+          const allEntries = getAllCharacterWhereabouts(state);
           const visual = resolveSpeakerVisual({
             type: 'dialogue',
             speaker: step.speaker,
@@ -442,7 +442,7 @@ export class EventRunner {
             portrait: visual.portrait,
           };
           this.lastSpeakerInfo = speakerInfo;
-          if (entries.length === 0) {
+          if (allEntries.length === 0) {
             this.handlers.showDialogue({
               ...speakerInfo,
               text: t('ui.all_major_heroes_currently_remain_at_their_o'),
@@ -451,6 +451,13 @@ export class EventRunner {
             });
             return;
           }
+          const SAMPLE_SIZE = 4;
+          const pool = allEntries.slice();
+          for (let i = pool.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [pool[i], pool[j]] = [pool[j], pool[i]];
+          }
+          const entries = pool.slice(0, SAMPLE_SIZE);
           const lines = entries.map((info) => {
             const sceneName = tPlaceNameKey(info.sceneName, state.playerName);
             const regionName = info.region ? t(info.region) : '';
@@ -480,33 +487,12 @@ export class EventRunner {
                   scene: sceneName,
                 });
           });
-          const PAGE_SIZE = 5;
-          const pages: string[][] = [];
-          for (let i = 0; i < lines.length; i += PAGE_SIZE) {
-            pages.push(lines.slice(i, i + PAGE_SIZE));
-          }
-          const pageTexts =
-            pages.length === 1
-              ? [pages[0].join('\n')]
-              : pages.map(
-                  (chunk, idx) =>
-                    `${t('ui.whereabouts_page_header', { page: idx + 1, total: pages.length })}\n${chunk.join('\n')}`
-                );
-          const showPage = (idx: number): void => {
-            this.handlers.showDialogue({
-              ...speakerInfo,
-              text: pageTexts[idx],
-              choices: null,
-              onAdvance: () => {
-                if (idx + 1 < pageTexts.length) {
-                  showPage(idx + 1);
-                } else {
-                  this.next(state);
-                }
-              },
-            });
-          };
-          showPage(0);
+          this.handlers.showDialogue({
+            ...speakerInfo,
+            text: lines.join('\n'),
+            choices: null,
+            onAdvance: () => this.next(state),
+          });
           return;
         }
         case 'announceSummit': {
