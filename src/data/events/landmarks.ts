@@ -62,10 +62,6 @@ export const LANDMARK_EVENTS = {
           ],
         },
         {
-          label: 'ev.nanxian_talk.opt_17',
-          actions: [{ type: 'showWhereabouts', speaker: 'char.beichou.name', profile: 'beichou' }],
-        },
-        {
           label: 'ev.nanxian_talk.opt_18',
           actions: [],
         },

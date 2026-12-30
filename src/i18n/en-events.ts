@@ -7,11 +7,10 @@ export const EN_EVENTS: Record<string, string> = {
     "A deep, restful sleep leaves you refreshed, with HP and MP fully restored!",
   "ev.home_rest_event.opt_6": "Not now",
   "ev.nanxian_talk.line_2":
-    "The fourteen books are scattered far and wide. Open the Books menu anytime to review clues and rumours. Remember: if you train Baseball Fist to Level 10, it becomes extremely powerful!",
+    "The fourteen books are scattered far and wide. Open the Books menu anytime to check your collection and purchased intel. Remember: if you train Baseball Fist to Level 10, it becomes extremely powerful!",
   "ev.nanxian_talk.opt_3": "Ask Senior to heal the party",
   "ev.nanxian_talk.toast_4":
     "Nanxian restores the whole party!",
-  "ev.nanxian_talk.opt_5": "Ask about book rumours",
   "ev.nanxian_talk.opt_18": "Take leave",
   "ev.nanxian_talk.line_20":
     "Young hero, you are awake at last! You come from another world. Gather all fourteen books and go to Mount Hua Sacred Hall, and you can return home.",
@@ -319,7 +318,6 @@ export const EN_EVENTS: Record<string, string> = {
   "ev.beichou_talk.opt_14": "Thunderbolt Bomb ×6 (180 gold)",
   "ev.beichou_talk.opt_17": "Ice-Soul Silver Needle ×6 (140 gold)",
   "ev.beichou_talk.opt_20": "Back",
-  "ev.nanxian_talk.opt_17": "Ask about heroes' whereabouts",
   "ev.xueshan_sect_event.line_6":
     "This is the Great Wheel Monastery in the snowy mountains. Our Dharma King has gone south to Swallow Villa and has not returned yet. You may spar with our guardian monk first; if you win, you may open the sutra casket.",
   "ev.xueshan_sect_event.opt_7": "Seek instruction from the guardian monk!",
