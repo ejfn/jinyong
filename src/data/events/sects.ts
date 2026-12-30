@@ -13,27 +13,36 @@ export const SECT_EVENTS = {
   fuwei_event: [
     {
       type: 'checkFlag',
-      flag: 'fuwei_done',
+      flag: 'fuwei_extorted',
+      onTrue: [
+        { type: 'dialogue', speaker: 'char.lin_pingzhi.name', profile: 'lin_pingzhi', text: 'ev.fuwei_event.after_extort' },
+      ],
       onFalse: [
-        { type: 'dialogue', speaker: 'char.lin_pingzhi.name', profile: 'lin_pingzhi', text: 'ev.fuwei_event.line_4' },
         {
-          type: 'choice',
-          options: [
-            { label: 'ev.fuwei_event.opt_5', actions: [{ type: 'startBattle', battleId: 'fuwei_bandits' }] },
+          type: 'checkFlag',
+          flag: 'fuwei_done',
+          onFalse: [
+            { type: 'dialogue', speaker: 'char.lin_pingzhi.name', profile: 'lin_pingzhi', text: 'ev.fuwei_event.line_4' },
             {
-              label: 'ev.fuwei_event.opt_6',
-              actions: [
-                { type: 'changeMorality', delta: -8 },
-                { type: 'giveItem', itemId: 'manual_bixie', qty: 1 },
-                { type: 'setFlag', flag: 'fuwei_done', value: true },
-                { type: 'dialogue', speaker: 'char.lin_pingzhi.name', profile: 'lin_pingzhi', text: 'ev.fuwei_event.line_8' },
+              type: 'choice',
+              options: [
+                { label: 'ev.fuwei_event.opt_5', actions: [{ type: 'startBattle', battleId: 'fuwei_bandits' }] },
+                {
+                  label: 'ev.fuwei_event.opt_6',
+                  actions: [
+                    { type: 'changeMorality', delta: -8 },
+                    { type: 'giveItem', itemId: 'manual_bixie', qty: 1 },
+                    { type: 'setFlag', flag: 'fuwei_extorted', value: true },
+                    { type: 'dialogue', speaker: 'char.lin_pingzhi.name', profile: 'lin_pingzhi', text: 'ev.fuwei_event.line_8' },
+                  ],
+                },
+                { label: 'ev.fuwei_event.opt_9', actions: [] },
               ],
             },
-            { label: 'ev.fuwei_event.opt_9', actions: [] },
           ],
+          onTrue: [{ type: 'dialogue', speaker: 'char.lin_pingzhi.name', profile: 'lin_pingzhi', text: 'ev.fuwei_event.line_2' }],
         },
       ],
-      onTrue: [{ type: 'dialogue', speaker: 'char.lin_pingzhi.name', profile: 'lin_pingzhi', text: 'ev.fuwei_event.line_2' }],
     },
   ],
 
