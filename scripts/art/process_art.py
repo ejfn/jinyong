@@ -112,44 +112,66 @@ def remove_magenta_bg_and_crop(src, dst, target_h=None, max_dim=None):
                     q.append((nx, ny))
 
     # Clear flood-filled background AND any trapped interior holes that are unmistakably pure magenta
+    # (handles JPEG-darkened tiny pockets between arms/hips/hair without touching muted purple robes).
     for p in range(w * h):
         i = p * 4
         if bg_mask[p]:
             buf[i + 3] = 0
             continue
         r, g, b, a = buf[i], buf[i + 1], buf[i + 2], buf[i + 3]
-        if a > 0 and r > g + 70 and b > g + 70 and g < 120:
+        if a > 0 and r > g + 55 and b > g + 55 and g < 75:
             dist = math.sqrt((r - br) ** 2 + (g - bg) ** 2 + (b - bb) ** 2)
-            if dist < 115:
+            if dist < 175 or (r > g + 75 and b > g + 75 and g < 60):
                 bg_mask[p] = 1
                 buf[i + 3] = 0
 
+    # Clear tiny isolated magenta anti-alias pixels next to newly cleared interior holes
+    for _pass in range(2):
+        to_clear = []
+        for y in range(1, h - 1):
+            for x in range(1, w - 1):
+                p = y * w + x
+                if bg_mask[p]:
+                    continue
+                if not (bg_mask[p - 1] or bg_mask[p + 1] or bg_mask[p - w] or bg_mask[p + w]):
+                    continue
+                i = p * 4
+                r, g, b, a = buf[i], buf[i + 1], buf[i + 2], buf[i + 3]
+                if a > 0 and r > g + 40 and b > g + 40 and g < 70:
+                    to_clear.append(p)
+        for p in to_clear:
+            bg_mask[p] = 1
+            buf[p * 4 + 3] = 0
+
     # Gentle despill & feather along boundary (within 2px of cleared background)
-    for y in range(1, h - 1):
-        for x in range(1, w - 1):
-            p = y * w + x
-            if bg_mask[p]:
-                continue
-            adj_bg = (
-                bg_mask[p - 1]
-                or bg_mask[p + 1]
-                or bg_mask[p - w]
-                or bg_mask[p + w]
-            )
-            if not adj_bg:
-                continue
-            i = p * 4
-            r, g, b, a = buf[i], buf[i + 1], buf[i + 2], buf[i + 3]
-            if r > g + 18 and b > g + 18:
-                mag = min(r - g, b - g)
-                if mag > 100:
-                    buf[i + 3] = 0
-                else:
-                    fade = max(0.0, 1.0 - (mag - 18) / 85.0)
-                    buf[i + 3] = int(a * fade)
-                    # Despill magenta tint back toward neutral/green
-                    buf[i] = min(r, max(g + 8, int(r - mag * 0.72)))
-                    buf[i + 2] = min(b, max(g + 8, int(b - mag * 0.72)))
+    for _pass in range(2):
+        for y in range(1, h - 1):
+            for x in range(1, w - 1):
+                p = y * w + x
+                if bg_mask[p]:
+                    continue
+                adj_bg = (
+                    bg_mask[p - 1]
+                    or bg_mask[p + 1]
+                    or bg_mask[p - w]
+                    or bg_mask[p + w]
+                )
+                if not adj_bg:
+                    continue
+                i = p * 4
+                r, g, b, a = buf[i], buf[i + 1], buf[i + 2], buf[i + 3]
+                if r > g + 16 and b > g + 16:
+                    mag = min(r - g, b - g)
+                    if mag > 95:
+                        bg_mask[p] = 1
+                        buf[i + 3] = 0
+                    else:
+                        if _pass == 0:
+                            fade = max(0.0, 1.0 - (mag - 16) / 80.0)
+                            buf[i + 3] = int(a * fade)
+                        # Despill magenta tint back toward neutral/green
+                        buf[i] = min(r, max(g + 6, int(r - mag * 0.78)))
+                        buf[i + 2] = min(b, max(g + 6, int(b - mag * 0.78)))
 
     # Tight crop bounding box
     min_x, min_y, max_x, max_y = w, h, -1, -1

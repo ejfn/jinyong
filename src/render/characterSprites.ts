@@ -23,6 +23,7 @@ import villainBossUrl from '../assets/characters/villain_boss.png'; // 东方不
 import elderVillainUrl from '../assets/characters/elder_villain.png'; // 欧阳锋
 
 import yangGuoUrl from '../assets/characters/yang_guo.png';
+import yangGuoEastUrl from '../assets/characters/yang_guo_east.png';
 import guoJingUrl from '../assets/characters/guo_jing.png';
 import wangYuyanUrl from '../assets/characters/wang_yuyan.png';
 import chengLingsuUrl from '../assets/characters/cheng_lingsu.png';
@@ -95,6 +96,7 @@ export type CharacterSpriteKey =
   | 'sage'
   | 'old_urchin'
   | 'yang_guo'
+  | 'yang_guo_east'
   | 'guo_jing'
   | 'wang_yuyan'
   | 'cheng_lingsu'
@@ -165,6 +167,7 @@ export const CHARACTER_SPRITE_URLS: Record<CharacterSpriteKey, string> = {
   sage: sageUrl,
   old_urchin: oldUrchinUrl,
   yang_guo: yangGuoUrl,
+  yang_guo_east: yangGuoEastUrl,
   guo_jing: guoJingUrl,
   wang_yuyan: wangYuyanUrl,
   cheng_lingsu: chengLingsuUrl,

@@ -28,6 +28,7 @@ import {
 } from '../src/systems/quest.ts';
 import {
   NPC_MIGRATION_RULES,
+  getAllCharacterWhereabouts,
   getMigratedWhereaboutsSummary,
   getNpcCurrentLocation,
   getSceneNpcs,
@@ -1863,11 +1864,13 @@ test('Nanxian, Beichou, and inns hide Heavenly Book rumors, intel, and Gaochang 
   const earlyGs = createNewGameState('問書俠');
   earlyGs.flags.nanxian_met = true;
   const nanxianEarly = runUntilChoice(EVENTS.nanxian_talk, earlyGs);
-  assert.ok(nanxianEarly.choices.some((c) => c.label === 'ev.nanxian_talk.opt_5'));
+  assert.equal(nanxianEarly.choices.some((c) => c.label === 'ev.nanxian_talk.opt_5'), false);
+  assert.ok(nanxianEarly.choices.some((c) => c.label === 'ev.nanxian_talk.opt_17'));
 
   const beichouEarly = runUntilChoice(EVENTS.beichou_talk, earlyGs);
   assert.ok(beichouEarly.choices.some((c) => c.label.includes('打探天書精準情報')));
-  assert.ok(beichouEarly.choices.some((c) => c.label === 'ev.beichou_talk.opt_21'));
+  assert.equal(beichouEarly.choices.some((c) => c.label === 'ev.beichou_talk.opt_21'), false);
+  assert.equal(beichouEarly.choices.some((c) => c.label === 'ev.nanxian_talk.opt_17'), false);
 
   for (const innEv of [EVENTS.inn_rest_heluo, EVENTS.inn_rest_yuelai]) {
     const innEarly = runUntilChoice(innEv, earlyGs);
@@ -1935,8 +1938,8 @@ test('Nanxian, Beichou, and inns hide Heavenly Book rumors, intel, and Gaochang 
   const beichouDone = runUntilChoice(EVENTS.beichou_talk, doneGs);
   assert.equal(beichouDone.choices.some((c) => c.label.includes('打探天書精準情報')), false);
   assert.equal(beichouDone.choices.some((c) => c.label === 'ev.beichou_talk.opt_21'), false);
+  assert.equal(beichouDone.choices.some((c) => c.label === 'ev.nanxian_talk.opt_17'), false);
   assert.ok(beichouDone.choices.some((c) => c.label === 'ev.beichou_talk.opt_6'));
-  assert.ok(beichouDone.choices.some((c) => c.label === 'ev.nanxian_talk.opt_17'));
 
   for (const innEv of [EVENTS.inn_rest_heluo, EVENTS.inn_rest_yuelai]) {
     const innDone = runUntilChoice(innEv, doneGs);
@@ -2054,10 +2057,13 @@ test('dialogues omit coordinates and martial arts insights are split between Fen
         [{ type: 'showWhereabouts', speaker: 'char.nanxian.name', profile: 'nanxian' }],
         migGs
       );
-      assert.equal(wbLines.length, 1);
-      assert.ok(wbLines[0].includes(t(LOCATION_MAP.wuliang_cave.region)), `${lang} whereabouts missing region`);
-      assert.ok(wbLines[0].includes(t(LOCATION_MAP.wuliang_cave.name)), `${lang} whereabouts missing scene`);
-      assert.equal(coordLeakRe.test(wbLines[0]), false, `${lang} whereabouts leaked coords: ${wbLines[0]}`);
+      assert.ok(wbLines.length >= 1, `${lang} whereabouts should emit at least one page`);
+      const wbJoined = wbLines.join('\n');
+      assert.ok(wbJoined.includes(t(LOCATION_MAP.wuliang_cave.region)), `${lang} whereabouts missing region`);
+      assert.ok(wbJoined.includes(t(LOCATION_MAP.wuliang_cave.name)), `${lang} whereabouts missing scene`);
+      for (const page of wbLines) {
+        assert.equal(coordLeakRe.test(page), false, `${lang} whereabouts leaked coords: ${page}`);
+      }
     }
   } finally {
     setLang(prevLang);
@@ -2220,9 +2226,10 @@ test('Yang Guo migrates to Heartless Valley after Jinlun defeat without changing
   assert.ok(getSceneNpcs('jueqing_valley', legacy).some((n) => n.id === 'npc_yang_guo'));
 });
 
-test('Nanxian and Beichou character whereabouts and book clues stay accurate with no stale residuals', () => {
-  const runWhereaboutsChoice = (
-    steps: EventStep[],
+test('Character whereabouts engine and book clues stay accurate with no stale residuals', () => {
+  const runShowWhereabouts = (
+    speaker: string,
+    profile: 'nanxian' | 'beichou',
     state: ReturnType<typeof createNewGameState>
   ): string[] => {
     let dlg: DialogueShowOptions | null = null;
@@ -2236,21 +2243,13 @@ test('Nanxian and Beichou character whereabouts and book clues stay accurate wit
       openEnding: () => {},
       onStateChange: () => {},
     });
-    runner.run(steps, state);
+    runner.run([{ type: 'showWhereabouts', speaker, profile }], state);
     let guard = 0;
     while (dlg && guard++ < 10) {
       const cur: DialogueShowOptions = dlg;
       dlg = null;
-      if (cur.choices && cur.choices.length > 0) {
-        const opt = cur.choices.find(
-          (c) => c.label === 'ev.nanxian_talk.opt_17' || c.label === t('ev.nanxian_talk.opt_17')
-        );
-        assert.ok(opt, 'expected whereabouts option ev.nanxian_talk.opt_17');
-        opt.onSelect();
-      } else {
-        lines.push(cur.text);
-        if (cur.onAdvance) cur.onAdvance();
-      }
+      lines.push(cur.text);
+      if (cur.onAdvance) cur.onAdvance();
     }
     return lines;
   };
@@ -2291,39 +2290,77 @@ test('Nanxian and Beichou character whereabouts and book clues stay accurate wit
     );
   }
 
-  // 2. Both Nanxian and Beichou whereabouts report Yang Guo at Heartless Valley (never Sword Tomb),
-  //    stay accurate after recruit + dismiss, and omit Yang Guo while in party
-  const verifyWhereaboutsForBoth = (expectYangGuoAtValley: boolean) => {
-    for (const [label, steps] of [
-      ['nanxian_talk', EVENTS.nanxian_talk],
-      ['beichou_talk', EVENTS.beichou_talk],
-    ] as const) {
-      const lines = runWhereaboutsChoice(steps, gs);
-      const ygLines = lines
-        .flatMap((text) => text.split('\n'))
-        .filter((line) => line.includes(t('char.yang_guo.name')));
-      if (expectYangGuoAtValley) {
-        assert.equal(ygLines.length, 1, `${label} should report Yang Guo once`);
-        assert.ok(
-          ygLines[0].includes(t('loc.jueqing_valley.name')),
-          `${label} should report Heartless Valley for Yang Guo: ${ygLines[0]}`
-        );
-        assert.equal(
-          ygLines[0].includes(t('loc.shendiao_cave.name')),
-          false,
-          `${label} should not report Sword Tomb for Yang Guo: ${ygLines[0]}`
-        );
-      } else {
-        assert.equal(ygLines.length, 0, `${label} should omit in-party Yang Guo`);
-      }
+  // 2. showWhereabouts reports Yang Guo at Heartless Valley (never Sword Tomb),
+  //    stays accurate after recruit + dismiss, and omits Yang Guo while in party
+  const verifyWhereabouts = (expectYangGuoAtValley: boolean) => {
+    const lines = runShowWhereabouts('char.nanxian.name', 'nanxian', gs);
+    const ygLines = lines
+      .flatMap((text) => text.split('\n'))
+      .filter((line) => line.includes(t('char.yang_guo.name')));
+    if (expectYangGuoAtValley) {
+      assert.equal(ygLines.length, 1, 'showWhereabouts should report Yang Guo once');
+      assert.ok(
+        ygLines[0].includes(t('loc.jueqing_valley.name')),
+        `showWhereabouts should report Heartless Valley for Yang Guo: ${ygLines[0]}`
+      );
+      assert.equal(
+        ygLines[0].includes(t('loc.shendiao_cave.name')),
+        false,
+        `showWhereabouts should not report Sword Tomb for Yang Guo: ${ygLines[0]}`
+      );
+    } else {
+      assert.equal(ygLines.length, 0, 'showWhereabouts should omit in-party Yang Guo');
     }
   };
 
-  verifyWhereaboutsForBoth(true);
+  verifyWhereabouts(true);
   assert.equal(recruitCompanion(gs, 'yang_guo').ok, true);
-  verifyWhereaboutsForBoth(false);
+  verifyWhereabouts(false);
   assert.equal(dismissCompanion(gs, 'yang_guo').ok, true);
-  verifyWhereaboutsForBoth(true);
+  verifyWhereabouts(true);
+
+  // 2b. Fresh state: Nanxian's whereabouts covers all 15 unrecruited companions + active masters,
+  //     paginated, omits hidden/absent NPCs, and every entry matches live getSceneNpcs placement
+  const fresh = createNewGameState('全圖俠');
+  const allFresh = getAllCharacterWhereabouts(fresh);
+  const allFreshIds = new Set(allFresh.map((info) => info.npcId));
+  for (const id of [
+    'npc_heluo_hufei',
+    'npc_duan_yu',
+    'npc_yang_guo',
+    'npc_zhang_wuji',
+    'npc_shi_potian',
+    'npc_hong_qigong',
+  ]) {
+    assert.ok(allFreshIds.has(id), `expected ${id} in getAllCharacterWhereabouts(fresh)`);
+  }
+  for (const id of ['npc_huang_yaoshi', 'npc_saodi_monk', 'npc_feng_qingyang']) {
+    assert.equal(allFreshIds.has(id), false, `expected hidden NPC ${id} omitted from fresh whereabouts`);
+  }
+  for (const info of allFresh) {
+    assert.ok(info.sceneId, `expected non-null sceneId for ${info.npcId}`);
+    assert.ok(
+      getSceneNpcs(info.sceneId, fresh).some((n) => n.id === info.npcId),
+      `${info.npcId} missing from reported scene ${info.sceneId}`
+    );
+  }
+  assert.ok(allFresh.length >= 16, `expected at least 16 entries on fresh state, got ${allFresh.length}`);
+  const freshPages = runShowWhereabouts('char.nanxian.name', 'nanxian', fresh);
+  assert.ok(freshPages.length >= 2, `expected paginated whereabouts, got ${freshPages.length} page(s)`);
+  const freshJoined = freshPages.join('\n');
+  assert.ok(freshJoined.includes(t('char.hu_fei.name')) && freshJoined.includes(t('loc.heluo_inn.name')));
+  assert.ok(freshJoined.includes(t('char.yang_guo.name')) && freshJoined.includes(t('loc.shendiao_cave.name')));
+
+  // 2c. Beichou can sell exact intel for all 14 Heavenly Books
+  const intelAll = createNewGameState('購情報俠');
+  intelAll.silver = 10000;
+  for (let i = 0; i < BOOKS.length; i++) {
+    const res = purchaseBookIntel(intelAll);
+    assert.equal(res.ok, true, `expected Beichou intel purchase #${i + 1} to succeed`);
+  }
+  assert.equal(intelAll.unlockedIntel.length, 14);
+  const doneRes = purchaseBookIntel(intelAll);
+  assert.equal(doneRes.ok, false);
 
   // 3. Book Journal relatedNpcNote syncs to live migrated scenes and clears once companion joins
   const expectedBookScenes: Record<string, string> = {

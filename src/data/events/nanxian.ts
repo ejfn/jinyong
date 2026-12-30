@@ -74,11 +74,6 @@ export const NANXIAN_EVENTS = {
               ],
             },
             {
-              label: 'ev.nanxian_talk.opt_5',
-              hideWhenAllBooksCollected: true,
-              actions: [{ type: 'showRumor', speaker: 'char.nanxian.name', profile: 'nanxian' }],
-            },
-            {
               label: 'ev.nanxian_talk.opt_10',
               actions: [
                 {
