@@ -205,6 +205,10 @@ export function drawCharacterSprite(
     }
   }
 
+  if (baseKey === 'yang_guo' && (facing === 'e' || facing === 'n')) {
+    charKey = 'yang_guo_east';
+  }
+
   const charImg = getCharacterSpriteImage(charKey);
 
   if (charImg) {
@@ -212,7 +216,8 @@ export function drawCharacterSprite(
     const drawW = (charImg.naturalWidth / charImg.naturalHeight) * drawH;
     // All base sprites face screen-left ('s' = down-left / South for front, 'w' = up-left for back).
     // Flip horizontally when facing screen-right ('e' = down-right / East for front, 'n' = up-right for back).
-    const flipX = facing === 'e' || facing === 'n';
+    // Exception: Yang Guo swaps to a dedicated East-facing sprite so his missing right arm stays canonical.
+    const flipX = baseKey === 'yang_guo' ? false : facing === 'e' || facing === 'n';
     const tilt = isMoving && !hasWalkFrames ? stride * 0.04 : 0;
     const prevSmooth = ctx.imageSmoothingEnabled;
     const prevQuality = ctx.imageSmoothingQuality;
