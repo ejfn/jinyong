@@ -333,16 +333,33 @@ test('issue #144: grandmaster tiers, summit +2 level bonus, and staggered sparri
   assert.equal(evaluateSparringGate(late6, 'saodi_spar'), 'too_weak');
 
   const late9NoFlag = createNewGameState('九书未破阵');
+  late9NoFlag.party[0].level = 20;
   late9NoFlag.collectedBooks = Array.from({ length: 9 }, (_, i) => `book_0${i + 1}`);
+  assert.equal(evaluateSparringGate(late9NoFlag, 'shaolin_spar'), 'allowed');
   assert.equal(evaluateSparringGate(late9NoFlag, 'saodi_spar'), 'too_weak');
 
-  const late9 = createNewGameState('九书侠');
-  late9.flags.shaolin_spar_won = true;
-  late9.collectedBooks = Array.from({ length: 9 }, (_, i) => `book_0${i + 1}`);
-  assert.equal(evaluateSparringGate(late9, 'saodi_spar'), 'allowed');
+  const late9LowLv = createNewGameState('九书未满二十级');
+  late9LowLv.flags.shaolin_spar_won = true;
+  late9LowLv.party[0].level = 19;
+  late9LowLv.collectedBooks = Array.from({ length: 9 }, (_, i) => `book_0${i + 1}`);
+  assert.equal(evaluateSparringGate(late9LowLv, 'shaolin_spar'), 'allowed');
+  assert.equal(evaluateSparringGate(late9LowLv, 'saodi_spar'), 'too_weak');
 
-  const lv20 = createNewGameState('二十级侠');
-  lv20.flags.shaolin_spar_won = true;
-  lv20.party[0].level = 20;
-  assert.equal(evaluateSparringGate(lv20, 'saodi_spar'), 'allowed');
+  const lv20FewBooks = createNewGameState('二十级缺天书');
+  lv20FewBooks.flags.shaolin_spar_won = true;
+  lv20FewBooks.party[0].level = 20;
+  lv20FewBooks.collectedBooks = Array.from({ length: 8 }, (_, i) => `book_0${i + 1}`);
+  assert.equal(evaluateSparringGate(lv20FewBooks, 'shaolin_spar'), 'allowed');
+  assert.equal(evaluateSparringGate(lv20FewBooks, 'saodi_spar'), 'too_weak');
+
+  const lv20And9 = createNewGameState('二十级九书侠');
+  lv20And9.flags.shaolin_spar_won = true;
+  lv20And9.party[0].level = 20;
+  lv20And9.collectedBooks = Array.from({ length: 9 }, (_, i) => `book_0${i + 1}`);
+  assert.equal(evaluateSparringGate(lv20And9, 'shaolin_spar'), 'too_strong');
+  assert.equal(evaluateSparringGate(lv20And9, 'saodi_spar'), 'allowed');
+
+  const saodiWonBypass = createNewGameState('已胜扫地旧档');
+  saodiWonBypass.flags.saodi_spar_won = true;
+  assert.equal(evaluateSparringGate(saodiWonBypass, 'saodi_spar'), 'allowed');
 });

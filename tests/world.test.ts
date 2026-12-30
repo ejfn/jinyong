@@ -1039,15 +1039,21 @@ test('sparring tier gates politely decline mismatched levels and allow bond comp
   assert.equal(getSceneNpcs('shaolin_temple', fresh).some((n) => n.id === 'npc_saodi_monk'), false);
   assert.equal(getSceneNpcs('siguo_cliff', fresh).some((n) => n.id === 'npc_feng_qingyang'), false);
 
-  // Shaolin Luohan Array stays open at avg level 19 even after first win, closes at >= 20
-  // and Sweeper Monk seamlessly replaces it at >= 20 (hidden while Arhat Array is still open)
+  // Shaolin Luohan Array stays open until avg level >= 20 AND >= 9 books after first win,
+  // and Sweeper Monk seamlessly replaces it once both conditions are met
   const midShaolin = createNewGameState('少林侠');
   midShaolin.flags.shaolin_spar_won = true;
   midShaolin.party[0].level = 19;
+  midShaolin.collectedBooks = BOOKS.slice(0, 9).map((b) => b.id);
   assert.equal(evaluateSparringGate(midShaolin, 'shaolin_spar'), 'allowed');
   assert.equal(evaluateSparringGate(midShaolin, 'saodi_spar'), 'too_weak');
   assert.equal(getSceneNpcs('shaolin_temple', midShaolin).some((n) => n.id === 'npc_saodi_monk'), false);
   midShaolin.party[0].level = 20;
+  midShaolin.collectedBooks = BOOKS.slice(0, 8).map((b) => b.id);
+  assert.equal(evaluateSparringGate(midShaolin, 'shaolin_spar'), 'allowed');
+  assert.equal(evaluateSparringGate(midShaolin, 'saodi_spar'), 'too_weak');
+  assert.equal(getSceneNpcs('shaolin_temple', midShaolin).some((n) => n.id === 'npc_saodi_monk'), false);
+  midShaolin.collectedBooks = BOOKS.slice(0, 9).map((b) => b.id);
   assert.equal(evaluateSparringGate(midShaolin, 'shaolin_spar'), 'too_strong');
   assert.equal(evaluateSparringGate(midShaolin, 'saodi_spar'), 'allowed');
   assert.equal(getSceneNpcs('shaolin_temple', midShaolin).some((n) => n.id === 'npc_saodi_monk'), true);
