@@ -28,6 +28,7 @@ import {
 } from '../src/systems/quest.ts';
 import {
   NPC_MIGRATION_RULES,
+  getAllCharacterWhereabouts,
   getMigratedWhereaboutsSummary,
   getNpcCurrentLocation,
   getSceneNpcs,
@@ -2050,10 +2051,13 @@ test('dialogues omit coordinates and martial arts insights are split between Fen
         [{ type: 'showWhereabouts', speaker: 'char.nanxian.name', profile: 'nanxian' }],
         migGs
       );
-      assert.equal(wbLines.length, 1);
-      assert.ok(wbLines[0].includes(t(LOCATION_MAP.wuliang_cave.region)), `${lang} whereabouts missing region`);
-      assert.ok(wbLines[0].includes(t(LOCATION_MAP.wuliang_cave.name)), `${lang} whereabouts missing scene`);
-      assert.equal(coordLeakRe.test(wbLines[0]), false, `${lang} whereabouts leaked coords: ${wbLines[0]}`);
+      assert.ok(wbLines.length >= 1, `${lang} whereabouts should emit at least one page`);
+      const wbJoined = wbLines.join('\n');
+      assert.ok(wbJoined.includes(t(LOCATION_MAP.wuliang_cave.region)), `${lang} whereabouts missing region`);
+      assert.ok(wbJoined.includes(t(LOCATION_MAP.wuliang_cave.name)), `${lang} whereabouts missing scene`);
+      for (const page of wbLines) {
+        assert.equal(coordLeakRe.test(page), false, `${lang} whereabouts leaked coords: ${page}`);
+      }
     }
   } finally {
     setLang(prevLang);
@@ -2308,6 +2312,49 @@ test('Character whereabouts engine and book clues stay accurate with no stale re
   verifyWhereabouts(false);
   assert.equal(dismissCompanion(gs, 'yang_guo').ok, true);
   verifyWhereabouts(true);
+
+  // 2b. Fresh state: Nanxian's whereabouts covers all 15 unrecruited companions + active masters,
+  //     paginated, omits hidden/absent NPCs, and every entry matches live getSceneNpcs placement
+  const fresh = createNewGameState('全圖俠');
+  const allFresh = getAllCharacterWhereabouts(fresh);
+  const allFreshIds = new Set(allFresh.map((info) => info.npcId));
+  for (const id of [
+    'npc_heluo_hufei',
+    'npc_duan_yu',
+    'npc_yang_guo',
+    'npc_zhang_wuji',
+    'npc_shi_potian',
+    'npc_hong_qigong',
+  ]) {
+    assert.ok(allFreshIds.has(id), `expected ${id} in getAllCharacterWhereabouts(fresh)`);
+  }
+  for (const id of ['npc_huang_yaoshi', 'npc_saodi_monk', 'npc_feng_qingyang']) {
+    assert.equal(allFreshIds.has(id), false, `expected hidden NPC ${id} omitted from fresh whereabouts`);
+  }
+  for (const info of allFresh) {
+    assert.ok(info.sceneId, `expected non-null sceneId for ${info.npcId}`);
+    assert.ok(
+      getSceneNpcs(info.sceneId, fresh).some((n) => n.id === info.npcId),
+      `${info.npcId} missing from reported scene ${info.sceneId}`
+    );
+  }
+  assert.ok(allFresh.length >= 16, `expected at least 16 entries on fresh state, got ${allFresh.length}`);
+  const freshPages = runShowWhereabouts('char.nanxian.name', 'nanxian', fresh);
+  assert.ok(freshPages.length >= 2, `expected paginated whereabouts, got ${freshPages.length} page(s)`);
+  const freshJoined = freshPages.join('\n');
+  assert.ok(freshJoined.includes(t('char.hu_fei.name')) && freshJoined.includes(t('loc.heluo_inn.name')));
+  assert.ok(freshJoined.includes(t('char.yang_guo.name')) && freshJoined.includes(t('loc.shendiao_cave.name')));
+
+  // 2c. Beichou can sell exact intel for all 14 Heavenly Books
+  const intelAll = createNewGameState('購情報俠');
+  intelAll.silver = 10000;
+  for (let i = 0; i < BOOKS.length; i++) {
+    const res = purchaseBookIntel(intelAll);
+    assert.equal(res.ok, true, `expected Beichou intel purchase #${i + 1} to succeed`);
+  }
+  assert.equal(intelAll.unlockedIntel.length, 14);
+  const doneRes = purchaseBookIntel(intelAll);
+  assert.equal(doneRes.ok, false);
 
   // 3. Book Journal relatedNpcNote syncs to live migrated scenes and clears once companion joins
   const expectedBookScenes: Record<string, string> = {

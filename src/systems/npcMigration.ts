@@ -448,3 +448,40 @@ export function getMigratedWhereaboutsSummary(state: NpcQueryState): NpcLocation
   }
   return list;
 }
+
+const MAJOR_ROAMING_MASTER_IDS: readonly string[] = [
+  'npc_hong_qigong',
+  'npc_zhou_botong',
+  'npc_huang_yaoshi',
+  'npc_saodi_monk',
+  'npc_feng_qingyang',
+];
+
+/**
+ * 汇总当前所有未入队可招募同伴与在场重要前辈的实时去向。
+ * 已迁徙角色优先排在前面，并附带迁徙说明。
+ */
+export function getAllCharacterWhereabouts(state: NpcQueryState): NpcLocationInfo[] {
+  const list = getMigratedWhereaboutsSummary(state);
+  const seen = new Set(list.map((info) => info.npcId));
+
+  const candidateIds: string[] = [];
+  for (const scene of Object.values(SCENES)) {
+    for (const npc of scene.npcs || []) {
+      if (npc.companionId) {
+        candidateIds.push(npc.id);
+      }
+    }
+  }
+  candidateIds.push(...MAJOR_ROAMING_MASTER_IDS);
+
+  for (const npcId of candidateIds) {
+    if (seen.has(npcId)) continue;
+    const info = getNpcCurrentLocation(npcId, state);
+    if (info && !info.inParty && info.sceneId !== null) {
+      list.push(info);
+      seen.add(npcId);
+    }
+  }
+  return list;
+}

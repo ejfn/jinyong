@@ -7,7 +7,7 @@ export const EN_EVENTS: Record<string, string> = {
     "A deep, restful sleep leaves you refreshed, with HP and MP fully restored!",
   "ev.home_rest_event.opt_6": "Not now",
   "ev.nanxian_talk.line_2":
-    "The fourteen books are scattered far and wide. Open the Books menu anytime to check your collection and purchased intel. Remember: if you train Baseball Fist to Level 10, it becomes extremely powerful!",
+    "Ask me anytime for the whereabouts of heroes across the jianghu; for exact intel on all fourteen Heavenly Books, visit Beichou's Abode to the north. Remember: if you train Baseball Fist to Level 10, it becomes extremely powerful!",
   "ev.nanxian_talk.opt_3": "Ask Senior to heal the party",
   "ev.nanxian_talk.toast_4":
     "Nanxian restores the whole party!",
@@ -297,8 +297,6 @@ export const EN_EVENTS: Record<string, string> = {
   "ev.sacred_hall_event.opt_11": "Begin the Final Sword Debate!",
   "ev.sacred_hall_event.line_14":
     "The fourteen books are not yet all gathered, and the Sacred Hall's doors are still locked.\nKeep travelling the jianghu and collect all fourteen books before going up to the summit of Mount Hua!",
-  "ui.heh_heh_that_old_coot_at_southern_sage_s_abo":
-    "Heh heh! That old man at Nanxian's Abode watches the Central Plains. The secrets of the frozen Northlands belong to me—Beichou!",
   "ev.nanxian_talk.opt_10": "Ask about the righteous vs. evil path",
   "ev.nanxian_talk.line_12":
     "Your Morality is high, so you now walk the Righteous path. At the Mount Hua Duel, villains like Dongfang Bubai will join forces against you. For exact intel, visit Beichou's Abode to the north.",
@@ -307,7 +305,7 @@ export const EN_EVENTS: Record<string, string> = {
   "ev.nanxian_talk.line_16":
     "You stand between good and evil on the Neutral path (Morality ≥60 is Righteous, below 40 is Evil). For exact book intel and clues, visit Beichou's Abode in the north.",
   "ev.beichou_talk.line_2":
-    "Heh heh! That old man at Nanxian's Abode watches the Central Plains. The secrets of the frozen Northlands belong to me—Beichou! Fair prices, no haggling!",
+    "Heh heh! That old man Nanxian tracks everyone's whereabouts, while exact intel on all fourteen Heavenly Books and rare goods belong to me—Beichou! Fair prices, no haggling!",
   "ev.beichou_talk.opt_intel": "Buy Heavenly Book Intel ({price} gold)",
   "ev.beichou_talk.opt_6": "Browse Beichou's Rare Goods",
   "ev.beichou_talk.prompt_7":
