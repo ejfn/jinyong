@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { t } from '../src/i18n/index.ts';
+import { getLang, setLang, t } from '../src/i18n/index.ts';
 import {
   rollStarterStats,
   createNewGameState,
@@ -8,6 +8,7 @@ import {
   deserializeState,
 } from '../src/core/state.ts';
 import {
+  applyMoralityChange,
   canEquipManual,
   changeMorality,
   equipManual,
@@ -29,6 +30,8 @@ import { EventRunner } from '../src/systems/quest.ts';
 import { advanceTurn, createBattleState, executeSkill } from '../src/systems/battle.ts';
 import { BATTLES, EVENTS } from '../src/data/events.ts';
 import { COMPANIONS } from '../src/data/characters.ts';
+import { LOCATIONS } from '../src/data/overworld.ts';
+import { getSceneNpcs } from '../src/systems/npcMigration.ts';
 import {
   BALANCE,
   calculateLowLevelSkillExpMultiplier,
@@ -1024,5 +1027,239 @@ test('getSortedGearEntries pins equipped weapon and armor above backpack gear wi
       'backpack:ruanwei_armor:1',
     ]
   );
+});
+
+test('righteous companions auto-leave on morality drops, block low-morality re-recruit, and Guide copy matches mechanics', () => {
+  const runSteps = (
+    steps: Parameters<EventRunner['run']>[0],
+    state: ReturnType<typeof createNewGameState>,
+    choiceMatcher?: (label: string) => boolean
+  ) => {
+    const dialogues: { speaker: string; text: string }[] = [];
+    const toasts: string[] = [];
+    let dlg: import('../src/types.ts').DialogueShowOptions | null = null;
+    const runner = new EventRunner({
+      showDialogue: (opts) => {
+        dlg = opts;
+      },
+      showToast: (msg) => {
+        toasts.push(msg);
+      },
+      startBattle: () => {},
+      openEnding: () => {},
+      onStateChange: () => {},
+    });
+    runner.run(steps, state);
+    let guard = 0;
+    while (dlg && guard++ < 12) {
+      const cur: import('../src/types.ts').DialogueShowOptions = dlg;
+      dlg = null;
+      if (cur.choices && cur.choices.length > 0) {
+        const picked = choiceMatcher ? cur.choices.find((c) => choiceMatcher(c.label)) : cur.choices[0];
+        if (!picked) break;
+        picked.onSelect();
+      } else {
+        dialogues.push({ speaker: cur.speaker, text: cur.text });
+        if (cur.onAdvance) cur.onAdvance();
+      }
+    }
+    return { dialogues, toasts };
+  };
+
+  // 1. Tiered auto-leave on negative morality drops (55 -> 48 -> 44 -> 38)
+  const makeState = (ids: string[], morality: number) => {
+    const gs = createNewGameState('檢驗俠');
+    gs.morality = morality;
+    for (const id of ids) {
+      assert.equal(recruitCompanion(gs, id).ok, true);
+    }
+    return gs;
+  };
+
+  // Batch A: the 4 morality-gated companions with uniform delta=5 (guo_jing: 60, zhang_wuji/xu_zhu: 55, di_yun: 50) + huang_rong (non-gated)
+  const batchA = makeState(['guo_jing', 'zhang_wuji', 'xu_zhu', 'di_yun', 'huang_rong'], 65);
+  batchA.flags.recruited_guo_jing = true;
+  batchA.flags.recruited_zhang_wuji = true;
+  batchA.flags.recruited_xuzhu = true;
+  batchA.flags.recruited_di_yun = true;
+  batchA.flags.book_03_done = true;
+  batchA.flags.book_05_done = true;
+  batchA.flags.book_12_done = true;
+  batchA.collectedBooks = ['book_01', 'book_02', 'book_03', 'book_04', 'book_05'];
+  const guo = batchA.party.find((m) => m.id === 'guo_jing')!;
+  guo.level = 19;
+  guo.maxHp = 888;
+  const xuzhu = batchA.party.find((m) => m.id === 'xu_zhu')!;
+  xuzhu.level = 15;
+  xuzhu.maxHp = 666;
+
+  // Drop 65 -> 59: only guo_jing (< 60) leaves
+  const drop59 = applyMoralityChange(batchA, -6);
+  assert.equal(drop59.morality, 59);
+  assert.deepEqual(
+    drop59.departed.map((m) => m.id),
+    ['guo_jing']
+  );
+  assert.equal(batchA.roster.guo_jing.level, 19);
+  assert.equal(batchA.roster.guo_jing.maxHp, 888);
+  assert.deepEqual(
+    batchA.party.map((m) => m.id),
+    ['xiao_xiami', 'zhang_wuji', 'xu_zhu', 'di_yun', 'huang_rong']
+  );
+
+  // Drop 59 -> 54: zhang_wuji and xu_zhu (< 55) leave
+  const drop54 = applyMoralityChange(batchA, -5);
+  assert.equal(drop54.morality, 54);
+  assert.deepEqual(
+    drop54.departed.map((m) => m.id),
+    ['zhang_wuji', 'xu_zhu']
+  );
+  assert.equal(batchA.roster.xu_zhu.level, 15);
+  assert.equal(batchA.roster.xu_zhu.maxHp, 666);
+  assert.deepEqual(
+    batchA.party.map((m) => m.id),
+    ['xiao_xiami', 'di_yun', 'huang_rong']
+  );
+
+  // Drop 54 -> 49: di_yun (< 50) leaves; huang_rong stays
+  const drop49 = applyMoralityChange(batchA, -5);
+  assert.equal(drop49.morality, 49);
+  assert.deepEqual(
+    drop49.departed.map((m) => m.id),
+    ['di_yun']
+  );
+  assert.deepEqual(
+    batchA.party.map((m) => m.id),
+    ['xiao_xiami', 'huang_rong']
+  );
+
+  // Batch B & C: all 11 non-morality-gated companions NEVER auto-leave even at morality 10
+  const batchB = makeState(['hu_fei', 'duan_yu', 'yuan_chengzhi', 'shi_potian', 'huang_rong'], 45);
+  const dropB10 = applyMoralityChange(batchB, -35);
+  assert.equal(dropB10.morality, 10);
+  assert.deepEqual(dropB10.departed, []);
+  assert.equal(batchB.party.length, 6);
+
+  const batchC = makeState(
+    ['yang_guo', 'xiao_longnv', 'linghu_chong', 'cheng_lingsu', 'wang_yuyan'],
+    45
+  );
+  const drop10 = applyMoralityChange(batchC, -35);
+  assert.equal(drop10.morality, 10);
+  assert.deepEqual(drop10.departed, []);
+  assert.equal(batchC.party.length, 6);
+
+  // Tian Boguang also stays at low morality
+  const rogue = makeState(['tian_boguang'], 20);
+  const drop15 = applyMoralityChange(rogue, -5);
+  assert.equal(drop15.morality, 15);
+  assert.deepEqual(drop15.departed, []);
+  assert.equal(rogue.party.some((m) => m.id === 'tian_boguang'), true);
+
+  // 2. Positive morality change never triggers auto-leave even if below threshold
+  const contrived = makeState(['guo_jing'], 30);
+  const gain = applyMoralityChange(contrived, 2);
+  assert.deepEqual(gain.departed, []);
+  assert.equal(contrived.party.some((m) => m.id === 'guo_jing'), true);
+
+  // 3. Original recruitment morality gates remain strictly enforced on re-recruitment (even with recruited_* = true & saved in roster)
+  batchA.morality = BALANCE.recruitment.diYunMinMorality - 1;
+  runSteps(EVENTS.recruit_di_yun, batchA);
+  assert.equal(batchA.party.some((m) => m.id === 'di_yun'), false);
+  batchA.morality = BALANCE.recruitment.diYunMinMorality;
+  runSteps(EVENTS.recruit_di_yun, batchA);
+  assert.equal(batchA.party.some((m) => m.id === 'di_yun'), true);
+
+  assert.ok(getSceneNpcs('shaolin_temple', batchA).some((n) => n.id === 'npc_xuzhu'));
+  batchA.morality = BALANCE.recruitment.xuZhuMinMorality - 1;
+  const xuzhuRefused = runSteps(EVENTS.recruit_xuzhu, batchA);
+  assert.equal(batchA.party.some((m) => m.id === 'xu_zhu'), false);
+  assert.ok(xuzhuRefused.dialogues.some((d) => d.text === t('ev.recruit_xuzhu.line_8')));
+  batchA.morality = BALANCE.recruitment.xuZhuMinMorality;
+  runSteps(EVENTS.recruit_xuzhu, batchA);
+  const rejoinedXu = batchA.party.find((m) => m.id === 'xu_zhu');
+  assert.ok(rejoinedXu && rejoinedXu.level === 15 && rejoinedXu.maxHp === 666);
+
+  batchA.morality = BALANCE.recruitment.zhangWujiMinMorality - 1;
+  runSteps(EVENTS.recruit_zhang_wuji, batchA);
+  assert.equal(batchA.party.some((m) => m.id === 'zhang_wuji'), false);
+  batchA.morality = BALANCE.recruitment.zhangWujiMinMorality;
+  runSteps(EVENTS.recruit_zhang_wuji, batchA);
+  assert.equal(batchA.party.some((m) => m.id === 'zhang_wuji'), true);
+
+  batchA.morality = BALANCE.recruitment.guoJingMinMorality - 1;
+  runSteps(EVENTS.book_05_event, batchA);
+  assert.equal(batchA.party.some((m) => m.id === 'guo_jing'), false);
+  batchA.morality = BALANCE.recruitment.guoJingMinMorality;
+  runSteps(EVENTS.book_05_event, batchA);
+  const rejoinedGuo = batchA.party.find((m) => m.id === 'guo_jing');
+  assert.ok(rejoinedGuo && rejoinedGuo.level === 19 && rejoinedGuo.maxHp === 888);
+
+  // Non-gated companions (Hu Fei, Duan Yu, Yuan Chengzhi, Shi Potian) still recruit freely at morality 35
+  const lowMoralGs = createNewGameState('無門檻俠');
+  lowMoralGs.morality = 35;
+  lowMoralGs.flags.wuliang_statue_seen = true;
+  lowMoralGs.flags.book_13_done = true;
+  lowMoralGs.flags.book_11_done = true;
+  lowMoralGs.collectedBooks = ['book_01', 'book_02', 'book_03', 'book_04', 'book_05'];
+
+  runSteps(EVENTS.recruit_hu_fei, lowMoralGs);
+  assert.equal(lowMoralGs.party.some((m) => m.id === 'hu_fei'), true);
+  runSteps(EVENTS.recruit_duan_yu, lowMoralGs);
+  assert.equal(lowMoralGs.party.some((m) => m.id === 'duan_yu'), true);
+  runSteps(EVENTS.book_13_event, lowMoralGs);
+  assert.equal(lowMoralGs.party.some((m) => m.id === 'yuan_chengzhi'), true);
+  runSteps(EVENTS.recruit_shi_potian, lowMoralGs);
+  assert.equal(lowMoralGs.party.some((m) => m.id === 'shi_potian'), true);
+
+  // 4. Event with negative changeMorality emits departure toast and farewell dialogue
+  const evGs = makeState(['xu_zhu'], 60);
+  const innRes = runSteps(
+    EVENTS.inn_rest_heluo,
+    evGs,
+    (label) => label === 'ev.inn_rest_heluo.opt_12'
+  );
+  assert.equal(evGs.morality, 52);
+  assert.equal(evGs.party.some((m) => m.id === 'xu_zhu'), false);
+  assert.ok(
+    innRes.toasts.some((msg) => msg.includes(t('char.xu_zhu.name')) && msg.includes('離隊')),
+    `expected departure toast, got: ${JSON.stringify(innRes.toasts)}`
+  );
+  assert.ok(
+    innRes.dialogues.some(
+      (d) => d.speaker === 'char.xu_zhu.name' && d.text === t('ui.righteous_companion_farewell')
+    ),
+    `expected farewell dialogue from Xuzhu, got: ${JSON.stringify(innRes.dialogues)}`
+  );
+
+  // 5. Guide copy matches actual mechanics and LOCATIONS.length (34) in both locales
+  const prevLang = getLang();
+  try {
+    setLang('zh-Hant');
+    const zhMoral = t('ui.morality_chivalrous_deeds_raise_morality_unl');
+    assert.equal(zhMoral.includes('胡斐'), false);
+    assert.ok(
+      zhMoral.includes('郭靖') &&
+        zhMoral.includes('虛竹') &&
+        zhMoral.includes('張無忌') &&
+        zhMoral.includes('狄雲') &&
+        zhMoral.includes('自動離隊')
+    );
+    assert.ok(t('ui.main_goal_journey_across_28_famed_sects_and').includes(String(LOCATIONS.length)));
+
+    setLang('en');
+    const enMoral = t('ui.morality_chivalrous_deeds_raise_morality_unl');
+    assert.equal(enMoral.includes('Hu Fei'), false);
+    assert.ok(
+      enMoral.includes('Guo Jing') &&
+        enMoral.includes('Xuzhu') &&
+        enMoral.includes('Zhang Wuji') &&
+        enMoral.includes('Di Yun') &&
+        enMoral.includes('leave automatically')
+    );
+    assert.ok(t('ui.main_goal_journey_across_28_famed_sects_and').includes(String(LOCATIONS.length)));
+  } finally {
+    setLang(prevLang);
+  }
 });
 

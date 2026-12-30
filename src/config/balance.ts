@@ -320,6 +320,15 @@ export const BALANCE = {
     evilThreshold: 40,
     /** 堕入邪道后正向道德增量倍率 */
     evilRedemptionGainMultiplier: 0.5,
+    /** 正派同伴離隊道德緩衝差值（低於「招募道德門檻 - 5」時自動離隊） */
+    righteousLeaveDelta: 5,
+    /** 正派同伴自動離隊道德底線（統一為招募道德門檻 - 5，保留於 roster 以便道德回升至招募門檻後重邀） */
+    righteousLeaveThresholds: {
+      guo_jing: 60,
+      zhang_wuji: 55,
+      xu_zhu: 55,
+      di_yun: 50,
+    } as Record<string, number>,
   },
 
   tokens: {

@@ -500,7 +500,15 @@ export function healParty(state: GameState): void {
   }
 }
 
-export function changeMorality(state: GameState, delta: number): number {
+export function getCompanionLeaveMoralityThreshold(companionId: string): number | null {
+  const thresholds = BALANCE.morality.righteousLeaveThresholds;
+  return Object.prototype.hasOwnProperty.call(thresholds, companionId) ? thresholds[companionId] : null;
+}
+
+export function applyMoralityChange(
+  state: GameState,
+  delta: number
+): { morality: number; departed: CharacterInstance[] } {
   let effectiveDelta = delta;
   if (delta > 0 && state.flags?.fallen_to_evil) {
     effectiveDelta = Math.floor(delta * BALANCE.morality.evilRedemptionGainMultiplier);
@@ -514,7 +522,23 @@ export function changeMorality(state: GameState, delta: number): number {
     if (!state.flags) state.flags = {};
     state.flags.fallen_to_evil = true;
   }
-  return state.morality;
+
+  const departed: CharacterInstance[] = [];
+  if (delta < 0) {
+    for (const member of [...state.party]) {
+      if (member.isHero) continue;
+      const threshold = getCompanionLeaveMoralityThreshold(member.id);
+      if (threshold !== null && state.morality < threshold) {
+        const res = dismissCompanion(state, member.id);
+        if (res.ok) departed.push(res.member);
+      }
+    }
+  }
+  return { morality: state.morality, departed };
+}
+
+export function changeMorality(state: GameState, delta: number): number {
+  return applyMoralityChange(state, delta).morality;
 }
 
 export function recruitCompanion(
