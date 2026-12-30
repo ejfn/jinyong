@@ -348,7 +348,6 @@ export class EventRunner {
           };
           const text = rumor
             ? t('ui.tier_book_text_source_source', {
-                book: t(rumor.book.name),
                 text: t(rumor.text),
                 source: t(rumor.book.rumorSource),
               })

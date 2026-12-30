@@ -163,7 +163,7 @@ export const EN_UI: Record<string, string> = {
   "ui.heavenly_book_obtained_book": "Book obtained: {book}",
   "ui.name_joined_the_party": "{name} joined the party!",
   "ui.boat_acquired_you_can_now_sail_to_the_east_s": "Ship acquired! You can now sail to the East Sea islands.",
-  "ui.tier_book_text_source_source": "[{book}] {text}\n(Source: {source})",
+  "ui.tier_book_text_source_source": "{text}\n(Source: {source})",
   "ui.all_14_heavenly_books_have_appeared_word_spr": "All 14 books have appeared! Word spreads across the jianghu that the gate of time at Mount Hua Sacred Hall is about to open!",
   "ui.overseas_no_relay": "Ship Only",
   "ui.lake_no_relay": "Boat Only",
