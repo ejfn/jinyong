@@ -1258,7 +1258,7 @@ export const ZH_HANT: Record<string, string> = {
   "item.tianchan_robe.desc": "防禦 +46，攻擊 +4。天蠶絲織就的稀世寶衣。",
   "mig.npc_huang_yaoshi.0": "東邪暫隱桃花陣中，待擊敗周伯通一次並擊退歐陽鋒後現身。",
   "mig.npc_zhou_botong.0": "已被黃藥師喚回後山，可請黃島主代為喚出切磋。",
-  "ev.book_09_event.gaochang_clue": "霍青桐輕聲提醒：「聽族中老人說，再往北深入大漠山崖下便有古『高昌迷宮』，平日隱於山壁，唯有親自走到崖下才會顯露入口。」",
+  "ev.book_09_event.gaochang_clue": "聽族中老人說，再往北深入大漠山崖下便有古「高昌迷宮」，平日隱於山壁，唯有親自走到崖下才會顯露入口。",
   "ev.book_10_event.xl_intro": "我在此等候過兒已久，未料竟引來金輪法王與霍都二人！少俠若能助我擊退他們，必有重謝；過兒則已赴西南「神鵰劍冢」。",
   "ev.book_10_event.xl_wait_yangguo": "多謝少俠相助。過兒仍在西南「神鵰劍冢」受情花毒所苦，江湖險惡，待少俠集齊至少 4 部天書再來相邀，與我一同去尋回過兒吧。",
   "ev.book_10_event.xl_recruit": "金輪既退，我願隨少俠同行，一同赴「神鵰劍冢」尋回過兒！",
