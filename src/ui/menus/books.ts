@@ -1,25 +1,13 @@
 import type { MenuTabHost } from './context.ts';
 import { t, tLocationName } from '../../i18n/index.ts';
 import type { GameState } from '../../types.ts';
-import { BOOK_TIER_LABELS, getBookJournalEntries, getMoralityRoute, getNextBookRumor } from '../../systems/quest.ts';
+import { BOOK_TIER_LABELS, getBookJournalEntries, getMoralityRoute } from '../../systems/quest.ts';
 
 export function renderBooksTab(host: MenuTabHost, state: GameState): void {
   const entries = getBookJournalEntries(state);
   const count = entries.filter((e) => e.collected).length;
   const route = getMoralityRoute(state.morality);
   const routeLabel = route === 'righteous' ? t('ui.righteous') : route === 'evil' ? t('ui.sinister') : t('ui.neutral');
-  const nextRumor = getNextBookRumor(state);
-
-  const rumorBannerHtml = nextRumor
-    ? `<div class="book-rumor-banner">
-        <div class="book-rumor-head">
-          <span>${t('ui.latest_jianghu_rumors')}</span>
-          <span class="book-tier-pill ${nextRumor.book.tier}">${t(nextRumor.tierLabel)} · ${t(nextRumor.book.name)}</span>
-        </div>
-        <div class="item-desc" style="color:var(--paper-soft)">${t(nextRumor.text)}</div>
-        <div class="book-source-tag">${t('ui.source_source', { source: t(nextRumor.book.rumorSource) })}</div>
-      </div>`
-    : '';
 
   const cards = entries
     .map((b) => {
@@ -40,9 +28,8 @@ export function renderBooksTab(host: MenuTabHost, state: GameState): void {
             ? t('ui.obtained_and_inscribed_on_the_sacred_hall_sc')
             : b.intelUnlocked
               ? `${t('ui.northern_fool_intel')} · ${locLabel}<br>${t(b.intel)}`
-              : t(b.rumor)
+              : t('ui.book_intel_locked')
         }</div>
-        ${b.collected || b.intelUnlocked ? '' : `<div class="book-source-tag">${t('ui.rumor_source', { source: t(b.rumorSource) })}</div>`}
         ${b.relatedNpcNote ? `<div class="book-source-tag">${b.relatedNpcNote}</div>` : ''}
       </div>`;
     })
@@ -50,7 +37,6 @@ export function renderBooksTab(host: MenuTabHost, state: GameState): void {
 
   host.body.innerHTML = `
     <div class="book-poem-banner">${t('ui.heavenly_books_count_14_path_route_morality', { count, route: routeLabel, moral: state.morality })}</div>
-    ${rumorBannerHtml}
     <div class="book-grid">${cards}</div>
     ${count >= 14 ? `<div class="aptitude-note" style="margin-top:14px;text-align:center">${t('ui.all_14_heavenly_books_collected_head_to_moun')}</div>` : ''}
   `;

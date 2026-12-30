@@ -108,7 +108,7 @@ export const EN_DATA_B: Record<string, string> = {
   "book.book_05.intel":
     'Sail east to Peach Blossom Island with the Ship Deed and drive off Ouyang Feng and his son for the book; afterward, meeting morality and book requirements recruits Guo Jing, who unlocks Huang Rong.',
   "book.book_06.intel":
-    'Enter Gaochang Labyrinth in the western desert and defeat the Desert Guardians for the book; the stone casket also holds the Gaochang Fragment and Crocodile-Hide Armour.',
+    'North of the Hui Tribe, beneath the desert cliff face, lies the hidden Gaochang Labyrinth—its entrance blends into the rock wall and reveals itself when you walk along the north cliff. Defeat the Desert Guardians inside for the book; the stone casket also holds the Gaochang Fragment and Crocodile-Hide Armour.',
   "book.book_07.intel":
     'Sail to Divine Dragon Island in the East Sea and defeat Hong Antong and his two Divine Dragon Elders (bring Antidote Arts) for the book; the Five Dragons Casket holds the Classic of Poisons and Ice-Soul Silver Needles.',
   "book.book_08.intel":

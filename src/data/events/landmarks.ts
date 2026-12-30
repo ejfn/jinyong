@@ -62,22 +62,6 @@ export const LANDMARK_EVENTS = {
           ],
         },
         {
-          label: 'ev.beichou_talk.opt_gaochang',
-          hideWhenAllBooksCollected: true,
-          actions: [
-            {
-              type: 'checkFlag',
-              flag: 'gaochang_discovered',
-              onTrue: [
-                { type: 'dialogue', speaker: 'char.beichou.name', profile: 'beichou', text: 'ev.beichou_talk.gaochang_found' },
-              ],
-              onFalse: [
-                { type: 'dialogue', speaker: 'char.beichou.name', profile: 'beichou', text: 'ev.beichou_talk.gaochang_clue' },
-              ],
-            },
-          ],
-        },
-        {
           label: 'ev.beichou_talk.opt_21',
           hideWhenAllBooksCollected: true,
           actions: [{ type: 'showRumor', speaker: 'char.beichou.name', profile: 'beichou' }],

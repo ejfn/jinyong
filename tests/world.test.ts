@@ -36,6 +36,8 @@ import { LANDMARK_SPRITE_METRICS, resolveLandmarkSpriteKey } from '../src/render
 import { getLang, setLang, t } from '../src/i18n/index.ts';
 import { ZH_HANT } from '../src/i18n/zh-hant.ts';
 import { EN } from '../src/i18n/en.ts';
+import { renderBooksTab } from '../src/ui/menus/books.ts';
+import type { MenuTabHost } from '../src/ui/menus/context.ts';
 import type { BattleDef, BookTier, CharacterTemplate, ChestOwner, DialogueChoice, DialogueShowOptions, EventStep, GameState, ItemDef, SkillDef } from '../src/types.ts';
 
 const BATTLES_RECORD: Record<string, BattleDef> = BATTLES;
@@ -620,7 +622,7 @@ test('Beichou shows a single dynamic book intel option, Gaochang clues omit coor
     return (dlg as DialogueShowOptions | null)?.choices || [];
   };
 
-  // Single dynamic intel option with no tier wording
+  // Single dynamic intel option with no tier wording and no separate Gaochang option
   const intelGs = createNewGameState('打探侠');
   intelGs.silver = 500;
   const freshChoices = collectChoices(EVENTS.beichou_talk, intelGs);
@@ -628,15 +630,32 @@ test('Beichou shows a single dynamic book intel option, Gaochang clues omit coor
   assert.equal(intelOptions.length, 1);
   assert.ok(intelOptions[0].label.includes('80'));
   assert.equal(/前期|中期|後期/.test(intelOptions[0].label), false);
+  assert.equal(freshChoices.some((c) => t(c.label).includes('高昌迷宮')), false);
 
   // Hides intel option completely once all remaining books' intel are unlocked
   intelGs.unlockedIntel = BOOKS.map((b) => b.id);
   const exhaustedChoices = collectChoices(EVENTS.beichou_talk, intelGs);
   assert.equal(exhaustedChoices.filter((c) => c.label.includes('打探天書精準情報')).length, 0);
 
-  // Gaochang clues contain no numeric coordinates
-  assert.equal(/\d/.test(t('ev.beichou_talk.gaochang_clue')), false);
+  // Gaochang whereabouts are folded into book_06 intel and omit numeric coordinates
+  assert.ok(t('book.book_06.intel').includes('回族部落') && t('book.book_06.intel').includes('山崖'));
+  assert.equal(/\d/.test(t('book.book_06.intel')), false);
   assert.equal(/\d/.test(t('ev.book_09_event.gaochang_clue')), false);
+
+  // Menu -> Books omits free rumors/banner when unpaid, but displays paid Beichou intel
+  const booksTabGs = createNewGameState('天書俠');
+  const fakeBody = { innerHTML: '' };
+  const fakeHost = { body: fakeBody } as unknown as MenuTabHost;
+  renderBooksTab(fakeHost, booksTabGs);
+  assert.equal(fakeBody.innerHTML.includes('book-rumor-banner'), false);
+  assert.equal(fakeBody.innerHTML.includes(t('book.book_01.rumor')), false);
+  assert.equal(fakeBody.innerHTML.includes(t('book.book_01.intel')), false);
+  assert.ok(fakeBody.innerHTML.includes(t('ui.book_intel_locked')));
+
+  booksTabGs.unlockedIntel.push('book_06');
+  renderBooksTab(fakeHost, booksTabGs);
+  assert.ok(fakeBody.innerHTML.includes(t('book.book_06.intel')));
+  assert.equal(fakeBody.innerHTML.includes(t('book.book_01.rumor')), false);
 
   // Yang Guo can be cured and recruited BEFORE book_10_done (to go help Gugu)
   const ygGs = createNewGameState('神鵰俠');
@@ -1843,7 +1862,6 @@ test('Nanxian, Beichou, and inns hide Heavenly Book rumors, intel, and Gaochang 
   const beichouEarly = runUntilChoice(EVENTS.beichou_talk, earlyGs);
   assert.ok(beichouEarly.choices.some((c) => c.label.includes('打探天書精準情報')));
   assert.ok(beichouEarly.choices.some((c) => c.label === 'ev.beichou_talk.opt_21'));
-  assert.ok(beichouEarly.choices.some((c) => c.label === 'ev.beichou_talk.opt_gaochang'));
 
   for (const innEv of [EVENTS.inn_rest_heluo, EVENTS.inn_rest_yuelai]) {
     const innEarly = runUntilChoice(innEv, earlyGs);
@@ -1911,7 +1929,6 @@ test('Nanxian, Beichou, and inns hide Heavenly Book rumors, intel, and Gaochang 
   const beichouDone = runUntilChoice(EVENTS.beichou_talk, doneGs);
   assert.equal(beichouDone.choices.some((c) => c.label.includes('打探天書精準情報')), false);
   assert.equal(beichouDone.choices.some((c) => c.label === 'ev.beichou_talk.opt_21'), false);
-  assert.equal(beichouDone.choices.some((c) => c.label === 'ev.beichou_talk.opt_gaochang'), false);
   assert.ok(beichouDone.choices.some((c) => c.label === 'ev.beichou_talk.opt_6'));
   assert.ok(beichouDone.choices.some((c) => c.label === 'ev.nanxian_talk.opt_17'));
 
@@ -2346,8 +2363,6 @@ test('Nanxian and Beichou character whereabouts and book clues stay accurate wit
         zhIntel10.includes('神鵰劍冢')
     );
     assert.equal(zhHint04.includes('喬峰'), false);
-    assert.equal(t('ev.beichou_talk.gaochang_clue').includes('北丑'), false);
-    assert.equal(t('ev.beichou_talk.gaochang_found').includes('北丑'), false);
 
     setLang('en');
     const enRumor10 = t('book.book_10.rumor');
