@@ -31,7 +31,7 @@ import {
   recruitCompanion,
 } from './progression.ts';
 import { t, tLocationName, tPlaceNameKey } from '../i18n/index.ts';
-import { getMigratedWhereaboutsSummary, getNpcCurrentLocation } from './npcMigration.ts';
+import { getAllCharacterWhereabouts, getNpcCurrentLocation } from './npcMigration.ts';
 import { resolveSummitEnemies } from './battle.ts';
 
 const ITEMS_RECORD: Record<string, ItemDef> = ITEMS;
@@ -430,46 +430,84 @@ export class EventRunner {
           return;
         }
         case 'showWhereabouts': {
-          const moved = getMigratedWhereaboutsSummary(state);
+          const entries = getAllCharacterWhereabouts(state);
           const visual = resolveSpeakerVisual({
             type: 'dialogue',
             speaker: step.speaker,
             profile: step.profile,
             text: '',
           });
-          this.lastSpeakerInfo = {
+          const speakerInfo = {
             speaker: step.speaker || visual.name,
             role: visual.title || '',
             portrait: visual.portrait,
           };
-          const text =
-            moved.length > 0
-              ? moved
-                  .map((info) => {
-                    const sceneName = tPlaceNameKey(info.sceneName, state.playerName);
-                    const regionName = info.region ? t(info.region) : '';
-                    const note = info.whereaboutsNote ? t(info.whereaboutsNote) : '';
-                    return regionName
-                      ? t('ui.name_region_scene_note', {
-                          name: t(info.name),
-                          region: regionName,
-                          scene: sceneName,
-                          note,
-                        })
-                      : t('ui.name_scene_note', {
-                          name: t(info.name),
-                          scene: sceneName,
-                          note,
-                        });
+          this.lastSpeakerInfo = speakerInfo;
+          if (entries.length === 0) {
+            this.handlers.showDialogue({
+              ...speakerInfo,
+              text: t('ui.all_major_heroes_currently_remain_at_their_o'),
+              choices: null,
+              onAdvance: () => this.next(state),
+            });
+            return;
+          }
+          const lines = entries.map((info) => {
+            const sceneName = tPlaceNameKey(info.sceneName, state.playerName);
+            const regionName = info.region ? t(info.region) : '';
+            const note = info.whereaboutsNote ? t(info.whereaboutsNote) : '';
+            if (note) {
+              return regionName
+                ? t('ui.name_region_scene_note', {
+                    name: t(info.name),
+                    region: regionName,
+                    scene: sceneName,
+                    note,
                   })
-                  .join('\n')
-              : t('ui.all_major_heroes_currently_remain_at_their_o');
-          this.handlers.showDialogue({
-            ...this.lastSpeakerInfo,
-            text,
-            choices: null,
-            onAdvance: () => this.next(state),
+                : t('ui.name_scene_note', {
+                    name: t(info.name),
+                    scene: sceneName,
+                    note,
+                  });
+            }
+            return regionName
+              ? t('ui.name_region_scene', {
+                  name: t(info.name),
+                  region: regionName,
+                  scene: sceneName,
+                })
+              : t('ui.name_scene', {
+                  name: t(info.name),
+                  scene: sceneName,
+                });
           });
+          const PAGE_SIZE = 5;
+          const pages: string[][] = [];
+          for (let i = 0; i < lines.length; i += PAGE_SIZE) {
+            pages.push(lines.slice(i, i + PAGE_SIZE));
+          }
+          const pageTexts =
+            pages.length === 1
+              ? [pages[0].join('\n')]
+              : pages.map(
+                  (chunk, idx) =>
+                    `${t('ui.whereabouts_page_header', { page: idx + 1, total: pages.length })}\n${chunk.join('\n')}`
+                );
+          const showPage = (idx: number): void => {
+            this.handlers.showDialogue({
+              ...speakerInfo,
+              text: pageTexts[idx],
+              choices: null,
+              onAdvance: () => {
+                if (idx + 1 < pageTexts.length) {
+                  showPage(idx + 1);
+                } else {
+                  this.next(state);
+                }
+              },
+            });
+          };
+          showPage(0);
           return;
         }
         case 'announceSummit': {
