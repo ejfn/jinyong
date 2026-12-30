@@ -1320,8 +1320,4 @@ export const ZH_HANT: Record<string, string> = {
   "ev.nanxian_talk.route_neutral_final": "少俠亦正亦邪，當前處於「中立」之境（道德 ≥60 為正道、<40 為邪道）。華山論劍群雄並起，行前務必整頓裝備與陣容。",
   "ui.righteous_companion_farewell": "「道不同，不相為謀！你近日行事失德，恕我先行告辭，待你重歸正道再議同行。」",
   "ui.righteous_companions_left_morality": "{names}因道德過低已自動離隊（可待道德回升後重邀）。",
-  "ev.recruit_hu_fei.low_morality": "胡斐眉頭一皺：「閣下近日行事已墮入邪道，胡某雖重義氣，卻不願助紂為虐（需道德 ≥ 40）。」",
-  "ev.recruit_duan_yu.low_morality": "段譽搖頭嘆道：「兄台近日失德太甚，小生生性最忌殘暴欺凌，恕難同行（需道德 ≥ 40）。」",
-  "ev.book_13_event.low_morality": "袁承志收劍沉聲道：「閣下武功雖高，卻行事有違俠義之道，在下恕難與你為伍（需道德 ≥ 40）。」",
-  "ev.recruit_shi_potian.low_morality": "石破天撓頭道：「大夥都說你近來做了不少壞事……我不想幫壞人，等你改好了咱們再同行吧（需道德 ≥ 40）。」",
 };

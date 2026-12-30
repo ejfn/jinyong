@@ -39,17 +39,22 @@ test('BALANCE invariants hold across morality, sparring, travel, bosses, and pro
     xu_zhu: BALANCE.recruitment.xuZhuMinMorality,
     di_yun: BALANCE.recruitment.diYunMinMorality,
   };
+  assert.equal(morality.righteousLeaveDelta, 5);
+  assert.deepEqual(
+    Object.keys(morality.righteousLeaveThresholds).sort(),
+    Object.keys(recruitMinByCompanion).sort(),
+    'righteousLeaveThresholds must match companions with morality recruitment gates 1:1'
+  );
   for (const [id, leaveThreshold] of Object.entries(morality.righteousLeaveThresholds)) {
     assert.ok(
-      leaveThreshold >= morality.evilThreshold && leaveThreshold <= morality.initial,
-      `righteousLeaveThresholds.${id} (${leaveThreshold}) must stay in [${morality.evilThreshold}, ${morality.initial}]`
+      leaveThreshold >= morality.evilThreshold,
+      `righteousLeaveThresholds.${id} (${leaveThreshold}) must stay >= evilThreshold (${morality.evilThreshold})`
     );
-    if (id in recruitMinByCompanion) {
-      assert.ok(
-        leaveThreshold < recruitMinByCompanion[id],
-        `righteousLeaveThresholds.${id} (${leaveThreshold}) must be strictly below recruit minimum (${recruitMinByCompanion[id]})`
-      );
-    }
+    assert.equal(
+      recruitMinByCompanion[id] - leaveThreshold,
+      morality.righteousLeaveDelta,
+      `righteousLeaveThresholds.${id} (${leaveThreshold}) must equal recruit minimum (${recruitMinByCompanion[id]}) - ${morality.righteousLeaveDelta}`
+    );
   }
 
   for (const [label, tiers] of [

@@ -468,8 +468,4 @@ export const EN_EVENTS: Record<string, string> = {
   "ev.nanxian_talk.route_righteous_final": "Your Morality is high, so you walk the Righteous path. At the Mount Hua Duel, villains like Dongfang Bubai will unite against you—stock up on elixirs and bring strong companions.",
   "ev.nanxian_talk.route_evil_final": "Your deeds are ruthless, so you walk the Evil path. Righteous heroes will surround you atop Mount Hua—if you have gold to spare, buy rare elixirs from Beichou before the finale.",
   "ev.nanxian_talk.route_neutral_final": "You stand between good and evil on the Neutral path (Morality ≥60 is Righteous, below 40 is Evil). Formidable masters await at the Mount Hua Duel—ready your gear and party before ascending.",
-  "ev.recruit_hu_fei.low_morality": "Hu Fei frowns: 'Your recent deeds have strayed onto the evil path. I value honour too much to aid wrongdoing (Requires Morality ≥ 40).'",
-  "ev.recruit_duan_yu.low_morality": "Duan Yu shakes his head with a sigh: 'Your deeds have grown far too ruthless—I cannot bring myself to travel with you (Requires Morality ≥ 40).'",
-  "ev.book_13_event.low_morality": "Yuan Chengzhi sheathes his sword gravely: 'Skilled as you are, your actions betray the chivalrous code—I cannot ride beside you (Requires Morality ≥ 40).'",
-  "ev.recruit_shi_potian.low_morality": "Shi Potian scratches his head: 'Folks say you've been doing wicked things lately… I don't want to help bad people, so let's travel together once you mend your ways (Requires Morality ≥ 40).'",
 };

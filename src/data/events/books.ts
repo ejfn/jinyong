@@ -399,37 +399,27 @@ export const BOOK_EVENTS = {
           companionId: 'yuan_chengzhi',
           onFalse: [
             {
-              type: 'checkMorality',
-              op: 'gte',
-              value: BALANCE.morality.evilThreshold,
+              type: 'checkBooks',
+              count: BALANCE.recruitment.yuanChengzhiMinBooks,
               onFalse: [
-                { type: 'dialogue', speaker: 'char.yuan_chengzhi.name', companionId: 'yuan_chengzhi', text: 'ev.book_13_event.low_morality' },
+                { type: 'dialogue', speaker: 'char.yuan_chengzhi.name', companionId: 'yuan_chengzhi', text: 'ev.book_13_event.line_8' },
               ],
               onTrue: [
+                { type: 'dialogue', speaker: 'char.yuan_chengzhi.name', companionId: 'yuan_chengzhi', text: 'ev.book_13_event.line_4' },
                 {
-                  type: 'checkBooks',
-                  count: BALANCE.recruitment.yuanChengzhiMinBooks,
-                  onFalse: [
-                    { type: 'dialogue', speaker: 'char.yuan_chengzhi.name', companionId: 'yuan_chengzhi', text: 'ev.book_13_event.line_8' },
-                  ],
-                  onTrue: [
-                    { type: 'dialogue', speaker: 'char.yuan_chengzhi.name', companionId: 'yuan_chengzhi', text: 'ev.book_13_event.line_4' },
+                  type: 'choice',
+                  options: [
                     {
-                      type: 'choice',
-                      options: [
+                      label: 'ev.book_13_event.opt_5',
+                      actions: [
                         {
-                          label: 'ev.book_13_event.opt_5',
-                          actions: [
-                            {
-                              type: 'recruit',
-                              companionId: 'yuan_chengzhi',
-                              onSuccess: [{ type: 'setFlag', flag: 'recruited_yuan_chengzhi', value: true }],
-                            },
-                          ],
+                          type: 'recruit',
+                          companionId: 'yuan_chengzhi',
+                          onSuccess: [{ type: 'setFlag', flag: 'recruited_yuan_chengzhi', value: true }],
                         },
-                        { label: 'ev.book_10_event.opt_8', actions: [] },
                       ],
                     },
+                    { label: 'ev.book_10_event.opt_8', actions: [] },
                   ],
                 },
               ],

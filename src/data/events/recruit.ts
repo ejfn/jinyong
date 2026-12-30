@@ -9,40 +9,30 @@ export const RECRUIT_EVENTS = {
       type: 'checkParty',
       companionId: 'hu_fei',
       onFalse: [
+        { type: 'dialogue', speaker: 'char.hu_fei.name', companionId: 'hu_fei', text: 'ev.recruit_hu_fei.line_4' },
         {
-          type: 'checkMorality',
-          op: 'gte',
-          value: BALANCE.morality.evilThreshold,
-          onFalse: [
-            { type: 'dialogue', speaker: 'char.hu_fei.name', companionId: 'hu_fei', text: 'ev.recruit_hu_fei.low_morality' },
-          ],
-          onTrue: [
-            { type: 'dialogue', speaker: 'char.hu_fei.name', companionId: 'hu_fei', text: 'ev.recruit_hu_fei.line_4' },
+          type: 'choice',
+          options: [
             {
-              type: 'choice',
-              options: [
+              label: 'ev.recruit_hu_fei.opt_5',
+              actions: [
                 {
-                  label: 'ev.recruit_hu_fei.opt_5',
-                  actions: [
+                  type: 'recruit',
+                  companionId: 'hu_fei',
+                  onSuccess: [
                     {
-                      type: 'recruit',
-                      companionId: 'hu_fei',
-                      onSuccess: [
-                        {
-                          type: 'checkFlag',
-                          flag: 'recruited_hu_fei',
-                          onFalse: [
-                            { type: 'setFlag', flag: 'recruited_hu_fei', value: true },
-                            { type: 'changeMorality', delta: 2 },
-                          ],
-                        },
+                      type: 'checkFlag',
+                      flag: 'recruited_hu_fei',
+                      onFalse: [
+                        { type: 'setFlag', flag: 'recruited_hu_fei', value: true },
+                        { type: 'changeMorality', delta: 2 },
                       ],
                     },
                   ],
                 },
-                { label: 'ev.recruit_hu_fei.opt_6', actions: [] },
               ],
             },
+            { label: 'ev.recruit_hu_fei.opt_6', actions: [] },
           ],
         },
       ],
@@ -65,39 +55,29 @@ export const RECRUIT_EVENTS = {
           ],
           onTrue: [
             {
-              type: 'checkMorality',
-              op: 'gte',
-              value: BALANCE.morality.evilThreshold,
-              onFalse: [
-                { type: 'dialogue', speaker: 'char.duan_yu.name', companionId: 'duan_yu', text: 'ev.recruit_duan_yu.low_morality' },
-              ],
+              type: 'checkFlag',
+              flag: 'book_04_done',
               onTrue: [
+                { type: 'dialogue', speaker: 'char.duan_yu.name', companionId: 'duan_yu', text: 'ev.recruit_duan_yu.after_yanziwu' },
+              ],
+              onFalse: [
+                { type: 'dialogue', speaker: 'char.duan_yu.name', companionId: 'duan_yu', text: 'ev.recruit_duan_yu.line_4' },
+              ],
+            },
+            {
+              type: 'choice',
+              options: [
                 {
-                  type: 'checkFlag',
-                  flag: 'book_04_done',
-                  onTrue: [
-                    { type: 'dialogue', speaker: 'char.duan_yu.name', companionId: 'duan_yu', text: 'ev.recruit_duan_yu.after_yanziwu' },
-                  ],
-                  onFalse: [
-                    { type: 'dialogue', speaker: 'char.duan_yu.name', companionId: 'duan_yu', text: 'ev.recruit_duan_yu.line_4' },
-                  ],
-                },
-                {
-                  type: 'choice',
-                  options: [
+                  label: 'ev.recruit_duan_yu.opt_5',
+                  actions: [
                     {
-                      label: 'ev.recruit_duan_yu.opt_5',
-                      actions: [
-                        {
-                          type: 'recruit',
-                          companionId: 'duan_yu',
-                          onSuccess: [{ type: 'setFlag', flag: 'recruited_duan_yu', value: true }],
-                        },
-                      ],
+                      type: 'recruit',
+                      companionId: 'duan_yu',
+                      onSuccess: [{ type: 'setFlag', flag: 'recruited_duan_yu', value: true }],
                     },
-                    { label: 'ev.home_rest_event.opt_6', actions: [] },
                   ],
                 },
+                { label: 'ev.home_rest_event.opt_6', actions: [] },
               ],
             },
           ],
