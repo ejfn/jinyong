@@ -148,7 +148,7 @@ export const EN_DATA_B: Record<string, string> = {
   "mig.npc_heluo_sparrer.0":
     'Seeing your rising renown, he has retired from hosting novice spars.',
   "mig.npc_saodi_monk.0":
-    'Meditating deep in the Scripture Pavilion; appears only after clearing the Arhat Array and reaching avg Lv.20 or 9 books.',
+    'Meditating deep in the Scripture Pavilion; appears only after clearing the Arhat Array, reaching avg Lv.20, and gathering 9 books.',
   "mig.npc_feng_qingyang.0":
     'In seclusion upon Repentance Cliff; appears once you are ready or introduced by Linghu Chong.',
 

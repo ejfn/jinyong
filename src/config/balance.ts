@@ -164,6 +164,7 @@ export const BALANCE = {
       },
       shaolin_spar: {
         maxAvgLevel: 20,
+        maxBooks: 9,
         requireFlagForTooStrong: 'shaolin_spar_won',
       },
       hong_qigong_trial: {
@@ -193,6 +194,7 @@ export const BALANCE = {
       saodi_spar: {
         minAvgLevel: 20,
         minBooks: 9,
+        requireAllConditions: true,
         requireFlag: 'shaolin_spar_won',
         bypassFlag: 'saodi_spar_won',
       },
@@ -379,6 +381,7 @@ type SparringGateConfig = {
   maxAvgLevel?: number;
   minBooks?: number;
   maxBooks?: number;
+  requireAllConditions?: boolean;
   bondCompanions?: readonly string[];
   requireFlag?: string;
   requireFlagForTooStrong?: string;
@@ -418,6 +421,10 @@ export function evaluateSparringGate(
     const hasBond = Boolean(cfg.bondCompanions?.some((id) => party.some((m) => m.id === id)));
     const levelOk = avgLevel >= cfg.minAvgLevel;
     const booksOk = cfg.minBooks !== undefined && books >= cfg.minBooks;
+    if (cfg.requireAllConditions) {
+      if (levelOk && (cfg.minBooks === undefined || booksOk)) return 'allowed';
+      return 'too_weak';
+    }
     if (levelOk || booksOk || hasBond) return 'allowed';
     return 'too_weak';
   }

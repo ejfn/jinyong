@@ -334,7 +334,7 @@ export const EN_EVENTS: Record<string, string> = {
   "ev.feng_qingyang_event.line_11":
     "You're not ready yet to take my sword moves, youngster. Come back at avg. Lv.9, with 2 books, or bring Linghu Chong along!",
   "ev.saodi_spar_event.line_6":
-    "Amitabha. Your foundation is not yet ready—clear the Shaolin Arhat Array and reach avg Lv.20 or 9 books before we test Zen through martial arts.",
+    "Amitabha. Your foundation is not yet ready—clear the Shaolin Arhat Array, reach avg Lv.20, and gather 9 books before we test Zen through martial arts.",
   "ev.huang_yaoshi_trial.line_15":
     "Hmph! Peach Blossom Island is not open to just anyone. Drive off Western Venom first, then reach avg. Lv.11 or 3 books (or bring Guo Jing or Huang Rong) before asking me for pointers.",
   "ev.hong_qigong_trial.line_6":
