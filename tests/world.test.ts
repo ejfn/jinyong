@@ -1225,7 +1225,9 @@ test('morality routes branch Huashan Summit endgame and book rumors follow tier 
     onStateChange: () => {},
   });
   rumorRunner.run([{ type: 'showRumor', speaker: '店小二', profile: 'innkeeper' }], gs);
-  assert.ok(shownText.includes(t(second.book.name)));
+  assert.ok(shownText.includes(t(second.text)));
+  assert.ok(shownText.includes(t(second.book.rumorSource)));
+  assert.equal(shownText.includes(t(second.book.name)), false);
 
   gs.collectedBooks = BOOKS.map((b) => b.id);
   assert.equal(getNextBookRumor(gs), null);
@@ -1860,7 +1862,8 @@ test('Nanxian, Beichou, and inns hide Heavenly Book rumors, intel, and Gaochang 
     return { greeting, choices: (dlg as DialogueShowOptions | null)?.choices || [] };
   };
 
-  // Before all 14 books are collected, rumor/intel/Gaochang choices are visible
+  // Before all 14 books are collected, paid Beichou intel and inn free rumors are visible,
+  // while Nanxian and Beichou no longer offer free book rumors.
   const earlyGs = createNewGameState('問書俠');
   earlyGs.flags.nanxian_met = true;
   const nanxianEarly = runUntilChoice(EVENTS.nanxian_talk, earlyGs);
@@ -2398,7 +2401,8 @@ test('Character whereabouts engine and book clues stay accurate with no stale re
     const zhIntel10 = t('book.book_10.intel');
     const zhHint04 = t('book.book_04.hint');
     assert.equal(zhRumor10.includes('神鵰大俠與白衣佳人正在谷中'), false);
-    assert.ok(zhRumor10.includes('白衣佳人正孤身') && zhRumor10.includes('劍冢'));
+    assert.equal(/楊過|小龍女|金輪法王|斷腸草|劍冢/.test(zhRumor10), false);
+    assert.ok(zhRumor10.includes('西南') && zhRumor10.includes('奇毒'));
     assert.equal(zhIntel10.includes('助楊過、小龍女擊退金輪法王'), false);
     assert.ok(
       zhIntel10.includes('助小龍女擊退金輪法王') &&
@@ -2411,7 +2415,8 @@ test('Character whereabouts engine and book clues stay accurate with no stale re
     const enRumor10 = t('book.book_10.rumor');
     const enIntel10 = t('book.book_10.intel');
     const enHint04 = t('book.book_04.hint');
-    assert.ok(enRumor10.includes('alone') && enRumor10.includes('sword tomb'));
+    assert.equal(/Yang Guo|Xiaolongnü|Jinlun|Heartbreak Grass|sword tomb/i.test(enRumor10), false);
+    assert.ok(enRumor10.includes('Southwest') && enRumor10.includes('poisoned'));
     assert.equal(enIntel10.includes('help Yang Guo and Xiaolongnü defeat'), false);
     assert.ok(
       enIntel10.includes('help Xiaolongnü repel Jinlun Fawang') &&

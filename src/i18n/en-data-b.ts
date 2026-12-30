@@ -2,98 +2,98 @@
 export const EN_DATA_B: Record<string, string> = {
   // Heavenly Books — seals, titles, rumours, and quest hints
   "book.book_01.rumor":
-    'A swordsman known as "Unrivalled Beneath Heaven" lives south of the northern snowfields. A wicked doctor recently came with poison to pick a fight, and Hero Hu at Heluo Inn is worried.',
+    'Word is a poison-wielding stranger went north looking for revenge, troubling a reclusive swordsman.',
   "book.book_01.rumor_source": 'Heluo Inn · Tavern Gossip',
   "book.book_01.hint":
     'Travel to Miao Renfeng\'s Home in the Northlands to aid the Golden-Faced Buddha or resolve the Hu–Miao blood feud.',
   "book.book_02.char": 'II',
   "char.hu_fei.title": 'Fox Volant of the Snowy Mountain',
   "book.book_02.rumor":
-    'Deep in the northern Snow Mountains is the legend of Li Zicheng\'s treasure. Only someone carrying his old military sabre can open the snowbound cave gate.',
+    'Strange glints are sometimes seen deep in the northern snow mountains. Old-timers say relics from a fallen dynasty lie buried there, sealed to anyone without the right token.',
   "book.book_02.rumor_source": 'Nanxian\'s Abode · Secret Chronicle Fragment',
   "book.book_02.hint":
     'Obtain Li Zicheng\'s Sabre, then head north to Li Zicheng\'s Vault to investigate.',
   "book.book_03.char": 'III',
   "book.book_03.name": 'A Deadly Secret',
   "book.book_03.rumor":
-    'A travelling merchant fled back from the Snow Mountains in terror. He said a wicked monk in a blood-red robe lives in an old cave of hidden poems, and ordinary fighters should not go in lightly.',
+    'A merchant recently fled the snow mountains pale with fright, muttering about eerie laughter and the smell of blood drifting from an old cavern.',
   "book.book_03.rumor_source": 'Yuelai Inn · Merchant Rumour',
   "book.book_03.hint":
     'Explore Tang Poetry Cave to uncover the stone-wall cipher and confront the Blood Sabre Elder.',
   "book.book_04.char": 'IV',
   "book.book_04.name": 'Demi-Gods and Semi-Devils',
   "book.book_04.rumor":
-    'In the Southeast there is a famous manor known for turning an opponent\'s own moves back on them. A Tibetan high monk has recently visited, and seems to be planning trouble in the wulin.',
+    'Foreign monks have been spotted travelling through the Southeast lately, and gossip says tension is rising behind the walls of a grand lakeside manor.',
   "book.book_04.rumor_source": 'Yuelai Inn · Young Master Duan\'s Passing Remark',
   "book.book_04.hint":
     'Travel to Swallow Villa in the Southeast to defeat Murong Fu and Jiumozhi.',
   "book.book_05.char": 'V',
   "book.book_05.name": 'The Legend of the Condor Heroes',
   "book.book_05.rumor":
-    'Beyond the East Sea is an island covered in falling blossoms. You need a Ship Deed to sail there. Western Venom of White Camel Mountain has been landing there again and again to cause trouble.',
+    'Fishermen speak of a flower-draped island hidden in the mists of the East Sea, where strange visitors have been coming ashore of late.',
   "book.book_05.rumor_source": 'Nanxian\'s Abode · Seafaring Tidings',
   "book.book_05.hint":
     'Sail east to Peach Blossom Island to enter the contest and seek out Guo Jing and Huang Rong.',
   "book.book_06.char": 'VI',
   "book.book_06.name": 'White Horse Neighs in the Western Wind',
   "book.book_06.rumor":
-    'In the sands of the Western Regions lie the ruins of an ancient city. Desert descendants have guarded the stone-chamber relics for generations, and they will test any hero who comes.',
+    'Caravan riders hear hollow echoes in the western desert winds and whisper of forgotten stone ruins swallowed by the dunes.',
   "book.book_06.rumor_source": 'Heluo Inn · Western Caravan Merchant',
   "book.book_06.hint":
     'Ride west past Yangguan Pass into Gaochang Labyrinth to unveil its ancient secrets.',
   "book.book_07.char": 'VII',
   "book.book_07.name": 'The Deer and the Cauldron',
   "book.book_07.rumor":
-    'In the northern East Sea lies a miasma-shrouded island whose Divine Dragon Cult moves in secret, with Leader Hong Antong guarded day and night by his elders.',
+    'A thick, foul mist clings to the northern reaches of the East Sea. Strange vessels slip in and out, and few who drift too close ever come back.',
   "book.book_07.rumor_source": 'Fuwei Escort Agency · Escort Tidings',
   "book.book_07.hint":
     'Set sail for Divine Dragon Island in the East Sea and battle Hong Antong.',
   "book.book_08.char": 'VIII',
   "book.book_08.name": 'The Smiling, Proud Wanderer',
   "book.book_08.rumor":
-    'On a steep cliff in the Northlands sits the feared Sun Moon Holy Cult. Its leader moves like a ghost, and people say no one can block even one embroidery needle from their hand.',
+    'Wayfarers passing the high cliffs of the Northlands say the air feels heavy with menace, and eerie drumbeats drift down on the night wind.',
   "book.book_08.rumor_source": 'Mount Hua Sect · Sect Disciple',
   "book.book_08.hint":
     'First visit Repentance Cliff to aid Linghu Chong, then ascend Blackwood Cliff to face Dongfang Bubai.',
   "book.book_09.char": 'IX',
   "book.book_09.name": 'The Book and the Sword',
   "book.book_09.rumor":
-    'Simple tribespeople live in an oasis of the Western Regions, and Qing soldiers keep attacking them. Their saintess hopes heroes from the Central Plains will come to help.',
+    'Word from the Western Regions tells of dust clouds and galloping hooves, as if a desert tribe is hard-pressed by approaching soldiers.',
   "book.book_09.rumor_source": 'Yuelai Inn · Wandering Swordsman',
   "book.book_09.hint":
     'Travel to the Hui Tribe in the Western Regions to help the Fragrant Princess repel the invaders.',
   "book.book_10.char": 'X',
   "book.book_10.name": 'The Return of the Condor Heroes',
   "book.book_10.rumor":
-    'Deep in the southwestern mountains lies a flower-veiled valley where a maiden in white fends off the Mongol Imperial Preceptor alone, while the Condor Hero lies poisoned at a nearby sword tomb.',
+    'Mist hangs thick over the deep valleys of the Southwest. Rumour says a foreign master has intruded there, while someone gravely poisoned lies waiting in the hills.',
   "book.book_10.rumor_source": 'Nanxian\'s Abode · Urgent Jianghu Dispatch',
   "book.book_10.hint":
     'Venture to Heartless Valley to find Heartbreak Grass and help reunite Yang Guo and Xiaolongnü.',
   "book.book_11.char": 'XI',
   "book.book_11.name": 'Ode to Gallantry',
   "book.book_11.rumor":
-    'Carry the Reward-Good-Punish-Evil Tokens and sail far southeast to a legendary island. Its two Island Masters have understood the poem on the stone wall and become extremely strong.',
+    'Deep-sea sailors sometimes speak of a mysterious isle far to the southeast. None can agree on the course, only that whoever dwells there is unfathomably strong.',
   "book.book_11.rumor_source": 'Nanxian\'s Abode · Reward-Good-Punish-Evil Tokens',
   "book.book_11.hint":
     'Sail to Xiake Island with the Reward-Good-Punish-Evil Tokens to comprehend the Taixuan Sutra.',
   "book.book_12.char": 'XII',
   "book.book_12.name": 'The Heaven Sword and Dragon Sabre',
   "book.book_12.rumor":
-    'Trouble is brewing around the Sacred Flame headquarters in the Western Regions. A traitor has stirred up the Six Great Sects, and a disaster for the whole wulin may be coming.',
+    'Riders have been crisscrossing the western mountain passes in growing numbers, as if rival sects are quietly gathering before a great storm.',
   "book.book_12.rumor_source": 'Shaolin Temple · Jianghu Tidings',
   "book.book_12.hint":
     'Journey west to Bright Peak to defuse the Six Great Sects\' siege and defeat Cheng Kun.',
   "book.book_13.char": 'XIII',
   "book.book_13.name": 'Sword Stained with Royal Blood',
   "book.book_13.rumor":
-    'Inside a southwestern mountain is a secret cave of swords left by an earlier master. A gifted young hero of the Mount Hua Sect waits there and invites skilled swordsmen to fight.',
+    'Hillfolk in the Southwest say the ring of clashing steel sometimes echoes from a lonely mountain cave, though no one knows who trains within.',
   "book.book_13.rumor_source": 'Mount Hua Sect · Fellow Swordsmen\'s Chat',
   "book.book_13.hint":
     'Head southwest to Golden Snake Cave, draw the Golden Snake Sword, and test blades with Yuan Chengzhi.',
   "book.book_14.char": 'XIV',
   "book.book_14.name": 'Mandarin Duck Blades',
   "book.book_14.rumor":
-    'Near the East Sea coast is a quiet island where a heroine practises a paired sabre art whose secret is that a kind person has no enemies. It is a good first island for young heroes who have just got a Ship Deed.',
+    'A quiet islet lies not far off the East Sea coast. Passing boats sometimes hear the crisp whistle of paired blades, as if someone practises there.',
   "book.book_14.rumor_source": 'Heluo Inn · Boatman\'s Word',
   "book.book_14.hint":
     'Visit Mandarin Duck Island in the East Sea to learn the Husband-and-Wife Sabre Technique.',
