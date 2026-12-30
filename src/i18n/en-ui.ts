@@ -375,7 +375,6 @@ export const EN_UI: Record<string, string> = {
   "ui.name_scene": "· {name}: [{scene}]",
   "ui.name_region_scene_note": "· {name} → {region} [{scene}]: {note}",
   "ui.name_scene_note": "· {name} → [{scene}]: {note}",
-  "ui.whereabouts_page_header": "[Heroes' Whereabouts ({page}/{total})]",
   "ui.all_major_heroes_currently_remain_at_their_o": "All major heroes currently remain at their original posts. As you resolve more books and sect crises, word of their new whereabouts will spread.",
   "ui.whereabouts_name_has_moved_to_scene": "Whereabouts: {name} has moved to [{scene}]",
   "ui.text": ", ",
