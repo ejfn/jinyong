@@ -422,6 +422,7 @@ export const ZH_HANT: Record<string, string> = {
   "ev.nanxian_talk.line_20": "少俠終於醒了！你來自異世，唯有集齊《飛雪連天射白鹿，笑書神俠倚碧鴛》十四部天書，前往華山聖堂，方可歸返故鄉。",
   "ev.nanxian_talk.line_22": "老夫先贈你「船契」一紙，憑此可渡東海訪桃花、神龍、靈蛇、鴛鴦、冰火諸島；待你集齊五部天書立下威名，再來領「賞善罰惡令」登臨俠客島！先去右鄰河洛客棧找胡斐同行吧。",
   "ev.nanxian_talk.opt_10": "請教正邪路線指引",
+  "ev.nanxian_talk.opt_17": "打聽江湖人物去向",
   "ev.nanxian_talk.opt_18": "告辭",
   "ev.nanxian_talk.opt_3": "請前輩調理內息",
   "ev.nanxian_talk.toast_4": "南賢為你調理內息，全隊恢復如初！",

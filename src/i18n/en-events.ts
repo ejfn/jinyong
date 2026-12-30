@@ -318,6 +318,7 @@ export const EN_EVENTS: Record<string, string> = {
   "ev.beichou_talk.opt_14": "Thunderbolt Bomb ×6 (180 gold)",
   "ev.beichou_talk.opt_17": "Ice-Soul Silver Needle ×6 (140 gold)",
   "ev.beichou_talk.opt_20": "Back",
+  "ev.nanxian_talk.opt_17": "Ask about heroes' whereabouts",
   "ev.xueshan_sect_event.line_6":
     "This is the Great Wheel Monastery in the snowy mountains. Our Dharma King has gone south to Swallow Villa and has not returned yet. You may spar with our guardian monk first; if you win, you may open the sutra casket.",
   "ev.xueshan_sect_event.opt_7": "Seek instruction from the guardian monk!",

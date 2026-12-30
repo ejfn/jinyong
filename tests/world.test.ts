@@ -1858,11 +1858,12 @@ test('Nanxian, Beichou, and inns hide Heavenly Book rumors, intel, and Gaochang 
   earlyGs.flags.nanxian_met = true;
   const nanxianEarly = runUntilChoice(EVENTS.nanxian_talk, earlyGs);
   assert.equal(nanxianEarly.choices.some((c) => c.label === 'ev.nanxian_talk.opt_5'), false);
-  assert.equal(nanxianEarly.choices.some((c) => c.label === 'ev.nanxian_talk.opt_17'), false);
+  assert.ok(nanxianEarly.choices.some((c) => c.label === 'ev.nanxian_talk.opt_17'));
 
   const beichouEarly = runUntilChoice(EVENTS.beichou_talk, earlyGs);
   assert.ok(beichouEarly.choices.some((c) => c.label.includes('打探天書精準情報')));
   assert.equal(beichouEarly.choices.some((c) => c.label === 'ev.beichou_talk.opt_21'), false);
+  assert.equal(beichouEarly.choices.some((c) => c.label === 'ev.nanxian_talk.opt_17'), false);
 
   for (const innEv of [EVENTS.inn_rest_heluo, EVENTS.inn_rest_yuelai]) {
     const innEarly = runUntilChoice(innEv, earlyGs);
@@ -1884,11 +1885,11 @@ test('Nanxian, Beichou, and inns hide Heavenly Book rumors, intel, and Gaochang 
   for (const kept of [
     'ev.nanxian_talk.opt_3',
     'ev.nanxian_talk.opt_10',
+    'ev.nanxian_talk.opt_17',
     'ev.nanxian_talk.opt_18',
   ]) {
     assert.ok(nanxianDone.choices.some((c) => c.label === kept), `expected Nanxian to keep ${kept}`);
   }
-  assert.equal(nanxianDone.choices.some((c) => c.label === 'ev.nanxian_talk.opt_17'), false);
 
   // Verify all 3 morality route texts after 14 books omit book intel/coordinate prompts
   const routeChecks: [number, string][] = [
