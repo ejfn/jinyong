@@ -23,6 +23,7 @@ export const FLAGS = [
   'fallen_to_evil',
   'feng_qingyang_won',
   'fuwei_done',
+  'fuwei_extorted',
   'gaochang_discovered',
   'gaochang_secret_opened',
   'hero_invite_given',

@@ -2366,3 +2366,106 @@ test('Nanxian and Beichou character whereabouts and book clues stay accurate wit
     setLang(prevLang);
   }
 });
+
+test('fuwei_event separates extort and rescue outcomes, locks chest on extort, migrates legacy saves, and aligns opt_5 morality label', () => {
+  const runFuwei = (
+    state: ReturnType<typeof createNewGameState>,
+    choiceLabel?: string
+  ): string[] => {
+    let dlg: DialogueShowOptions | null = null;
+    const lines: string[] = [];
+    const runner = new EventRunner({
+      showDialogue: (opts) => {
+        dlg = opts;
+      },
+      showToast: () => {},
+      startBattle: () => {},
+      openEnding: () => {},
+      onStateChange: () => {},
+    });
+    runner.run(EVENTS.fuwei_event, state);
+    let guard = 0;
+    while (dlg && guard++ < 10) {
+      const cur: DialogueShowOptions = dlg;
+      dlg = null;
+      if (cur.choices && cur.choices.length > 0) {
+        if (!choiceLabel) break;
+        const opt = cur.choices.find((c) => c.label === choiceLabel);
+        assert.ok(opt, `expected choice ${choiceLabel}`);
+        opt.onSelect();
+      } else {
+        lines.push(cur.text);
+        if (cur.onAdvance) cur.onAdvance();
+      }
+    }
+    return lines;
+  };
+
+  const fuweiChest = SCENES.fuwei_agency.chests.find((c) => c.id === 'chest_fuwei_bixie')!;
+
+  // 1. Extortion path deducts 8 morality, grants manual_bixie, sets fuwei_extorted (NOT fuwei_done),
+  //    keeps chest locked, and plays post-extort line on subsequent talks
+  const extortGs = createNewGameState('惡客俠');
+  extortGs.morality = 50;
+  const extortLines = runFuwei(extortGs, 'ev.fuwei_event.opt_6');
+  assert.equal(extortGs.morality, 42);
+  assert.equal(getItemQty(extortGs, 'manual_bixie'), 1);
+  assert.equal(extortGs.flags.fuwei_extorted, true);
+  assert.equal(Boolean(extortGs.flags.fuwei_done), false);
+  assert.ok(extortLines.includes(t('ev.fuwei_event.line_8')));
+  assert.equal(evaluateChestMorality(extortGs, fuweiChest).isLocked, true);
+
+  const afterExtortLines = runFuwei(extortGs);
+  assert.deepEqual(afterExtortLines, [t('ev.fuwei_event.after_extort')]);
+  assert.equal(
+    afterExtortLines.some((l) => l.includes('仗義解圍') || l === t('ev.fuwei_event.line_2')),
+    false
+  );
+
+  // 2. Rescue path unlocks chest and plays rescue thanks
+  const rescueGs = createNewGameState('行俠客');
+  rescueGs.flags.fuwei_done = true;
+  assert.deepEqual(evaluateChestMorality(rescueGs, fuweiChest), {
+    isStealing: false,
+    isLocked: false,
+    moralityDelta: 0,
+    unlockedByOwner: true,
+  });
+  assert.deepEqual(runFuwei(rescueGs), [t('ev.fuwei_event.line_2')]);
+
+  // 3. opt_5 morality label matches fuwei_bandits.moralityDelta (+2) in both locales
+  const prevLang = getLang();
+  try {
+    setLang('zh-Hant');
+    assert.ok(t('ev.fuwei_event.opt_5').includes(`+${BATTLES.fuwei_bandits.moralityDelta}`));
+    setLang('en');
+    assert.ok(t('ev.fuwei_event.opt_5').includes(`+${BATTLES.fuwei_bandits.moralityDelta}`));
+  } finally {
+    setLang(prevLang);
+  }
+
+  // 4. Legacy save migration: fuwei_done + manual_bixie without chest opened -> fuwei_extorted
+  const legacyExtort = createNewGameState('舊檔惡客');
+  legacyExtort.flags.fuwei_done = true;
+  addItemToInventory(legacyExtort, 'manual_bixie', 1);
+  const migratedExtort = deserializeState(serializeState(legacyExtort));
+  assert.equal(migratedExtort.flags.fuwei_extorted, true);
+  assert.equal(migratedExtort.flags.fuwei_done, false);
+
+  // Legacy rescued save with chest opened (1 copy) stays fuwei_done
+  const legacyRescuedOpened = createNewGameState('舊檔大俠');
+  legacyRescuedOpened.flags.fuwei_done = true;
+  legacyRescuedOpened.openedChests.push('chest_fuwei_bixie');
+  addItemToInventory(legacyRescuedOpened, 'manual_bixie', 1);
+  const migratedRescuedOpened = deserializeState(serializeState(legacyRescuedOpened));
+  assert.equal(migratedRescuedOpened.flags.fuwei_done, true);
+  assert.equal(Boolean(migratedRescuedOpened.flags.fuwei_extorted), false);
+
+  // Legacy rescued save with chest unopened (0 copies) stays fuwei_done
+  const legacyRescuedUnopened = createNewGameState('舊檔俠士');
+  legacyRescuedUnopened.flags.fuwei_done = true;
+  const migratedRescuedUnopened = deserializeState(serializeState(legacyRescuedUnopened));
+  assert.equal(migratedRescuedUnopened.flags.fuwei_done, true);
+  assert.equal(Boolean(migratedRescuedUnopened.flags.fuwei_extorted), false);
+});
+

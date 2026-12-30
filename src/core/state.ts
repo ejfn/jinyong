@@ -434,6 +434,25 @@ export function deserializeState(json: string): GameState {
     grantManualIfMissing('manual_kuangfeng_blade');
   }
 
+  // Migrate legacy saves where extorting Lin Pingzhi set fuwei_done instead of fuwei_extorted
+  if (state.flags?.fuwei_done && !state.flags?.fuwei_extorted) {
+    let bixieCopies = 0;
+    for (const inv of state.inventory) {
+      if (inv && inv.id === 'manual_bixie' && inv.qty > 0) bixieCopies += inv.qty;
+    }
+    for (const m of allMembers) {
+      if (m.equippedManual === 'manual_bixie') bixieCopies += 1;
+    }
+    const knowsBixie = allMembers.some((m) => (m.skills || []).some((s) => s.id === 'bixie_sword'));
+    const looksExtorted =
+      (!openedChests.has('chest_fuwei_bixie') && (bixieCopies > 0 || knowsBixie)) ||
+      bixieCopies >= 2;
+    if (looksExtorted) {
+      state.flags.fuwei_extorted = true;
+      state.flags.fuwei_done = false;
+    }
+  }
+
   // Stop cultivating manuals whose skill has already reached MAX_SKILL_LEVEL
   const itemsRecord = ITEMS as Record<string, { type?: string; skillId?: string } | undefined>;
   for (const m of allMembers) {
