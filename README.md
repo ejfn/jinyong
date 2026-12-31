@@ -2,7 +2,7 @@
 
 致敬 1996 年河洛工作室經典武俠 RPG **《金庸群俠傳》** 的等距視角網頁重製版，以 **TypeScript + Vite + HTML5 Canvas + Web Audio** 構建，**零第三方執行期相依**。
 
-線上遊玩：<https://ejfn.github.io/jinyong/>
+線上遊玩：<https://jinyong.absee.workers.dev/>（GitHub Pages：<https://ejfn.github.io/jinyong/>）
 
 ## 免責聲明
 
@@ -35,5 +35,5 @@ npm run dev
 | `npm run dev` | 啟動開發伺服器（`http://127.0.0.1:4173`） |
 | `npm run typecheck` | TypeScript 嚴格型別檢查 |
 | `npm test` | 執行單元測試、地圖完整性與多語言校驗 |
-| `npm run build` | 型別檢查並建置 GitHub Pages 產物（`dist/`） |
+| `npm run build` | 型別檢查並建置靜態產物（`dist/`） |
 | `npm run preview` | 預覽建置後的 `dist/` |
