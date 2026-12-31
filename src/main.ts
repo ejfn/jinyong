@@ -27,6 +27,7 @@ import {
   getSaveSlotSummaries,
 } from './core/state.ts';
 import { audio } from './core/audio.ts';
+import { MIGRATION_TARGET_URL, isGitHubPagesHost } from './core/migration.ts';
 import {
   OVERWORLD_GRID,
   LOCATIONS,
@@ -114,6 +115,7 @@ const titleScreen = byId('title-screen');
 const charCreateScreen = byId('char-create-screen');
 const hudLayer = byId('hud-layer');
 const guideScreen = byId('guide-screen');
+const migrationScreen = byId('migration-screen');
 const endingScreen = byId('ending-screen');
 const sceneTransition = byId('scene-transition');
 const sceneTransitionBanner = byId('scene-transition-banner');
@@ -1154,6 +1156,10 @@ window.addEventListener('keydown', (e) => {
   }
 
   if (e.key === 'Escape') {
+    if (!migrationScreen.classList.contains('hidden')) {
+      migrationScreen.classList.add('hidden');
+      return;
+    }
     if (!guideScreen.classList.contains('hidden')) {
       guideScreen.classList.add('hidden');
       return;
@@ -1273,9 +1279,11 @@ function toggleAudio(): void {
 
 function syncLangSwitchers(): void {
   const cur = getLang();
-  document.querySelectorAll<HTMLButtonElement>('#title-lang-switcher .lang-btn').forEach((btn) => {
-    btn.classList.toggle('active', btn.dataset.lang === cur);
-  });
+  document
+    .querySelectorAll<HTMLButtonElement>('#title-lang-switcher .lang-btn, #migration-lang-switcher .lang-btn')
+    .forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.lang === cur);
+    });
 }
 
 function applyLanguageUI(): void {
@@ -1300,7 +1308,7 @@ function applyLanguageUI(): void {
   }
 }
 
-document.querySelectorAll<HTMLButtonElement>('#title-lang-switcher .lang-btn').forEach((btn) => {
+document.querySelectorAll<HTMLButtonElement>('#title-lang-switcher .lang-btn, #migration-lang-switcher .lang-btn').forEach((btn) => {
   btn.addEventListener('click', () => {
     const lang = btn.dataset.lang as Lang | undefined;
     if (lang) setLang(lang);
@@ -1375,6 +1383,7 @@ byId('btn-guide').addEventListener('click', () => {
   guideScreen.querySelector('.guide-body')?.scrollTo(0, 0);
 });
 byId('btn-close-guide').addEventListener('click', () => guideScreen.classList.add('hidden'));
+byId('btn-close-migration').addEventListener('click', () => migrationScreen.classList.add('hidden'));
 
 byId('hud-btn-menu').addEventListener('click', () => menuUI.open('party'));
 byId('hud-btn-books').addEventListener('click', () => menuUI.open('books'));
@@ -1498,6 +1507,13 @@ function tick(now: number): void {
 // Initial Setup
 initLang();
 applyLanguageUI();
+const migrationLink = byId<HTMLAnchorElement>('migration-new-url-link');
+migrationLink.href = MIGRATION_TARGET_URL;
+migrationLink.textContent = MIGRATION_TARGET_URL;
+byId<HTMLAnchorElement>('btn-migration-open-new').href = MIGRATION_TARGET_URL;
+if (isGitHubPagesHost(window.location.hostname)) {
+  migrationScreen.classList.remove('hidden');
+}
 byId<HTMLButtonElement>('btn-continue').disabled = !hasAnySave();
 audio.playBgm('title');
 renderer.snapCamera(40, 40);

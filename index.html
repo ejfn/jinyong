@@ -205,6 +205,33 @@
       </div>
     </div>
 
+    <!-- Site Migration Notice Modal (GitHub Pages only) -->
+    <div id="migration-screen" class="overlay-screen hidden" role="dialog" aria-modal="true" aria-labelledby="migration-title">
+      <div class="scroll-modal compact-modal">
+        <div class="modal-header migration-header">
+          <div class="migration-header-title">
+            <span class="seal-inline" data-i18n="ui.migration_seal">遷移</span>
+            <h2 id="migration-title" data-i18n="ui.migration_title">網站已遷移至新網址</h2>
+          </div>
+          <div class="lang-switcher inline" id="migration-lang-switcher" role="group" aria-label="Language">
+            <button class="lang-btn" data-lang="zh-Hant" type="button">中文</button>
+            <button class="lang-btn" data-lang="en" type="button">English</button>
+          </div>
+        </div>
+        <div class="guide-body migration-body">
+          <p data-i18n="ui.migration_moved_desc">本站已遷移至新網址，GitHub Pages 舊站將於日後停用：</p>
+          <p class="migration-url-box">
+            <a id="migration-new-url-link" class="migration-url-link" href="https://jinyong.absee.workers.dev/" target="_blank" rel="noopener noreferrer">https://jinyong.absee.workers.dev/</a>
+          </p>
+          <p data-i18n-html="ui.migration_save_prompt">由於不同網域的瀏覽器本地存檔無法互通，請先於本站點擊<strong>「再續前緣」</strong>進入遊戲，開啟<strong>「存檔讀檔」</strong>（快捷鍵 <code>L</code>）中的<strong>「匯出 / 匯入 JSON 存檔」</strong>，點擊<strong>「複製存檔代碼」</strong>匯出 JSON 存檔，再前往新站同一處貼上並匯入即可延續進度。</p>
+        </div>
+        <div class="modal-actions center">
+          <a id="btn-migration-open-new" class="wuxia-btn primary migration-link-btn" href="https://jinyong.absee.workers.dev/" target="_blank" rel="noopener noreferrer" data-i18n="ui.migration_open_new">前往新網址</a>
+          <button id="btn-close-migration" class="wuxia-btn" type="button" data-i18n="ui.got_it">明白了</button>
+        </div>
+      </div>
+    </div>
+
     <!-- Ending Screen -->
     <div id="ending-screen" class="overlay-screen hidden">
       <div class="scroll-modal ending-modal">

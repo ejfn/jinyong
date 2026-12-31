@@ -184,6 +184,54 @@ html, body {
   z-index: 70;
 }
 
+#migration-screen {
+  z-index: 80;
+}
+
+.migration-header {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.migration-header-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.migration-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.migration-url-box {
+  padding: 10px 12px;
+  border-radius: 4px;
+  background: rgba(18, 12, 8, 0.72);
+  border: 1px solid var(--border-gold);
+  text-align: center;
+  word-break: break-all;
+}
+
+.migration-url-link {
+  color: var(--gold-bright);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.migration-url-link:hover {
+  color: var(--paper-bright);
+}
+
+.migration-link-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
 .title-ink-bg {
   position: absolute;
   inset: 0;
