@@ -34,7 +34,8 @@ export type LandmarkSpriteKey =
   | 'shendiao_cave'
   | 'wuliang_cave'
   | 'lingshe_island'
-  | 'yuelai_inn';
+  | 'yuelai_inn'
+  | 'siguo_cliff';
 
 export interface LandmarkSpriteMetrics {
   /** Target display width in world pixels (height scales proportionally). */
@@ -58,12 +59,12 @@ export const LANDMARK_SPRITE_METRICS: Record<LandmarkSpriteKey, LandmarkSpriteMe
   huashan_sect: { drawWidth: 98, baseOffsetY: 20, labelOffsetY: 119 },
   huashan_summit: { drawWidth: 112, baseOffsetY: 20, labelOffsetY: 100 },
   bright_peak: { drawWidth: 108, baseOffsetY: 20, labelOffsetY: 107 },
-  heimu_cliff: { drawWidth: 106, baseOffsetY: 20, labelOffsetY: 99 },
+  heimu_cliff: { drawWidth: 100, baseOffsetY: 20, labelOffsetY: 123 },
   taohua_island: { drawWidth: 108, baseOffsetY: 20, labelOffsetY: 73 },
   yanziwu: { drawWidth: 110, baseOffsetY: 20, labelOffsetY: 71 },
   binghuo_island: { drawWidth: 110, baseOffsetY: 20, labelOffsetY: 131 },
   shenlong_island: { drawWidth: 104, baseOffsetY: 20, labelOffsetY: 103 },
-  xiake_island: { drawWidth: 108, baseOffsetY: 20, labelOffsetY: 117 },
+  xiake_island: { drawWidth: 108, baseOffsetY: 20, labelOffsetY: 132 },
   inn: { drawWidth: 92, baseOffsetY: 18, labelOffsetY: 91 },
   home: { drawWidth: 94, baseOffsetY: 18, labelOffsetY: 84 },
   home_snow: { drawWidth: 98, baseOffsetY: 18, labelOffsetY: 78 },
@@ -74,12 +75,12 @@ export const LANDMARK_SPRITE_METRICS: Record<LandmarkSpriteKey, LandmarkSpriteMe
   cave_snow: { drawWidth: 94, baseOffsetY: 18, labelOffsetY: 85 },
   cave_desert: { drawWidth: 96, baseOffsetY: 18, labelOffsetY: 83 },
   jinshe_cave: { drawWidth: 94, baseOffsetY: 18, labelOffsetY: 86 },
-  tangshi_cave: { drawWidth: 94, baseOffsetY: 18, labelOffsetY: 98 },
+  tangshi_cave: { drawWidth: 96, baseOffsetY: 18, labelOffsetY: 104 },
   leigu_mountain: { drawWidth: 104, baseOffsetY: 20, labelOffsetY: 122 },
   jueqing_valley: { drawWidth: 102, baseOffsetY: 20, labelOffsetY: 102 },
   garden: { drawWidth: 100, baseOffsetY: 18, labelOffsetY: 83 },
   tent: { drawWidth: 104, baseOffsetY: 18, labelOffsetY: 71 },
-  island: { drawWidth: 100, baseOffsetY: 20, labelOffsetY: 91 },
+  island: { drawWidth: 100, baseOffsetY: 20, labelOffsetY: 108 },
   xueshan_sect: { drawWidth: 106, baseOffsetY: 20, labelOffsetY: 103 },
   beichou_house: { drawWidth: 100, baseOffsetY: 18, labelOffsetY: 85 },
   motian_cliff: { drawWidth: 96, baseOffsetY: 20, labelOffsetY: 122 },
@@ -87,6 +88,7 @@ export const LANDMARK_SPRITE_METRICS: Record<LandmarkSpriteKey, LandmarkSpriteMe
   wuliang_cave: { drawWidth: 104, baseOffsetY: 18, labelOffsetY: 96 },
   lingshe_island: { drawWidth: 110, baseOffsetY: 20, labelOffsetY: 102 },
   yuelai_inn: { drawWidth: 102, baseOffsetY: 18, labelOffsetY: 88 },
+  siguo_cliff: { drawWidth: 98, baseOffsetY: 20, labelOffsetY: 122 },
 };
 
 export function resolveLandmarkSpriteKey(loc: LocationDef | null | undefined): LandmarkSpriteKey {
@@ -116,6 +118,7 @@ export function resolveLandmarkSpriteKey(loc: LocationDef | null | undefined): L
     case 'wuliang_cave':
     case 'lingshe_island':
     case 'yuelai_inn':
+    case 'siguo_cliff':
       return loc.id;
     case 'chuangwang_cave':
       return 'cave_snow';
