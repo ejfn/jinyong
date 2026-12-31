@@ -360,7 +360,7 @@ function fillWaterWedge(
   time: number,
   wave: number
 ): void {
-  const driftX = (time * (deep ? 0.005 : 0.009)) % 160;
+  const driftX = (time * (deep ? 0.005 : 0.009)) % 192;
   const driftY = Math.sin(time * 0.0009) * 3;
   const pat = getTileTexturePattern(ctx, deep ? 'deep_water' : 'water');
 
@@ -726,7 +726,7 @@ function drawOrganicRiverWater(
   // Main flowing water body with scrolling water texture
   const waterPat = getTileTexturePattern(ctx, 'water');
   if (waterPat) {
-    const driftX = (time * 0.009) % 160;
+    const driftX = (time * 0.009) % 192;
     const driftY = Math.sin(time * 0.0009) * 3;
     ctx.save();
     ctx.translate(driftX, driftY * 2);
@@ -1056,7 +1056,7 @@ function drawOrientedBridge(
   if (isNarrowRiverChannel(neighbors)) {
     drawOrganicRiverWater(ctx, sx, sy, tx, ty, time, neighbors);
   } else {
-    fillGroundDiamond(ctx, sx, sy, 'water', '#2a6b90', (time * 0.009) % 160, Math.sin(time * 0.0009) * 3);
+    fillGroundDiamond(ctx, sx, sy, 'water', '#2a6b90', (time * 0.009) % 192, Math.sin(time * 0.0009) * 3);
   }
 
   // Determine bridge span axis: N-S (SW↔NE) vs E-W (NW↔SE), prioritizing road approaches then bridge continuity
@@ -1339,7 +1339,7 @@ export function drawIsoTile(
       if (!deep && isNarrowRiverChannel(options.neighbors)) {
         drawOrganicRiverWater(ctx, sx, sy, tx, ty, time, options.neighbors, !options.isIndoor);
       } else {
-        const driftX = (time * (deep ? 0.005 : 0.009)) % 160;
+        const driftX = (time * (deep ? 0.005 : 0.009)) % 192;
         const driftY = Math.sin(time * 0.0009) * 3;
 
         fillGroundDiamond(
@@ -1733,7 +1733,7 @@ export function drawIsoTile(
 
     case TILES.DOCK: {
       if (layer !== 'props') {
-        fillGroundDiamond(ctx, sx, sy, 'water', '#29688d', ((time * 0.009) % 160), 0);
+        fillGroundDiamond(ctx, sx, sy, 'water', '#29688d', ((time * 0.009) % 192), 0);
       }
       if (layer === 'ground') break;
       const nb = options.neighbors;
