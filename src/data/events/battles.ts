@@ -72,7 +72,7 @@ const BATTLE_DATA = {
   zhou_botong_spar: {
     id: 'zhou_botong_spar',
     name: 'battle.zhou_botong_spar.name',
-    arena: 'island',
+    arena: 'peach',
     enemies: ['zhou_botong'],
     silverReward: 220,
     expReward: 380,
@@ -96,7 +96,7 @@ const BATTLE_DATA = {
   huang_yaoshi_trial: {
     id: 'huang_yaoshi_trial',
     name: 'battle.huang_yaoshi_trial.name',
-    arena: 'island',
+    arena: 'peach',
     enemies: ['huang_yaoshi'],
     silverReward: 280,
     expReward: 460,
@@ -152,7 +152,7 @@ const BATTLE_DATA = {
   taohua_duo_trial: {
     id: 'taohua_duo_trial',
     name: 'battle.taohua_duo_trial.name',
-    arena: 'island',
+    arena: 'peach',
     enemies: ['huang_yaoshi', 'zhou_botong'],
     silverReward: 460,
     expReward: 680,
@@ -205,7 +205,7 @@ const BATTLE_DATA = {
   book_05_battle: {
     id: 'book_05_battle',
     name: 'battle.book_05_battle.name',
-    arena: 'island',
+    arena: 'peach',
     enemies: ['ouyang_feng', 'ouyang_ke'],
     silverReward: 560,
     expReward: 440,

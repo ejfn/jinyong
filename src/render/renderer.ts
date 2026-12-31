@@ -40,6 +40,7 @@ export const MINIMAP_COLORS: Record<number, string> = {
   [TILES.ROAD]: '#b9935e',
   [TILES.FOREST]: '#8c9c70',
   [TILES.BAMBOO]: '#92a47a',
+  [TILES.PEACH_TREE]: '#d99aa8',
   [TILES.MOUNTAIN]: '#978c7a',
   [TILES.SNOW]: '#e4ded0',
   [TILES.DESERT]: '#d9be8b',
@@ -438,6 +439,7 @@ export class GameRenderer {
         if (
           drawTile === TILES.FOREST ||
           drawTile === TILES.BAMBOO ||
+          drawTile === TILES.PEACH_TREE ||
           drawTile === TILES.MOUNTAIN ||
           drawTile === TILES.DOCK ||
           drawTile === TILES.LANDMARK
@@ -747,6 +749,7 @@ export class GameRenderer {
           if (
             tile !== TILES.FOREST &&
             tile !== TILES.BAMBOO &&
+            tile !== TILES.PEACH_TREE &&
             tile !== TILES.MOUNTAIN &&
             tile !== TILES.DOCK &&
             tile !== TILES.LANDMARK

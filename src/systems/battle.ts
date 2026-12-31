@@ -68,6 +68,7 @@ function buildArenaGrid(arena: BattleArena = 'plains'): Grid {
     snow: TILES.SNOW,
     desert: TILES.DESERT,
     island: TILES.FLOWER,
+    peach: TILES.FLOWER,
     cliff: TILES.STONE_FLOOR,
     summit: TILES.STONE_FLOOR,
   };
@@ -78,6 +79,7 @@ function buildArenaGrid(arena: BattleArena = 'plains'): Grid {
     snow: TILES.MOUNTAIN,
     desert: TILES.MOUNTAIN,
     island: TILES.BAMBOO,
+    peach: TILES.PEACH_TREE,
     cliff: TILES.MOUNTAIN,
     summit: TILES.PILLAR,
   };
@@ -359,7 +361,7 @@ export function isBattleTileWalkable(
 ): boolean {
   if (x < 0 || y < 0 || x >= battle.width || y >= battle.height) return false;
   const t = battle.grid[y][x];
-  if (t === TILES.MOUNTAIN || t === TILES.PILLAR || t === TILES.FOREST || t === TILES.BAMBOO || t === TILES.WALL) {
+  if (t === TILES.MOUNTAIN || t === TILES.PILLAR || t === TILES.FOREST || t === TILES.BAMBOO || t === TILES.PEACH_TREE || t === TILES.WALL) {
     return false;
   }
   const occ = getUnitAt(battle, x, y);
