@@ -79,7 +79,12 @@ type BoatWakeNode = {
 };
 
 type OverworldChunk = {
-  canvas: HTMLCanvasElement;
+  groundCanvas: HTMLCanvasElement;
+  groundOriginX: number;
+  groundOriginY: number;
+  groundWorldW: number;
+  groundWorldH: number;
+  propsCanvas: HTMLCanvasElement;
   originX: number;
   originY: number;
   worldW: number;
@@ -87,10 +92,13 @@ type OverworldChunk = {
 };
 
 const CHUNK_TILES = 10;
+const GROUND_PAD_X = 48;
+const GROUND_PAD_TOP = 32;
+const GROUND_PAD_BOTTOM = 24;
 const CHUNK_PAD_X = 96;
-const CHUNK_PAD_TOP = 148;
+const CHUNK_PAD_TOP = 160;
 const CHUNK_PAD_BOTTOM = 44;
-const MAX_CACHED_CHUNKS = 96;
+const MAX_CACHED_CHUNKS = 64;
 
 export function computeAdaptiveDpr(
   _cssWidth: number,
@@ -358,6 +366,13 @@ export class GameRenderer {
     const x1 = Math.min(OVERWORLD_SIZE - 1, x0 + CHUNK_TILES - 1);
     const y1 = Math.min(OVERWORLD_SIZE - 1, y0 + CHUNK_TILES - 1);
 
+    const groundOriginX = Math.floor(tileToScreen(x0, y1).sx - GROUND_PAD_X);
+    const groundOriginY = Math.floor(tileToScreen(x0, y0).sy - GROUND_PAD_TOP);
+    const groundMaxX = Math.ceil(tileToScreen(x1, y0).sx + GROUND_PAD_X);
+    const groundMaxY = Math.ceil(tileToScreen(x1, y1).sy + GROUND_PAD_BOTTOM);
+    const groundWorldW = groundMaxX - groundOriginX;
+    const groundWorldH = groundMaxY - groundOriginY;
+
     const originX = Math.floor(tileToScreen(x0, y1).sx - CHUNK_PAD_X);
     const originY = Math.floor(tileToScreen(x0, y0).sy - CHUNK_PAD_TOP);
     const maxX = Math.ceil(tileToScreen(x1, y0).sx + CHUNK_PAD_X);
@@ -365,15 +380,25 @@ export class GameRenderer {
     const worldW = maxX - originX;
     const worldH = maxY - originY;
 
-    const off = document.createElement('canvas');
-    off.width = Math.max(1, Math.ceil(worldW * desiredScale));
-    off.height = Math.max(1, Math.ceil(worldH * desiredScale));
-    const octx = off.getContext('2d');
-    if (!octx) return null;
+    const groundCanvas = document.createElement('canvas');
+    groundCanvas.width = Math.max(1, Math.ceil(groundWorldW * desiredScale));
+    groundCanvas.height = Math.max(1, Math.ceil(groundWorldH * desiredScale));
+    const gctx = groundCanvas.getContext('2d');
+    if (!gctx) return null;
 
-    octx.setTransform(desiredScale, 0, 0, desiredScale, -originX * desiredScale, -originY * desiredScale);
-    octx.imageSmoothingEnabled = true;
-    octx.imageSmoothingQuality = 'high';
+    const propsCanvas = document.createElement('canvas');
+    propsCanvas.width = Math.max(1, Math.ceil(worldW * desiredScale));
+    propsCanvas.height = Math.max(1, Math.ceil(worldH * desiredScale));
+    const pctx = propsCanvas.getContext('2d');
+    if (!pctx) return null;
+
+    gctx.setTransform(desiredScale, 0, 0, desiredScale, -groundOriginX * desiredScale, -groundOriginY * desiredScale);
+    gctx.imageSmoothingEnabled = true;
+    gctx.imageSmoothingQuality = 'high';
+
+    pctx.setTransform(desiredScale, 0, 0, desiredScale, -originX * desiredScale, -originY * desiredScale);
+    pctx.imageSmoothingEnabled = true;
+    pctx.imageSmoothingQuality = 'high';
 
     const grid = OVERWORLD_GRID;
     for (let sum = x0 + y0; sum <= x1 + y1; sum++) {
@@ -385,34 +410,55 @@ export class GameRenderer {
         const tile = grid[ty][tx];
         const loc = tile === TILES.LANDMARK ? getLocationAt(tx, ty) : null;
         const drawTile = loc?.hidden ? TILES.DESERT : tile;
-        drawIsoTile(octx, drawTile, p.sx, p.sy, tx, ty, 0, {
+        const neighbors = {
+          n: grid[ty - 1]?.[tx],
+          s: grid[ty + 1]?.[tx],
+          e: grid[ty]?.[tx + 1],
+          w: grid[ty]?.[tx - 1],
+          ne: grid[ty - 1]?.[tx + 1],
+          nw: grid[ty - 1]?.[tx - 1],
+          se: grid[ty + 1]?.[tx + 1],
+          sw: grid[ty + 1]?.[tx - 1],
+          seaN: isOverworldOpenSea(tx, ty - 1),
+          seaS: isOverworldOpenSea(tx, ty + 1),
+          seaE: isOverworldOpenSea(tx + 1, ty),
+          seaW: isOverworldOpenSea(tx - 1, ty),
+          wideWaterN: isWideOverworldWater(grid, tx, ty - 1),
+          wideWaterS: isWideOverworldWater(grid, tx, ty + 1),
+          wideWaterE: isWideOverworldWater(grid, tx + 1, ty),
+          wideWaterW: isWideOverworldWater(grid, tx - 1, ty),
+        };
+        const tileOpts = {
           location: loc?.hidden ? null : loc,
           hasUncollectedBook: false,
-          neighbors: {
-            n: grid[ty - 1]?.[tx],
-            s: grid[ty + 1]?.[tx],
-            e: grid[ty]?.[tx + 1],
-            w: grid[ty]?.[tx - 1],
-            ne: grid[ty - 1]?.[tx + 1],
-            nw: grid[ty - 1]?.[tx - 1],
-            se: grid[ty + 1]?.[tx + 1],
-            sw: grid[ty + 1]?.[tx - 1],
-            seaN: isOverworldOpenSea(tx, ty - 1),
-            seaS: isOverworldOpenSea(tx, ty + 1),
-            seaE: isOverworldOpenSea(tx + 1, ty),
-            seaW: isOverworldOpenSea(tx - 1, ty),
-            wideWaterN: isWideOverworldWater(grid, tx, ty - 1),
-            wideWaterS: isWideOverworldWater(grid, tx, ty + 1),
-            wideWaterE: isWideOverworldWater(grid, tx + 1, ty),
-            wideWaterW: isWideOverworldWater(grid, tx - 1, ty),
-          },
+          neighbors,
           isIndoor: false,
-          layer: 'all',
-        });
+        };
+        drawIsoTile(gctx, drawTile, p.sx, p.sy, tx, ty, 0, { ...tileOpts, layer: 'ground' });
+        if (
+          drawTile === TILES.FOREST ||
+          drawTile === TILES.BAMBOO ||
+          drawTile === TILES.MOUNTAIN ||
+          drawTile === TILES.DOCK ||
+          drawTile === TILES.LANDMARK
+        ) {
+          drawIsoTile(pctx, drawTile, p.sx, p.sy, tx, ty, 0, { ...tileOpts, layer: 'props' });
+        }
       }
     }
 
-    const chunk: OverworldChunk = { canvas: off, originX, originY, worldW, worldH };
+    const chunk: OverworldChunk = {
+      groundCanvas,
+      groundOriginX,
+      groundOriginY,
+      groundWorldW,
+      groundWorldH,
+      propsCanvas,
+      originX,
+      originY,
+      worldW,
+      worldH,
+    };
     this.chunkCache.set(key, chunk);
     if (this.chunkCache.size > MAX_CACHED_CHUNKS) {
       const oldestKey = this.chunkCache.keys().next().value;
@@ -429,7 +475,7 @@ export class GameRenderer {
     const maxSy = this.camY + this.height * 0.5 + 80;
 
     const numChunks = Math.ceil(OVERWORLD_SIZE / CHUNK_TILES);
-    let drewAny = false;
+    const visible: OverworldChunk[] = [];
 
     for (let csum = 0; csum <= (numChunks - 1) * 2; csum++) {
       const cxStart = Math.max(0, csum - (numChunks - 1));
@@ -450,11 +496,25 @@ export class GameRenderer {
 
         const chunk = this.getOrBuildOverworldChunk(cx, cy);
         if (!chunk) return false;
-        ctx.drawImage(chunk.canvas, chunk.originX, chunk.originY, chunk.worldW, chunk.worldH);
-        drewAny = true;
+        visible.push(chunk);
       }
     }
-    return drewAny;
+    if (visible.length === 0) return false;
+    // Pass 1: all ground diamonds across all chunks so no later tile/chunk clips an earlier landmark
+    for (const chunk of visible) {
+      ctx.drawImage(
+        chunk.groundCanvas,
+        chunk.groundOriginX,
+        chunk.groundOriginY,
+        chunk.groundWorldW,
+        chunk.groundWorldH
+      );
+    }
+    // Pass 2: all tall props (landmarks, mountains, trees, docks) in back-to-front isometric order
+    for (const chunk of visible) {
+      ctx.drawImage(chunk.propsCanvas, chunk.originX, chunk.originY, chunk.worldW, chunk.worldH);
+    }
+    return true;
   }
 
   getCameraTarget(targetX: number, targetY: number): Coord {
