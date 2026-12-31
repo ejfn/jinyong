@@ -41,6 +41,7 @@ import shendiaoCaveUrl from '../assets/landmarks/shendiao_cave.png';
 import wuliangCaveUrl from '../assets/landmarks/wuliang_cave.png';
 import lingsheIslandUrl from '../assets/landmarks/lingshe_island.png';
 import yuelaiInnUrl from '../assets/landmarks/yuelai_inn.png';
+import siguoCliffUrl from '../assets/landmarks/siguo_cliff.png';
 
 export {
   LANDMARK_SPRITE_METRICS,
@@ -90,6 +91,7 @@ const LANDMARK_URLS: Record<LandmarkSpriteKey, string> = {
   wuliang_cave: wuliangCaveUrl,
   lingshe_island: lingsheIslandUrl,
   yuelai_inn: yuelaiInnUrl,
+  siguo_cliff: siguoCliffUrl,
 };
 
 export const LANDMARK_SPRITE_SPECS: Record<LandmarkSpriteKey, LandmarkSpriteSpec> = Object.fromEntries(
