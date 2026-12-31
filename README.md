@@ -2,7 +2,7 @@
 
 致敬 1996 年河洛工作室經典武俠 RPG **《金庸群俠傳》** 的等距視角網頁重製版，以 **TypeScript + Vite + HTML5 Canvas + Web Audio** 構建，**零第三方執行期相依**。
 
-線上遊玩：<https://jinyong.absee.workers.dev/>（GitHub Pages：<https://ejfn.github.io/jinyong/>）
+線上遊玩：<https://jinyong.absee.workers.dev/>
 
 ## 免責聲明
 

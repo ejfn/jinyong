@@ -4,7 +4,7 @@ Guidance for coding agents working in `/home/eric/repos/jinyong`.
 
 ## Project Overview
 
-Zero-runtime-dependency TypeScript + Vite clone of **《金庸群侠传》 (Heroes of Jin Yong)**, deployed to GitHub Pages and Cloudflare Workers (`dist/`). Supports **繁體中文 (default)** and **English**.
+Zero-runtime-dependency TypeScript + Vite clone of **《金庸群侠传》 (Heroes of Jin Yong)**, deployed to Cloudflare Workers (`dist/`). Supports **繁體中文 (default)** and **English**.
 
 ## Commands
 
@@ -13,8 +13,8 @@ Run from repo root:
 - `npm run dev` — Vite dev server on `http://127.0.0.1:4173`
 - `npm run typecheck` — `tsc --noEmit` (strict mode)
 - `npm test` — `node --test tests/*.test.ts` (uses Node 24 native type stripping)
-- `npm run build` — runs `typecheck` and `vite build` (outputs to `dist/` for GitHub Pages and Cloudflare Workers)
-- `npm run build:bundle` — runs `vite build` only (used by workflows after `typecheck` or during Pages publishing)
+- `npm run build` — runs `typecheck` and `vite build` (outputs to `dist/` for Cloudflare Workers)
+- `npm run build:bundle` — runs `vite build` only (used by workflows after `typecheck` or during deployment)
 - `npm run preview` — preview built `dist/` on `http://127.0.0.1:4173`
 
 Always run `npm run typecheck && npm test && npm run build` after non-trivial edits.
