@@ -796,6 +796,7 @@ function getTileGroundBiome(
     case TILES.GRASS:
     case TILES.FLOWER:
     case TILES.BAMBOO:
+    case TILES.PEACH_TREE:
       return 'grass';
     case TILES.SNOW:
       return 'snow';
@@ -1317,6 +1318,7 @@ export function drawIsoTile(
     layer === 'props' &&
     tile !== TILES.FOREST &&
     tile !== TILES.BAMBOO &&
+    tile !== TILES.PEACH_TREE &&
     tile !== TILES.MOUNTAIN &&
     tile !== TILES.DOCK &&
     tile !== TILES.LANDMARK
@@ -1632,6 +1634,26 @@ export function drawIsoTile(
       if (!drawTerrainProp(ctx, bKey, sx + jitterX, sy + jitterY, scale, flip, 12, 5.5)) {
         ctx.fillStyle = '#5c944b';
         ctx.fillRect(sx - 4, sy - 22, 8, 24);
+      }
+      break;
+    }
+
+    case TILES.PEACH_TREE: {
+      if (layer !== 'props') {
+        fillGroundDiamond(ctx, sx, sy, 'grass', n > 0.5 ? '#587c42' : '#50723b');
+        drawBiomeTransitions(ctx, 'grass', sx, sy, tx, ty, options.neighbors, !options.isIndoor);
+        drawLandCoastRounding(ctx, sx, sy, tx, ty, time, options.neighbors);
+      }
+      if (layer === 'ground') break;
+      const jitterX = (n2 - 0.5) * 6;
+      const jitterY = (n - 0.5) * 3;
+      const scale = 0.94 + n2 * 0.14;
+      const flip = n2 > 0.5;
+      if (!drawTerrainProp(ctx, 'tree_peach', sx + jitterX, sy + jitterY, scale, flip, 14, 6)) {
+        ctx.fillStyle = '#e59fb0';
+        ctx.beginPath();
+        ctx.arc(sx, sy - 22, 13, 0, Math.PI * 2);
+        ctx.fill();
       }
       break;
     }

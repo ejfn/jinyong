@@ -10,6 +10,7 @@ import treeAutumnUrl from '../assets/terrain/tree_autumn.png';
 import treeSnowUrl from '../assets/terrain/tree_snow.png';
 import bambooUrl from '../assets/terrain/bamboo.png';
 import bambooSparseUrl from '../assets/terrain/bamboo_sparse.png';
+import treePeachUrl from '../assets/terrain/tree_peach.png';
 import dockUrl from '../assets/terrain/dock.png';
 
 import tileGrassUrl from '../assets/tiles/grass.jpg';
@@ -34,6 +35,7 @@ export type TerrainSpriteKey =
   | 'tree_snow'
   | 'bamboo'
   | 'bamboo_sparse'
+  | 'tree_peach'
   | 'dock';
 
 export type TileTextureKey =
@@ -65,6 +67,7 @@ export const TERRAIN_SPRITE_SPECS: Record<TerrainSpriteKey, TerrainSpriteSpec> =
   tree_snow: { url: treeSnowUrl, drawWidth: 42, baseOffsetY: 14 },
   bamboo: { url: bambooUrl, drawWidth: 42, baseOffsetY: 13 },
   bamboo_sparse: { url: bambooSparseUrl, drawWidth: 38, baseOffsetY: 13 },
+  tree_peach: { url: treePeachUrl, drawWidth: 52, baseOffsetY: 14 },
   dock: { url: dockUrl, drawWidth: 72, baseOffsetY: 18 },
 };
 

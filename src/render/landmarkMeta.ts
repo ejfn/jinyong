@@ -57,7 +57,7 @@ export const LANDMARK_SPRITE_METRICS: Record<LandmarkSpriteKey, LandmarkSpriteMe
   shaolin_temple: { drawWidth: 112, baseOffsetY: 20, labelOffsetY: 100 },
   wudang_mountain: { drawWidth: 102, baseOffsetY: 20, labelOffsetY: 127 },
   huashan_sect: { drawWidth: 98, baseOffsetY: 20, labelOffsetY: 119 },
-  huashan_summit: { drawWidth: 112, baseOffsetY: 20, labelOffsetY: 100 },
+  huashan_summit: { drawWidth: 106, baseOffsetY: 20, labelOffsetY: 136 },
   bright_peak: { drawWidth: 108, baseOffsetY: 20, labelOffsetY: 107 },
   heimu_cliff: { drawWidth: 100, baseOffsetY: 20, labelOffsetY: 123 },
   taohua_island: { drawWidth: 108, baseOffsetY: 20, labelOffsetY: 73 },

@@ -379,7 +379,7 @@ export type SceneDef = {
   npcs: NpcDef[];
 };
 
-export type BattleArena = 'plains' | 'inn' | 'temple' | 'snow' | 'desert' | 'island' | 'cliff' | 'summit';
+export type BattleArena = 'plains' | 'inn' | 'temple' | 'snow' | 'desert' | 'island' | 'peach' | 'cliff' | 'summit';
 
 export type BattleDef = {
   id: string;

@@ -31,6 +31,7 @@ export const TILES = {
   BAMBOO: 19,
   FLOWER: 20,
   ALTAR: 21,
+  PEACH_TREE: 22,
 } satisfies Record<string, TileId>;
 
 export const WALKABLE_LAND: Set<TileId> = new Set([
@@ -48,6 +49,7 @@ export const WALKABLE_LAND: Set<TileId> = new Set([
   TILES.BAMBOO,
   TILES.FLOWER,
   TILES.ALTAR,
+  TILES.PEACH_TREE,
 ]);
 
 export const WALKABLE_WATER: Set<TileId> = new Set([
