@@ -1050,7 +1050,7 @@ test('Jiumozhi does not overlap between Yanziwu and Xueshan Sect, and Taohua duo
   assert.equal(/武當山/.test(ZH_HANT['ev.recruit_zhang_wuji.line_8']), true);
   assert.equal(/光明頂局勢/.test(ZH_HANT['ev.recruit_zhang_wuji.line_8']), false);
   assert.equal(/有恩於明教/.test(ZH_HANT['ev.recruit_zhang_wuji.line_10']), false);
-  assert.equal(/大輪寺/.test(ZH_HANT['ev.book_04_event.line_2']), true);
+  assert.equal(ZH_HANT['ev.book_04_event.line_2'], '罷了……天意如此。');
 
   // Taohua Island solo trials remain available (once matched); too weak politely declines; duo trial unlocks mid-late game
   const weakTaohua = createNewGameState('初入侠');

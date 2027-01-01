@@ -197,8 +197,7 @@ export const EN_EVENTS: Record<string, string> = {
   "ev.book_03_event.line_4":
     "Ha ha ha! A Deadly Secret in Tang Poetry Cave belongs to me! Try to take it and I'll kill you!",
   "ev.book_03_event.opt_5": "Defeat him!",
-  "ev.book_04_event.line_2":
-    "So be it... such is the will of Heaven. Jiumozhi has left the villa and returned to Great Wheel Monastery.",
+  "ev.book_04_event.line_2": "So be it... such is the will of Heaven.",
   "ev.book_04_event.line_4":
     "The restoration of Great Yan is almost here! You dare try to take Demi-Gods and Semi-Devils? Neither I nor the Great Wheel Wisdom King will allow it!",
   "ev.book_04_event.opt_5": "Stop his plot!",

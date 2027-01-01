@@ -307,7 +307,7 @@ export const ZH_HANT: Record<string, string> = {
   "ev.book_03_event.opt_5": "除魔衛道！",
   "ev.book_03_event.opt_6": "暫避鋒芒",
   "ev.book_03_event.speaker_1": "石壁",
-  "ev.book_04_event.line_2": "罷了……天意如此。鳩摩智已離塢，返回西域大輪寺。",
+  "ev.book_04_event.line_2": "罷了……天意如此。",
   "ev.book_04_event.line_4": "大燕復國大業近在眼前！你們想拿走《天龍八部》？我和大輪明王絕不答應！",
   "ev.book_04_event.opt_5": "破他復國執念！",
   "ev.book_04_event.opt_6": "稍作整頓",
