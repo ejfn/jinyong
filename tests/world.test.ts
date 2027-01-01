@@ -1010,29 +1010,31 @@ test('Jiumozhi does not overlap between Yanziwu and Xueshan Sect, and Taohua duo
   assert.deepEqual(staleWinRes.battles, ['xueshan_monk_spar']);
   assert.equal(staleWinRes.labels.some((l) => l.includes('明王') || l.includes('鳩摩智')), false);
 
-  // After book_04_done: Jiumozhi has returned; only offer the Dharma King trial (no second guardian-monk option)
+  // After book_04_done: Jiumozhi has returned; only offer the Dharma King trial (no guardian-monk option)
   const afterGs = createNewGameState('雪山侠');
   afterGs.flags.book_04_done = true;
   const afterRes = runChoices(EVENTS.xueshan_sect_event, afterGs);
   assert.deepEqual(afterRes.battles, ['xueshan_spar']);
   assert.equal(BATTLES.xueshan_spar.enemies.includes('jiumozhi'), true);
   assert.equal(BATTLES.xueshan_spar.enemies.includes('dalun_lama'), true);
+  assert.ok(BATTLES.xueshan_spar.firstClearDrops?.some((d) => d.id === 'manual_flame_blade' && d.qty === 1));
   assert.equal(afterRes.labels.some((l) => l.includes('護法番僧')), false);
 
-  // After winning once: Dharma King trial ends, but guardian-monk sparring remains for evil-path training
+  // After winning once: always spar Jiumozhi (never fall back to guardian monks)
   const wonGs = createNewGameState('雪山侠');
   wonGs.flags.book_04_done = true;
   wonGs.flags.xueshan_spar_won = true;
   const wonRes = runChoices(EVENTS.xueshan_sect_event, wonGs);
-  assert.deepEqual(wonRes.battles, ['xueshan_monk_spar']);
+  assert.deepEqual(wonRes.battles, ['xueshan_jiumozhi_spar']);
+  assert.equal(wonRes.labels.some((l) => l.includes('護法番僧')), false);
+  assert.ok(wonRes.labels.some((l) => l.includes('鳩摩智')));
 
-  // Late game after beating Jiumozhi: monks step aside and Jiumozhi himself remains available to spar
+  // Late game after beating Jiumozhi: still spars Jiumozhi directly
   const lateXueshanGs = createNewGameState('雪山侠');
   lateXueshanGs.flags.book_04_done = true;
   lateXueshanGs.flags.xueshan_spar_won = true;
   lateXueshanGs.party[0].level = 22;
   lateXueshanGs.collectedBooks = BOOKS.slice(0, 12).map((b) => b.id);
-  assert.equal(evaluateSparringGate(lateXueshanGs, 'xueshan_monk_spar'), 'too_strong');
   const lateXueshanRes = runChoices(EVENTS.xueshan_sect_event, lateXueshanGs);
   assert.deepEqual(lateXueshanRes.battles, ['xueshan_jiumozhi_spar']);
   assert.equal(BATTLES.xueshan_jiumozhi_spar.isSparring, true);
@@ -1044,7 +1046,7 @@ test('Jiumozhi does not overlap between Yanziwu and Xueshan Sect, and Taohua duo
     true,
     'Dalun host monk should show the Great Wheel Monastery title'
   );
-  assert.equal(/仍接待護法番僧切磋/.test(ZH_HANT['ev.xueshan_sect_event.done']), false);
+  assert.equal(/護法番僧/.test(ZH_HANT['ev.xueshan_sect_event.done']), false);
   assert.equal(/大輪明王/.test(ZH_HANT['ev.xueshan_sect_event.done']), true);
   assert.equal(/武當山/.test(ZH_HANT['ev.book_12_event.need_chain']), true);
   assert.equal(/武當山/.test(ZH_HANT['ev.recruit_zhang_wuji.line_8']), true);
@@ -2047,11 +2049,16 @@ test('leigu_zhenlong_battle drops manual_six_meridian and evil puzzle path also 
   });
 });
 
-test('Dalun Temple chest awards supreme manual_flame_blade', () => {
+test('First Jiumozhi spar victory drops supreme manual_flame_blade without duplicating it in chest', () => {
   assert.equal(SKILLS.flame_blade.tier, 'supreme');
   assert.equal(SKILLS.flame_blade.manualId, 'manual_flame_blade');
+  assert.ok(BATTLES.xueshan_spar.firstClearDrops?.some((i) => i.id === 'manual_flame_blade' && i.qty === 1));
+  assert.equal(
+    Boolean(BATTLES.xueshan_jiumozhi_spar.drops?.some((i) => i.id === 'manual_flame_blade')),
+    false
+  );
   const chest = SCENES.xueshan_sect.chests.find((c) => c.id === 'chest_xueshan');
-  assert.ok(chest?.items.some((i) => i.id === 'manual_flame_blade' && i.qty === 1));
+  assert.equal(Boolean(chest?.items.some((i) => i.id === 'manual_flame_blade')), false);
 });
 
 test('Shenlong Island battle uses two shenlong_elder guardians with no Ding Chunqiu text left', () => {

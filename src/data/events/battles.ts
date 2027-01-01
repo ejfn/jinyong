@@ -135,7 +135,10 @@ const BATTLE_DATA = {
     enemies: ['jiumozhi', 'dalun_lama'],
     silverReward: 340,
     expReward: 440,
-    firstClearDrops: [{ id: 'tianwang_pill', qty: 1 }],
+    firstClearDrops: [
+      { id: 'manual_flame_blade', qty: 1 },
+      { id: 'tianwang_pill', qty: 1 },
+    ],
     onVictoryFlags: ['xueshan_spar_won'],
   },
   xueshan_monk_spar: {

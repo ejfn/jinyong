@@ -316,7 +316,7 @@ export const EN_EVENTS: Record<string, string> = {
   "ev.xueshan_sect_event.opt_7": "Seek instruction from the guardian monk!",
   "ev.xueshan_sect_event.opt_jiumozhi_spar": "Spar with Jiumozhi again!",
   "ev.xueshan_sect_event.line_2":
-    "Our Dharma King has returned from Swallow Villa with his Guardian Lama. You may challenge the Dharma King—beat him and the sutra casket is yours to study.",
+    "Our Dharma King has returned from Swallow Villa with his Guardian Lama. You may challenge the Dharma King—beat him to win the Flame Sabre Manual and study the sutra casket freely.",
   "ev.huang_yaoshi_trial.line_2":
     "Your name is now known across the jianghu, young friend. If sparring alone is too easy, I can call the Old Urchin to fight you together!",
   "ev.huang_yaoshi_trial.opt_4": "Challenge Eastern Heretic & Old Urchin together!",
@@ -408,9 +408,7 @@ export const EN_EVENTS: Record<string, string> = {
   "ev.book_10_event.xl_need_yang": "Guo'er is not with you. I will not leave Heartless Valley without him. Invite him first, and I will come along.",
   "ev.book_10_event.xl_reunited_join": "Guo'er is travelling with you, so I will leave Heartless Valley with you both.",
   "ev.book_11_event.need_token": "Masters Long and Mu say coldly: 'Without the Reward-Good-Punish-Evil Tokens from Nanxian, you may not challenge us. Gather 5 books and earn them first.'",
-  "ev.xueshan_sect_event.done": "You have already bested the Dharma King, and the sutra casket is open. If the guardian monks can still temper evil-path arts, they will spar with you. Once they are outmatched, the Dharma King will spar again.",
-  "ev.xueshan_sect_event.too_strong": "Your skill is already far beyond these guardian monks. Jiumozhi will still spar with you so evil-path arts can keep being trained.",
-  "ev.xueshan_sect_event.jiumozhi_late": "Jiumozhi bows: 'You have already bested me once. Come back to Great Wheel Monastery later and we can spar again. Evil-path arts only ripen through repeated trials.'",
+  "ev.xueshan_sect_event.done": "You have already bested the Dharma King, and the sutra casket is open. Whenever you wish to keep training evil-path arts, the Dharma King will spar with you.",
   "ev.wuliang_cave_event.statue_first": "Inside the cavern stands a lifelike jade statue. You bow respectfully—and discover a hidden scroll of Micro-Steps on the cushion!",
   "ev.recruit_duan_yu.need_statue": "I can never forget the Fairy Sister's jade statue I once found in Wuliang Cavern to the southwest. If fate ever brings you before her likeness too, we'll travel together!",
   "ev.recruit_duan_yu.after_yanziwu": "Duan Yu smiles: 'You have seen the jade statue too! With Swallow Villa settled, I gladly join your journey!'",

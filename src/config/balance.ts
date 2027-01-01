@@ -194,11 +194,6 @@ export const BALANCE = {
         minBooks: 4,
         bypassFlag: 'wudang_spar_won',
       },
-      xueshan_monk_spar: {
-        maxAvgLevel: 22,
-        maxBooks: 12,
-        requireFlagForTooStrong: 'xueshan_spar_won',
-      },
       saodi_spar: {
         minAvgLevel: 20,
         minBooks: 9,

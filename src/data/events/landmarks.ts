@@ -90,35 +90,13 @@ export const LANDMARK_EVENTS = {
           onTrue: [
             { type: 'dialogue', speaker: 'char.monk_guide.name', profile: 'xueshan_guide', text: 'ev.xueshan_sect_event.done' },
             {
-              type: 'checkSparringGate',
-              gateId: 'xueshan_monk_spar',
-              onTooStrong: [
-                { type: 'dialogue', speaker: 'char.monk_guide.name', profile: 'xueshan_guide', text: 'ev.xueshan_sect_event.too_strong' },
+              type: 'choice',
+              options: [
                 {
-                  type: 'dialogue',
-                  speaker: 'char.jiumozhi.name',
-                  enemyProfile: 'jiumozhi',
-                  text: 'ev.xueshan_sect_event.jiumozhi_late',
+                  label: 'ev.xueshan_sect_event.opt_jiumozhi_spar',
+                  actions: [{ type: 'startBattle', battleId: 'xueshan_jiumozhi_spar' }],
                 },
-                {
-                  type: 'choice',
-                  options: [
-                    {
-                      label: 'ev.xueshan_sect_event.opt_jiumozhi_spar',
-                      actions: [{ type: 'startBattle', battleId: 'xueshan_jiumozhi_spar' }],
-                    },
-                    { label: 'ev.xueshan_sect_event.opt_4', actions: [] },
-                  ],
-                },
-              ],
-              onAllowed: [
-                {
-                  type: 'choice',
-                  options: [
-                    { label: 'ev.xueshan_sect_event.opt_7', actions: [{ type: 'startBattle', battleId: 'xueshan_monk_spar' }] },
-                    { label: 'ev.xueshan_sect_event.opt_4', actions: [] },
-                  ],
-                },
+                { label: 'ev.xueshan_sect_event.opt_4', actions: [] },
               ],
             },
           ],

@@ -400,6 +400,7 @@ export function deserializeState(json: string): GameState {
     { flag: 'book_03_done', itemId: 'manual_blood_blade' },
     { flag: 'book_08_done', itemId: 'manual_xixing' },
     { flag: 'book_10_done', itemId: 'manual_xuantie_sword' },
+    { flag: 'xueshan_spar_won', itemId: 'manual_flame_blade' },
     { flag: 'shaolin_spar_won', itemId: 'manual_yinyang_palm' },
     { flag: 'wudang_spar_won', itemId: 'manual_taiji_fist' },
     { flag: 'feng_qingyang_won', itemId: 'manual_dugu' },
