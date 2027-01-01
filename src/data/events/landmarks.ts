@@ -89,26 +89,16 @@ export const LANDMARK_EVENTS = {
           flag: 'xueshan_spar_won',
           onTrue: [
             { type: 'dialogue', speaker: 'char.monk_guide.name', profile: 'xueshan_guide', text: 'ev.xueshan_sect_event.done' },
-            {
-              type: 'choice',
-              options: [
-                {
-                  label: 'ev.xueshan_sect_event.opt_jiumozhi_spar',
-                  actions: [{ type: 'startBattle', battleId: 'xueshan_jiumozhi_spar' }],
-                },
-                { label: 'ev.xueshan_sect_event.opt_4', actions: [] },
-              ],
-            },
           ],
           onFalse: [
             { type: 'dialogue', speaker: 'char.monk_guide.name', profile: 'xueshan_guide', text: 'ev.xueshan_sect_event.line_2' },
-            {
-              type: 'choice',
-              options: [
-                { label: 'ev.xueshan_sect_event.opt_3', actions: [{ type: 'startBattle', battleId: 'xueshan_spar' }] },
-                { label: 'ev.xueshan_sect_event.opt_4', actions: [] },
-              ],
-            },
+          ],
+        },
+        {
+          type: 'choice',
+          options: [
+            { label: 'ev.xueshan_sect_event.opt_3', actions: [{ type: 'startBattle', battleId: 'xueshan_spar' }] },
+            { label: 'ev.xueshan_sect_event.opt_4', actions: [] },
           ],
         },
       ],

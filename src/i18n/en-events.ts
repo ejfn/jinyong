@@ -314,7 +314,6 @@ export const EN_EVENTS: Record<string, string> = {
   "ev.xueshan_sect_event.line_6":
     "This is the Great Wheel Monastery in the snowy mountains, a training ground for evil-path arts. Our Dharma King has gone south to Swallow Villa. You may still spar with our guardian monks as often as you like.",
   "ev.xueshan_sect_event.opt_7": "Seek instruction from the guardian monk!",
-  "ev.xueshan_sect_event.opt_jiumozhi_spar": "Spar with Jiumozhi again!",
   "ev.xueshan_sect_event.line_2":
     "Our Dharma King has returned from Swallow Villa with his Guardian Lama. You may challenge the Dharma King—beat him to win the Flame Sabre Manual and study the sutra casket freely.",
   "ev.huang_yaoshi_trial.line_2":
