@@ -857,7 +857,7 @@ test('multi-boss T0/T1 battles award diminishing bonus EXP and skill cultivation
   assert.ok(duoProgress > soloProgress, `expected duo skill gain (${duoProgress}) > solo (${soloProgress})`);
 });
 
-test('issue #143: Xiaolongnv keeps aptitude 68, zuoyou_hubo triggers and remains cultivable, fallen_to_evil halves redemption', () => {
+test('issue #143: Xiaolongnv keeps aptitude 68, zuoyou_hubo triggers and remains cultivable, fallen_to_evil still marks the evil path', () => {
   const gs = createNewGameState('验证侠');
   assert.equal(COMPANIONS.xiao_longnv.aptitude, 68);
   assert.equal(recruitCompanion(gs, 'xiao_longnv').ok, true);
@@ -871,15 +871,15 @@ test('issue #143: Xiaolongnv keeps aptitude 68, zuoyou_hubo triggers and remains
   gs.party[0].aptitude = 68;
   assert.equal(canEquipManual(gs.party[0], 'manual_zuoyou').ok, false);
 
-  // Falling below evilThreshold sets fallen_to_evil and halves positive morality gains
+  // Falling below evilThreshold sets fallen_to_evil; later gains are not halved
   gs.morality = 42;
   changeMorality(gs, -5);
   assert.equal(gs.morality, 37);
   assert.equal(gs.flags.fallen_to_evil, true);
   changeMorality(gs, 2);
-  assert.equal(gs.morality, 38);
+  assert.equal(gs.morality, 39);
   changeMorality(gs, 1);
-  assert.equal(gs.morality, 38);
+  assert.equal(gs.morality, 40);
 });
 
 test('using pills reports current HP/MP and refuses when already full', () => {

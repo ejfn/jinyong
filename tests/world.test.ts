@@ -1937,11 +1937,8 @@ test('shenghuo_ling is unique to Spirit Snake Island first clear', () => {
     );
   }
 
-  assert.equal(BALANCE.morality.evilRedemptionGainMultiplier, 0.5);
-  let redeemed = BALANCE.morality.evilThreshold - 1;
-  for (const delta of [...positiveEventGains, ...positiveBattleGains]) {
-    redeemed += Math.floor(delta * BALANCE.morality.evilRedemptionGainMultiplier);
-  }
+  const righteousGain = [...positiveEventGains, ...positiveBattleGains].reduce((sum, delta) => sum + delta, 0);
+  const redeemed = BALANCE.morality.evilThreshold - 1 + righteousGain;
   assert.ok(
     redeemed < BALANCE.morality.righteousThreshold,
     `evil redemption after every remaining gain (${redeemed}) must stay below the righteous threshold`

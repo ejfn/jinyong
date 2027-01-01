@@ -517,12 +517,8 @@ export function applyMoralityChange(
   state: GameState,
   delta: number
 ): { morality: number; departed: CharacterInstance[] } {
-  let effectiveDelta = delta;
-  if (delta > 0 && state.flags?.fallen_to_evil) {
-    effectiveDelta = Math.floor(delta * BALANCE.morality.evilRedemptionGainMultiplier);
-  }
   state.morality = clamp(
-    (state.morality ?? BALANCE.morality.initial) + effectiveDelta,
+    (state.morality ?? BALANCE.morality.initial) + delta,
     BALANCE.morality.min,
     BALANCE.morality.max
   );
