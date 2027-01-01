@@ -1040,7 +1040,7 @@ export const ZH_HANT: Record<string, string> = {
   "ui.missing_manual_manual_acquire_to_train_exp_n": "缺少秘籍《{manual}》· 獲取後可修煉（當前 {exp}/{need}）",
   "ui.moral_n": "道德 {n}",
   "ui.morality": "道德",
-  "ui.morality_chivalrous_deeds_raise_morality_unl": "<strong>道德值：</strong>行俠仗義提升道德（可招募郭靖、虛竹、張無忌、狄雲等正派俠士；若道德過低，正派同伴會自動離隊）；亦可走邪派路線體驗不同奇遇。",
+  "ui.morality_chivalrous_deeds_raise_morality_unl": "<strong>道德值：</strong>開局道德為 60，屬正道。做壞事會降低道德；道德過低時，郭靖、虛竹、張無忌、狄雲等正派同伴會自動離隊。亦可走邪派路線體驗不同奇遇。",
   "ui.morality_delta": "道德 {delta}",
   "ui.morality_n_route": "道德：<strong>{n}</strong>（{route}）",
   "ui.move": "移動",

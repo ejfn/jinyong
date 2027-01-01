@@ -255,7 +255,6 @@ export const SECT_EVENTS = {
                 { type: 'dialogue', speaker: 'char.su_xinghe.name', profile: 'su_xinghe', text: 'ev.leigu_event.xuzhu_solve' },
                 { type: 'giveItem', itemId: 'manual_six_meridian', qty: 1 },
                 { type: 'giveItem', itemId: 'jiuhua_pill', qty: 2 },
-                { type: 'changeMorality', delta: 2 },
                 { type: 'setFlag', flag: 'leigu_done', value: true },
               ],
               onFalse: [
@@ -299,7 +298,6 @@ export const SECT_EVENTS = {
                                             { type: 'dialogue', speaker: 'char.su_xinghe.name', profile: 'su_xinghe', text: 'ev.leigu_event.line_6' },
                                             { type: 'giveItem', itemId: 'manual_six_meridian', qty: 1 },
                                             { type: 'giveItem', itemId: 'jiuhua_pill', qty: 2 },
-                                            { type: 'changeMorality', delta: 2 },
                                             { type: 'setFlag', flag: 'leigu_done', value: true },
                                           ],
                                         },
@@ -336,7 +334,6 @@ export const SECT_EVENTS = {
       onFalse: [
         { type: 'dialogue', speaker: 'char.pili_master.name', profile: 'pili_master', text: 'ev.pili_event.line_4' },
         { type: 'giveItem', itemId: 'pili_bomb', qty: 4 },
-        { type: 'changeMorality', delta: 2 },
         { type: 'setFlag', flag: 'pili_done', value: true },
       ],
       onTrue: [
@@ -400,15 +397,8 @@ export const SECT_EVENTS = {
           companionId: 'zhang_wuji',
           onTrue: [
             { type: 'dialogue', speaker: 'char.xie_xun.name', profile: 'xie_xun', text: 'ev.binghuo_event.reunion' },
-            {
-              type: 'checkFlag',
-              flag: 'binghuo_done',
-              onFalse: [
-                { type: 'changeMorality', delta: 2 },
-                { type: 'setFlag', flag: 'binghuo_done', value: true },
-              ],
-            },
             { type: 'changeMorality', delta: 2 },
+            { type: 'setFlag', flag: 'binghuo_done', value: true },
             { type: 'setFlag', flag: 'binghuo_reunion_done', value: true },
             { type: 'dialogue', speaker: 'char.xie_xun.name', profile: 'xie_xun', text: 'ev.binghuo_event.bright_peak_clue' },
           ],
@@ -421,7 +411,6 @@ export const SECT_EVENTS = {
               ],
               onFalse: [
                 { type: 'dialogue', speaker: 'char.xie_xun.name', profile: 'xie_xun', text: 'ev.binghuo_event.line_4' },
-                { type: 'changeMorality', delta: 2 },
                 { type: 'setFlag', flag: 'binghuo_done', value: true },
                 { type: 'dialogue', speaker: 'char.xie_xun.name', profile: 'xie_xun', text: 'ev.binghuo_event.need_wuji_clue' },
               ],

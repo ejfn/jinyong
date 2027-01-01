@@ -857,7 +857,7 @@ test('multi-boss T0/T1 battles award diminishing bonus EXP and skill cultivation
   assert.ok(duoProgress > soloProgress, `expected duo skill gain (${duoProgress}) > solo (${soloProgress})`);
 });
 
-test('issue #143: Xiaolongnv keeps aptitude 68, zuoyou_hubo triggers and remains cultivable, fallen_to_evil halves redemption', () => {
+test('issue #143: Xiaolongnv keeps aptitude 68, zuoyou_hubo triggers and remains cultivable, fallen_to_evil still marks the evil path', () => {
   const gs = createNewGameState('验证侠');
   assert.equal(COMPANIONS.xiao_longnv.aptitude, 68);
   assert.equal(recruitCompanion(gs, 'xiao_longnv').ok, true);
@@ -871,15 +871,15 @@ test('issue #143: Xiaolongnv keeps aptitude 68, zuoyou_hubo triggers and remains
   gs.party[0].aptitude = 68;
   assert.equal(canEquipManual(gs.party[0], 'manual_zuoyou').ok, false);
 
-  // Falling below evilThreshold sets fallen_to_evil and halves positive morality gains
+  // Falling below evilThreshold sets fallen_to_evil; later gains are not halved
   gs.morality = 42;
   changeMorality(gs, -5);
   assert.equal(gs.morality, 37);
   assert.equal(gs.flags.fallen_to_evil, true);
-  changeMorality(gs, 3);
-  assert.equal(gs.morality, 38);
+  changeMorality(gs, 2);
+  assert.equal(gs.morality, 39);
   changeMorality(gs, 1);
-  assert.equal(gs.morality, 38);
+  assert.equal(gs.morality, 40);
 });
 
 test('using pills reports current HP/MP and refuses when already full', () => {
@@ -1115,8 +1115,6 @@ test('righteous companions auto-leave on morality drops, block low-morality re-r
     drop59.departed.map((m) => m.id),
     ['guo_jing']
   );
-  assert.equal(batchA.roster.guo_jing.level, 19);
-  assert.equal(batchA.roster.guo_jing.maxHp, 888);
   assert.deepEqual(
     batchA.party.map((m) => m.id),
     ['xiao_xiami', 'zhang_wuji', 'xu_zhu', 'di_yun', 'huang_rong']
@@ -1129,6 +1127,8 @@ test('righteous companions auto-leave on morality drops, block low-morality re-r
     drop54.departed.map((m) => m.id),
     ['zhang_wuji', 'xu_zhu']
   );
+  assert.equal(batchA.roster.guo_jing.level, 19);
+  assert.equal(batchA.roster.guo_jing.maxHp, 888);
   assert.equal(batchA.roster.xu_zhu.level, 15);
   assert.equal(batchA.roster.xu_zhu.maxHp, 666);
   assert.deepEqual(

@@ -153,7 +153,6 @@ export const LANDMARK_EVENTS = {
       onFalse: [
         { type: 'dialogue', speaker: 'npc.npc_wuliang_stele.name', profile: 'stone_statue', text: 'ev.wuliang_cave_event.statue_first' },
         { type: 'giveItem', itemId: 'manual_lingbo', qty: 1 },
-        { type: 'changeMorality', delta: 2 },
         { type: 'setFlag', flag: 'wuliang_statue_seen', value: true },
       ],
       onTrue: [
