@@ -2401,6 +2401,19 @@ test('dialogues omit coordinates and martial arts insights are split between Fen
     t('ev.wudang_event.insight_2'),
   ]);
 
+  // Zhang Sanfeng names every manual whose equipped level-ups permanently raise HP or MP
+  const hpMpManuals = Object.values(ITEMS).filter(
+    (item) => item.type === 'manual' && ('maxHp' in item.statGrowth || 'maxMp' in item.statGrowth),
+  );
+  assert.equal(hpMpManuals.length, 14);
+  for (const table of [ZH_HANT, EN]) {
+    const insight = table['ev.wudang_event.insight_1'];
+    assert.ok(insight);
+    for (const manual of hpMpManuals) {
+      assert.equal(insight.includes(table[manual.name]), true, `${manual.id} missing from ${insight}`);
+    }
+  }
+
   // Five Greats do NOT have martial arts insight choices
   const greatsGs = createNewGameState('五絕俠');
   greatsGs.party[0].level = 15;
