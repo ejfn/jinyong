@@ -65,7 +65,6 @@ export const SECT_EVENTS = {
               onFalse: [
                 { type: 'dialogue', speaker: 'char.monk_guide.name', profile: 'monk_guide', text: 'ev.shaolin_event.line_2' },
                 { type: 'giveItem', itemId: 'jiuhua_pill', qty: 1 },
-                { type: 'changeMorality', delta: 2 },
                 { type: 'setFlag', flag: 'shaolin_blessing_done', value: true },
               ],
             },

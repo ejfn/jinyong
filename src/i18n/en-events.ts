@@ -140,11 +140,6 @@ export const EN_EVENTS: Record<string, string> = {
   "ev.shaolin_event.line_8":
     "Amitabha! Any young hero who wants to practise martial arts may challenge the Shaolin Arhat Formation.",
   "ev.shaolin_event.opt_9": "Challenge the Formation",
-  "ev.shaolin_event.opt_10": "Donate incense oil (50 gold, Morality +3)",
-  "ev.shaolin_event.line_12":
-    "Amitabha, well done! Shaolin will remember your generosity.",
-  "ev.shaolin_event.line_14":
-    "Come back and make an offering when you have more gold.",
   "ev.shaolin_event.opt_15": "Bow and depart",
   "ev.wudang_event.line_2":
     "You have travelled far, young hero. Want to try a few moves of Tai Chi Fist with this old Taoist? I may be old, but my fists are still sharp—do not take this lightly. Even a little of the art will help you.",

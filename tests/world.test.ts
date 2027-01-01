@@ -2163,6 +2163,41 @@ test('dialogues omit coordinates and martial arts insights are split between Fen
     assert.notEqual(step.type, 'changeMorality', 'Nanxian talk must not change Morality');
   });
 
+  // Shaolin blessing still gifts a pill, but must not raise Morality
+  const shaolinBlessGs = createNewGameState('禮佛俠');
+  shaolinBlessGs.morality = BALANCE.morality.righteousThreshold;
+  const shaolinMoralBefore = shaolinBlessGs.morality;
+  const shaolinPillsBefore = getItemQty(shaolinBlessGs, 'jiuhua_pill');
+  let shaolinDlg: DialogueShowOptions | null = null;
+  const shaolinRunner = new EventRunner({
+    showDialogue: (opts) => {
+      shaolinDlg = opts;
+    },
+    showToast: () => {},
+    startBattle: () => {},
+    openEnding: () => {},
+    onStateChange: () => {},
+  });
+  shaolinRunner.run(EVENTS.shaolin_event, shaolinBlessGs);
+  let shaolinGuard = 0;
+  while (shaolinDlg && shaolinGuard++ < 10) {
+    const dlg: DialogueShowOptions = shaolinDlg;
+    shaolinDlg = null;
+    if (dlg.choices && dlg.choices.length > 0) {
+      dlg.choices[dlg.choices.length - 1].onSelect();
+    } else if (dlg.onAdvance) {
+      dlg.onAdvance();
+    }
+  }
+  assert.equal(shaolinBlessGs.flags.shaolin_blessing_done, true);
+  assert.equal(getItemQty(shaolinBlessGs, 'jiuhua_pill'), shaolinPillsBefore + 1);
+  assert.equal(shaolinBlessGs.morality, shaolinMoralBefore);
+  visitEventSteps(EVENTS.shaolin_event, (step) => {
+    if (step.type === 'changeMorality') {
+      assert.ok(step.delta < 0, 'Shaolin event must not grant Morality');
+    }
+  });
+
   // Nanxian no longer offers martial arts insights
   const nanxianGs = createNewGameState('訪賢俠');
   nanxianGs.flags.nanxian_met = true;
