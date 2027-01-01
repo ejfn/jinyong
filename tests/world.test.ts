@@ -2123,6 +2123,33 @@ test('dialogues omit coordinates and martial arts insights are split between Fen
     setLang(prevLang);
   }
 
+  // First meeting Nanxian is mandatory story setup and must not grant Morality
+  const firstMeetGs = createNewGameState('初見賢');
+  const moralityBeforeMeet = firstMeetGs.morality;
+  let firstMeetDlg: DialogueShowOptions | null = null;
+  const firstMeetRunner = new EventRunner({
+    showDialogue: (opts) => {
+      firstMeetDlg = opts;
+    },
+    showToast: () => {},
+    startBattle: () => {},
+    openEnding: () => {},
+    onStateChange: () => {},
+  });
+  firstMeetRunner.run(EVENTS.nanxian_talk, firstMeetGs);
+  let firstMeetGuard = 0;
+  while (firstMeetDlg && firstMeetGuard++ < 8) {
+    const dlg: DialogueShowOptions = firstMeetDlg;
+    firstMeetDlg = null;
+    if (dlg.onAdvance) dlg.onAdvance();
+  }
+  assert.equal(firstMeetGs.flags.nanxian_met, true);
+  assert.equal(firstMeetGs.hasBoat, true);
+  assert.equal(firstMeetGs.morality, moralityBeforeMeet);
+  visitEventSteps(EVENTS.nanxian_talk, (step) => {
+    assert.notEqual(step.type, 'changeMorality', 'Nanxian talk must not change Morality');
+  });
+
   // Nanxian no longer offers martial arts insights
   const nanxianGs = createNewGameState('訪賢俠');
   nanxianGs.flags.nanxian_met = true;

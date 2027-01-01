@@ -20,7 +20,6 @@ export const NANXIAN_EVENTS = {
         { type: 'unlockLocation', locationId: 'binghuo_island' },
         { type: 'unlockLocation', locationId: 'yuanyang_island' },
         { type: 'unlockLocation', locationId: 'huashan_summit' },
-        { type: 'changeMorality', delta: 2 },
         { type: 'setFlag', flag: 'nanxian_met', value: true },
       ],
       onTrue: [
