@@ -92,6 +92,8 @@ export const EN_EVENTS: Record<string, string> = {
   "ev.recruit_zhang_wuji.opt_6": "Discuss later",
   "ev.recruit_zhang_wuji.line_8":
     "I am waiting on Mount Wudang. Gather at least 5 books, then come invite me!",
+  "ev.recruit_zhang_wuji.miss_godfather":
+    "I still miss my godfather. If you want me along again, I will travel with you.",
   "ev.recruit_zhang_wuji.line_10":
     "I will only travel with heroes of high Morality. Your deeds are not upright enough yet (Requires Morality ≥ 60).",
   "ev.recruit_huang_rong.line_2":
@@ -165,7 +167,7 @@ export const EN_EVENTS: Record<string, string> = {
   "ev.pili_event.line_4":
     "Welcome to Thunderbolt Hall! Take a few Thunderbolt Bombs for self-defence—they'll catch your foes off guard when it counts!",
   "ev.binghuo_event.line_2":
-    "Knowing Wuji travels with you puts this old man's heart at ease. Take good care out there in the jianghu!",
+    "Leaving Wuji in your care puts this old man's heart at ease.",
   "ev.binghuo_event.line_4":
     "To brave the seas and reach Ice and Fire Island—well done! Yet the Dragon Sabre and Nine Yang manual in this chest are too precious to part with until I see my godson Zhang Wuji safe with my own eyes.",
   "ev.saodi_spar_event.line_2":
@@ -449,7 +451,7 @@ export const EN_EVENTS: Record<string, string> = {
   "ev.pili_event.buy_feihuang": "Locust Stone ×8 (50 Gold)",
   "ev.binghuo_event.need_wuji": "Xie Xun sighs deeply: 'The Dragon Sabre and Nine Yang manual rest in this chest, yet I will entrust them only when I see my godson Zhang Wuji safe.'",
   "ev.binghuo_event.reunion": "Xie Xun brushes Zhang Wuji's face with tears of joy: 'Wuji, my boy! You have grown so tall... The Dragon Sabre and Nine Yang manual are yours to safeguard!'",
-  "ev.binghuo_event.bright_peak_clue": "Xie Xun rests a hand on the sabre: 'Cheng Kun is stirring trouble on Bright Peak. Now that Wuji is with you, settle that first. Granny Golden Flower and the Persian envoys can wait until later on Spirit Snake Island.'",
+  "ev.binghuo_event.bright_peak_clue": "Xie Xun rests a hand on the sabre: 'Cheng Kun is stirring trouble on Bright Peak. Settle that first. Granny Golden Flower and the Persian envoys can wait until later on Spirit Snake Island.'",
   "ev.binghuo_event.need_wuji_clue": "Xie Xun adds: 'Find Wuji on Mount Wudang first. Bring him here once he is safe. Granny Golden Flower's affair can wait until you two are reunited.'",
   "ev.nanxian_talk.give_shangshan": "Nanxian nods with a smile: 'With five books gathered, your name echoes across the jianghu. Take these Reward-Good-Punish-Evil Tokens—they open the way to Xiake Island!'",
   "ev.nanxian_talk.give_hero_invite": "Nanxian rises solemnly: 'All fourteen books are gathered! Take this Hero's Invitation to the Sacred Hall atop Mount Hua!'",

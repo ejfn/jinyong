@@ -329,6 +329,39 @@ export const RECRUIT_EVENTS = {
       companionId: 'zhang_wuji',
       onFalse: [
         {
+          type: 'checkFlag',
+          flag: 'binghuo_reunion_done',
+          onTrue: [
+            { type: 'dialogue', speaker: 'char.zhang_wuji.name', companionId: 'zhang_wuji', text: 'ev.recruit_zhang_wuji.miss_godfather' },
+            {
+              type: 'checkMorality',
+              op: 'gte',
+              value: BALANCE.recruitment.zhangWujiMinMorality,
+              onFalse: [
+                { type: 'dialogue', speaker: 'char.zhang_wuji.name', companionId: 'zhang_wuji', text: 'ev.recruit_zhang_wuji.line_10' },
+              ],
+              onTrue: [
+                {
+                  type: 'choice',
+                  options: [
+                    {
+                      label: 'ev.recruit_zhang_wuji.opt_5',
+                      actions: [
+                        {
+                          type: 'recruit',
+                          companionId: 'zhang_wuji',
+                          onSuccess: [{ type: 'setFlag', flag: 'recruited_zhang_wuji', value: true }],
+                        },
+                      ],
+                    },
+                    { label: 'ev.recruit_zhang_wuji.opt_6', actions: [] },
+                  ],
+                },
+              ],
+            },
+          ],
+          onFalse: [
+        {
           type: 'checkMorality',
           op: 'gte',
           value: BALANCE.recruitment.zhangWujiMinMorality,
@@ -362,6 +395,8 @@ export const RECRUIT_EVENTS = {
                 },
               ],
             },
+          ],
+        },
           ],
         },
       ],

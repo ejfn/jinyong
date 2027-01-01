@@ -76,6 +76,8 @@ function visitEventSteps(steps: EventStep[] | undefined, onStep: (step: EventSte
         visitEventSteps(step.onSuccess, onStep);
         visitEventSteps(step.onFail, onStep);
         break;
+      case 'dismiss':
+        break;
       case 'dialogue':
       case 'giveItem':
       case 'removeItem':
@@ -1868,6 +1870,7 @@ test('shenghuo_ling is unique to Spirit Snake Island first clear', () => {
   assert.equal(firstMeetWithWuji.morality, moralityBeforeReunion + 2);
   assert.equal(firstMeetWithWuji.flags.binghuo_done, true);
   assert.equal(firstMeetWithWuji.flags.binghuo_reunion_done, true);
+  assert.equal(firstMeetWithWuji.party.some((m) => m.id === 'zhang_wuji'), false);
 
   const laterReunion = createNewGameState('後會俠');
   const moralityBeforeSolo = laterReunion.morality;
@@ -1881,6 +1884,7 @@ test('shenghuo_ling is unique to Spirit Snake Island first clear', () => {
   assert.deepEqual(laterToasts, [t('ui.morality_delta', { delta: '+2' })]);
   assert.equal(laterReunion.morality, moralityBeforeLater + 2);
   assert.equal(laterReunion.flags.binghuo_reunion_done, true);
+  assert.equal(laterReunion.party.some((m) => m.id === 'zhang_wuji'), false);
 
   const meetingMoralityEvents = [
     EVENTS.recruit_hu_fei,
