@@ -2028,6 +2028,25 @@ test('all steles, plaques, named NPCs, and enemies resolve to exact character sp
   assert.equal(resolvePortraitKey('char.bully.name'), 'sect_disciple');
   assert.equal(resolveCharacterSpriteKey('char.doctor.name'), 'sect_disciple');
   assert.equal(resolvePortraitKey('char.doctor.name'), 'sect_disciple');
+
+  // Granny Golden Flower (disguise) and Daiqisi (true identity) never fall back to Xiaolongnü
+  assert.notEqual(resolvePortraitKey('char.jinhua_popo.name', ENEMIES.jinhua_popo.portrait), 'xiao_longnv');
+  assert.notEqual(resolvePortraitKey('char.daiqisi.name', ENEMIES.daiqisi.portrait), 'xiao_longnv');
+  assert.notEqual(resolvePortraitKey('char.daiqisi.name', ENEMIES.daiqisi.portrait), 'huang_rong');
+  assert.notEqual(resolvePortraitKey('char.unknown_elder.name', { style: 'elder', gender: 'f' }), 'xiao_longnv');
+  assert.equal(BATTLES.lingshe_persian_battle.enemies[0], 'daiqisi');
+  assert.equal(BATTLES.lingshe_persian_battle.enemies.includes('jinhua_popo'), false);
+
+  const lingsheBefore = createNewGameState('靈蛇客');
+  const preNpc = getSceneNpcs('lingshe_island', lingsheBefore).find((n) => n.id === 'npc_jinhua_popo');
+  assert.equal(preNpc?.name, 'char.jinhua_popo.name');
+  assert.equal(preNpc?.enemyProfile, 'jinhua_popo');
+
+  const lingsheAfter = createNewGameState('靈蛇客');
+  lingsheAfter.flags.lingshe_done = true;
+  const postNpc = getSceneNpcs('lingshe_island', lingsheAfter).find((n) => n.id === 'npc_jinhua_popo');
+  assert.equal(postNpc?.name, 'char.daiqisi.name');
+  assert.equal(postNpc?.enemyProfile, 'daiqisi');
 });
 
 test('leigu_zhenlong_battle drops manual_six_meridian and evil puzzle path also awards it', () => {

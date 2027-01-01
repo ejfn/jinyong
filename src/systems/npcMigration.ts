@@ -35,6 +35,8 @@ export type NpcMigrationStage = {
   x: number;
   y: number;
   eventId?: string;
+  name?: string;
+  enemyProfile?: string;
   whereaboutsNote: string;
 };
 
@@ -258,6 +260,22 @@ export const NPC_MIGRATION_RULES: readonly NpcMigrationRule[] = [
       },
     ],
   },
+  {
+    npcId: 'npc_jinhua_popo',
+    name: 'char.jinhua_popo.name',
+    homeSceneId: 'lingshe_island',
+    stages: [
+      {
+        when: { flagTrue: 'lingshe_done' },
+        sceneId: 'lingshe_island',
+        x: 6,
+        y: 6,
+        name: 'char.daiqisi.name',
+        enemyProfile: 'daiqisi',
+        whereaboutsNote: 'mig.npc_jinhua_popo.0',
+      },
+    ],
+  },
   // Mixed visibility for sparring NPCs: reclusive masters & novice sparrer appear/retire dynamically
   {
     npcId: 'npc_heluo_sparrer',
@@ -383,6 +401,8 @@ export function getSceneNpcs(sceneId: string, state: NpcQueryState): NpcDef[] {
         x: stage.x,
         y: stage.y,
         eventId: stage.eventId || base.eventId,
+        ...(stage.name ? { name: stage.name } : {}),
+        ...(stage.enemyProfile ? { enemyProfile: stage.enemyProfile } : {}),
       });
     }
   }
@@ -425,7 +445,7 @@ export function getNpcCurrentLocation(npcId: string, state: NpcQueryState): NpcL
   if (stage) {
     return {
       npcId,
-      name: base.npc.name,
+      name: stage.name || base.npc.name,
       sceneId: stage.sceneId,
       sceneName: stage.sceneId ? getSceneDisplayName(stage.sceneId) : 'ui.whereabouts_unknown',
       region: stage.sceneId ? getSceneRegion(stage.sceneId) : null,

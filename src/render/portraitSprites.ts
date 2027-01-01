@@ -228,6 +228,9 @@ export function resolvePortraitKey(name: string, portrait?: Partial<PortraitSpec
   if (n.includes('xuedao')) return 'xuedao_laozu';
   if (n.includes('hong_antong')) return 'hong_antong';
   if (n.includes('miejue')) return 'miejue_shitai';
+  // TODO(art): replace temporary stand-ins with dedicated jinhua_popo.jpg / daiqisi.jpg once image quota resets
+  if (n.includes('jinhua_popo')) return 'miejue_shitai';
+  if (n.includes('daiqisi')) return 'kasli';
   if (n.includes('cheng_kun')) return 'cheng_kun';
   if (n.includes('tian_guinong')) return 'tian_guinong';
   if (n.includes('yan_ji')) return 'yan_ji';
@@ -264,6 +267,7 @@ export function resolvePortraitKey(name: string, portrait?: Partial<PortraitSpec
   if (portrait) {
     if (portrait.style === 'monk') return 'shaolin_monk';
     if (portrait.gender === 'f') {
+      if (portrait.style === 'elder') return 'miejue_shitai';
       return portrait.style === 'lady' ? 'huang_rong' : 'xiao_longnv';
     }
     if (portrait.style === 'elder') return 'nanxian';
