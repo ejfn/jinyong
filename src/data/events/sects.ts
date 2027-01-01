@@ -255,7 +255,6 @@ export const SECT_EVENTS = {
                 { type: 'dialogue', speaker: 'char.su_xinghe.name', profile: 'su_xinghe', text: 'ev.leigu_event.xuzhu_solve' },
                 { type: 'giveItem', itemId: 'manual_six_meridian', qty: 1 },
                 { type: 'giveItem', itemId: 'jiuhua_pill', qty: 2 },
-                { type: 'changeMorality', delta: 2 },
                 { type: 'setFlag', flag: 'leigu_done', value: true },
               ],
               onFalse: [
@@ -299,7 +298,6 @@ export const SECT_EVENTS = {
                                             { type: 'dialogue', speaker: 'char.su_xinghe.name', profile: 'su_xinghe', text: 'ev.leigu_event.line_6' },
                                             { type: 'giveItem', itemId: 'manual_six_meridian', qty: 1 },
                                             { type: 'giveItem', itemId: 'jiuhua_pill', qty: 2 },
-                                            { type: 'changeMorality', delta: 2 },
                                             { type: 'setFlag', flag: 'leigu_done', value: true },
                                           ],
                                         },

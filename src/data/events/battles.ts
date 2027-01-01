@@ -127,7 +127,6 @@ const BATTLE_DATA = {
     firstClearDrops: [{ id: 'shenghuo_ling', qty: 1 }],
     drops: [{ id: 'shengsheng_pill', qty: 1 }, { id: 'jiedu_san', qty: 2 }],
     onVictoryFlags: ['lingshe_done'],
-    moralityDelta: 2,
   },
   xueshan_spar: {
     id: 'xueshan_spar',
@@ -221,7 +220,6 @@ const BATTLE_DATA = {
     expReward: 420,
     drops: [{ id: 'book_04', qty: 1 }, { id: 'xiaohuan_dan', qty: 2 }, { id: 'yuzhen_san', qty: 1 }],
     onVictoryFlags: ['book_04_done'],
-    moralityDelta: 2,
   },
   book_05_battle: {
     id: 'book_05_battle',
@@ -232,7 +230,7 @@ const BATTLE_DATA = {
     expReward: 440,
     drops: [{ id: 'book_05', qty: 1 }, { id: 'jiedu_san', qty: 3 }, { id: 'zhixue_cao', qty: 2 }],
     onVictoryFlags: ['book_05_done'],
-    moralityDelta: 1,
+    moralityDelta: 2,
   },
   book_06_battle: {
     id: 'book_06_battle',

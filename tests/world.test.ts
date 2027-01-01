@@ -1888,14 +1888,54 @@ test('shenghuo_ling is unique to Spirit Snake Island first clear', () => {
     EVENTS.recruit_cheng_lingsu,
     EVENTS.pili_event,
     EVENTS.wuliang_cave_event,
+    EVENTS.leigu_event,
   ];
   for (const steps of meetingMoralityEvents) {
     visitEventSteps(steps, (step) => {
       if (step.type === 'changeMorality') {
-        assert.ok(step.delta <= 0, 'Meeting or recruiting must not grant Morality');
+        assert.ok(step.delta <= 0, 'Meeting, recruiting, visiting, or solving the Leigu puzzle must not grant Morality');
       }
     });
   }
+
+  const helpBattles = [
+    'fuwei_bandits',
+    'book_01_battle',
+    'book_05_battle',
+    'book_09_battle',
+    'book_10_battle',
+    'book_12_battle',
+  ] as const;
+  for (const battleId of helpBattles) {
+    assert.equal(BATTLES[battleId].moralityDelta, 2, `${battleId} should grant Morality +2 for helping`);
+  }
+  assert.equal(BATTLES.book_04_battle.moralityDelta, undefined);
+  assert.equal(BATTLES.lingshe_persian_battle.moralityDelta, undefined);
+
+  const positiveEventGains: number[] = [];
+  for (const steps of Object.values(EVENTS_RECORD)) {
+    visitEventSteps(steps, (step) => {
+      if (step.type === 'changeMorality' && step.delta > 0) positiveEventGains.push(step.delta);
+    });
+  }
+  const positiveBattleGains = Object.values(BATTLES_RECORD)
+    .map((battle) => battle.moralityDelta || 0)
+    .filter((delta) => delta > 0);
+  const righteousGain = [...positiveEventGains, ...positiveBattleGains].reduce((sum, delta) => sum + delta, 0);
+  const needForGuoJing = BALANCE.recruitment.guoJingMinMorality - BALANCE.morality.initial;
+  assert.ok(
+    righteousGain >= needForGuoJing,
+    `righteous Morality gains (${righteousGain}) must cover Guo Jing's gate (${needForGuoJing})`
+  );
+
+  let redeemed = BALANCE.morality.evilThreshold - 1;
+  for (const delta of [...positiveEventGains, ...positiveBattleGains]) {
+    redeemed += Math.floor(delta * BALANCE.morality.evilRedemptionGainMultiplier);
+  }
+  assert.ok(
+    redeemed < BALANCE.morality.righteousThreshold,
+    `evil redemption after every remaining gain (${redeemed}) must stay below the righteous threshold`
+  );
 
   const rewardGs = createNewGameState('寶匣俠');
   assert.equal(recruitCompanion(rewardGs, 'zhang_wuji').ok, true);
@@ -1983,6 +2023,11 @@ test('leigu_zhenlong_battle drops manual_six_meridian and evil puzzle path also 
   });
   // Expect manual_six_meridian on Xuzhu solve, righteous puzzle solve, and evil puzzle solve
   assert.equal(gaveItems.filter((id) => id === 'manual_six_meridian').length, 3);
+  visitEventSteps(EVENTS.leigu_event, (step) => {
+    if (step.type === 'changeMorality') {
+      assert.ok(step.delta <= 0, 'Solving the Leigu puzzle must not grant Morality');
+    }
+  });
 });
 
 test('Dalun Temple chest awards supreme manual_flame_blade', () => {
