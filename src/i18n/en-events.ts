@@ -60,11 +60,11 @@ export const EN_EVENTS: Record<string, string> = {
   "ev.recruit_wang_yuyan.line_2":
     "With me watching over you, fight without hesitation!",
   "ev.recruit_wang_yuyan.line_4":
-    "I know no martial arts myself, but I have read books from every school. I can point out our foes' openings from the sidelines (Party ATK & DEF +15%).",
+    "I know no martial arts myself, but I have read books from every school. I can point out our foes' openings from the sidelines (Party Attack & Defense +15%).",
   "ev.recruit_wang_yuyan.opt_5": "Thank you for your aid, Miss Wang!",
   "ev.recruit_wang_yuyan.opt_6": "Maybe later",
   "ev.recruit_wang_yuyan.line_8":
-    "Ah, Young Master Duan sent you! I know no martial arts myself, but I have read books from every school and can call out our foes' openings (Party ATK & DEF +15%).",
+    "Ah, Young Master Duan sent you! I know no martial arts myself, but I have read books from every school and can call out our foes' openings (Party Attack & Defense +15%).",
   "ev.recruit_wang_yuyan.line_12":
     "My cousin is busy at Swallow Villa. Without Young Master Duan's introduction—or until things here are settled—I cannot leave.",
   "ev.recruit_xuzhu.line_2":
@@ -152,7 +152,7 @@ export const EN_EVENTS: Record<string, string> = {
   "ev.wudang_event.opt_4": "Another day",
   "ev.wudang_event.opt_insights": "Ask about internal arts",
   "ev.wudang_event.insight_1":
-    "Before mastering forms, build your foundation—internal arts are the root of all martial skill. Equipping and leveling internal manuals such as Taixuan Sutra, Nine Yang True Sutra, Great Shift of Heaven and Earth, Beiming Divine Skill, or Divine Illumination Sutra permanently raises HP, MP, and DEF, letting softness overcome strength.",
+    "Before mastering forms, build your foundation—internal arts are the root of all martial skill. Equipping and leveling internal manuals such as Taixuan Sutra, Nine Yang True Sutra, Great Shift of Heaven and Earth, Beiming Divine Skill, or Divine Illumination Sutra permanently raises HP, MP, and Defense, letting softness overcome strength.",
   "ev.wudang_event.insight_2":
     "In battle, never drain yourself dry: matching your alignment with a martial art boosts its power, while low Stamina weakens your strikes—use Rest when needed to recover HP, MP, and Stamina. Higher Aptitude speeds manual training, and even at max level you can keep mastering manuals by sparring at Heluo Inn, Shaolin Temple, Peach Blossom Island, Repentance Cliff, and Wudang Mountain.",
   "ev.huashan_sect_event.line_2":
@@ -162,9 +162,9 @@ export const EN_EVENTS: Record<string, string> = {
   "ev.feng_qingyang_event.opt_3": "Please enlighten me, Senior!",
   "ev.feng_qingyang_event.opt_4": "Ask about combat techniques",
   "ev.feng_qingyang_event.line_6":
-    "Techniques are meant to be used freely, not rigidly! Manual training only settles after battle, so equip whichever manual you want to level and fight with your sharpest art. Raising fist, sword, sabre, and special manuals also permanently boosts ATK and weapon mastery.",
+    "Techniques are meant to be used freely, not rigidly! Manual training only settles after battle, so equip whichever manual you want to level and fight with your sharpest art. Raising fist, sword, sabre, and special manuals also permanently boosts Attack and weapon mastery.",
   "ev.feng_qingyang_event.line_8":
-    "True mastery also pairs weapon with footwork. Wielding a renowned weapon with a matching art—such as Dark Iron Heavy Sword with Dugu Nine Swords, or Dragon Sabre with sabre arts—unleashes bonus power. Training lightness manuals like Lingbo Weibu permanently raises Qinggong, letting you strike first, move farther (up to 6 tiles), and land more critical hits!",
+    "True mastery also pairs weapon with footwork. Wielding a renowned weapon with a matching art—such as Dark Iron Heavy Sword with Dugu Nine Swords, or Dragon Sabre with sabre arts—unleashes bonus power. Training lightness manuals like Lingbo Weibu permanently raises Speed, letting you strike first, move farther (up to 6 tiles), and land more critical hits!",
   "ev.feng_qingyang_event.opt_9": "Withdraw for now",
   "ev.leigu_event.line_2":
     "The Carefree Sect's arts are powerful—use them well, young hero.",
