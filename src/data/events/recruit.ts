@@ -470,7 +470,16 @@ export const RECRUIT_EVENTS = {
                 { type: 'dialogue', speaker: 'char.yang_guo.name', companionId: 'yang_guo', text: 'ev.book_10_event.line_2' },
               ],
               onFalse: [
-                { type: 'dialogue', speaker: 'char.yang_guo.name', companionId: 'yang_guo', text: 'ev.recruit_yang_guo.need_herb' },
+                {
+                  type: 'checkFlag',
+                  flag: 'book_10_done',
+                  onTrue: [
+                    { type: 'dialogue', speaker: 'char.yang_guo.name', companionId: 'yang_guo', text: 'ev.recruit_yang_guo.need_herb_after_battle' },
+                  ],
+                  onFalse: [
+                    { type: 'dialogue', speaker: 'char.yang_guo.name', companionId: 'yang_guo', text: 'ev.recruit_yang_guo.need_herb' },
+                  ],
+                },
               ],
             },
           ],

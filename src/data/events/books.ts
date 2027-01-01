@@ -251,7 +251,16 @@ export const BOOK_EVENTS = {
       type: 'checkFlag',
       flag: 'book_10_done',
       onFalse: [
-        { type: 'dialogue', speaker: 'char.xiao_longnv.name', companionId: 'xiao_longnv', text: 'ev.book_10_event.xl_intro' },
+        {
+          type: 'checkParty',
+          companionId: 'yang_guo',
+          onTrue: [
+            { type: 'dialogue', speaker: 'char.xiao_longnv.name', companionId: 'xiao_longnv', text: 'ev.book_10_event.xl_intro_with_yang' },
+          ],
+          onFalse: [
+            { type: 'dialogue', speaker: 'char.xiao_longnv.name', companionId: 'xiao_longnv', text: 'ev.book_10_event.xl_intro' },
+          ],
+        },
         {
           type: 'choice',
           options: [

@@ -397,9 +397,12 @@ function enterScene(locId: string, instant = false): void {
   const loc = LOCATION_MAP[locId];
   const sc = loc ? SCENES[loc.sceneId] : SCENES[locId];
   if (!sc) return;
+  const leavingValley =
+    gameState.mode === 'scene' && gameState.sceneId === 'jueqing_valley' && sc.id !== 'jueqing_valley';
   const apply = (): void => {
     if (!gameState) return;
     eventRunner.cancel();
+    const loneCouple = leavingValley ? releaseLoneCondorCouple(gameState) : null;
     gameState.mode = 'scene';
     gameState.sceneId = sc.id;
     gameState.scenePos = { x: sc.spawn.x, y: sc.spawn.y };
@@ -419,6 +422,7 @@ function enterScene(locId: string, instant = false): void {
     audio.playBgm('scene');
     saveGameToSlot(0, gameState);
     showToast(t('ui.enter_name', { name: tSceneName(sc, gameState.playerName) }));
+    if (loneCouple) showCondorFarewell(loneCouple.member, loneCouple.text);
   };
   if (instant) {
     apply();

@@ -462,6 +462,17 @@ test('after Heartless Valley, Yang Guo and Xiaolongnu stay together', () => {
   const neither = createNewGameState('空手俠');
   neither.flags.book_10_done = true;
   assert.equal(releaseLoneCondorCouple(neither), null);
+
+  // Pre-battle dialogue adapts when Yang Guo is already with you or Jinlun Fawang is already defeated
+  const xlWithYang = createNewGameState('攜過俠');
+  assert.equal(recruitCompanion(xlWithYang, 'yang_guo').ok, true);
+  const xlIntroWithYang = runEvent(EVENTS.book_10_event, xlWithYang, 1);
+  assert.ok(xlIntroWithYang.seenTexts.some((text) => text.includes(t('ev.book_10_event.xl_intro_with_yang'))));
+
+  const herbAfterBattle = createNewGameState('後療俠');
+  herbAfterBattle.flags.book_10_done = true;
+  const needHerbAfter = runEvent(EVENTS.recruit_yang_guo, herbAfterBattle);
+  assert.ok(needHerbAfter.seenTexts.some((text) => text.includes(t('ev.recruit_yang_guo.need_herb_after_battle'))));
 });
 
 test('applyExpAndCultivation clamps exp at MAX_LEVEL while still cultivating manuals', () => {
