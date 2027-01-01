@@ -237,10 +237,17 @@ export function equipManual(char: CharacterInstance, manualId: string | null): A
 
   if (item.skillId && item.skillId in SKILLS) {
     const existing = char.skills.find((s) => s.id === item.skillId);
+    const startLevel = item.skillId === 'zuoyou_hubo' ? MAX_SKILL_LEVEL : 1;
     if (!existing) {
-      char.skills.push({ id: item.skillId, level: 1, exp: 0 });
+      char.skills.push({ id: item.skillId, level: startLevel, exp: 0 });
     }
-    char.manualLevel = existing ? existing.level : 1;
+    char.manualLevel = existing ? existing.level : startLevel;
+    if (item.skillId === 'zuoyou_hubo') {
+      char.equippedManual = null;
+      char.manualExp = 0;
+      char.manualLevel = MAX_SKILL_LEVEL;
+      return { ok: true, message: t('ui.char_learned_left_right_combat', { char: t(char.name) }) };
+    }
   }
   return { ok: true, message: t('ui.char_begins_training_manual', { char: t(char.name), manual: t(item.name) }) };
 }
@@ -593,5 +600,5 @@ export function getZuoyouHuboTriggerChance(
   if (!char) return 0;
   const entry = (char.skills || []).find((s) => s.id === 'zuoyou_hubo');
   if (!entry) return 0;
-  return getZuoyouHuboTriggerRateForLevel(entry.level ?? 1);
+  return getZuoyouHuboTriggerRateForLevel(entry.level ?? MAX_SKILL_LEVEL);
 }

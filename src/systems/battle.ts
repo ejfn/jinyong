@@ -371,10 +371,13 @@ export function isBattleTileWalkable(
 
 export function getUnitMoveRange(unit: BattleUnit): number {
   const spd = unit.spd || 25;
+  const hasLingbo = (unit.skills || []).some((s) => s.id === 'lingbo_steps');
+  const bonus = hasLingbo ? BALANCE.combat.lingboMoveBonus : 0;
+  const maxRange = hasLingbo ? BALANCE.combat.lingboMoveRangeMax : BALANCE.combat.moveRangeMax;
   return clamp(
-    Math.floor(BALANCE.combat.moveRangeBase + spd / BALANCE.combat.moveRangeSpdDivisor),
+    Math.floor(BALANCE.combat.moveRangeBase + spd / BALANCE.combat.moveRangeSpdDivisor) + bonus,
     BALANCE.combat.moveRangeMin,
-    BALANCE.combat.moveRangeMax
+    maxRange
   );
 }
 
@@ -629,9 +632,9 @@ export function executeSkill(
     battle.height
   );
 
-  // 左右互搏：习得者按技能等级判定双连击概率（Lv.1 为 10%，每级 +10%，Lv.10 达 100%）
+  // 左右互搏：学会即满级，非医疗招式必定双连击
   const huboChance = skill.category !== 'medical' ? getZuoyouHuboTriggerChance(attacker) : 0;
-  const strikes = huboChance > 0 && (huboChance >= 1 || Math.random() < huboChance) ? 2 : 1;
+  const strikes = huboChance >= 1 ? 2 : 1;
   const hits: SkillHit[] = [];
   let loggedWeaponSynergy = false;
   let loggedCoupleSynergy = false;

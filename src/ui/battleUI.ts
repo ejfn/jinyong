@@ -221,7 +221,7 @@ export class BattleUI {
         </div>
         <div class="battle-unit-details">
           ${showUnit.poisonLevel > 0 ? `<div style="color:#6ee07e;margin-top:4px">${t('ui.poison_n', { n: showUnit.poisonLevel })}</div>` : ''}
-          ${huboChance > 0 ? `<div style="color:#ffd166;margin-top:3px">${t('ui.left_right_combat_2x_strike', { pct: Math.round(huboChance * 100) })}</div>` : ''}
+          ${huboChance > 0 ? `<div style="color:#ffd166;margin-top:3px">${t('ui.left_right_combat_2x_strike')}</div>` : ''}
         </div>
       `;
 

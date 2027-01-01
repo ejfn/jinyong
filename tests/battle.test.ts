@@ -7,6 +7,7 @@ import { SKILLS, getSkillPowerAtLevel } from '../src/data/skills.ts';
 import {
   createBattleState,
   getActiveUnit,
+  getUnitMoveRange,
   getBattleHintLines,
   getDefaultBattleSkillId,
   getUnitAt,
@@ -53,7 +54,7 @@ test('turn order sorts living units by SPD (轻功)', () => {
   assert.equal(active.id, 'xiao_xiami');
 });
 
-test('zuoyou_hubo double-strike trigger rate scales with level from 10% at Lv.1 to 100% at Lv.10', () => {
+test('zuoyou_hubo always double-strikes once learned, including legacy mid-level copies', () => {
   const gs = createNewGameState('郭二', { maxHp: 200, hp: 200, maxMp: 300, mp: 300, atk: 40, def: 25, spd: 80, aptitude: 35 });
   gs.party[0].skills.push({ id: 'zuoyou_hubo', level: 1, exp: 0 });
   gs.party[0].skills.push({ id: 'healing_art', level: 1, exp: 0 });
@@ -64,43 +65,36 @@ test('zuoyou_hubo double-strike trigger rate scales with level from 10% at Lv.1 
   hero.x = enemy.x - 1;
   hero.y = enemy.y;
   const origRandom = Math.random;
-  const setHuboLevel = (level: number) => {
-    const hubo = hero.skills.find((s) => s.id === 'zuoyou_hubo');
-    assert.ok(hubo);
-    hubo.level = level;
-  };
-  const attackWithRoll = (roll: number): number => {
+  try {
+    Math.random = () => 0.99;
     hero.acted = false;
     hero.mp = hero.maxMp;
     enemy.hp = enemy.maxHp;
-    Math.random = () => roll;
-    const res = executeSkill(battle, hero, 'baseball_fist', enemy.x, enemy.y);
-    assert.equal(res.ok, true);
-    return res.strikes;
-  };
-  try {
-    setHuboLevel(1);
-    assert.equal(attackWithRoll(0.05), 2);
-    assert.equal(attackWithRoll(0.10), 1);
+    const atkRes = executeSkill(battle, hero, 'baseball_fist', enemy.x, enemy.y);
+    assert.equal(atkRes.ok, true);
+    assert.equal(atkRes.strikes, 2);
 
-    setHuboLevel(5);
-    assert.equal(attackWithRoll(0.49), 2);
-    assert.equal(attackWithRoll(0.50), 1);
-
-    setHuboLevel(10);
-    assert.equal(attackWithRoll(0.99), 2);
-
-    // Medical skills never double strike even at Lv.10
     hero.acted = false;
     hero.mp = hero.maxMp;
     hero.hp = 100;
-    Math.random = () => 0.0;
     const healRes = executeSkill(battle, hero, 'healing_art', hero.x, hero.y);
     assert.equal(healRes.ok, true);
     assert.equal(healRes.strikes, 1);
   } finally {
     Math.random = origRandom;
   }
+});
+
+test('lingbo_steps adds one movement tile and can break the usual 6-tile cap', () => {
+  const gs = createNewGameState('凌波侠', { spd: 80 });
+  const battle = createBattleState(gs, BATTLES.sparring_heluo);
+  const hero = battle.units.find((u) => u.id === 'xiao_xiami');
+  assert.ok(hero);
+  hero.spd = 80;
+  hero.skills = hero.skills.filter((s) => s.id !== 'lingbo_steps');
+  assert.equal(getUnitMoveRange(hero), BALANCE.combat.moveRangeMax);
+  hero.skills.push({ id: 'lingbo_steps', level: 1, exp: 0 });
+  assert.equal(getUnitMoveRange(hero), BALANCE.combat.lingboMoveRangeMax);
 });
 
 test('Wang Yuyan passive aura boosts ally ATK and DEF by 15%', () => {

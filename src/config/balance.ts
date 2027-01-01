@@ -54,6 +54,9 @@ export const BALANCE = {
     moveRangeSpdDivisor: 22,
     moveRangeMin: 3,
     moveRangeMax: 6,
+    /** 习得凌波微步后额外移动格数，并可突破常规 6 格上限 */
+    lingboMoveBonus: 1,
+    lingboMoveRangeMax: 7,
     /** 医疗招式对医疗属性的加成系数 */
     medicalSkillStatScale: 0.8,
     /** 战败撤退后恢复的气血/内力比例与内力保底 */
@@ -82,8 +85,8 @@ export const BALANCE = {
       elite: [1.0, 1.02, 1.04, 1.07, 1.10, 1.14, 1.19, 1.25, 1.32, 1.44] as readonly number[],
       supreme: [1.0, 1.02, 1.05, 1.08, 1.12, 1.17, 1.24, 1.33, 1.44, 1.62] as readonly number[],
     },
-    /** 左右互搏 Lv.1–10 触发双连击概率（线性递增：Lv.1 为 10%，每级 +10%，Lv.10 达 100%） */
-    zuoyouHuboTriggerRates: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0] as readonly number[],
+    /** 左右互搏学会即满级，出招必定双连击 */
+    zuoyouHuboTriggerRate: 1.0,
   },
 
   progression: {
@@ -191,6 +194,11 @@ export const BALANCE = {
         minBooks: 4,
         bypassFlag: 'wudang_spar_won',
       },
+      xueshan_monk_spar: {
+        maxAvgLevel: 22,
+        maxBooks: 12,
+        requireFlagForTooStrong: 'xueshan_spar_won',
+      },
       saodi_spar: {
         minAvgLevel: 20,
         minBooks: 9,
@@ -214,7 +222,7 @@ export const BALANCE = {
     /** 郭靖入队最低道德与天书数量 */
     guoJingMinMorality: 65,
     guoJingMinBooks: 3,
-    /** 张无忌入队最低道德与天书数量 */
+    /** 张无忌入队最低道德与天书数量（光明顶决战前即可入隊） */
     zhangWujiMinMorality: 60,
     zhangWujiMinBooks: 5,
     /** 令狐冲入队最低天书数量 */
@@ -225,7 +233,7 @@ export const BALANCE = {
     /** 袁承志 / 狄云 / 石破天入队门槛（#57） */
     yuanChengzhiMinBooks: 3,
     diYunMinMorality: 55,
-    shiPotianMinBooks: 5,
+    shiPotianMinBooks: 3,
   },
 
   travel: {
@@ -463,12 +471,11 @@ export function getSkillLevelDamageMultiplier(level: number, tier: SkillTier = '
 }
 
 /**
- * 按「左右互搏」等级（Lv.1–10）返回触发双连击的概率（0.10–1.00）。
+ * 左右互搏学会即满级，触发双连击概率恒为 100%。
+ * `level` 仅保留给旧调用点；未学会时不要调用本函数。
  */
-export function getZuoyouHuboTriggerRateForLevel(level: number): number {
-  const table = BALANCE.combat.zuoyouHuboTriggerRates;
-  const idx = clamp(Math.floor(level || 1), 1, table.length) - 1;
-  return table[idx];
+export function getZuoyouHuboTriggerRateForLevel(_level?: number): number {
+  return BALANCE.combat.zuoyouHuboTriggerRate;
 }
 
 /**

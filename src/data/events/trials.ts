@@ -94,12 +94,30 @@ export const TRIAL_EVENTS = {
       type: 'checkFlag',
       flag: 'lingshe_done',
       onFalse: [
-        { type: 'dialogue', speaker: 'char.jinhua_popo.name', enemyProfile: 'jinhua_popo', text: 'ev.lingshe_persian_event.jinhua_intro' },
         {
-          type: 'choice',
-          options: [
-            { label: 'ev.lingshe_persian_event.opt_5', actions: [{ type: 'startBattle', battleId: 'lingshe_persian_battle' }] },
-            { label: 'ev.book_03_event.opt_6', actions: [] },
+          type: 'checkParty',
+          companionId: 'zhang_wuji',
+          onFalse: [
+            { type: 'dialogue', speaker: 'char.jinhua_popo.name', enemyProfile: 'jinhua_popo', text: 'ev.lingshe_persian_event.need_wuji' },
+          ],
+          onTrue: [
+            {
+              type: 'checkFlag',
+              flag: 'binghuo_reunion_done',
+              onFalse: [
+                { type: 'dialogue', speaker: 'char.zhang_wuji.name', companionId: 'zhang_wuji', text: 'ev.lingshe_persian_event.need_reunion' },
+              ],
+              onTrue: [
+                { type: 'dialogue', speaker: 'char.jinhua_popo.name', enemyProfile: 'jinhua_popo', text: 'ev.lingshe_persian_event.jinhua_intro' },
+                {
+                  type: 'choice',
+                  options: [
+                    { label: 'ev.lingshe_persian_event.opt_5', actions: [{ type: 'startBattle', battleId: 'lingshe_persian_battle' }] },
+                    { label: 'ev.book_03_event.opt_6', actions: [] },
+                  ],
+                },
+              ],
+            },
           ],
         },
       ],
@@ -156,32 +174,25 @@ export const TRIAL_EVENTS = {
       onTrue: [{ type: 'dialogue', speaker: 'char.shi_potian.name', companionId: 'shi_potian', text: 'ev.recruit_shi_potian.line_2' }],
       onFalse: [
         {
-          type: 'checkFlag',
-          flag: 'book_11_done',
-          onFalse: [{ type: 'dialogue', speaker: 'char.shi_potian.name', companionId: 'shi_potian', text: 'ev.recruit_shi_potian.line_10' }],
+          type: 'checkBooks',
+          count: BALANCE.recruitment.shiPotianMinBooks,
+          onFalse: [{ type: 'dialogue', speaker: 'char.shi_potian.name', companionId: 'shi_potian', text: 'ev.recruit_shi_potian.line_8' }],
           onTrue: [
+            { type: 'dialogue', speaker: 'char.shi_potian.name', companionId: 'shi_potian', text: 'ev.recruit_shi_potian.line_4' },
             {
-              type: 'checkBooks',
-              count: BALANCE.recruitment.shiPotianMinBooks,
-              onFalse: [{ type: 'dialogue', speaker: 'char.shi_potian.name', companionId: 'shi_potian', text: 'ev.recruit_shi_potian.line_8' }],
-              onTrue: [
-                { type: 'dialogue', speaker: 'char.shi_potian.name', companionId: 'shi_potian', text: 'ev.recruit_shi_potian.line_4' },
+              type: 'choice',
+              options: [
                 {
-                  type: 'choice',
-                  options: [
+                  label: 'ev.recruit_shi_potian.opt_5',
+                  actions: [
                     {
-                      label: 'ev.recruit_shi_potian.opt_5',
-                      actions: [
-                        {
-                          type: 'recruit',
-                          companionId: 'shi_potian',
-                          onSuccess: [{ type: 'setFlag', flag: 'recruited_shi_potian', value: true }],
-                        },
-                      ],
+                      type: 'recruit',
+                      companionId: 'shi_potian',
+                      onSuccess: [{ type: 'setFlag', flag: 'recruited_shi_potian', value: true }],
                     },
-                    { label: 'ev.recruit_shi_potian.opt_6', actions: [] },
                   ],
                 },
+                { label: 'ev.recruit_shi_potian.opt_6', actions: [] },
               ],
             },
           ],

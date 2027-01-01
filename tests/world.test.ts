@@ -986,25 +986,27 @@ test('Jiumozhi does not overlap between Yanziwu and Xueshan Sect, and Taohua duo
     return { battles, labels };
   };
 
-  // Before book_04_done: Xueshan declines sparring (no repeatable Huo Du fight)
+  // Before book_04_done: Great Wheel Monastery still offers repeatable guardian-monk sparring
   const beforeGs = createNewGameState('雪山侠');
   const beforeRes = runChoices(EVENTS.xueshan_sect_event, beforeGs);
-  assert.deepEqual(beforeRes.battles, []);
+  assert.deepEqual(beforeRes.battles, ['xueshan_monk_spar']);
+  assert.equal(BATTLES.xueshan_monk_spar.isSparring, true);
 
-  // After book_04_done: Jiumozhi has returned to Xueshan Sect with Guardian Lama
+  // After book_04_done: Jiumozhi has returned; first choice remains the Dharma King trial
   const afterGs = createNewGameState('雪山侠');
   afterGs.flags.book_04_done = true;
   const afterRes = runChoices(EVENTS.xueshan_sect_event, afterGs);
   assert.deepEqual(afterRes.battles, ['xueshan_spar']);
   assert.equal(BATTLES.xueshan_spar.enemies.includes('jiumozhi'), true);
   assert.equal(BATTLES.xueshan_spar.enemies.includes('dalun_lama'), true);
+  assert.ok(afterRes.labels.some((l) => l.includes('護法番僧')));
 
-  // After winning once: Xueshan Sect is cleared and no longer offers repeatable sparring
+  // After winning once: Dharma King trial ends, but guardian-monk sparring remains for evil-path training
   const wonGs = createNewGameState('雪山侠');
   wonGs.flags.book_04_done = true;
   wonGs.flags.xueshan_spar_won = true;
   const wonRes = runChoices(EVENTS.xueshan_sect_event, wonGs);
-  assert.deepEqual(wonRes.battles, []);
+  assert.deepEqual(wonRes.battles, ['xueshan_monk_spar']);
 
   // Taohua Island solo trials remain available (once matched); too weak politely declines; duo trial unlocks mid-late game
   const weakTaohua = createNewGameState('初入侠');
@@ -1752,6 +1754,23 @@ test('shenghuo_ling is unique to Spirit Snake Island first clear', () => {
     false,
     'chest_bright_peak should not duplicate shenghuo_ling'
   );
+  assert.equal(brightChest.items.some((i) => i.id === 'manual_qiankun'), true);
+  assert.equal(brightChest.unlockFlag, 'book_12_done');
+  assert.equal(brightChest.unlockCompanionId, undefined);
+
+  const binghuoChest = SCENES.binghuo_island.chests.find((c) => c.id === 'chest_binghuo');
+  assert.ok(binghuoChest);
+  assert.equal(binghuoChest.items.some((i) => i.id === 'manual_jiuyang'), true);
+  assert.equal(binghuoChest.unlockFlag, 'binghuo_reunion_done');
+
+  const rewardGs = createNewGameState('寶匣俠');
+  assert.equal(recruitCompanion(rewardGs, 'zhang_wuji').ok, true);
+  assert.equal(evaluateChestMorality(rewardGs, brightChest).isLocked, true);
+  rewardGs.flags.book_12_done = true;
+  assert.equal(evaluateChestMorality(rewardGs, brightChest).isLocked, false);
+  assert.equal(evaluateChestMorality(rewardGs, binghuoChest).isLocked, true);
+  rewardGs.flags.binghuo_reunion_done = true;
+  assert.equal(evaluateChestMorality(rewardGs, binghuoChest).isLocked, false);
   assert.equal(
     (BATTLES.lingshe_persian_battle.firstClearDrops || []).some((d) => d.id === 'shenghuo_ling'),
     true,

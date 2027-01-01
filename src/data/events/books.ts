@@ -366,12 +366,48 @@ export const BOOK_EVENTS = {
       type: 'checkFlag',
       flag: 'book_12_done',
       onFalse: [
-        { type: 'dialogue', speaker: 'char.cheng_kun.name', enemyProfile: 'cheng_kun', text: 'ev.book_12_event.line_4' },
         {
-          type: 'choice',
-          options: [
-            { label: 'ev.book_12_event.opt_5', actions: [{ type: 'startBattle', battleId: 'book_12_battle' }] },
-            { label: 'ev.book_12_event.opt_6', actions: [] },
+          type: 'checkFlag',
+          flag: 'lingshe_done',
+          onFalse: [
+            {
+              type: 'checkParty',
+              companionId: 'zhang_wuji',
+              onFalse: [
+                { type: 'dialogue', speaker: 'char.zhang_wuji.name', companionId: 'zhang_wuji', text: 'ev.book_12_event.need_chain' },
+              ],
+              onTrue: [
+                {
+                  type: 'checkFlag',
+                  flag: 'binghuo_reunion_done',
+                  onFalse: [
+                    { type: 'dialogue', speaker: 'char.zhang_wuji.name', companionId: 'zhang_wuji', text: 'ev.book_12_event.need_binghuo' },
+                  ],
+                  onTrue: [
+                    { type: 'dialogue', speaker: 'char.zhang_wuji.name', companionId: 'zhang_wuji', text: 'ev.book_12_event.need_lingshe' },
+                  ],
+                },
+              ],
+            },
+          ],
+          onTrue: [
+            {
+              type: 'checkParty',
+              companionId: 'zhang_wuji',
+              onTrue: [
+                { type: 'dialogue', speaker: 'char.zhang_wuji.name', companionId: 'zhang_wuji', text: 'ev.book_12_event.with_wuji' },
+              ],
+              onFalse: [
+                { type: 'dialogue', speaker: 'char.cheng_kun.name', enemyProfile: 'cheng_kun', text: 'ev.book_12_event.line_4' },
+              ],
+            },
+            {
+              type: 'choice',
+              options: [
+                { label: 'ev.book_12_event.opt_5', actions: [{ type: 'startBattle', battleId: 'book_12_battle' }] },
+                { label: 'ev.book_12_event.opt_6', actions: [] },
+              ],
+            },
           ],
         },
       ],

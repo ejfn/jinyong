@@ -82,7 +82,7 @@ export const EN_DATA_B: Record<string, string> = {
     'Riders have been crisscrossing the western mountain passes in growing numbers, as if rival sects are quietly gathering before a great storm.',
   "book.book_12.rumor_source": 'Shaolin Temple · Jianghu Tidings',
   "book.book_12.hint":
-    'Journey west to Bright Peak to defuse the Six Great Sects\' siege and defeat Cheng Kun.',
+    'Invite Zhang Wuji, reunite him with Xie Xun on Ice and Fire Island, and recover the Sacred Fire Order on Spirit Snake Island. The Bright Peak book battle stays locked until then.',
   "book.book_13.char": 'XIII',
   "book.book_13.name": 'Sword Stained with Royal Blood',
   "book.book_13.rumor":
@@ -118,9 +118,9 @@ export const EN_DATA_B: Record<string, string> = {
   "book.book_10.intel":
     'Head southwest to Heartless Valley to help Xiaolongnü repel Jinlun Fawang and Huo Du for the book. Gather Heartbreak Grass in the valley to cure Yang Guo at Condor Sword Tomb—once repelled and cured, he moves to Heartless Valley, the tomb casket unlocks Dark Iron Swordplay Manual, and with 4+ books either may join.',
   "book.book_11.intel":
-    "Sail far southeast to Xiake Island with Nanxian's Reward-Good-Punish-Evil Tokens and defeat Masters Long and Mu for the book; the stone casket holds the Taixuan Sutra Stone Rubbing.",
+    "Sail far southeast to Xiake Island with Nanxian's Reward-Good-Punish-Evil Tokens and defeat Masters Long and Mu for the book; the stone casket holds the Taixuan Sutra Stone Rubbing. Shi Potian waits on Sky-Scraping Cliff and will join once you have 3 books, without first beating the island masters.",
   "book.book_12.intel":
-    'Climb Bright Peak in the west and defeat Cheng Kun and Abbess Miejue for the book and Heaven Sword; meeting morality and book requirements lets Zhang Wuji join.',
+    'Once Morality and books are high enough, invite Zhang Wuji on Bright Peak before the decisive battle. Take him to Ice and Fire Island to reunite with Xie Xun and claim the Nine Yang True Sutra and Dragon Sabre early, then settle Spirit Snake Island. The Bright Peak book battle unlocks only after the Sacred Fire Order is recovered; then defeat Cheng Kun and Abbess Miejue for the book, Heaven Sword, and the Great Shift of Heaven and Earth scroll.',
   "book.book_13.intel":
     'Visit Golden Snake Cave in the southwest and best Yuan Chengzhi for the book; the Golden Snake Casket holds the Golden Snake Sword and Secret Manual.',
   "book.book_14.intel":
@@ -260,10 +260,10 @@ export const EN_DATA_B: Record<string, string> = {
   "skill.tanzhi_finger.desc":
     'Master Huang Yaoshi\'s Peach Blossom Island art—a single flick of the finger strikes from afar.',
   "skill.lingbo_steps.desc":
-    'Stepping by the sixty-four hexagrams of the I Ching, regulating breath to restore HP while unsettling nearby foes.',
+    'Stepping by the sixty-four hexagrams of the I Ching, regulating breath to restore HP while unsettling nearby foes. Passive: +1 battle movement, up to 7 tiles.',
   "skill.zuoyou_hubo.name": 'Left-Right Combat',
   "skill.zuoyou_hubo.desc":
-    'The Old Urchin\'s unique art (requires Aptitude < 45). Passive: chance to strike twice on each attack, scaling with level (10% at Lv.1 to 100% at Lv.10)!',
+    'The Old Urchin\'s unique art (requires Aptitude < 45). Learned at max level: every non-medical skill strikes twice!',
   "skill.shenlong_hook.name": 'Bone-Dissolving Soft Palm',
   "skill.shenlong_hook.desc":
     'An insidious palm art of the Divine Dragon Sect—soft on the outside yet lethal within, turning a victim\'s bones to mush.',

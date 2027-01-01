@@ -75,13 +75,36 @@ export const LANDMARK_EVENTS = {
       flag: 'xueshan_spar_won',
       onTrue: [
         { type: 'dialogue', speaker: 'char.monk_guide.name', profile: 'monk_guide', text: 'ev.xueshan_sect_event.done' },
+        {
+          type: 'checkSparringGate',
+          gateId: 'xueshan_monk_spar',
+          onTooStrong: [
+            { type: 'dialogue', speaker: 'char.monk_guide.name', profile: 'monk_guide', text: 'ev.xueshan_sect_event.too_strong' },
+          ],
+          onAllowed: [
+            {
+              type: 'choice',
+              options: [
+                { label: 'ev.xueshan_sect_event.opt_7', actions: [{ type: 'startBattle', battleId: 'xueshan_monk_spar' }] },
+                { label: 'ev.xueshan_sect_event.opt_4', actions: [] },
+              ],
+            },
+          ],
+        },
       ],
       onFalse: [
         {
           type: 'checkFlag',
           flag: 'book_04_done',
           onFalse: [
-            { type: 'dialogue', speaker: 'char.monk_guide.name', profile: 'monk_guide', text: 'ev.xueshan_sect_event.away' },
+            { type: 'dialogue', speaker: 'char.monk_guide.name', profile: 'monk_guide', text: 'ev.xueshan_sect_event.line_6' },
+            {
+              type: 'choice',
+              options: [
+                { label: 'ev.xueshan_sect_event.opt_7', actions: [{ type: 'startBattle', battleId: 'xueshan_monk_spar' }] },
+                { label: 'ev.xueshan_sect_event.opt_4', actions: [] },
+              ],
+            },
           ],
           onTrue: [
             { type: 'dialogue', speaker: 'char.monk_guide.name', profile: 'monk_guide', text: 'ev.xueshan_sect_event.line_2' },
@@ -89,6 +112,7 @@ export const LANDMARK_EVENTS = {
               type: 'choice',
               options: [
                 { label: 'ev.xueshan_sect_event.opt_3', actions: [{ type: 'startBattle', battleId: 'xueshan_spar' }] },
+                { label: 'ev.xueshan_sect_event.opt_7', actions: [{ type: 'startBattle', battleId: 'xueshan_monk_spar' }] },
                 { label: 'ev.xueshan_sect_event.opt_4', actions: [] },
               ],
             },
@@ -113,6 +137,7 @@ export const LANDMARK_EVENTS = {
       onFalse: [
         { type: 'dialogue', speaker: 'npc.npc_wuliang_stele.name', profile: 'stone_statue', text: 'ev.wuliang_cave_event.statue_first' },
         { type: 'giveItem', itemId: 'manual_lingbo', qty: 1 },
+        { type: 'changeMorality', delta: 2 },
         { type: 'setFlag', flag: 'wuliang_statue_seen', value: true },
       ],
       onTrue: [
@@ -123,5 +148,12 @@ export const LANDMARK_EVENTS = {
 
   lingshe_island_event: [
     { type: 'dialogue', speaker: 'npc.npc_lingshe_stele.name', profile: 'stone_statue', text: 'ev.lingshe_island_event.line_2' },
+    {
+      type: 'checkFlag',
+      flag: 'lingshe_done',
+      onFalse: [
+        { type: 'dialogue', speaker: 'npc.npc_lingshe_stele.name', profile: 'stone_statue', text: 'ev.lingshe_island_event.persian_clue' },
+      ],
+    },
   ]
 } satisfies Record<string, EventStep<GameEventIds>[]>;
