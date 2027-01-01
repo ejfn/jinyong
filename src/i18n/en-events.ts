@@ -15,7 +15,7 @@ export const EN_EVENTS: Record<string, string> = {
   "ev.nanxian_talk.line_20":
     "Young hero, you are awake at last! You come from another world. Gather all fourteen books and go to Mount Hua Sacred Hall, and you can return home.",
   "ev.nanxian_talk.line_22":
-    "Here's a Ship Deed so you can sail the East Sea to Peach Blossom, Divine Dragon, Spirit Snake, Mandarin Duck, and Ice and Fire Islands. Once you have gathered 5 books, return for the Reward-Good-Punish-Evil Tokens to visit Xiake Island. First, visit Heluo Inn next door and ask Hu Fei to join you.",
+    "Here's a Ship Pass so you can sail the East Sea to Peach Blossom, Divine Dragon, Spirit Snake, Mandarin Duck, and Ice and Fire Islands. Once you have gathered 5 books, return for the Reward-Good-Punish-Evil Tokens to visit Xiake Island. First, visit Heluo Inn next door and ask Hu Fei to join you.",
   "ev.inn_rest_heluo.line_2":
     "Stopping for a meal or staying the night, honoured guest? Just 20 gold will leave you in fine spirits! Hero Hu over there seems to be waiting for the right person.",
   "ev.inn_rest_heluo.opt_3": "Stay the night (20 gold)",
