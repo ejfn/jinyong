@@ -222,7 +222,7 @@ export const EN_DATA_A: Record<string, string> = {
   "item.manual_xuantie_sword.name": 'Dark Iron Swordplay Manual',
   "item.manual_xuantie_sword.desc": "Heavy-sword manual left by Sword Demon Dugu Qiubai—a heavy blade needs no edge; supreme skill needs no artifice.",
   "item.manual_jiuyin.name": 'Nine Yin True Sutra',
-  "item.manual_jiuyin.desc": 'Supreme compendium of martial arts balancing offense and defense, greatly boosting HP and MP.',
+  "item.manual_jiuyin.desc": 'A martial compendium that trains attack and defense together. HP and MP come along as you practice.',
   "item.manual_xixing.name": 'Star-Absorbing Great Art',
   "item.manual_xixing.desc": "A Sun Moon Holy Cult method that siphons an enemy's strength mid-fight. Your own MP thickens as you train it.",
   "item.manual_tianshan_liuyang.name": 'Tianshan Six Yang Palms Manual',

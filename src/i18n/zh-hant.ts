@@ -630,7 +630,7 @@ export const ZH_HANT: Record<string, string> = {
   "item.manual_jinshe.name": "金蛇秘笈",
   "item.manual_jiuyang.desc": "護體神功，陽剛之氣沛然。練成之後，氣血與內力都會旺起來。",
   "item.manual_jiuyang.name": "九陽真經",
-  "item.manual_jiuyin.desc": "武林至寶真經總綱，攻防兼修，大幅增進氣血與內力。",
+  "item.manual_jiuyin.desc": "武林至寶，攻防兼修。氣血與內力也會跟着長起來。",
   "item.manual_jiuyin.name": "九陰真經",
   "item.manual_kuangfeng_blade.desc": "萬里獨行田伯光成名快刀心得，出刀如風，連綿不絕。",
   "item.manual_kuangfeng_blade.name": "狂風刀譜",
