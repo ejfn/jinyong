@@ -611,6 +611,13 @@ export const ENEMIES = {
     sprite: { robe: '#59334d', trim: '#e6b85c', hair: '#c9c4bc', skin: '#e6c8ae', weapon: 'staff' },
     portrait: { robe: '#59334d', accent: '#e6b85c', hair: '#c9c4bc', style: 'elder', gender: 'f' },
   },
+  daiqisi: {
+    id: 'daiqisi', name: 'char.daiqisi.name', title: 'char.daiqisi.title', alignment: 'yin', bossTier: 'T1',
+    level: 17, maxHp: 1460, maxMp: 380, atk: 100, def: 85, spd: 70, special: 90, poison: 76,
+    skills: [{ id: 'tanzhi_finger', level: 6 }, { id: 'five_poisons', level: 6 }],
+    sprite: { robe: '#59334d', trim: '#e6b85c', hair: '#1d161b', skin: '#f2dfd0', weapon: 'staff' },
+    portrait: { robe: '#59334d', accent: '#e6b85c', hair: '#1d161b', style: 'lady', gender: 'f' },
+  },
   xingxiu_disciple: {
     id: 'xingxiu_disciple', name: 'char.xingxiu_disciple.name', title: 'char.xingxiu_disciple.title', alignment: 'yin',
     level: 9, maxHp: 380, maxMp: 180, atk: 68, def: 50, spd: 52, fist: 62, poison: 70,

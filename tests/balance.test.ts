@@ -287,7 +287,7 @@ test('total forced battle moralityDelta keeps evil route reachable across all 14
 
 test('issue #144: grandmaster tiers, summit +2 level bonus, and staggered sparring gates', () => {
   // Quasi-grandmasters (16-18) < Five Greats (19-22) < Apex Grandmasters (23-25)
-  for (const id of ['murong_fu', 'cheng_kun', 'hong_antong', 'jiumozhi', 'jinhua_popo', 'ren_woxing']) {
+  for (const id of ['murong_fu', 'cheng_kun', 'hong_antong', 'jiumozhi', 'jinhua_popo', 'daiqisi', 'ren_woxing']) {
     const lv = ENEMIES_RECORD[id].level ?? 0;
     assert.ok(lv >= 16 && lv <= 18, `quasi-grandmaster ${id} level ${lv} not in [16, 18]`);
   }

@@ -297,6 +297,9 @@ export function resolveCharacterSpriteKey(
   if (n.includes('xuedao')) return 'xuedao_laozu';
   if (n.includes('hong_antong')) return 'hong_antong';
   if (n.includes('miejue')) return 'miejue_shitai';
+  // TODO(art): replace temporary stand-ins with dedicated jinhua_popo.png / daiqisi.png once image quota resets
+  if (n.includes('jinhua_popo')) return 'miejue_shitai';
+  if (n.includes('daiqisi')) return 'kasli';
   if (n.includes('cheng_kun')) return 'cheng_kun';
   if (n.includes('tian_guinong')) return 'tian_guinong';
   if (n.includes('yan_ji')) return 'yan_ji';

@@ -121,7 +121,7 @@ const BATTLE_DATA = {
     id: 'lingshe_persian_battle',
     name: 'battle.lingshe_persian_battle.name',
     arena: 'island',
-    enemies: ['jinhua_popo', 'persian_envoy', 'persian_envoy'],
+    enemies: ['daiqisi', 'persian_envoy', 'persian_envoy'],
     silverReward: 720,
     expReward: 620,
     firstClearDrops: [{ id: 'shenghuo_ling', qty: 1 }],

@@ -147,6 +147,8 @@ export const EN_DATA_B: Record<string, string> = {
     'After reuniting with Xie Xun, if he leaves the party he returns to Bright Peak—you may still recruit him there.',
   "mig.npc_cheng_kun.0":
     'Fled Bright Peak after his scheme was exposed; whereabouts unknown.',
+  "mig.npc_jinhua_popo.0":
+    'Cast off her disguise after the battle on Spirit Snake Island and resumed her true identity as Daiqisi, the Purple-Robed Dragon King.',
   "mig.npc_heluo_sparrer.0":
     'Seeing your rising renown, he has retired from hosting novice spars.',
   "mig.npc_saodi_monk.0":
@@ -394,7 +396,9 @@ export const EN_DATA_B: Record<string, string> = {
   "char.dalun_lama.name": 'Guardian Lama',
   "char.dalun_lama.title": 'Great Wheel Monastery Protector',
   "char.jinhua_popo.name": 'Granny Golden Flower',
-  "char.jinhua_popo.title": 'Purple-Robed Dragon King',
+  "char.jinhua_popo.title": 'Crone of Spirit Snake Island',
+  "char.daiqisi.name": 'Daiqisi',
+  "char.daiqisi.title": 'Purple-Robed Dragon King',
   "char.xingxiu_disciple.name": 'Star Constellations Disciple',
   "char.xingxiu_disciple.title": 'Follower of Ding Chunqiu',
 };

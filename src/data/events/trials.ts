@@ -121,7 +121,13 @@ export const TRIAL_EVENTS = {
                 {
                   type: 'choice',
                   options: [
-                    { label: 'ev.lingshe_persian_event.opt_5', actions: [{ type: 'startBattle', battleId: 'lingshe_persian_battle' }] },
+                    {
+                      label: 'ev.lingshe_persian_event.opt_5',
+                      actions: [
+                        { type: 'dialogue', speaker: 'char.daiqisi.name', enemyProfile: 'daiqisi', text: 'ev.lingshe_persian_event.daiqisi_reveal' },
+                        { type: 'startBattle', battleId: 'lingshe_persian_battle' },
+                      ],
+                    },
                     { label: 'ev.book_03_event.opt_6', actions: [] },
                   ],
                 },
@@ -130,7 +136,7 @@ export const TRIAL_EVENTS = {
           ],
         },
       ],
-      onTrue: [{ type: 'dialogue', speaker: 'char.jinhua_popo.name', enemyProfile: 'jinhua_popo', text: 'ev.lingshe_persian_event.jinhua_after' }],
+      onTrue: [{ type: 'dialogue', speaker: 'char.daiqisi.name', enemyProfile: 'daiqisi', text: 'ev.lingshe_persian_event.daiqisi_after' }],
     },
   ],
 
