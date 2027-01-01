@@ -140,7 +140,7 @@ export const EN_EVENTS: Record<string, string> = {
   "ev.wudang_event.opt_4": "Another day",
   "ev.wudang_event.opt_insights": "Ask about internal arts",
   "ev.wudang_event.insight_1":
-    "Before mastering forms, build your foundation—internal arts are the root of all martial skill. Equipping and leveling internal manuals such as Taixuan Sutra, Nine Yang True Sutra, Great Shift of Heaven and Earth, Beiming Divine Skill, or Divine Illumination Sutra permanently raises HP, MP, and Defense, letting softness overcome strength.",
+    "Before mastering forms, build your foundation—internal arts are the root of all martial skill. Equipping and leveling internal manuals such as Taixuan Sutra Stone Rubbing, Nine Yin True Sutra, Nine Yang True Sutra, or Divine Illumination Sutra permanently raises HP, MP, and Defense, letting softness overcome strength.",
   "ev.wudang_event.insight_2":
     "In battle, never drain yourself dry: matching your alignment with a martial art boosts its power, while low Stamina weakens your strikes—use Rest when needed to recover HP, MP, and Stamina. Higher Aptitude speeds manual training, and even at max level you can keep mastering manuals by sparring at Heluo Inn, Shaolin Temple, Great Wheel Monastery, Peach Blossom Island, Repentance Cliff, and Wudang Mountain. Great Wheel Monastery is the sparring ground for evil-path arts.",
   "ev.huashan_sect_event.line_2":
