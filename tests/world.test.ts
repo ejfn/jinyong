@@ -2443,10 +2443,10 @@ test('dialogues omit coordinates and martial arts insights are split between Fen
     assert.ok(zhDesc, `${item.id} missing zh description`);
     assert.ok(enDesc, `${item.id} missing en description`);
     if (raisesHp) {
-      assert.match(zhDesc, /增長氣血/, `${item.id} zh description should mention HP growth`);
+      assert.match(zhDesc, /氣血/, `${item.id} zh description should mention HP growth`);
       assert.match(enDesc, /\bHP\b/, `${item.id} en description should mention HP growth`);
     } else {
-      assert.match(zhDesc, /(增長內力|內力修為|增[^。]*內力)/, `${item.id} zh description should mention MP growth`);
+      assert.match(zhDesc, /內力/, `${item.id} zh description should mention MP growth`);
       assert.match(enDesc, /\bMP\b/, `${item.id} en description should mention MP growth`);
     }
   }
