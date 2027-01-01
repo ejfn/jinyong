@@ -231,7 +231,7 @@ export function renderInventoryTab(host: MenuTabHost, state: GameState): void {
   host.body.querySelectorAll<HTMLButtonElement>('[data-use]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const res = useConsumableOutsideBattle(state, selectedMember(host, state), btn.dataset.use || '');
-      host.cb.showToast(res.ok ? res.message || '' : res.reason);
+      if (!res.ok) host.cb.showToast(res.reason);
       host.cb.onRefresh?.();
       host.render();
     });

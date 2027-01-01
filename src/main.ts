@@ -1374,7 +1374,6 @@ byId('btn-continue').addEventListener('click', () => {
     refreshHud();
     applySavedAudioMute(gameState);
     audio.playBgm(gameState.mode === 'overworld' ? 'overworld' : 'scene');
-    showToast(t('ui.continue_name', { name: t(gameState.playerName) }));
   }
 });
 

@@ -85,7 +85,6 @@ export function renderSaveTab(host: MenuTabHost, state: GameState): void {
       if (loaded) {
         host.cb.setState(loaded);
         host.close();
-        host.cb.showToast(t('ui.loaded_save_name', { name: t(loaded.playerName) }));
       }
     });
   });
