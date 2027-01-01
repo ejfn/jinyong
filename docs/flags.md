@@ -16,7 +16,8 @@ Consumer cells list up to three readers.
 
 | Flag | Produced by | Read by |
 |---|---|---|
-| `binghuo_done` | event:binghuo_event | event:binghuo_event, chest:chest_binghuo |
+| `binghuo_done` | event:binghuo_event | event:binghuo_event |
+| `binghuo_reunion_done` | event:binghuo_event | event:binghuo_event, event:book_12_event, chest:chest_binghuo |
 | `book_01_done` | battle:book_01_battle | event:book_01_event, chest:chest_miao |
 | `book_02_done` | battle:book_02_battle | event:book_02_event, migrate:npc_tian_guinong |
 | `book_03_done` | battle:book_03_battle | event:book_03_event, event:recruit_di_yun, migrate:npc_xuedao |
@@ -27,8 +28,8 @@ Consumer cells list up to three readers.
 | `book_08_done` | battle:book_08_battle | event:book_08_event, migrate:npc_linghu, migrate:npc_dongfang |
 | `book_09_done` | battle:book_09_battle | event:book_09_event, chest:chest_hui |
 | `book_10_done` | battle:book_10_battle | event:recruit_xiaolongnv, event:book_10_event, chest:chest_jueqing_swords |
-| `book_11_done` | battle:book_11_battle | event:book_11_event, event:recruit_shi_potian |
-| `book_12_done` | battle:book_12_battle | event:recruit_zhang_wuji, event:book_12_event, chest:chest_bright_peak |
+| `book_11_done` | battle:book_11_battle | event:book_11_event |
+| `book_12_done` | battle:book_12_battle | event:book_12_event, event:lingshe_persian_event, chest:chest_bright_peak |
 | `book_13_done` | battle:book_13_battle | event:book_13_event |
 | `book_14_done` | battle:book_14_battle | event:book_14_event, chest:chest_yuanyang |
 | `feng_qingyang_won` | battle:feng_qingyang_spar | gate:feng_qingyang_spar |
@@ -61,7 +62,7 @@ Consumer cells list up to three readers.
 | `shaolin_spar_won` | battle:shaolin_spar | chest:chest_shaolin, gate:shaolin_spar |
 | `taohua_duo_trial_won` | battle:taohua_duo_trial | — |
 | `wudang_spar_won` | battle:wudang_spar | chest:chest_wudang, gate:wudang_spar |
-| `xueshan_spar_won` | battle:xueshan_spar, battle:xueshan_monk_spar | chest:chest_xueshan |
+| `xueshan_spar_won` | battle:xueshan_spar | chest:chest_xueshan, gate:xueshan_monk_spar |
 | `yang_guo_cured` | event:book_10_event, event:shendiao_cave_event | event:book_10_event, event:shendiao_cave_event |
 | `zhou_botong_spar_won` | battle:zhou_botong_spar | — |
 | `zuoyou_given` | event:zuoyou_event | event:zuoyou_event |

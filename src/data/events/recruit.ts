@@ -73,7 +73,16 @@ export const RECRUIT_EVENTS = {
                     {
                       type: 'recruit',
                       companionId: 'duan_yu',
-                      onSuccess: [{ type: 'setFlag', flag: 'recruited_duan_yu', value: true }],
+                      onSuccess: [
+                        {
+                          type: 'checkFlag',
+                          flag: 'recruited_duan_yu',
+                          onFalse: [
+                            { type: 'setFlag', flag: 'recruited_duan_yu', value: true },
+                            { type: 'changeMorality', delta: 2 },
+                          ],
+                        },
+                      ],
                     },
                   ],
                 },
@@ -302,7 +311,16 @@ export const RECRUIT_EVENTS = {
                 {
                   type: 'recruit',
                   companionId: 'cheng_lingsu',
-                  onSuccess: [{ type: 'setFlag', flag: 'recruited_cheng_lingsu', value: true }],
+                      onSuccess: [
+                        {
+                          type: 'checkFlag',
+                          flag: 'recruited_cheng_lingsu',
+                          onFalse: [
+                            { type: 'setFlag', flag: 'recruited_cheng_lingsu', value: true },
+                            { type: 'changeMorality', delta: 2 },
+                          ],
+                        },
+                      ],
                 },
               ],
             },
@@ -320,44 +338,35 @@ export const RECRUIT_EVENTS = {
       companionId: 'zhang_wuji',
       onFalse: [
         {
-          type: 'checkFlag',
-          flag: 'book_12_done',
+          type: 'checkMorality',
+          op: 'gte',
+          value: BALANCE.recruitment.zhangWujiMinMorality,
           onFalse: [
-            { type: 'dialogue', speaker: 'char.zhang_wuji.name', companionId: 'zhang_wuji', text: 'ev.recruit_zhang_wuji.line_12' },
+            { type: 'dialogue', speaker: 'char.zhang_wuji.name', companionId: 'zhang_wuji', text: 'ev.recruit_zhang_wuji.line_10' },
           ],
           onTrue: [
             {
-              type: 'checkMorality',
-              op: 'gte',
-              value: BALANCE.recruitment.zhangWujiMinMorality,
+              type: 'checkBooks',
+              count: BALANCE.recruitment.zhangWujiMinBooks,
               onFalse: [
-                { type: 'dialogue', speaker: 'char.zhang_wuji.name', companionId: 'zhang_wuji', text: 'ev.recruit_zhang_wuji.line_10' },
+                { type: 'dialogue', speaker: 'char.zhang_wuji.name', companionId: 'zhang_wuji', text: 'ev.recruit_zhang_wuji.line_8' },
               ],
               onTrue: [
+                { type: 'dialogue', speaker: 'char.zhang_wuji.name', companionId: 'zhang_wuji', text: 'ev.recruit_zhang_wuji.line_4' },
                 {
-                  type: 'checkBooks',
-                  count: BALANCE.recruitment.zhangWujiMinBooks,
-                  onFalse: [
-                    { type: 'dialogue', speaker: 'char.zhang_wuji.name', companionId: 'zhang_wuji', text: 'ev.recruit_zhang_wuji.line_8' },
-                  ],
-                  onTrue: [
-                    { type: 'dialogue', speaker: 'char.zhang_wuji.name', companionId: 'zhang_wuji', text: 'ev.recruit_zhang_wuji.line_4' },
+                  type: 'choice',
+                  options: [
                     {
-                      type: 'choice',
-                      options: [
+                      label: 'ev.recruit_zhang_wuji.opt_5',
+                      actions: [
                         {
-                          label: 'ev.recruit_zhang_wuji.opt_5',
-                          actions: [
-                            {
-                              type: 'recruit',
-                              companionId: 'zhang_wuji',
-                              onSuccess: [{ type: 'setFlag', flag: 'recruited_zhang_wuji', value: true }],
-                            },
-                          ],
+                          type: 'recruit',
+                          companionId: 'zhang_wuji',
+                          onSuccess: [{ type: 'setFlag', flag: 'recruited_zhang_wuji', value: true }],
                         },
-                        { label: 'ev.recruit_zhang_wuji.opt_6', actions: [] },
                       ],
                     },
+                    { label: 'ev.recruit_zhang_wuji.opt_6', actions: [] },
                   ],
                 },
               ],

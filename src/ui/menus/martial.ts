@@ -6,7 +6,7 @@ import type { GameState, ItemDef, SkillDef } from '../../types.ts';
 import { ITEMS } from '../../data/items.ts';
 import { SKILLS, getSkillPowerAtLevel, getSkillHealAtLevel } from '../../data/skills.ts';
 import { SKILL_CATEGORIES, ALIGNMENTS, MAX_SKILL_LEVEL, ZUOYOU_HUBO_MAX_APTITUDE } from '../../core/constants.ts';
-import { BALANCE, getSkillExpForNextLevel, getZuoyouHuboTriggerRateForLevel } from '../../config/balance.ts';
+import { BALANCE, getSkillExpForNextLevel } from '../../config/balance.ts';
 import { generatePortraitSvg } from '../../render/sprites.ts';
 import { getSortedLearnedSkills, canEquipManual, equipManual } from '../../systems/progression.ts';
 
@@ -35,7 +35,7 @@ export function renderMartialTab(host: MenuTabHost, state: GameState): void {
         sk.category === 'medical'
           ? t('ui.heal_n', { n: getSkillHealAtLevel(sk, entry.level) })
           : sk.passive
-            ? t('ui.passive_double_strike', { pct: Math.round(getZuoyouHuboTriggerRateForLevel(entry.level) * 100) })
+            ? t('ui.passive_double_strike')
             : t('ui.power_n', { n: getSkillPowerAtLevel(sk, entry.level) });
       const isCultivating = status.status === 'cultivating';
       const isMaxed = status.status === 'maxed';

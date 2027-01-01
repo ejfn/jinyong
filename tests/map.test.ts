@@ -73,38 +73,27 @@ test('yanziwu is classified as a lake island rather than an East Sea island', ()
   gs.silver = 1000;
   gs.mode = 'overworld';
   gs.overworldPos = { x: LOCATION_MAP.pili_hall.x, y: LOCATION_MAP.pili_hall.y };
-  assert.equal(
-    getFastTravelInfo(gs, yanziwu).reason,
-    t('ui.no_post_horse_relay_to_lake_islands')
-  );
+  gs.discoveredLocations.push('yanziwu', 'heluo_inn');
+  assert.equal(getFastTravelInfo(gs, yanziwu).available, true);
   assert.equal(
     getFastTravelInfo(gs, taohua).reason,
     t('ui.no_post_horse_relay_to_overseas_islands')
   );
 
-  // Inside Yanziwu scene
+  // Inside Yanziwu scene, fast travel back to the mainland is allowed
   gs.mode = 'scene';
   gs.sceneId = 'yanziwu';
   assert.equal(isPlayerOnLakeIsland(gs), true);
-  assert.equal(
-    getFastTravelInfo(gs, LOCATION_MAP.heluo_inn).reason,
-    t('ui.lake_sail_back_to_shore_to_use_relay')
-  );
+  assert.equal(getFastTravelInfo(gs, LOCATION_MAP.heluo_inn).available, true);
 
-  // Overworld on Yanziwu footprint and Taihu water
+  // Overworld on Yanziwu footprint and Taihu water still count as lake locations
   gs.mode = 'overworld';
   gs.overworldPos = { x: yanziwu.x, y: yanziwu.y };
   assert.equal(isPlayerOnLakeIsland(gs), true);
-  assert.equal(
-    getFastTravelInfo(gs, LOCATION_MAP.heluo_inn).reason,
-    t('ui.lake_sail_back_to_shore_to_use_relay')
-  );
+  assert.equal(getFastTravelInfo(gs, LOCATION_MAP.heluo_inn).available, true);
   gs.overworldPos = { x: 70, y: 72 };
   assert.equal(isPlayerOnLakeIsland(gs), true);
-  assert.equal(
-    getFastTravelInfo(gs, LOCATION_MAP.heluo_inn).reason,
-    t('ui.lake_sail_back_to_shore_to_use_relay')
-  );
+  assert.equal(getFastTravelInfo(gs, LOCATION_MAP.heluo_inn).available, true);
 
   // Inside Taohua Island scene
   gs.mode = 'scene';

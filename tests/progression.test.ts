@@ -110,6 +110,10 @@ test('zuoyou manual enforces aptitude < 45 requirement', () => {
   const honest = createNewGameState('憨厚侠', { aptitude: 36 }).party[0];
   assert.equal(equipManual(smart, 'manual_zuoyou').ok, false);
   assert.equal(equipManual(honest, 'manual_zuoyou').ok, true);
+  const learned = honest.skills.find((s) => s.id === 'zuoyou_hubo');
+  assert.ok(learned);
+  assert.equal(learned.level, 10);
+  assert.equal(honest.equippedManual, null);
 });
 
 test('equipment bonuses and save/load serialization roundtrip', () => {
@@ -304,26 +308,34 @@ test('early companions are recruitable immediately while top-tier companions enf
   runEvent(EVENTS.recruit_huang_rong, rongGs);
   assert.equal(rongGs.party.some((m) => m.id === 'huang_rong'), true);
 
-  // Zhang Wuji requires book_12_done, zhangWujiMinMorality, and zhangWujiMinBooks
+  // Zhang Wuji can join before the Bright Peak battle once morality and books are met
   const zhangGs = createNewGameState('明教客');
   zhangGs.morality = 80;
-  zhangGs.collectedBooks = ['book_01', 'book_02', 'book_03', 'book_04', 'book_05'];
-  runEvent(EVENTS.recruit_zhang_wuji, zhangGs);
-  assert.equal(zhangGs.party.some((m) => m.id === 'zhang_wuji'), false);
-
-  zhangGs.flags.book_12_done = true;
-  zhangGs.morality = BALANCE.recruitment.zhangWujiMinMorality - 1;
-  runEvent(EVENTS.recruit_zhang_wuji, zhangGs);
-  assert.equal(zhangGs.party.some((m) => m.id === 'zhang_wuji'), false);
-
-  zhangGs.morality = BALANCE.recruitment.zhangWujiMinMorality;
   zhangGs.collectedBooks = ['book_01', 'book_02', 'book_03', 'book_04'];
   runEvent(EVENTS.recruit_zhang_wuji, zhangGs);
   assert.equal(zhangGs.party.some((m) => m.id === 'zhang_wuji'), false);
 
+  zhangGs.morality = BALANCE.recruitment.zhangWujiMinMorality - 1;
   zhangGs.collectedBooks = Array.from({ length: BALANCE.recruitment.zhangWujiMinBooks }, (_, i) => `book_0${i + 1}`);
   runEvent(EVENTS.recruit_zhang_wuji, zhangGs);
+  assert.equal(zhangGs.party.some((m) => m.id === 'zhang_wuji'), false);
+
+  zhangGs.morality = BALANCE.recruitment.zhangWujiMinMorality;
+  runEvent(EVENTS.recruit_zhang_wuji, zhangGs);
   assert.equal(zhangGs.party.some((m) => m.id === 'zhang_wuji'), true);
+  assert.equal(zhangGs.flags.book_12_done, undefined);
+
+  const peakLocked = runEvent(EVENTS.book_12_event, zhangGs);
+  assert.deepEqual(peakLocked.battlesStarted, []);
+  zhangGs.flags.binghuo_reunion_done = true;
+  const peakOpen = runEvent(EVENTS.book_12_event, zhangGs);
+  assert.deepEqual(peakOpen.battlesStarted, ['book_12_battle']);
+
+  const lingsheLocked = runEvent(EVENTS.lingshe_persian_event, zhangGs);
+  assert.deepEqual(lingsheLocked.battlesStarted, []);
+  zhangGs.flags.book_12_done = true;
+  const lingsheOpen = runEvent(EVENTS.lingshe_persian_event, zhangGs);
+  assert.deepEqual(lingsheOpen.battlesStarted, ['lingshe_persian_battle']);
 
   // Yang Guo & Xiao Longnv are NOT pre-recruited and allow neutral/evil routes once books/flag are met
   const shendiaoGs = createNewGameState('邪派侠');
@@ -852,7 +864,8 @@ test('issue #143: Xiaolongnv keeps aptitude 68, zuoyou_hubo triggers and remains
   const xl = gs.party.find((m) => m.id === 'xiao_longnv')!;
   assert.equal(hasZuoyouHubo(xl), true);
   addItemToInventory(gs, 'manual_zuoyou', 1);
-  assert.equal(canEquipManual(xl, 'manual_zuoyou').ok, true);
+  assert.equal(xl.skills.find((s) => s.id === 'zuoyou_hubo')?.level, 10);
+  assert.equal(canEquipManual(xl, 'manual_zuoyou').ok, false);
 
   // High-aptitude hero who has NOT learned zuoyou_hubo is still blocked on first-time learning
   gs.party[0].aptitude = 68;
@@ -1202,8 +1215,7 @@ test('righteous companions auto-leave on morality drops, block low-morality re-r
   lowMoralGs.morality = 35;
   lowMoralGs.flags.wuliang_statue_seen = true;
   lowMoralGs.flags.book_13_done = true;
-  lowMoralGs.flags.book_11_done = true;
-  lowMoralGs.collectedBooks = ['book_01', 'book_02', 'book_03', 'book_04', 'book_05'];
+  lowMoralGs.collectedBooks = ['book_01', 'book_02', 'book_03'];
 
   runSteps(EVENTS.recruit_hu_fei, lowMoralGs);
   assert.equal(lowMoralGs.party.some((m) => m.id === 'hu_fei'), true);
@@ -1266,18 +1278,17 @@ test('righteous companions auto-leave on morality drops, block low-morality re-r
 });
 
 test('zuoyou_hubo trigger rate helpers and starting master levels match design', () => {
-  assert.equal(getZuoyouHuboTriggerRateForLevel(0), 0.1);
-  assert.equal(getZuoyouHuboTriggerRateForLevel(1), 0.1);
-  assert.equal(getZuoyouHuboTriggerRateForLevel(5), 0.5);
+  assert.equal(getZuoyouHuboTriggerRateForLevel(0), 1.0);
+  assert.equal(getZuoyouHuboTriggerRateForLevel(1), 1.0);
+  assert.equal(getZuoyouHuboTriggerRateForLevel(5), 1.0);
   assert.equal(getZuoyouHuboTriggerRateForLevel(10), 1.0);
-  assert.equal(getZuoyouHuboTriggerRateForLevel(99), 1.0);
 
   const hero = createNewGameState('驗證俠').party[0];
   assert.equal(getZuoyouHuboTriggerChance(hero), 0);
   assert.equal(getZuoyouHuboTriggerChance(null), 0);
 
-  assert.equal(getZuoyouHuboTriggerChance(COMPANIONS.guo_jing), 0.5);
-  assert.equal(getZuoyouHuboTriggerChance(COMPANIONS.xiao_longnv), 0.5);
+  assert.equal(getZuoyouHuboTriggerChance(COMPANIONS.guo_jing), 1.0);
+  assert.equal(getZuoyouHuboTriggerChance(COMPANIONS.xiao_longnv), 1.0);
   assert.equal(getZuoyouHuboTriggerChance(ENEMIES.zhou_botong), 1.0);
 });
 

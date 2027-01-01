@@ -336,6 +336,7 @@ export const SECT_EVENTS = {
       onFalse: [
         { type: 'dialogue', speaker: 'char.pili_master.name', profile: 'pili_master', text: 'ev.pili_event.line_4' },
         { type: 'giveItem', itemId: 'pili_bomb', qty: 4 },
+        { type: 'changeMorality', delta: 2 },
         { type: 'setFlag', flag: 'pili_done', value: true },
       ],
       onTrue: [
@@ -407,7 +408,9 @@ export const SECT_EVENTS = {
                 { type: 'setFlag', flag: 'binghuo_done', value: true },
               ],
             },
+            { type: 'changeMorality', delta: 2 },
             { type: 'setFlag', flag: 'binghuo_reunion_done', value: true },
+            { type: 'dialogue', speaker: 'char.xie_xun.name', profile: 'xie_xun', text: 'ev.binghuo_event.bright_peak_clue' },
           ],
           onFalse: [
             {
@@ -420,6 +423,7 @@ export const SECT_EVENTS = {
                 { type: 'dialogue', speaker: 'char.xie_xun.name', profile: 'xie_xun', text: 'ev.binghuo_event.line_4' },
                 { type: 'changeMorality', delta: 2 },
                 { type: 'setFlag', flag: 'binghuo_done', value: true },
+                { type: 'dialogue', speaker: 'char.xie_xun.name', profile: 'xie_xun', text: 'ev.binghuo_event.need_wuji_clue' },
               ],
             },
           ],

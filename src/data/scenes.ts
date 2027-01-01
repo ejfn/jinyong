@@ -171,6 +171,7 @@ export function buildScenes(): Record<string, SceneDef> {
       ],
       npcs: [
         { id: 'npc_zhang_sanfeng', name: 'char.zhang_sanfeng.name', enemyProfile: 'zhang_sanfeng', x: 8, y: 5, eventId: 'wudang_event' },
+        { id: 'npc_zhang_wuji', name: 'char.zhang_wuji.name', companionId: 'zhang_wuji', x: 5, y: 8, eventId: 'recruit_zhang_wuji' },
       ],
     };
   }
@@ -425,11 +426,10 @@ export function buildScenes(): Record<string, SceneDef> {
       exit: { x: 9, y: 15 },
       grid: g,
       chests: [
-        { id: 'chest_bright_peak', x: 2, y: 3, silver: 300, items: [{ id: 'manual_qiankun', qty: 1 }], moralityDelta: -3, label: 'chest.chest_bright_peak.label', owner: 'sect', stealing: true, unlockFlag: 'book_12_done', unlockCompanionId: 'zhang_wuji', lockedUntilUnlocked: true },
+        { id: 'chest_bright_peak', x: 2, y: 3, silver: 300, items: [{ id: 'manual_qiankun', qty: 1 }], moralityDelta: -3, label: 'chest.chest_bright_peak.label', owner: 'sect', stealing: true, unlockFlag: 'book_12_done', lockedUntilUnlocked: true },
       ],
       npcs: [
         { id: 'npc_cheng_kun', name: 'char.cheng_kun.name', enemyProfile: 'cheng_kun', x: 9, y: 4, eventId: 'book_12_event' },
-        { id: 'npc_zhang_wuji', name: 'char.zhang_wuji.name', companionId: 'zhang_wuji', x: 5, y: 8, eventId: 'recruit_zhang_wuji' },
       ],
     };
   }
@@ -652,7 +652,7 @@ export function buildScenes(): Record<string, SceneDef> {
         { id: 'chest_xueshan', x: 12, y: 3, silver: 260, items: [{ id: 'manual_blood_blade', qty: 1 }, { id: 'manual_flame_blade', qty: 1 }, { id: 'heiyu_ointment', qty: 1 }], moralityDelta: -3, label: 'chest.chest_xueshan.label', owner: 'sect', stealing: true, unlockFlag: 'xueshan_spar_won', lockedUntilUnlocked: true },
       ],
       npcs: [
-        { id: 'npc_xueshan_guide', name: 'char.monk_guide.name', profile: 'monk_guide', x: 8, y: 5, eventId: 'xueshan_sect_event' },
+        { id: 'npc_xueshan_guide', name: 'char.monk_guide.name', profile: 'xueshan_guide', x: 8, y: 5, eventId: 'xueshan_sect_event' },
       ],
     };
   }

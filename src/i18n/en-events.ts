@@ -23,11 +23,6 @@ export const EN_EVENTS: Record<string, string> = {
     "A peaceful night's rest—HP and MP are fully restored!",
   "ev.inn_rest_heluo.line_6":
     "Honoured guest, it seems you don't have enough gold.",
-  "ev.inn_rest_heluo.opt_7": "Aid destitute wanderers (40 gold, Morality +2)",
-  "ev.inn_rest_heluo.line_9":
-    "Thank you for your kindness! These wanderers will not forget it.",
-  "ev.inn_rest_heluo.line_11":
-    "Thank you, honoured guest, but you do not have forty gold.",
   "ev.inn_rest_heluo.opt_16": "Ask for jianghu rumours",
   "ev.inn_rest_heluo.opt_18": "Just looking around",
   "ev.inn_rest_yuelai.line_2":
@@ -92,15 +87,13 @@ export const EN_EVENTS: Record<string, string> = {
   "ev.recruit_zhang_wuji.line_2":
     "All of the Ming Cult stands with you, come what may!",
   "ev.recruit_zhang_wuji.line_4":
-    "Thank you for exposing Cheng Kun's plot! With my Nine Yang Divine Skill and Great Shift of Heaven and Earth, I will follow you and help keep peace in the wulin!",
+    "Cheng Kun's plot is still unbroken, and my godfather Xie Xun remains on Ice and Fire Island. I will travel with you to find him, then hold Bright Peak. Granny Golden Flower and the Persian envoys on Spirit Snake Island can wait until Bright Peak is safe.",
   "ev.recruit_zhang_wuji.opt_5": "Invite Leader Zhang to join!",
   "ev.recruit_zhang_wuji.opt_6": "Discuss later",
   "ev.recruit_zhang_wuji.line_8":
-    "Thank you for helping the Ming Cult! Cult affairs keep me busy for now—come back once you have gathered at least 5 books, and we can go to Mount Hua together!",
+    "I am waiting on Mount Wudang. Gather at least 5 books, then come invite me!",
   "ev.recruit_zhang_wuji.line_10":
-    "You have helped the Ming Cult, but your deeds are not upright enough. I can only travel with heroes of high Morality (Requires Morality ≥ 60).",
-  "ev.recruit_zhang_wuji.line_12":
-    "Bright Peak is in danger, and Cheng Kun's plot is not yet broken! Please help me defeat Cheng Kun first. After that, we can talk about travelling together.",
+    "I will only travel with heroes of high Morality. Your deeds are not upright enough yet (Requires Morality ≥ 60).",
   "ev.recruit_huang_rong.line_2":
     "It'll be even better with Brother Jing in the party!",
   "ev.recruit_huang_rong.line_4":
@@ -140,11 +133,6 @@ export const EN_EVENTS: Record<string, string> = {
   "ev.shaolin_event.line_8":
     "Amitabha! Any young hero who wants to practise martial arts may challenge the Shaolin Arhat Formation.",
   "ev.shaolin_event.opt_9": "Challenge the Formation",
-  "ev.shaolin_event.opt_10": "Donate incense oil (50 gold, Morality +3)",
-  "ev.shaolin_event.line_12":
-    "Amitabha, well done! Shaolin will remember your generosity.",
-  "ev.shaolin_event.line_14":
-    "Come back and make an offering when you have more gold.",
   "ev.shaolin_event.opt_15": "Bow and depart",
   "ev.wudang_event.line_2":
     "You have travelled far, young hero. Want to try a few moves of Tai Chi Fist with this old Taoist? I may be old, but my fists are still sharp—do not take this lightly. Even a little of the art will help you.",
@@ -154,7 +142,7 @@ export const EN_EVENTS: Record<string, string> = {
   "ev.wudang_event.insight_1":
     "Before mastering forms, build your foundation—internal arts are the root of all martial skill. Equipping and leveling internal manuals such as Taixuan Sutra, Nine Yang True Sutra, Great Shift of Heaven and Earth, Beiming Divine Skill, or Divine Illumination Sutra permanently raises HP, MP, and Defense, letting softness overcome strength.",
   "ev.wudang_event.insight_2":
-    "In battle, never drain yourself dry: matching your alignment with a martial art boosts its power, while low Stamina weakens your strikes—use Rest when needed to recover HP, MP, and Stamina. Higher Aptitude speeds manual training, and even at max level you can keep mastering manuals by sparring at Heluo Inn, Shaolin Temple, Peach Blossom Island, Repentance Cliff, and Wudang Mountain.",
+    "In battle, never drain yourself dry: matching your alignment with a martial art boosts its power, while low Stamina weakens your strikes—use Rest when needed to recover HP, MP, and Stamina. Higher Aptitude speeds manual training, and even at max level you can keep mastering manuals by sparring at Heluo Inn, Shaolin Temple, Great Wheel Monastery, Peach Blossom Island, Repentance Cliff, and Wudang Mountain. Great Wheel Monastery is the sparring ground for evil-path arts.",
   "ev.huashan_sect_event.line_2":
     "Senior Brother Linghu is confined on Repentance Cliff to the west, where Senior Feng also teaches swordplay. Once you gather all fourteen books, go north to Mount Hua Sacred Hall. The Mount Hua Duel is a fight against several grandmasters at once, and it is even harder if you walk the evil path. Bring strong allies!",
   "ev.feng_qingyang_event.line_2":
@@ -164,7 +152,7 @@ export const EN_EVENTS: Record<string, string> = {
   "ev.feng_qingyang_event.line_6":
     "Techniques are meant to be used freely, not rigidly! Manual training only settles after battle, so equip whichever manual you want to level and fight with your sharpest art. Raising fist, sword, sabre, and special manuals also permanently boosts Attack and weapon mastery.",
   "ev.feng_qingyang_event.line_8":
-    "True mastery also pairs weapon with footwork. Wielding a renowned weapon with a matching art—such as Dark Iron Heavy Sword with Dugu Nine Swords, or Dragon Sabre with sabre arts—unleashes bonus power. Training lightness manuals like Lingbo Weibu permanently raises Speed, letting you strike first, move farther (up to 6 tiles), and land more critical hits!",
+    "True mastery also pairs weapon with footwork. Wielding a renowned weapon with a matching art—such as Dark Iron Heavy Sword with Dugu Nine Swords, or Dragon Sabre with sabre arts—unleashes bonus power. Training Lingbo Weibu permanently raises Speed, letting you strike first, move one extra tile, break the usual 6-tile cap to reach 7, and land more critical hits!",
   "ev.feng_qingyang_event.opt_9": "Withdraw for now",
   "ev.leigu_event.line_2":
     "The Carefree Sect's arts are powerful—use them well, young hero.",
@@ -189,7 +177,7 @@ export const EN_EVENTS: Record<string, string> = {
   "ev.zuoyou_event.opt_3": "Spar with the Old Urchin!",
   "ev.zuoyou_event.opt_4": "Play another day",
   "ev.zuoyou_event.line_6":
-    "What fun, what fun! I'll give you my own Left-Right Combat! Clever people can't learn it though—only an honest simpleton with Aptitude below 45 can master it!",
+    "What fun, what fun! I'll give you my own Left-Right Combat! Once you learn it you can strike with both hands, and every attack hits twice. Clever people can't learn it though—only an honest simpleton with Aptitude below 45 can master it!",
   "ev.book_01_event.line_2":
     "Carry Li Zicheng's Sabre north to Li Zicheng's Vault, and you will find the next book.",
   "ev.book_01_event.line_4":
@@ -270,6 +258,12 @@ export const EN_EVENTS: Record<string, string> = {
   "ev.book_11_event.opt_5": "Please teach us, Island Masters!",
   "ev.book_12_event.line_2":
     "Heaven Sword and Dragon Sabre—righteousness endures forever.",
+  "ev.book_12_event.with_wuji":
+    "Zhang Wuji says grimly: 'Cheng Kun stirred the Six Great Sects against Bright Peak. Now that I have reunited with my godfather, we expose his plot today!'",
+  "ev.book_12_event.need_chain":
+    "Bright Peak is not yet settled. Invite Zhang Wuji on Mount Wudang, reunite him with Xie Xun on Ice and Fire Island, and only then may you battle for The Heaven Sword and Dragon Sabre.",
+  "ev.book_12_event.need_binghuo":
+    "Zhang Wuji says grimly: 'My godfather is still on Ice and Fire Island. Until we reunite with him, the Bright Peak battle must wait.'",
   "ev.book_12_event.line_4":
     "The Six Great Sects and the Ming Cult have worn each other down—Bright Peak is mine at last! You want to save the Ming Cult and take The Heaven Sword and Dragon Sabre? In your dreams!",
   "ev.book_12_event.opt_5": "Expose the plot—battle on Bright Peak!",
@@ -318,10 +312,11 @@ export const EN_EVENTS: Record<string, string> = {
   "ev.beichou_talk.opt_20": "Back",
   "ev.nanxian_talk.opt_17": "Ask about heroes' whereabouts",
   "ev.xueshan_sect_event.line_6":
-    "This is the Great Wheel Monastery in the snowy mountains. Our Dharma King has gone south to Swallow Villa and has not returned yet. You may spar with our guardian monk first; if you win, you may open the sutra casket.",
+    "This is the Great Wheel Monastery in the snowy mountains, a training ground for evil-path arts. Our Dharma King has gone south to Swallow Villa. You may still spar with our guardian monks as often as you like.",
   "ev.xueshan_sect_event.opt_7": "Seek instruction from the guardian monk!",
+  "ev.xueshan_sect_event.opt_jiumozhi_spar": "Spar with Jiumozhi again!",
   "ev.xueshan_sect_event.line_2":
-    "Our Dharma King has returned from Swallow Villa with his Guardian Lama. If you want to test yourself against them, a win lets you open the sutra casket.",
+    "Our Dharma King has returned from Swallow Villa with his Guardian Lama. You may challenge the Dharma King, or keep sparring with the guardian monks to train evil-path arts. Beat the Dharma King and the sutra casket is yours to study.",
   "ev.huang_yaoshi_trial.line_2":
     "Your name is now known across the jianghu, young friend. If sparring alone is too easy, I can call the Old Urchin to fight you together!",
   "ev.huang_yaoshi_trial.opt_4": "Challenge Eastern Heretic & Old Urchin together!",
@@ -351,6 +346,8 @@ export const EN_EVENTS: Record<string, string> = {
     "A clear spring runs beside a dusty jade statue. Faint traces of the Carefree Sect's footwork are still on the stone floor.",
   "ev.lingshe_island_event.line_2":
     "Strong sea winds blow across this lonely East Sea island of thick woods. Legend says a strange master from the Western Regions once lived here.",
+  "ev.lingshe_island_event.persian_clue":
+    "Faded carvings mention the Persian Main Altar and the Sacred Flame Tablets. After Bright Peak is settled and Zhang Wuji is with you, you can question Granny Golden Flower here.",
   "ev.book_06_event.line_4":
     "It really is the Gaochang Fragment! The hidden chamber opens for you—take these rare desert elixirs!",
   "ev.book_06_event.line_6":
@@ -392,12 +389,10 @@ export const EN_EVENTS: Record<string, string> = {
   "ev.recruit_di_yun.opt_6": "Part ways for now",
   "ev.recruit_shi_potian.line_2":
     "Wherever you go, Big Brother, I'll follow right behind you!",
-  "ev.recruit_shi_potian.line_10":
-    "I don't really know jianghu rules... I hear the two Masters of Xiake Island are very strong—call me after you've met them!",
   "ev.recruit_shi_potian.line_8":
-    "Once you've had a few more adventures and gathered 5 books, I'll travel the jianghu with you!",
+    "Once you've had a few more adventures and gathered 3 books, I'll travel the jianghu with you!",
   "ev.recruit_shi_potian.line_4":
-    "You even beat Masters Long and Mu! Amazing! Let me travel with you!",
+    "You seem like a good person! Let me travel with you—we can visit those two Xiake Island masters later!",
   "ev.recruit_shi_potian.opt_5": "Invite Brother Shi to join!",
   "ev.recruit_shi_potian.opt_6": "Let's meet another day",
   "ev.inn_rest_heluo.opt_12": "Dine and dash for a free rest (full heal, Morality -8)",
@@ -414,8 +409,9 @@ export const EN_EVENTS: Record<string, string> = {
   "ev.book_10_event.xl_reunited_wait": "Guo'er is cured and back by my side in Heartless Valley. The world outside is dangerous—gather at least 4 books first, then come invite me.",
   "ev.book_10_event.xl_reunited_join": "Thank you for your help—Guo'er is cured and reunited with me here in Heartless Valley. Whenever you wish to travel the jianghu, I will gladly come along.",
   "ev.book_11_event.need_token": "Masters Long and Mu say coldly: 'Without the Reward-Good-Punish-Evil Tokens from Nanxian, you may not challenge us. Gather 5 books and earn them first.'",
-  "ev.xueshan_sect_event.away": "The Dharma King is away in Suzhou at Swallow Villa. No sparring is permitted until he returns.",
-  "ev.xueshan_sect_event.done": "Having already bested the Dharma King, the trial is settled. You may inspect the scripture chest freely; no further sparring is needed.",
+  "ev.xueshan_sect_event.done": "You have already bested the Dharma King, and the sutra casket is open. If the guardian monks can still temper evil-path arts, they will spar with you. Once they are outmatched, the Dharma King will spar again.",
+  "ev.xueshan_sect_event.too_strong": "Your skill is already far beyond these guardian monks. Jiumozhi will still spar with you so evil-path arts can keep being trained.",
+  "ev.xueshan_sect_event.jiumozhi_late": "Jiumozhi bows: 'You have already bested me once. Come back to Great Wheel Monastery later and we can spar again. Evil-path arts only ripen through repeated trials.'",
   "ev.wuliang_cave_event.statue_first": "Inside the cavern stands a lifelike jade statue. You bow respectfully—and discover a hidden scroll of Micro-Steps on the cushion!",
   "ev.recruit_duan_yu.need_statue": "I can never forget the Fairy Sister's jade statue I once found in Wuliang Cavern to the southwest. If fate ever brings you before her likeness too, we'll travel together!",
   "ev.recruit_duan_yu.after_yanziwu": "Duan Yu smiles: 'You have seen the jade statue too! With Swallow Villa settled, I gladly join your journey!'",
@@ -453,12 +449,16 @@ export const EN_EVENTS: Record<string, string> = {
   "ev.pili_event.buy_feihuang": "Locust Stone ×8 (50 Gold)",
   "ev.binghuo_event.need_wuji": "Xie Xun sighs deeply: 'The Dragon Sabre and Nine Yang manual rest in this chest, yet I will entrust them only when I see my godson Zhang Wuji safe.'",
   "ev.binghuo_event.reunion": "Xie Xun brushes Zhang Wuji's face with tears of joy: 'Wuji, my boy! You have grown so tall... The Dragon Sabre and Nine Yang manual are yours to safeguard!'",
+  "ev.binghuo_event.bright_peak_clue": "Xie Xun rests a hand on the sabre: 'Cheng Kun is stirring trouble on Bright Peak. Now that Wuji is with you, settle that first. Granny Golden Flower and the Persian envoys can wait until later on Spirit Snake Island.'",
+  "ev.binghuo_event.need_wuji_clue": "Xie Xun adds: 'Find Wuji on Mount Wudang first. Bring him here once he is safe. Granny Golden Flower's affair can wait until you two are reunited.'",
   "ev.nanxian_talk.give_shangshan": "Nanxian nods with a smile: 'With five books gathered, your name echoes across the jianghu. Take these Reward-Good-Punish-Evil Tokens—they open the way to Xiake Island!'",
   "ev.nanxian_talk.give_hero_invite": "Nanxian rises solemnly: 'All fourteen books are gathered! Take this Hero's Invitation to the Sacred Hall atop Mount Hua!'",
   "ev.sacred_hall_event.need_invite": "The stone statue rumbles: 'You have fourteen books, yet lack the Hero's Invitation. Visit Nanxian first to claim it.'",
   "ev.huang_yaoshi_trial.opt_summon_zhou": "Ask Master Huang to summon Zhou Botong to spar!",
-  "ev.lingshe_persian_event.jinhua_intro": "Granny Golden Flower taps her cane coldly as two Persian envoys step forward: 'Trespassing on Spirit Snake Island? Hand over the Dragon Sabre or sink beneath the East Sea!'",
-  "ev.lingshe_persian_event.jinhua_after": "Granny Golden Flower sighs: 'To break both my art and the Persian envoys... take this Sacred Fire Order.'",
+  "ev.lingshe_persian_event.jinhua_intro": "Granny Golden Flower taps her cane coldly as two Persian envoys step forward: 'Zhang Wuji is here, so Xie Xun's Dragon Sabre cannot be far! Hand over the sabre and the Sacred Flame Tablets, or sink beneath the East Sea!'",
+  "ev.lingshe_persian_event.jinhua_after": "Granny Golden Flower sighs: 'Bright Peak is settled, and you still broke both my art and the Persian envoys... take these Sacred Flame Tablets.'",
+  "ev.lingshe_persian_event.need_wuji": "Granny Golden Flower sneers: 'Nameless wanderers have no business on Spirit Snake Island. I am waiting for Zhang Wuji and Xie Xun's line. Find him on Mount Wudang first.'",
+  "ev.lingshe_persian_event.need_bright_peak": "Zhang Wuji says grimly: 'Cheng Kun still holds Bright Peak. Settle that first, then we can recover the Sacred Flame Tablets on Spirit Snake Island.'",
   "ev.nanxian_talk.line_all_books": "With all fourteen Heavenly Books gathered, the Sacred Hall atop Mount Hua awaits you. Rest and recover here if you wish before heading to the final duel!",
   "ev.nanxian_talk.route_righteous_final": "Your Morality is high, so you walk the Righteous path. At the Mount Hua Duel, villains like Dongfang Bubai will unite against you—stock up on elixirs and bring strong companions.",
   "ev.nanxian_talk.route_evil_final": "Your deeds are ruthless, so you walk the Evil path. Righteous heroes will surround you atop Mount Hua—if you have gold to spare, buy rare elixirs from Beichou before the finale.",

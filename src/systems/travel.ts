@@ -48,13 +48,19 @@ export function getLocationKindKey(loc: LocationDef): string {
   return 'ui.hidden_realm';
 }
 
-/** True when player is currently on an East Sea island or at sea (no post-horse relay stations). */
+function isTaihuWater(x: number, y: number): boolean {
+  return ((x - 73) / 4.3) ** 2 + ((y - 73) / 4.2) ** 2 <= 1.0;
+}
+
+/** True when player is currently on an East Sea island or open sea (no post-horse relay). */
 export function isPlayerOnIslandOrSea(state: GameState): boolean {
   if (state.mode === 'scene') {
     const loc = LOCATIONS.find((l) => l.sceneId === state.sceneId);
-    return Boolean(loc?.requiresBoat && !loc?.fastTravelHub);
+    return Boolean(loc && isEastSeaIsland(loc));
   }
-  if (getLocationInFootprint(state.overworldPos.x, state.overworldPos.y)?.fastTravelHub) {
+  const footprint = getLocationInFootprint(state.overworldPos.x, state.overworldPos.y);
+  if (footprint) return isEastSeaIsland(footprint);
+  if (isTaihuWater(state.overworldPos.x, state.overworldPos.y)) {
     return false;
   }
   if (state.overworldPos.x === 73 && state.overworldPos.y === 75) {
@@ -65,15 +71,13 @@ export function isPlayerOnIslandOrSea(state: GameState): boolean {
 
 /** True when player is currently on an inland lake island or lake water (Taihu Lake / Swallow Villa). */
 export function isPlayerOnLakeIsland(state: GameState): boolean {
-  if (!isPlayerOnIslandOrSea(state)) return false;
   if (state.mode === 'scene') {
     const loc = LOCATIONS.find((l) => l.sceneId === state.sceneId);
     return Boolean(loc && isLakeIsland(loc));
   }
   const fp = getLocationInFootprint(state.overworldPos.x, state.overworldPos.y);
   if (fp) return isLakeIsland(fp);
-  const { x, y } = state.overworldPos;
-  return ((x - 73) / 4.3) ** 2 + ((y - 73) / 4.2) ** 2 <= 1.0;
+  return isTaihuWater(state.overworldPos.x, state.overworldPos.y);
 }
 
 export function getFastTravelInfo(state: GameState, loc: LocationDef): FastTravelInfo {
@@ -90,26 +94,13 @@ export function getFastTravelInfo(state: GameState, loc: LocationDef): FastTrave
       ),
     };
   }
-  if (loc.requiresBoat && !loc.fastTravelHub) {
+  if (isEastSeaIsland(loc)) {
     return {
       available: false,
       atCurrentLocation: false,
       fee: 0,
       shortfall: 0,
-      reason: t(
-        isLakeIsland(loc)
-          ? 'ui.no_post_horse_relay_to_lake_islands'
-          : 'ui.no_post_horse_relay_to_overseas_islands'
-      ),
-    };
-  }
-  if (!loc.fastTravelHub) {
-    return {
-      available: false,
-      atCurrentLocation: false,
-      fee: 0,
-      shortfall: 0,
-      reason: t('ui.no_post_horse_relay_to_hidden_caves'),
+      reason: t('ui.no_post_horse_relay_to_overseas_islands'),
     };
   }
   if (!state.discoveredLocations.includes(loc.id)) {

@@ -65,10 +65,12 @@ test('getFastTravelInfo enforces hub, discovered, boat, current-location, and si
   assert.equal(undisc.available, false);
   assert.equal(undisc.reason, t('ui.unvisited_post_horse_relay_unavailable'));
 
-  // Discovered cave / summit are not relay hubs
-  gs.discoveredLocations.push('chuangwang_cave', 'huashan_summit', 'taohua_island');
-  assert.equal(getFastTravelInfo(gs, LOCATION_MAP.chuangwang_cave).available, false);
-  assert.equal(getFastTravelInfo(gs, LOCATION_MAP.huashan_summit).available, false);
+  // Discovered mainland caves and the summit are relay destinations; East Sea islands are not
+  gs.discoveredLocations.push('chuangwang_cave', 'huashan_summit', 'taohua_island', 'yanziwu');
+  gs.silver = 1000;
+  assert.equal(getFastTravelInfo(gs, LOCATION_MAP.chuangwang_cave).available, true);
+  assert.equal(getFastTravelInfo(gs, LOCATION_MAP.huashan_summit).available, true);
+  assert.equal(getFastTravelInfo(gs, LOCATION_MAP.yanziwu).available, true);
   assert.equal(getFastTravelInfo(gs, LOCATION_MAP.taohua_island).available, false);
 
   // At current location -> free (on landmark footprint or inside scene)
@@ -208,12 +210,12 @@ test('bidirectional island fast-travel guard, inland river exclusion, and strict
   assert.equal(isOnMainlandLand(islandGs.overworldPos.x, islandGs.overworldPos.y), true);
   assert.equal(getFastTravelInfo(islandGs, LOCATION_MAP.heluo_inn).available, true);
 
-  // Yanziwu has no post station / fast travel (boat-only island)
+  // Yanziwu is a lake villa, not an East Sea island, so visited fast travel works both ways
   islandGs.discoveredLocations = [...islandGs.discoveredLocations, 'yanziwu'];
   islandGs.overworldPos = { x: LOCATION_MAP.yanziwu.x, y: LOCATION_MAP.yanziwu.y };
-  assert.equal(getFastTravelInfo(islandGs, LOCATION_MAP.heluo_inn).available, false);
+  assert.equal(getFastTravelInfo(islandGs, LOCATION_MAP.heluo_inn).available, true);
   islandGs.overworldPos = { x: LOCATION_MAP.pili_hall.x, y: LOCATION_MAP.pili_hall.y };
-  assert.equal(getFastTravelInfo(islandGs, LOCATION_MAP.yanziwu).available, false);
+  assert.equal(getFastTravelInfo(islandGs, LOCATION_MAP.yanziwu).available, true);
 
   // 2. Inland rivers (Yellow River, inland Yangtze) are NOT navigable; Taihu Lake is navigable for Yanziwu
   assert.equal(isNavigableSeaWater(70, 72), true, 'Taihu Lake must be navigable by boat for Yanziwu');

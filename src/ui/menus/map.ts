@@ -7,9 +7,9 @@ import {
   getFastTravelInfo,
   getLocationKindKey,
   getPathfindInfo,
+  isEastSeaIsland,
   isLakeIsland,
   isPlayerOnIslandOrSea,
-  isPlayerOnLakeIsland,
 } from '../../systems/travel.ts';
 import { getLang, t, tLocationName } from '../../i18n/index.ts';
 
@@ -82,7 +82,6 @@ export function renderMapTab(host: MenuTabHost, state: GameState): void {
   const filtered = visibleLocations.filter((loc) => loc.region === host.mapRegionFilter);
 
   const onIslandOrSea = isPlayerOnIslandOrSea(state);
-  const onLakeIsland = isPlayerOnLakeIsland(state);
   const selDiscovered = state.discoveredLocations.includes(selectedLoc.id);
   const selPf = getPathfindInfo(state, selectedLoc);
   const selFt = getFastTravelInfo(state, selectedLoc);
@@ -100,15 +99,13 @@ export function renderMapTab(host: MenuTabHost, state: GameState): void {
       ? t('ui.post_horse_relay_fee_silver', { fee: selFt.fee })
       : selFt.shortfall > 0
         ? t('ui.relay_need_n', { n: selFt.shortfall })
-        : selectedLoc.requiresBoat && !selectedLoc.fastTravelHub
-          ? t(isLakeIsland(selectedLoc) ? 'ui.lake_no_relay' : 'ui.overseas_no_relay')
-          : !selectedLoc.fastTravelHub
-            ? t('ui.no_relay')
-            : !selDiscovered
-              ? t('ui.unvisited')
-              : onIslandOrSea
-                ? t(onLakeIsland ? 'ui.lake_no_relay' : 'ui.overseas_no_relay')
-                : t('ui.no_relay');
+        : isEastSeaIsland(selectedLoc)
+          ? t('ui.overseas_no_relay')
+          : !selDiscovered
+            ? t('ui.unvisited')
+            : onIslandOrSea
+              ? t('ui.overseas_no_relay')
+              : t('ui.no_relay');
   const selDesc = !selPf.available
     ? t(
         isLakeIsland(selectedLoc)
@@ -146,15 +143,13 @@ export function renderMapTab(host: MenuTabHost, state: GameState): void {
           ? t('ui.relay_fee', { fee: ft.fee })
           : ft.shortfall > 0
             ? t('ui.need_n', { n: ft.shortfall })
-            : loc.requiresBoat && !loc.fastTravelHub
-              ? t(isLakeIsland(loc) ? 'ui.lake_no_relay' : 'ui.overseas_no_relay')
-              : !loc.fastTravelHub
-                ? t('ui.no_relay_2')
-                : !discovered
-                  ? t('ui.unvisited_2')
-                  : onIslandOrSea
-                    ? t(onLakeIsland ? 'ui.lake_no_relay' : 'ui.overseas_no_relay')
-                    : t('ui.no_relay_2');
+            : isEastSeaIsland(loc)
+              ? t('ui.overseas_no_relay')
+              : !discovered
+                ? t('ui.unvisited_2')
+                : onIslandOrSea
+                  ? t('ui.overseas_no_relay')
+                  : t('ui.no_relay_2');
       const isSel = loc.id === selectedLoc.id;
       return `<div class="map-loc-card ${discovered ? 'discovered' : ''} ${isSel ? 'selected' : ''}" data-select-loc="${loc.id}">
       <div class="item-card-top">

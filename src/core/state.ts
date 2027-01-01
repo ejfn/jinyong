@@ -453,6 +453,15 @@ export function deserializeState(json: string): GameState {
     }
   }
 
+  // Left-Right Combat is learned at max level; lift legacy mid-level copies
+  for (const m of allMembers) {
+    const hubo = (m.skills || []).find((s) => s.id === 'zuoyou_hubo');
+    if (hubo && hubo.level < MAX_SKILL_LEVEL) {
+      hubo.level = MAX_SKILL_LEVEL;
+      hubo.exp = 0;
+    }
+  }
+
   // Stop cultivating manuals whose skill has already reached MAX_SKILL_LEVEL
   const itemsRecord = ITEMS as Record<string, { type?: string; skillId?: string } | undefined>;
   for (const m of allMembers) {

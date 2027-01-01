@@ -11,7 +11,7 @@ import { BATTLES, EVENTS } from '../src/data/events.ts';
 import { FLAGS, SAVE_MIGRATION_FLAGS, SYSTEM_PRODUCED_FLAGS } from '../src/data/flags.ts';
 import { ITEMS, BOOKS } from '../src/data/items.ts';
 import { SKILLS } from '../src/data/skills.ts';
-import { COMPANIONS, ENEMIES } from '../src/data/characters.ts';
+import { COMPANIONS, ENEMIES, NPC_PROFILES } from '../src/data/characters.ts';
 import { createNewGameState, createCharacterInstance, deserializeState, serializeState } from '../src/core/state.ts';
 import { createBattleState } from '../src/systems/battle.ts';
 import { addItemToInventory, getItemQty } from '../src/systems/progression.ts';
@@ -986,25 +986,71 @@ test('Jiumozhi does not overlap between Yanziwu and Xueshan Sect, and Taohua duo
     return { battles, labels };
   };
 
-  // Before book_04_done: Xueshan declines sparring (no repeatable Huo Du fight)
+  // Before book_04_done: Great Wheel Monastery still offers repeatable guardian-monk sparring
   const beforeGs = createNewGameState('雪山侠');
   const beforeRes = runChoices(EVENTS.xueshan_sect_event, beforeGs);
-  assert.deepEqual(beforeRes.battles, []);
+  assert.deepEqual(beforeRes.battles, ['xueshan_monk_spar']);
+  assert.equal(BATTLES.xueshan_monk_spar.isSparring, true);
+  assert.equal(beforeRes.labels.some((l) => l.includes('明王') || l.includes('鳩摩智')), false);
 
-  // After book_04_done: Jiumozhi has returned to Xueshan Sect with Guardian Lama
+  // Even a late-game party cannot spar Jiumozhi until he returns from Yanziwu
+  const earlyLateGs = createNewGameState('雪山侠');
+  earlyLateGs.party[0].level = 22;
+  earlyLateGs.collectedBooks = BOOKS.slice(0, 12).map((b) => b.id);
+  const earlyLateRes = runChoices(EVENTS.xueshan_sect_event, earlyLateGs);
+  assert.deepEqual(earlyLateRes.battles, ['xueshan_monk_spar']);
+  assert.equal(earlyLateRes.labels.some((l) => l.includes('明王') || l.includes('鳩摩智')), false);
+
+  // A stale xueshan_spar_won flag still cannot unlock Jiumozhi before Yanziwu is settled
+  const staleWinGs = createNewGameState('雪山侠');
+  staleWinGs.flags.xueshan_spar_won = true;
+  staleWinGs.party[0].level = 22;
+  staleWinGs.collectedBooks = BOOKS.slice(0, 12).map((b) => b.id);
+  const staleWinRes = runChoices(EVENTS.xueshan_sect_event, staleWinGs);
+  assert.deepEqual(staleWinRes.battles, ['xueshan_monk_spar']);
+  assert.equal(staleWinRes.labels.some((l) => l.includes('明王') || l.includes('鳩摩智')), false);
+
+  // After book_04_done: Jiumozhi has returned; first choice remains the Dharma King trial
   const afterGs = createNewGameState('雪山侠');
   afterGs.flags.book_04_done = true;
   const afterRes = runChoices(EVENTS.xueshan_sect_event, afterGs);
   assert.deepEqual(afterRes.battles, ['xueshan_spar']);
   assert.equal(BATTLES.xueshan_spar.enemies.includes('jiumozhi'), true);
   assert.equal(BATTLES.xueshan_spar.enemies.includes('dalun_lama'), true);
+  assert.ok(afterRes.labels.some((l) => l.includes('護法番僧')));
 
-  // After winning once: Xueshan Sect is cleared and no longer offers repeatable sparring
+  // After winning once: Dharma King trial ends, but guardian-monk sparring remains for evil-path training
   const wonGs = createNewGameState('雪山侠');
   wonGs.flags.book_04_done = true;
   wonGs.flags.xueshan_spar_won = true;
   const wonRes = runChoices(EVENTS.xueshan_sect_event, wonGs);
-  assert.deepEqual(wonRes.battles, []);
+  assert.deepEqual(wonRes.battles, ['xueshan_monk_spar']);
+
+  // Late game after beating Jiumozhi: monks step aside and Jiumozhi himself remains available to spar
+  const lateXueshanGs = createNewGameState('雪山侠');
+  lateXueshanGs.flags.book_04_done = true;
+  lateXueshanGs.flags.xueshan_spar_won = true;
+  lateXueshanGs.party[0].level = 22;
+  lateXueshanGs.collectedBooks = BOOKS.slice(0, 12).map((b) => b.id);
+  assert.equal(evaluateSparringGate(lateXueshanGs, 'xueshan_monk_spar'), 'too_strong');
+  const lateXueshanRes = runChoices(EVENTS.xueshan_sect_event, lateXueshanGs);
+  assert.deepEqual(lateXueshanRes.battles, ['xueshan_jiumozhi_spar']);
+  assert.equal(BATTLES.xueshan_jiumozhi_spar.isSparring, true);
+  assert.deepEqual(BATTLES.xueshan_jiumozhi_spar.enemies, ['jiumozhi']);
+  assert.ok(lateXueshanRes.labels.some((l) => l.includes('鳩摩智')));
+  assert.equal(NPC_PROFILES.xueshan_guide.title, 'loc.xueshan_sect.name');
+  assert.equal(
+    SCENES.xueshan_sect.npcs.some((n) => n.id === 'npc_xueshan_guide' && n.profile === 'xueshan_guide'),
+    true,
+    'Dalun host monk should show the Great Wheel Monastery title'
+  );
+  assert.equal(/仍接待護法番僧切磋/.test(ZH_HANT['ev.xueshan_sect_event.done']), false);
+  assert.equal(/大輪明王/.test(ZH_HANT['ev.xueshan_sect_event.done']), true);
+  assert.equal(/武當山/.test(ZH_HANT['ev.book_12_event.need_chain']), true);
+  assert.equal(/武當山/.test(ZH_HANT['ev.recruit_zhang_wuji.line_8']), true);
+  assert.equal(/光明頂局勢/.test(ZH_HANT['ev.recruit_zhang_wuji.line_8']), false);
+  assert.equal(/有恩於明教/.test(ZH_HANT['ev.recruit_zhang_wuji.line_10']), false);
+  assert.equal(ZH_HANT['ev.book_04_event.line_2'], '罷了……天意如此。');
 
   // Taohua Island solo trials remain available (once matched); too weak politely declines; duo trial unlocks mid-late game
   const weakTaohua = createNewGameState('初入侠');
@@ -1031,6 +1077,7 @@ test('Jiumozhi does not overlap between Yanziwu and Xueshan Sect, and Taohua duo
 
 test('sparring tier gates politely decline mismatched levels and allow bond companion bypasses', () => {
   const fresh = createNewGameState('新丁侠');
+  assert.deepEqual(BATTLES.shaolin_spar.enemies, ['shaolin_monk', 'shaolin_monk']);
   assert.equal(evaluateSparringGate(fresh, 'sparring_heluo'), 'allowed');
   assert.equal(evaluateSparringGate(fresh, 'shaolin_spar'), 'allowed');
   assert.equal(evaluateSparringGate(fresh, 'hong_qigong_trial'), 'too_weak');
@@ -1752,6 +1799,51 @@ test('shenghuo_ling is unique to Spirit Snake Island first clear', () => {
     false,
     'chest_bright_peak should not duplicate shenghuo_ling'
   );
+  assert.equal(brightChest.items.some((i) => i.id === 'manual_qiankun'), true);
+  assert.equal(brightChest.unlockFlag, 'book_12_done');
+  assert.equal(brightChest.unlockCompanionId, undefined);
+  assert.equal(
+    SCENES.bright_peak.npcs.some((n) => n.id === 'npc_zhang_wuji'),
+    false,
+    'Zhang Wuji should not wait on occupied Bright Peak'
+  );
+  assert.equal(
+    SCENES.wudang_mountain.npcs.some((n) => n.id === 'npc_zhang_wuji' && n.eventId === 'recruit_zhang_wuji'),
+    true,
+    'Zhang Wuji should be recruitable on Mount Wudang'
+  );
+  const brightLock = EVENTS.book_12_event[0];
+  assert.equal(brightLock.type, 'checkFlag');
+  if (brightLock.type === 'checkFlag') {
+    const reunionGate = brightLock.onFalse?.[0];
+    assert.equal(reunionGate?.type, 'checkFlag');
+    if (reunionGate?.type === 'checkFlag') {
+      const partyGate = reunionGate.onFalse?.[0];
+      assert.equal(partyGate?.type, 'checkParty');
+      if (partyGate?.type === 'checkParty') {
+        const lockLine = partyGate.onFalse?.[0];
+        assert.equal(lockLine?.type, 'dialogue');
+        if (lockLine?.type === 'dialogue') {
+          assert.equal(lockLine.speaker, 'loc.bright_peak.name');
+          assert.equal(lockLine.text, 'ev.book_12_event.need_chain');
+        }
+      }
+    }
+  }
+
+  const binghuoChest = SCENES.binghuo_island.chests.find((c) => c.id === 'chest_binghuo');
+  assert.ok(binghuoChest);
+  assert.equal(binghuoChest.items.some((i) => i.id === 'manual_jiuyang'), true);
+  assert.equal(binghuoChest.unlockFlag, 'binghuo_reunion_done');
+
+  const rewardGs = createNewGameState('寶匣俠');
+  assert.equal(recruitCompanion(rewardGs, 'zhang_wuji').ok, true);
+  assert.equal(evaluateChestMorality(rewardGs, brightChest).isLocked, true);
+  rewardGs.flags.book_12_done = true;
+  assert.equal(evaluateChestMorality(rewardGs, brightChest).isLocked, false);
+  assert.equal(evaluateChestMorality(rewardGs, binghuoChest).isLocked, true);
+  rewardGs.flags.binghuo_reunion_done = true;
+  assert.equal(evaluateChestMorality(rewardGs, binghuoChest).isLocked, false);
   assert.equal(
     (BATTLES.lingshe_persian_battle.firstClearDrops || []).some((d) => d.id === 'shenghuo_ling'),
     true,
@@ -2093,6 +2185,68 @@ test('dialogues omit coordinates and martial arts insights are split between Fen
   } finally {
     setLang(prevLang);
   }
+
+  // First meeting Nanxian is mandatory story setup and must not grant Morality
+  const firstMeetGs = createNewGameState('初見賢');
+  const moralityBeforeMeet = firstMeetGs.morality;
+  let firstMeetDlg: DialogueShowOptions | null = null;
+  const firstMeetRunner = new EventRunner({
+    showDialogue: (opts) => {
+      firstMeetDlg = opts;
+    },
+    showToast: () => {},
+    startBattle: () => {},
+    openEnding: () => {},
+    onStateChange: () => {},
+  });
+  firstMeetRunner.run(EVENTS.nanxian_talk, firstMeetGs);
+  let firstMeetGuard = 0;
+  while (firstMeetDlg && firstMeetGuard++ < 8) {
+    const dlg: DialogueShowOptions = firstMeetDlg;
+    firstMeetDlg = null;
+    if (dlg.onAdvance) dlg.onAdvance();
+  }
+  assert.equal(firstMeetGs.flags.nanxian_met, true);
+  assert.equal(firstMeetGs.hasBoat, true);
+  assert.equal(firstMeetGs.morality, moralityBeforeMeet);
+  visitEventSteps(EVENTS.nanxian_talk, (step) => {
+    assert.notEqual(step.type, 'changeMorality', 'Nanxian talk must not change Morality');
+  });
+
+  // Shaolin blessing still gifts a pill, but must not raise Morality
+  const shaolinBlessGs = createNewGameState('禮佛俠');
+  shaolinBlessGs.morality = BALANCE.morality.righteousThreshold;
+  const shaolinMoralBefore = shaolinBlessGs.morality;
+  const shaolinPillsBefore = getItemQty(shaolinBlessGs, 'jiuhua_pill');
+  let shaolinDlg: DialogueShowOptions | null = null;
+  const shaolinRunner = new EventRunner({
+    showDialogue: (opts) => {
+      shaolinDlg = opts;
+    },
+    showToast: () => {},
+    startBattle: () => {},
+    openEnding: () => {},
+    onStateChange: () => {},
+  });
+  shaolinRunner.run(EVENTS.shaolin_event, shaolinBlessGs);
+  let shaolinGuard = 0;
+  while (shaolinDlg && shaolinGuard++ < 10) {
+    const dlg: DialogueShowOptions = shaolinDlg;
+    shaolinDlg = null;
+    if (dlg.choices && dlg.choices.length > 0) {
+      dlg.choices[dlg.choices.length - 1].onSelect();
+    } else if (dlg.onAdvance) {
+      dlg.onAdvance();
+    }
+  }
+  assert.equal(shaolinBlessGs.flags.shaolin_blessing_done, true);
+  assert.equal(getItemQty(shaolinBlessGs, 'jiuhua_pill'), shaolinPillsBefore + 1);
+  assert.equal(shaolinBlessGs.morality, shaolinMoralBefore);
+  visitEventSteps(EVENTS.shaolin_event, (step) => {
+    if (step.type === 'changeMorality') {
+      assert.ok(step.delta < 0, 'Shaolin event must not grant Morality');
+    }
+  });
 
   // Nanxian no longer offers martial arts insights
   const nanxianGs = createNewGameState('訪賢俠');
