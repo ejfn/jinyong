@@ -1064,6 +1064,7 @@ test('Jiumozhi does not overlap between Yanziwu and Xueshan Sect, and Taohua duo
 
 test('sparring tier gates politely decline mismatched levels and allow bond companion bypasses', () => {
   const fresh = createNewGameState('新丁侠');
+  assert.deepEqual(BATTLES.shaolin_spar.enemies, ['shaolin_monk', 'shaolin_monk']);
   assert.equal(evaluateSparringGate(fresh, 'sparring_heluo'), 'allowed');
   assert.equal(evaluateSparringGate(fresh, 'shaolin_spar'), 'allowed');
   assert.equal(evaluateSparringGate(fresh, 'hong_qigong_trial'), 'too_weak');

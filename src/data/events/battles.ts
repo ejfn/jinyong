@@ -37,7 +37,7 @@ const BATTLE_DATA = {
     id: 'shaolin_spar',
     name: 'battle.shaolin_spar.name',
     arena: 'temple',
-    enemies: ['shaolin_monk', 'shaolin_monk', 'shaolin_monk'],
+    enemies: ['shaolin_monk', 'shaolin_monk'],
     silverReward: 180,
     expReward: 220,
     isSparring: true,
