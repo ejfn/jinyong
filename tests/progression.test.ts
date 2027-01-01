@@ -337,9 +337,11 @@ test('early companions are recruitable immediately while top-tier companions enf
   runEvent(EVENTS.recruit_zhang_wuji, reunionGs);
   assert.equal(reunionGs.party.some((m) => m.id === 'zhang_wuji'), true);
   runEvent(EVENTS.binghuo_event, reunionGs);
-  assert.equal(reunionGs.party.some((m) => m.id === 'zhang_wuji'), false);
-  const afterReturn = runEvent(EVENTS.recruit_zhang_wuji, reunionGs);
-  assert.ok(afterReturn.seenTexts.some((text) => text.includes('思念') || text.includes('miss')));
+  assert.equal(reunionGs.party.some((m) => m.id === 'zhang_wuji'), true);
+  assert.equal(dismissCompanion(reunionGs, 'zhang_wuji').ok, true);
+  const afterLeave = runEvent(EVENTS.recruit_zhang_wuji, reunionGs);
+  assert.ok(afterLeave.seenTexts.some((text) => text.includes('思念')));
+  assert.equal(afterLeave.seenTexts.some((text) => text.includes('仍在冰火島')), false);
   assert.equal(reunionGs.party.some((m) => m.id === 'zhang_wuji'), true);
 
   const lingsheLocked = runEvent(EVENTS.lingshe_persian_event, zhangGs);

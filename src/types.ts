@@ -504,10 +504,6 @@ export type EventStep<I extends EventIds = EventIds> =
       onFail?: EventStep<I>[];
     }
   | {
-      type: 'dismiss';
-      companionId: I['companion'];
-    }
-  | {
       type: 'healParty';
     }
   | {

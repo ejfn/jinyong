@@ -29,7 +29,6 @@ import {
   healParty,
   applyMoralityChange,
   recruitCompanion,
-  dismissCompanion,
 } from './progression.ts';
 import { t, tLocationName, tPlaceNameKey } from '../i18n/index.ts';
 import { getAllCharacterWhereabouts, getNpcCurrentLocation } from './npcMigration.ts';
@@ -299,14 +298,6 @@ export class EventRunner {
           } else {
             this.handlers.showToast(res.reason);
             this.insertFront(step.onFail || []);
-          }
-          this.handlers.onStateChange();
-          break;
-        }
-        case 'dismiss': {
-          const res = dismissCompanion(state, step.companionId);
-          if (res.ok) {
-            this.handlers.showToast(t('ui.name_has_left_the_party', { name: t(res.member.name) }));
           }
           this.handlers.onStateChange();
           break;

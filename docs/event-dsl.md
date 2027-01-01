@@ -46,7 +46,6 @@ Set `speaker` to an i18n key even when a profile supplies the portrait.
 | `changeMorality` | Adds `delta` and toasts. |
 | `setFlag` | Sets `flags[flag]` (default `true`). Register the id in `src/data/flags.ts`. |
 | `recruit` | `recruitCompanion`; toast and `onSuccess` / `onFail`. |
-| `dismiss` | `dismissCompanion`; toast if the companion was in the party. |
 | `healParty` | Full party heal. |
 | `giveBoat` | Sets `hasBoat` and grants sailing. |
 | `unlockLocation` | Appends `locationId` to `discoveredLocations` once. |
