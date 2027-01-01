@@ -15,7 +15,7 @@ import { COMPANIONS, ENEMIES, NPC_PROFILES } from '../src/data/characters.ts';
 import { createNewGameState, createCharacterInstance, deserializeState, serializeState } from '../src/core/state.ts';
 import { createBattleState } from '../src/systems/battle.ts';
 import { addItemToInventory, getItemQty } from '../src/systems/progression.ts';
-import { dismissCompanion, recruitCompanion } from '../src/systems/progression.ts';
+import { dismissCompanion, recruitCompanion, releaseLoneCondorCouple } from '../src/systems/progression.ts';
 import {
   EventRunner,
   evaluateChestMorality,
@@ -2515,12 +2515,11 @@ test('Yang Guo migrates to Heartless Valley after Jinlun defeat without changing
   assert.ok(getSceneNpcs('shendiao_cave', ygOnly).some((n) => n.id === 'npc_yang_guo'));
   assert.equal(getSceneNpcs('jueqing_valley', ygOnly).some((n) => n.id === 'npc_yang_guo'), false);
 
-  // Rescued Xiaolongnu without yang_guo_cured leaves Yang Guo at Sword Tomb
+  // After the valley battle, Xiaolongnu will not join unless Yang Guo is already in the party
   const xlOnly = createNewGameState('尋過俠');
   xlOnly.flags.book_10_done = true;
-  assert.equal(recruitCompanion(xlOnly, 'xiao_longnv').ok, true);
-  assert.equal(xlOnly.party.some((m) => m.id === 'yang_guo'), false);
-  assert.equal(dismissCompanion(xlOnly, 'xiao_longnv').ok, true);
+  assert.equal(recruitCompanion(xlOnly, 'xiao_longnv').ok, false);
+  assert.equal(xlOnly.party.some((m) => m.id === 'xiao_longnv'), false);
   assert.ok(getSceneNpcs('jueqing_valley', xlOnly).some((n) => n.id === 'npc_xiaolongnv'));
   assert.ok(getSceneNpcs('shendiao_cave', xlOnly).some((n) => n.id === 'npc_yang_guo'));
 
@@ -2557,18 +2556,34 @@ test('Yang Guo migrates to Heartless Valley after Jinlun defeat without changing
     assert.equal(/神鵰劍冢|Sword Tomb/i.test(line), false, `unexpected Sword Tomb line: ${line}`);
   }
 
-  // 4. Standard solo dismissal: dismissing Yang Guo keeps Xiaolongnu in party and returns Yang Guo to Heartless Valley
+  // 4. After the valley battle, dismissing one of the couple dismisses the other
   const ygMember = reunited.party.find((m) => m.id === 'yang_guo')!;
   ygMember.level = 22;
   ygMember.maxHp = 999;
-  assert.equal(dismissCompanion(reunited, 'yang_guo').ok, true);
+  const dismissed = dismissCompanion(reunited, 'yang_guo');
+  assert.equal(dismissed.ok, true);
+  if (dismissed.ok) {
+    assert.equal(dismissed.followed?.id, 'xiao_longnv');
+    assert.equal(dismissed.followText, 'ui.xiaolongnv_leaves_with_yang_guo');
+  }
   assert.equal(reunited.party.some((m) => m.id === 'yang_guo'), false);
-  assert.equal(reunited.party.some((m) => m.id === 'xiao_longnv'), true);
+  assert.equal(reunited.party.some((m) => m.id === 'xiao_longnv'), false);
   assert.equal(reunited.roster.yang_guo.level, 22);
   assert.equal(reunited.roster.yang_guo.maxHp, 999);
   assert.equal(getSceneNpcs('shendiao_cave', reunited).some((n) => n.id === 'npc_yang_guo'), false);
   const afterDisYg = getSceneNpcs('jueqing_valley', reunited).find((n) => n.id === 'npc_yang_guo');
   assert.ok(afterDisYg && afterDisYg.x === 6 && afterDisYg.y === 5);
+  assert.ok(getSceneNpcs('jueqing_valley', reunited).some((n) => n.id === 'npc_xiaolongnv'));
+
+  // Leaving the valley with only Yang Guo sends him back as well
+  const soloLeave = createNewGameState('獨行俠');
+  soloLeave.flags.book_10_done = true;
+  soloLeave.flags.yang_guo_cured = true;
+  assert.equal(recruitCompanion(soloLeave, 'yang_guo').ok, true);
+  const released = releaseLoneCondorCouple(soloLeave);
+  assert.equal(released?.member.id, 'yang_guo');
+  assert.equal(released?.text, 'ui.yang_guo_will_not_leave_valley_alone');
+  assert.equal(soloLeave.party.some((m) => m.id === 'yang_guo'), false);
 
   // 5. Legacy save fallback (book_10_done && recruited_yang_guo without yang_guo_cured) keeps Yang Guo in Heartless Valley
   const legacy = createNewGameState('舊檔俠');

@@ -1,4 +1,4 @@
-import type { CharacterInstance, GameState, SfxName } from '../../types.ts';
+import type { CharacterInstance, DialogueShowOptions, GameState, SfxName } from '../../types.ts';
 
 export type InventoryFilter = 'consumable' | 'gear' | 'throwing' | 'key';
 
@@ -8,6 +8,7 @@ export type MenuCallbacks = {
   pathfindTo: (locId: string) => void;
   fastTravelTo: (locId: string) => void;
   showToast: (text: string, variant?: string) => void;
+  showDialogue: (opts: DialogueShowOptions) => void;
   onRefresh?: () => void;
   playSfx?: (name: SfxName) => void;
 };

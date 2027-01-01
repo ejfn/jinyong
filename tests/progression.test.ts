@@ -4,6 +4,7 @@ import { getLang, setLang, t } from '../src/i18n/index.ts';
 import {
   rollStarterStats,
   createNewGameState,
+  createCharacterInstance,
   serializeState,
   deserializeState,
 } from '../src/core/state.ts';
@@ -25,6 +26,7 @@ import {
   addItemToInventory,
   recruitCompanion,
   dismissCompanion,
+  releaseLoneCondorCouple,
   useConsumableOutsideBattle,
 } from '../src/systems/progression.ts';
 import { EventRunner } from '../src/systems/quest.ts';
@@ -371,7 +373,106 @@ test('early companions are recruitable immediately while top-tier companions enf
   runEvent(EVENTS.book_10_event, shendiaoGs);
   runEvent(EVENTS.recruit_yang_guo, shendiaoGs);
   assert.equal(shendiaoGs.party.some((m) => m.id === 'yang_guo'), true);
+  assert.equal(shendiaoGs.party.some((m) => m.id === 'xiao_longnv'), false);
+  runEvent(EVENTS.book_10_event, shendiaoGs);
   assert.equal(shendiaoGs.party.some((m) => m.id === 'xiao_longnv'), true);
+});
+
+test('after Heartless Valley, Yang Guo and Xiaolongnu stay together', () => {
+  const books = Array.from({ length: BALANCE.recruitment.yangGuoMinBooks }, (_, i) => `book_0${i + 1}`);
+
+  const beforeBattle = createNewGameState('戰前俠');
+  beforeBattle.flags.yang_guo_cured = true;
+  assert.equal(recruitCompanion(beforeBattle, 'yang_guo').ok, true);
+  assert.equal(recruitCompanion(beforeBattle, 'xiao_longnv').ok, true);
+  const beforeDismiss = dismissCompanion(beforeBattle, 'yang_guo');
+  assert.equal(beforeDismiss.ok, true);
+  if (beforeDismiss.ok) assert.equal(beforeDismiss.followed, undefined);
+  assert.equal(beforeBattle.party.some((m) => m.id === 'xiao_longnv'), true);
+  assert.equal(releaseLoneCondorCouple(beforeBattle), null);
+
+  const gated = createNewGameState('拒行俠');
+  gated.flags.book_10_done = true;
+  gated.flags.yang_guo_cured = true;
+  gated.collectedBooks = books;
+  const refused = recruitCompanion(gated, 'xiao_longnv');
+  assert.equal(refused.ok, false);
+  if (!refused.ok) assert.equal(refused.reason, t('ui.xiaolongnv_only_leaves_with_yang_guo'));
+  const refusedTalk = runEvent(EVENTS.book_10_event, gated);
+  assert.equal(gated.party.some((m) => m.id === 'xiao_longnv'), false);
+  assert.ok(refusedTalk.seenTexts.some((text) => text.includes(t('ev.book_10_event.xl_need_yang'))));
+  const refusedRecruit = runEvent(EVENTS.recruit_xiaolongnv, gated);
+  assert.equal(gated.party.some((m) => m.id === 'xiao_longnv'), false);
+  assert.ok(refusedRecruit.seenTexts.some((text) => text.includes(t('ev.book_10_event.xl_need_yang'))));
+
+  const fewBooks = createNewGameState('少書俠');
+  fewBooks.flags.book_10_done = true;
+  fewBooks.collectedBooks = ['book_10'];
+  assert.equal(recruitCompanion(fewBooks, 'yang_guo').ok, true);
+  const joinedEarly = runEvent(EVENTS.book_10_event, fewBooks);
+  assert.equal(fewBooks.party.some((m) => m.id === 'xiao_longnv'), true);
+  assert.equal(joinedEarly.seenTexts.some((text) => text.includes('4')), false);
+
+  assert.equal(recruitCompanion(gated, 'yang_guo').ok, true);
+  const joined = runEvent(EVENTS.book_10_event, gated);
+  assert.equal(gated.party.some((m) => m.id === 'xiao_longnv'), true);
+  assert.ok(joined.seenTexts.some((text) => text.includes(t('ev.book_10_event.xl_reunited_join'))));
+  assert.equal(releaseLoneCondorCouple(gated), null);
+  assert.equal(gated.party.some((m) => m.id === 'yang_guo'), true);
+  assert.equal(gated.party.some((m) => m.id === 'xiao_longnv'), true);
+
+  const yangLeaves = dismissCompanion(gated, 'yang_guo');
+  assert.equal(yangLeaves.ok, true);
+  if (yangLeaves.ok) {
+    assert.equal(yangLeaves.followed?.id, 'xiao_longnv');
+    assert.equal(yangLeaves.followText, 'ui.xiaolongnv_leaves_with_yang_guo');
+  }
+  assert.equal(gated.party.some((m) => m.id === 'yang_guo'), false);
+  assert.equal(gated.party.some((m) => m.id === 'xiao_longnv'), false);
+
+  const longLeaves = createNewGameState('隨姑俠');
+  longLeaves.flags.book_10_done = true;
+  assert.equal(recruitCompanion(longLeaves, 'yang_guo').ok, true);
+  assert.equal(recruitCompanion(longLeaves, 'xiao_longnv').ok, true);
+  const dismissedLong = dismissCompanion(longLeaves, 'xiao_longnv');
+  assert.equal(dismissedLong.ok, true);
+  if (dismissedLong.ok) {
+    assert.equal(dismissedLong.followed?.id, 'yang_guo');
+    assert.equal(dismissedLong.followText, 'ui.yang_guo_leaves_with_xiaolongnv');
+  }
+  assert.equal(longLeaves.party.some((m) => m.id === 'yang_guo'), false);
+  assert.equal(longLeaves.party.some((m) => m.id === 'xiao_longnv'), false);
+
+  const soloYang = createNewGameState('獨過俠');
+  soloYang.flags.book_10_done = true;
+  assert.equal(recruitCompanion(soloYang, 'yang_guo').ok, true);
+  const releasedYang = releaseLoneCondorCouple(soloYang);
+  assert.equal(releasedYang?.member.id, 'yang_guo');
+  assert.equal(releasedYang?.text, 'ui.yang_guo_will_not_leave_valley_alone');
+  assert.equal(soloYang.party.some((m) => m.id === 'yang_guo'), false);
+
+  const soloLong = createNewGameState('獨龍俠');
+  soloLong.flags.book_10_done = true;
+  soloLong.party.push(createCharacterInstance(COMPANIONS.xiao_longnv));
+  const releasedLong = releaseLoneCondorCouple(soloLong);
+  assert.equal(releasedLong?.member.id, 'xiao_longnv');
+  assert.equal(releasedLong?.text, 'ui.xiaolongnv_will_not_leave_valley_alone');
+  assert.equal(soloLong.party.some((m) => m.id === 'xiao_longnv'), false);
+
+  const neither = createNewGameState('空手俠');
+  neither.flags.book_10_done = true;
+  assert.equal(releaseLoneCondorCouple(neither), null);
+
+  // Pre-battle dialogue adapts when Yang Guo is already with you or Jinlun Fawang is already defeated
+  const xlWithYang = createNewGameState('攜過俠');
+  assert.equal(recruitCompanion(xlWithYang, 'yang_guo').ok, true);
+  const xlIntroWithYang = runEvent(EVENTS.book_10_event, xlWithYang, 1);
+  assert.ok(xlIntroWithYang.seenTexts.some((text) => text.includes(t('ev.book_10_event.xl_intro_with_yang'))));
+
+  const herbAfterBattle = createNewGameState('後療俠');
+  herbAfterBattle.flags.book_10_done = true;
+  const needHerbAfter = runEvent(EVENTS.recruit_yang_guo, herbAfterBattle);
+  assert.ok(needHerbAfter.seenTexts.some((text) => text.includes(t('ev.recruit_yang_guo.need_herb_after_battle'))));
 });
 
 test('applyExpAndCultivation clamps exp at MAX_LEVEL while still cultivating manuals', () => {

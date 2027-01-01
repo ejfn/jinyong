@@ -470,7 +470,16 @@ export const RECRUIT_EVENTS = {
                 { type: 'dialogue', speaker: 'char.yang_guo.name', companionId: 'yang_guo', text: 'ev.book_10_event.line_2' },
               ],
               onFalse: [
-                { type: 'dialogue', speaker: 'char.yang_guo.name', companionId: 'yang_guo', text: 'ev.recruit_yang_guo.need_herb' },
+                {
+                  type: 'checkFlag',
+                  flag: 'book_10_done',
+                  onTrue: [
+                    { type: 'dialogue', speaker: 'char.yang_guo.name', companionId: 'yang_guo', text: 'ev.recruit_yang_guo.need_herb_after_battle' },
+                  ],
+                  onFalse: [
+                    { type: 'dialogue', speaker: 'char.yang_guo.name', companionId: 'yang_guo', text: 'ev.recruit_yang_guo.need_herb' },
+                  ],
+                },
               ],
             },
           ],
@@ -542,10 +551,10 @@ export const RECRUIT_EVENTS = {
           ],
           onTrue: [
             {
-              type: 'checkBooks',
-              count: BALANCE.recruitment.xiaoLongnvMinBooks,
+              type: 'checkParty',
+              companionId: 'yang_guo',
               onFalse: [
-                { type: 'dialogue', speaker: 'char.xiao_longnv.name', companionId: 'xiao_longnv', text: 'ev.recruit_xiaolongnv.line_8' },
+                { type: 'dialogue', speaker: 'char.xiao_longnv.name', companionId: 'xiao_longnv', text: 'ev.book_10_event.xl_need_yang' },
               ],
               onTrue: [
                 { type: 'dialogue', speaker: 'char.xiao_longnv.name', companionId: 'xiao_longnv', text: 'ev.recruit_xiaolongnv.line_4' },

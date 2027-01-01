@@ -41,7 +41,7 @@ import { SCENES } from './data/scenes.ts';
 import { BATTLES, EVENTS } from './data/events.ts';
 import { ITEMS } from './data/items.ts';
 import { SKILLS } from './data/skills.ts';
-import { addItemToInventory, applyMoralityChange } from './systems/progression.ts';
+import { addItemToInventory, applyMoralityChange, releaseLoneCondorCouple } from './systems/progression.ts';
 import { getSceneNpcs } from './systems/npcMigration.ts';
 import {
   createBattleState,
@@ -209,6 +209,13 @@ const menuUI = new MenuUI({
   pathfindTo: (locId) => pathfindToLocation(locId),
   fastTravelTo: (locId) => fastTravelTo(locId),
   showToast: (text, variant) => showToast(text, variant),
+  showDialogue: (opts) => dialogueUI.show({
+    ...opts,
+    onAdvance: () => {
+      dialogueUI.hide();
+      opts.onAdvance?.();
+    },
+  }),
   onRefresh: () => refreshHud(),
   playSfx: (name) => audio.sfx(name),
 });
@@ -390,9 +397,12 @@ function enterScene(locId: string, instant = false): void {
   const loc = LOCATION_MAP[locId];
   const sc = loc ? SCENES[loc.sceneId] : SCENES[locId];
   if (!sc) return;
+  const leavingValley =
+    gameState.mode === 'scene' && gameState.sceneId === 'jueqing_valley' && sc.id !== 'jueqing_valley';
   const apply = (): void => {
     if (!gameState) return;
     eventRunner.cancel();
+    const loneCouple = leavingValley ? releaseLoneCondorCouple(gameState) : null;
     gameState.mode = 'scene';
     gameState.sceneId = sc.id;
     gameState.scenePos = { x: sc.spawn.x, y: sc.spawn.y };
@@ -412,6 +422,7 @@ function enterScene(locId: string, instant = false): void {
     audio.playBgm('scene');
     saveGameToSlot(0, gameState);
     showToast(t('ui.enter_name', { name: tSceneName(sc, gameState.playerName) }));
+    if (loneCouple) showCondorFarewell(loneCouple.member, loneCouple.text);
   };
   if (instant) {
     apply();
@@ -420,11 +431,24 @@ function enterScene(locId: string, instant = false): void {
   }
 }
 
+function showCondorFarewell(member: CharacterInstance, textKey: string): void {
+  dialogueUI.show({
+    speaker: member.name,
+    role: member.title || '',
+    portrait: member.portrait,
+    text: t(textKey),
+    choices: null,
+    onAdvance: () => dialogueUI.hide(),
+  });
+}
+
 function exitToOverworld(instant = false): void {
   if (!gameState) return;
+  const leavingValley = gameState.mode === 'scene' && gameState.sceneId === 'jueqing_valley';
   const apply = (): void => {
     if (!gameState) return;
     eventRunner.cancel();
+    const loneCouple = leavingValley ? releaseLoneCondorCouple(gameState) : null;
     gameState.mode = 'overworld';
     const ox = gameState.overworldPos.x;
     const oy = gameState.overworldPos.y;
@@ -457,6 +481,7 @@ function exitToOverworld(instant = false): void {
     refreshHud();
     audio.playBgm('overworld');
     saveGameToSlot(0, gameState);
+    if (loneCouple) showCondorFarewell(loneCouple.member, loneCouple.text);
   };
   if (instant) {
     apply();

@@ -251,7 +251,16 @@ export const BOOK_EVENTS = {
       type: 'checkFlag',
       flag: 'book_10_done',
       onFalse: [
-        { type: 'dialogue', speaker: 'char.xiao_longnv.name', companionId: 'xiao_longnv', text: 'ev.book_10_event.xl_intro' },
+        {
+          type: 'checkParty',
+          companionId: 'yang_guo',
+          onTrue: [
+            { type: 'dialogue', speaker: 'char.xiao_longnv.name', companionId: 'xiao_longnv', text: 'ev.book_10_event.xl_intro_with_yang' },
+          ],
+          onFalse: [
+            { type: 'dialogue', speaker: 'char.xiao_longnv.name', companionId: 'xiao_longnv', text: 'ev.book_10_event.xl_intro' },
+          ],
+        },
         {
           type: 'choice',
           options: [
@@ -269,61 +278,27 @@ export const BOOK_EVENTS = {
           ],
           onFalse: [
             {
-              type: 'checkFlag',
-              flag: 'yang_guo_cured',
+              type: 'checkParty',
+              companionId: 'yang_guo',
               onFalse: [
-                {
-                  type: 'checkBooks',
-                  count: BALANCE.recruitment.xiaoLongnvMinBooks,
-                  onFalse: [
-                    { type: 'dialogue', speaker: 'char.xiao_longnv.name', companionId: 'xiao_longnv', text: 'ev.book_10_event.xl_wait_yangguo' },
-                  ],
-                  onTrue: [
-                    { type: 'dialogue', speaker: 'char.xiao_longnv.name', companionId: 'xiao_longnv', text: 'ev.book_10_event.xl_recruit' },
-                    {
-                      type: 'choice',
-                      options: [
-                        {
-                          label: 'ev.recruit_xiaolongnv.opt_5',
-                          actions: [
-                            {
-                              type: 'recruit',
-                              companionId: 'xiao_longnv',
-                              onSuccess: [{ type: 'setFlag', flag: 'recruited_xiaolongnv', value: true }],
-                            },
-                          ],
-                        },
-                        { label: 'ev.recruit_wang_yuyan.opt_6', actions: [] },
-                      ],
-                    },
-                  ],
-                },
+                { type: 'dialogue', speaker: 'char.xiao_longnv.name', companionId: 'xiao_longnv', text: 'ev.book_10_event.xl_need_yang' },
               ],
               onTrue: [
+                { type: 'dialogue', speaker: 'char.xiao_longnv.name', companionId: 'xiao_longnv', text: 'ev.book_10_event.xl_reunited_join' },
                 {
-                  type: 'checkBooks',
-                  count: BALANCE.recruitment.xiaoLongnvMinBooks,
-                  onFalse: [
-                    { type: 'dialogue', speaker: 'char.xiao_longnv.name', companionId: 'xiao_longnv', text: 'ev.book_10_event.xl_reunited_wait' },
-                  ],
-                  onTrue: [
-                    { type: 'dialogue', speaker: 'char.xiao_longnv.name', companionId: 'xiao_longnv', text: 'ev.book_10_event.xl_reunited_join' },
+                  type: 'choice',
+                  options: [
                     {
-                      type: 'choice',
-                      options: [
+                      label: 'ev.recruit_xiaolongnv.opt_5',
+                      actions: [
                         {
-                          label: 'ev.recruit_xiaolongnv.opt_5',
-                          actions: [
-                            {
-                              type: 'recruit',
-                              companionId: 'xiao_longnv',
-                              onSuccess: [{ type: 'setFlag', flag: 'recruited_xiaolongnv', value: true }],
-                            },
-                          ],
+                          type: 'recruit',
+                          companionId: 'xiao_longnv',
+                          onSuccess: [{ type: 'setFlag', flag: 'recruited_xiaolongnv', value: true }],
                         },
-                        { label: 'ev.recruit_wang_yuyan.opt_6', actions: [] },
                       ],
                     },
+                    { label: 'ev.recruit_wang_yuyan.opt_6', actions: [] },
                   ],
                 },
               ],
