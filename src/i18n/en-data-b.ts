@@ -82,7 +82,7 @@ export const EN_DATA_B: Record<string, string> = {
     'Riders have been crisscrossing the western mountain passes in growing numbers, as if rival sects are quietly gathering before a great storm.',
   "book.book_12.rumor_source": 'Shaolin Temple · Jianghu Tidings',
   "book.book_12.hint":
-    'Invite Zhang Wuji and reunite him with Xie Xun on Ice and Fire Island. The Bright Peak book battle stays locked until then. Spirit Snake Island waits until Bright Peak is settled.',
+    'Invite Zhang Wuji on Mount Wudang and reunite him with Xie Xun on Ice and Fire Island. The Bright Peak book battle stays locked until then. Spirit Snake Island waits until Bright Peak is settled.',
   "book.book_13.char": 'XIII',
   "book.book_13.name": 'Sword Stained with Royal Blood',
   "book.book_13.rumor":
@@ -120,7 +120,7 @@ export const EN_DATA_B: Record<string, string> = {
   "book.book_11.intel":
     "Sail far southeast to Xiake Island with Nanxian's Reward-Good-Punish-Evil Tokens and defeat Masters Long and Mu for the book; the stone casket holds the Taixuan Sutra Stone Rubbing. Shi Potian waits on Sky-Scraping Cliff and will join once you have 3 books, without first beating the island masters.",
   "book.book_12.intel":
-    'Once Morality and books are high enough, invite Zhang Wuji on Bright Peak before the decisive battle. Take him to Ice and Fire Island to reunite with Xie Xun and claim the Nine Yang True Sutra and Dragon Sabre early. After the reunion, the Bright Peak book battle unlocks; defeat Cheng Kun and Abbess Miejue for the book, Heaven Sword, and the Great Shift of Heaven and Earth scroll. Then sail to Spirit Snake Island and recover the Sacred Flame Tablets from Granny Golden Flower and the Persian envoys.',
+    'Once Morality and books are high enough, invite Zhang Wuji on Mount Wudang before the Bright Peak battle. Take him to Ice and Fire Island to reunite with Xie Xun and claim the Nine Yang True Sutra and Dragon Sabre early. After the reunion, the Bright Peak book battle unlocks; defeat Cheng Kun and Abbess Miejue for the book, Heaven Sword, and the Great Shift of Heaven and Earth scroll. Then sail to Spirit Snake Island and recover the Sacred Flame Tablets from Granny Golden Flower and the Persian envoys.',
   "book.book_13.intel":
     'Visit Golden Snake Cave in the southwest and best Yuan Chengzhi for the book; the Golden Snake Casket holds the Golden Snake Sword and Secret Manual.',
   "book.book_14.intel":

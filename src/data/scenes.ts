@@ -171,6 +171,7 @@ export function buildScenes(): Record<string, SceneDef> {
       ],
       npcs: [
         { id: 'npc_zhang_sanfeng', name: 'char.zhang_sanfeng.name', enemyProfile: 'zhang_sanfeng', x: 8, y: 5, eventId: 'wudang_event' },
+        { id: 'npc_zhang_wuji', name: 'char.zhang_wuji.name', companionId: 'zhang_wuji', x: 5, y: 8, eventId: 'recruit_zhang_wuji' },
       ],
     };
   }
@@ -429,7 +430,6 @@ export function buildScenes(): Record<string, SceneDef> {
       ],
       npcs: [
         { id: 'npc_cheng_kun', name: 'char.cheng_kun.name', enemyProfile: 'cheng_kun', x: 9, y: 4, eventId: 'book_12_event' },
-        { id: 'npc_zhang_wuji', name: 'char.zhang_wuji.name', companionId: 'zhang_wuji', x: 5, y: 8, eventId: 'recruit_zhang_wuji' },
       ],
     };
   }

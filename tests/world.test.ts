@@ -1757,6 +1757,16 @@ test('shenghuo_ling is unique to Spirit Snake Island first clear', () => {
   assert.equal(brightChest.items.some((i) => i.id === 'manual_qiankun'), true);
   assert.equal(brightChest.unlockFlag, 'book_12_done');
   assert.equal(brightChest.unlockCompanionId, undefined);
+  assert.equal(
+    SCENES.bright_peak.npcs.some((n) => n.id === 'npc_zhang_wuji'),
+    false,
+    'Zhang Wuji should not wait on occupied Bright Peak'
+  );
+  assert.equal(
+    SCENES.wudang_mountain.npcs.some((n) => n.id === 'npc_zhang_wuji' && n.eventId === 'recruit_zhang_wuji'),
+    true,
+    'Zhang Wuji should be recruitable on Mount Wudang'
+  );
 
   const binghuoChest = SCENES.binghuo_island.chests.find((c) => c.id === 'chest_binghuo');
   assert.ok(binghuoChest);
