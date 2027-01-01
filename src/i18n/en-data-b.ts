@@ -106,7 +106,7 @@ export const EN_DATA_B: Record<string, string> = {
   "book.book_04.intel":
     'Head to Swallow Villa on Lake Tai and defeat Murong Fu and Jiumozhi for the book; bring Duan Yu or clear the fight to recruit Wang Yuyan. The jade casket holds the Beiming Divine Skill.',
   "book.book_05.intel":
-    'Sail east to Peach Blossom Island with the Ship Deed and drive off Ouyang Feng and his son for the book; afterward, meeting morality and book requirements recruits Guo Jing, who unlocks Huang Rong.',
+    'Sail east to Peach Blossom Island with the Ship Pass and drive off Ouyang Feng and his son for the book; afterward, meeting morality and book requirements recruits Guo Jing, who unlocks Huang Rong.',
   "book.book_06.intel":
     'North of the Hui Tribe, beneath the desert cliff face, lies the hidden Gaochang Labyrinth—its entrance blends into the rock wall and reveals itself when you walk along the north cliff. Defeat the Desert Guardians inside for the book; the stone casket also holds the Gaochang Fragment and Crocodile-Hide Armour.',
   "book.book_07.intel":
@@ -124,7 +124,7 @@ export const EN_DATA_B: Record<string, string> = {
   "book.book_13.intel":
     'Visit Golden Snake Cave in the southwest and best Yuan Chengzhi for the book; the Golden Snake Casket holds the Golden Snake Sword and Secret Manual.',
   "book.book_14.intel":
-    'Sail to nearby Mandarin Duck Island with the Ship Deed and best Xiao Zhonghui to earn the book—an ideal first island trial once you have a Ship Deed.',
+    'Sail to nearby Mandarin Duck Island with the Ship Pass and best Xiao Zhonghui to earn the book—an ideal first island trial once you have a Ship Pass.',
   "mig.npc_yang_guo.0":
     'Cured of Passion Flower poison and after the Heartless Valley crisis, he moved to Heartless Valley in the southwest to stay with Xiaolongnü—you may still recruit him there.',
   "mig.npc_duan_yu.0":
