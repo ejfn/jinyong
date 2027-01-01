@@ -396,7 +396,7 @@ export const EN_DATA_B: Record<string, string> = {
   "char.dalun_lama.name": 'Guardian Lama',
   "char.dalun_lama.title": 'Great Wheel Monastery Protector',
   "char.jinhua_popo.name": 'Granny Golden Flower',
-  "char.jinhua_popo.title": 'Purple-Robed Dragon King',
+  "char.jinhua_popo.title": 'Crone of Spirit Snake Island',
   "char.daiqisi.name": 'Daiqisi',
   "char.daiqisi.title": 'Purple-Robed Dragon King',
   "char.xingxiu_disciple.name": 'Star Constellations Disciple',

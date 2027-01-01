@@ -1246,7 +1246,7 @@ export const ZH_HANT: Record<string, string> = {
   "char.dalun_lama.name": "護法喇嘛",
   "char.dalun_lama.title": "大輪寺護法",
   "char.jinhua_popo.name": "金花婆婆",
-  "char.jinhua_popo.title": "紫衫龍王",
+  "char.jinhua_popo.title": "靈蛇島老嫗",
   "char.daiqisi.name": "黛綺絲",
   "char.daiqisi.title": "紫衫龍王",
   "char.xingxiu_disciple.name": "星宿派弟子",
