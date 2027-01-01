@@ -378,7 +378,7 @@ export const ZH_HANT: Record<string, string> = {
   "ev.fuwei_event.line_2": "多謝少俠仗義解圍，祖屋暗匣裡藏著林家舊物。",
   "ev.fuwei_event.line_4": "青城派惡客登門強搶我林家鏢局，少俠若肯出手相助，林家必有厚報！",
   "ev.fuwei_event.line_8": "你……趁人之危！我林家記住今日之仇了！",
-  "ev.fuwei_event.opt_5": "拔刀相助！（道德+3）",
+  "ev.fuwei_event.opt_5": "拔刀相助！（道德+2）",
   "ev.fuwei_event.opt_6": "趁火打劫，強索辟邪劍譜（道德-8）",
   "ev.fuwei_event.opt_9": "冷眼旁觀",
   "ev.home_rest_event.line_2": "“千里江湖行，休養再出發。”是否在此調息恢復全隊氣血與內力？",

@@ -430,7 +430,7 @@ export const RECRUIT_EVENTS = {
               onTrue: [
                 { type: 'removeItem', itemId: 'duanchang_herb', qty: 1 },
                 { type: 'setFlag', flag: 'yang_guo_cured', value: true },
-                { type: 'changeMorality', delta: 3 },
+                { type: 'changeMorality', delta: 2 },
                 { type: 'giveItem', itemId: 'tianwang_pill', qty: 1 },
                 { type: 'dialogue', speaker: 'char.yang_guo.name', companionId: 'yang_guo', text: 'ev.book_10_event.line_2' },
               ],

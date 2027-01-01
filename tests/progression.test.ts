@@ -876,7 +876,7 @@ test('issue #143: Xiaolongnv keeps aptitude 68, zuoyou_hubo triggers and remains
   changeMorality(gs, -5);
   assert.equal(gs.morality, 37);
   assert.equal(gs.flags.fallen_to_evil, true);
-  changeMorality(gs, 3);
+  changeMorality(gs, 2);
   assert.equal(gs.morality, 38);
   changeMorality(gs, 1);
   assert.equal(gs.morality, 38);

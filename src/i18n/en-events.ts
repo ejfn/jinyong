@@ -119,7 +119,7 @@ export const EN_EVENTS: Record<string, string> = {
     "Thank you for coming to our rescue, young hero. An heirloom of the Lin family lies hidden in the secret casket of the ancestral hall.",
   "ev.fuwei_event.line_4":
     "Fighters from the Qingcheng Sect have stormed our Lin Escort Agency to rob it! If you help us, the Lin family will reward you well!",
-  "ev.fuwei_event.opt_5": "Draw your blade to help! (Morality +3)",
+  "ev.fuwei_event.opt_5": "Draw your blade to help! (Morality +2)",
   "ev.fuwei_event.opt_6": "Extort the Evil-Warding Swordplay Manual (Morality -8)",
   "ev.fuwei_event.line_8":
     "You... taking advantage of our plight! The Lin family will never forget this grudge!",

@@ -816,7 +816,7 @@ test('key items duanchang_herb and goat_scroll close loops, new protagonists rec
   runFirst(EVENTS.recruit_yang_guo, herbGs);
   assert.equal(herbGs.flags.yang_guo_cured, true);
   assert.equal(getItemQty(herbGs, 'duanchang_herb'), 0);
-  assert.equal(herbGs.morality, moralBefore + 3);
+  assert.equal(herbGs.morality, moralBefore + 2);
   assert.ok(getItemQty(herbGs, 'tianwang_pill') >= 1);
 
   // goat_scroll vault loop on book_06_event
@@ -1907,7 +1907,7 @@ test('shenghuo_ling is unique to Spirit Snake Island first clear', () => {
     'book_12_battle',
   ] as const;
   for (const battleId of helpBattles) {
-    assert.equal(BATTLES[battleId].moralityDelta, 3, `${battleId} should grant Morality +3 for helping`);
+    assert.equal(BATTLES[battleId].moralityDelta, 2, `${battleId} should grant Morality +2 for helping`);
   }
   assert.equal(BATTLES.book_04_battle.moralityDelta, undefined);
   assert.equal(BATTLES.lingshe_persian_battle.moralityDelta, undefined);
@@ -1937,6 +1937,7 @@ test('shenghuo_ling is unique to Spirit Snake Island first clear', () => {
     );
   }
 
+  assert.equal(BALANCE.morality.evilRedemptionGainMultiplier, 0.5);
   let redeemed = BALANCE.morality.evilThreshold - 1;
   for (const delta of [...positiveEventGains, ...positiveBattleGains]) {
     redeemed += Math.floor(delta * BALANCE.morality.evilRedemptionGainMultiplier);
