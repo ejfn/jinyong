@@ -2421,12 +2421,23 @@ test('dialogues omit coordinates and martial arts insights are split between Fen
     }
   }
 
-  // Manuals that raise only HP or only MP say so in their item descriptions
+  // Manuals that raise HP, MP, or both say so in their item descriptions
   for (const item of Object.values(ITEMS)) {
     if (item.type !== 'manual') continue;
     const raisesHp = 'maxHp' in item.statGrowth;
     const raisesMp = 'maxMp' in item.statGrowth;
-    if (raisesHp === raisesMp) continue;
+    if (!raisesHp && !raisesMp) continue;
+    if (raisesHp && raisesMp) {
+      const zhDesc = ZH_HANT[item.description];
+      const enDesc = EN[item.description];
+      assert.ok(zhDesc, `${item.id} missing zh description`);
+      assert.ok(enDesc, `${item.id} missing en description`);
+      assert.match(zhDesc, /氣血/, `${item.id} zh description should mention HP growth`);
+      assert.match(zhDesc, /內力/, `${item.id} zh description should mention MP growth`);
+      assert.match(enDesc, /\bHP\b/, `${item.id} en description should mention HP growth`);
+      assert.match(enDesc, /\bMP\b/, `${item.id} en description should mention MP growth`);
+      continue;
+    }
     const zhDesc = ZH_HANT[item.description];
     const enDesc = EN[item.description];
     assert.ok(zhDesc, `${item.id} missing zh description`);
