@@ -649,7 +649,7 @@ export function buildScenes(): Record<string, SceneDef> {
       exit: { x: 8, y: 13 },
       grid: g,
       chests: [
-        { id: 'chest_xueshan', x: 12, y: 3, silver: 260, items: [{ id: 'manual_blood_blade', qty: 1 }, { id: 'heiyu_ointment', qty: 1 }], moralityDelta: -3, label: 'chest.chest_xueshan.label', owner: 'sect', stealing: true, unlockFlag: 'xueshan_spar_won', lockedUntilUnlocked: true },
+        { id: 'chest_xueshan', x: 12, y: 3, silver: 260, items: [{ id: 'manual_blood_blade', qty: 1 }, { id: 'manual_flame_blade', qty: 1 }, { id: 'heiyu_ointment', qty: 1 }], moralityDelta: -3, label: 'chest.chest_xueshan.label', owner: 'sect', stealing: true, unlockFlag: 'xueshan_spar_won', lockedUntilUnlocked: true },
       ],
       npcs: [
         { id: 'npc_xueshan_guide', name: 'char.monk_guide.name', profile: 'xueshan_guide', x: 8, y: 5, eventId: 'xueshan_sect_event' },

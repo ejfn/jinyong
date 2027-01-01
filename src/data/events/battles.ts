@@ -136,10 +136,7 @@ const BATTLE_DATA = {
     silverReward: 340,
     expReward: 440,
     isSparring: true,
-    firstClearDrops: [
-      { id: 'manual_flame_blade', qty: 1 },
-      { id: 'tianwang_pill', qty: 1 },
-    ],
+    firstClearDrops: [{ id: 'tianwang_pill', qty: 1 }],
     drops: [{ id: 'jiuhua_pill', qty: 1 }, { id: 'jiedu_san', qty: 3 }, { id: 'xiaohuan_dan', qty: 3 }],
     onVictoryFlags: ['xueshan_spar_won'],
   },

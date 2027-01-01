@@ -1017,7 +1017,6 @@ test('Jiumozhi does not overlap between Yanziwu and Xueshan Sect, and Taohua duo
   assert.deepEqual(afterRes.battles, ['xueshan_spar']);
   assert.equal(BATTLES.xueshan_spar.isSparring, true);
   assert.deepEqual(BATTLES.xueshan_spar.enemies, ['jiumozhi', 'dalun_lama']);
-  assert.ok(BATTLES.xueshan_spar.firstClearDrops?.some((d) => d.id === 'manual_flame_blade' && d.qty === 1));
   assert.equal(afterRes.labels.some((l) => l.includes('護法番僧')), false);
 
   // After winning once: repeat sparring is still xueshan_spar (Jiumozhi + Guardian Lama)
@@ -2049,17 +2048,17 @@ test('leigu_zhenlong_battle drops manual_six_meridian and evil puzzle path also 
   });
 });
 
-test('First Jiumozhi spar victory drops supreme manual_flame_blade without duplicating it in chest', () => {
+test('Dalun Temple chest awards supreme manual_flame_blade after first Jiumozhi win', () => {
   assert.equal(SKILLS.flame_blade.tier, 'supreme');
   assert.equal(SKILLS.flame_blade.manualId, 'manual_flame_blade');
   assert.equal(BATTLES.xueshan_spar.isSparring, true);
-  assert.ok(BATTLES.xueshan_spar.firstClearDrops?.some((i) => i.id === 'manual_flame_blade' && i.qty === 1));
   assert.equal(
-    Boolean(BATTLES.xueshan_spar.drops?.some((i) => i.id === 'manual_flame_blade')),
+    Boolean(BATTLES.xueshan_spar.firstClearDrops?.some((i) => i.id === 'manual_flame_blade')),
     false
   );
   const chest = SCENES.xueshan_sect.chests.find((c) => c.id === 'chest_xueshan');
-  assert.equal(Boolean(chest?.items.some((i) => i.id === 'manual_flame_blade')), false);
+  assert.equal(chest?.unlockFlag, 'xueshan_spar_won');
+  assert.ok(chest?.items.some((i) => i.id === 'manual_flame_blade' && i.qty === 1));
 });
 
 test('Shenlong Island battle uses two shenlong_elder guardians with no Ding Chunqiu text left', () => {
