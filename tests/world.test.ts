@@ -1008,6 +1008,19 @@ test('Jiumozhi does not overlap between Yanziwu and Xueshan Sect, and Taohua duo
   const wonRes = runChoices(EVENTS.xueshan_sect_event, wonGs);
   assert.deepEqual(wonRes.battles, ['xueshan_monk_spar']);
 
+  // Late game after beating Jiumozhi: monks step aside and Jiumozhi himself remains available to spar
+  const lateXueshanGs = createNewGameState('雪山侠');
+  lateXueshanGs.flags.book_04_done = true;
+  lateXueshanGs.flags.xueshan_spar_won = true;
+  lateXueshanGs.party[0].level = 22;
+  lateXueshanGs.collectedBooks = BOOKS.slice(0, 12).map((b) => b.id);
+  assert.equal(evaluateSparringGate(lateXueshanGs, 'xueshan_monk_spar'), 'too_strong');
+  const lateXueshanRes = runChoices(EVENTS.xueshan_sect_event, lateXueshanGs);
+  assert.deepEqual(lateXueshanRes.battles, ['xueshan_jiumozhi_spar']);
+  assert.equal(BATTLES.xueshan_jiumozhi_spar.isSparring, true);
+  assert.deepEqual(BATTLES.xueshan_jiumozhi_spar.enemies, ['jiumozhi']);
+  assert.ok(lateXueshanRes.labels.some((l) => l.includes('鳩摩智')));
+
   // Taohua Island solo trials remain available (once matched); too weak politely declines; duo trial unlocks mid-late game
   const weakTaohua = createNewGameState('初入侠');
   const weakRes = runChoices(EVENTS.huang_yaoshi_trial, weakTaohua);

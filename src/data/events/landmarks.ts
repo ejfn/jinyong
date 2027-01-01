@@ -80,6 +80,22 @@ export const LANDMARK_EVENTS = {
           gateId: 'xueshan_monk_spar',
           onTooStrong: [
             { type: 'dialogue', speaker: 'char.monk_guide.name', profile: 'monk_guide', text: 'ev.xueshan_sect_event.too_strong' },
+            {
+              type: 'dialogue',
+              speaker: 'char.jiumozhi.name',
+              enemyProfile: 'jiumozhi',
+              text: 'ev.xueshan_sect_event.jiumozhi_late',
+            },
+            {
+              type: 'choice',
+              options: [
+                {
+                  label: 'ev.xueshan_sect_event.opt_jiumozhi_spar',
+                  actions: [{ type: 'startBattle', battleId: 'xueshan_jiumozhi_spar' }],
+                },
+                { label: 'ev.xueshan_sect_event.opt_4', actions: [] },
+              ],
+            },
           ],
           onAllowed: [
             {

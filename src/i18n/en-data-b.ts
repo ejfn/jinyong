@@ -370,6 +370,7 @@ export const EN_DATA_B: Record<string, string> = {
   "battle.lingshe_persian_battle.name": 'Spirit Snake Island · Persian Envoys',
   "battle.xueshan_spar.name": 'Great Wheel Monastery · Esoteric Martial Trial',
   "battle.xueshan_monk_spar.name": 'Great Wheel Monastery · Tibetan Monk Trial',
+  "battle.xueshan_jiumozhi_spar.name": 'Great Wheel Monastery · Spar with Jiumozhi',
   "battle.taohua_duo_trial.name": 'Peach Blossom Island · Eastern Heretic & Old Urchin Duo',
   "battle.book_01_battle.name": 'Miao Renfeng\'s Residence · Quack Doctor Yan Ji',
   "battle.book_02_battle.name": 'Li Zicheng\'s Vault · Heavenly Dragon Ambush',

@@ -326,6 +326,7 @@ export const EN_EVENTS: Record<string, string> = {
   "ev.xueshan_sect_event.line_6":
     "This is the Great Wheel Monastery in the snowy mountains, a training ground for evil-path arts. Our Dharma King has gone south to Swallow Villa. You may still spar with our guardian monks as often as you like.",
   "ev.xueshan_sect_event.opt_7": "Seek instruction from the guardian monk!",
+  "ev.xueshan_sect_event.opt_jiumozhi_spar": "Spar with Jiumozhi again!",
   "ev.xueshan_sect_event.line_2":
     "Our Dharma King has returned from Swallow Villa with his Guardian Lama. You may challenge the Dharma King, or keep sparring with the guardian monks to train evil-path arts. Beat the Dharma King and the sutra casket is yours to study.",
   "ev.huang_yaoshi_trial.line_2":
@@ -424,7 +425,8 @@ export const EN_EVENTS: Record<string, string> = {
   "ev.book_11_event.need_token": "Masters Long and Mu say coldly: 'Without the Reward-Good-Punish-Evil Tokens from Nanxian, you may not challenge us. Gather 5 books and earn them first.'",
   "ev.xueshan_sect_event.away": "The Dharma King is away in Suzhou at Swallow Villa. No sparring is permitted until he returns.",
   "ev.xueshan_sect_event.done": "You have already bested the Dharma King, and the sutra casket is open. Guardian monks will still spar with you so evil-path arts can keep being trained.",
-  "ev.xueshan_sect_event.too_strong": "Your skill is already far beyond these guardian monks. Seek a stronger opponent if you want to keep training evil-path arts.",
+  "ev.xueshan_sect_event.too_strong": "Your skill is already far beyond these guardian monks. Jiumozhi will still spar with you so evil-path arts can keep being trained.",
+  "ev.xueshan_sect_event.jiumozhi_late": "Jiumozhi bows: 'You have already bested me once. Come back to Great Wheel Monastery later and we can spar again. Evil-path arts only ripen through repeated trials.'",
   "ev.wuliang_cave_event.statue_first": "Inside the cavern stands a lifelike jade statue. You bow respectfully—and discover a hidden scroll of Micro-Steps on the cushion!",
   "ev.recruit_duan_yu.need_statue": "I can never forget the Fairy Sister's jade statue I once found in Wuliang Cavern to the southwest. If fate ever brings you before her likeness too, we'll travel together!",
   "ev.recruit_duan_yu.after_yanziwu": "Duan Yu smiles: 'You have seen the jade statue too! With Swallow Villa settled, I gladly join your journey!'",
