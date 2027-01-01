@@ -681,6 +681,11 @@ export const NPC_PROFILES = {
     sprite: { robe: '#b87b30', trim: '#6b3e18', hair: '#d8be98', skin: '#e2bd99', weapon: 'none' },
     portrait: { robe: '#b87b30', accent: '#6b3e18', hair: '#d8be98', style: 'monk', gender: 'm' },
   },
+  xueshan_guide: {
+    name: 'char.monk_guide.name', title: 'loc.xueshan_sect.name',
+    sprite: { robe: '#b87b30', trim: '#6b3e18', hair: '#d8be98', skin: '#e2bd99', weapon: 'none' },
+    portrait: { robe: '#b87b30', accent: '#6b3e18', hair: '#d8be98', style: 'monk', gender: 'm' },
+  },
   dao_guide: {
     name: 'char.dao_guide.name', title: 'char.dao_guide.title',
     sprite: { robe: '#465d75', trim: '#d6d2c4', hair: '#211c1a', skin: '#e6c2a0', weapon: 'sword' },

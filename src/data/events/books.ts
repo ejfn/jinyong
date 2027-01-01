@@ -374,7 +374,7 @@ export const BOOK_EVENTS = {
               type: 'checkParty',
               companionId: 'zhang_wuji',
               onFalse: [
-                { type: 'dialogue', speaker: 'char.zhang_wuji.name', companionId: 'zhang_wuji', text: 'ev.book_12_event.need_chain' },
+                { type: 'dialogue', speaker: 'loc.bright_peak.name', profile: 'stone_statue', text: 'ev.book_12_event.need_chain' },
               ],
               onTrue: [
                 { type: 'dialogue', speaker: 'char.zhang_wuji.name', companionId: 'zhang_wuji', text: 'ev.book_12_event.need_binghuo' },

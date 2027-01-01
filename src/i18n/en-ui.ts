@@ -176,8 +176,6 @@ export const EN_UI: Record<string, string> = {
   "ui.overseas_sail_back_to_the_mainland_to_use_th": "Overseas; sail back to the mainland to use Fast Travel",
   "ui.lake_sail_back_to_shore_to_use_relay": "On a lake island; sail back to shore to use Fast Travel",
   "ui.no_post_horse_relay_to_overseas_islands": "No Waypoint on overseas islands",
-  "ui.no_post_horse_relay_to_lake_islands": "No Waypoint on lake islands",
-  "ui.no_post_horse_relay_to_hidden_caves": "No Waypoint in hidden caves",
   "ui.unvisited_post_horse_relay_unavailable": "Unvisited; Fast Travel unavailable",
   "ui.not_enough_silver_need_n_more": "Not enough Gold (need {n} more)",
   "ui.requires_the_boat_deed_to_cross_the_sea": "Requires a Ship Pass to cross the sea",

@@ -23,11 +23,6 @@ export const EN_EVENTS: Record<string, string> = {
     "A peaceful night's rest—HP and MP are fully restored!",
   "ev.inn_rest_heluo.line_6":
     "Honoured guest, it seems you don't have enough gold.",
-  "ev.inn_rest_heluo.opt_7": "Aid destitute wanderers (40 gold, Morality +2)",
-  "ev.inn_rest_heluo.line_9":
-    "Thank you for your kindness! These wanderers will not forget it.",
-  "ev.inn_rest_heluo.line_11":
-    "Thank you, honoured guest, but you do not have forty gold.",
   "ev.inn_rest_heluo.opt_16": "Ask for jianghu rumours",
   "ev.inn_rest_heluo.opt_18": "Just looking around",
   "ev.inn_rest_yuelai.line_2":
@@ -96,11 +91,9 @@ export const EN_EVENTS: Record<string, string> = {
   "ev.recruit_zhang_wuji.opt_5": "Invite Leader Zhang to join!",
   "ev.recruit_zhang_wuji.opt_6": "Discuss later",
   "ev.recruit_zhang_wuji.line_8":
-    "Bright Peak is in peril, and I still need allies with more jianghu experience. Gather at least 5 books, then come invite me!",
+    "I am waiting on Mount Wudang. Gather at least 5 books, then come invite me!",
   "ev.recruit_zhang_wuji.line_10":
-    "You have helped the Ming Cult, but your deeds are not upright enough. I can only travel with heroes of high Morality (Requires Morality ≥ 60).",
-  "ev.recruit_zhang_wuji.line_12":
-    "Bright Peak is in danger, and Cheng Kun's plot is not yet broken! Please help me defeat Cheng Kun first. After that, we can talk about travelling together.",
+    "I will only travel with heroes of high Morality. Your deeds are not upright enough yet (Requires Morality ≥ 60).",
   "ev.recruit_huang_rong.line_2":
     "It'll be even better with Brother Jing in the party!",
   "ev.recruit_huang_rong.line_4":
@@ -204,7 +197,8 @@ export const EN_EVENTS: Record<string, string> = {
   "ev.book_03_event.line_4":
     "Ha ha ha! A Deadly Secret in Tang Poetry Cave belongs to me! Try to take it and I'll kill you!",
   "ev.book_03_event.opt_5": "Defeat him!",
-  "ev.book_04_event.line_2": "So be it... such is the will of Heaven.",
+  "ev.book_04_event.line_2":
+    "So be it... such is the will of Heaven. Jiumozhi has left the villa and returned to Great Wheel Monastery.",
   "ev.book_04_event.line_4":
     "The restoration of Great Yan is almost here! You dare try to take Demi-Gods and Semi-Devils? Neither I nor the Great Wheel Wisdom King will allow it!",
   "ev.book_04_event.opt_5": "Stop his plot!",
@@ -268,7 +262,7 @@ export const EN_EVENTS: Record<string, string> = {
   "ev.book_12_event.with_wuji":
     "Zhang Wuji says grimly: 'Cheng Kun stirred the Six Great Sects against Bright Peak. Now that I have reunited with my godfather, we expose his plot today!'",
   "ev.book_12_event.need_chain":
-    "Zhang Wuji bows: 'Cheng Kun's plot is unbroken, but The Heaven Sword and Dragon Sabre is not lightly taken. Invite me first, then see my godfather on Ice and Fire Island. Only then can we settle Bright Peak.'",
+    "Bright Peak is not yet settled. Invite Zhang Wuji on Mount Wudang, reunite him with Xie Xun on Ice and Fire Island, and only then may you battle for The Heaven Sword and Dragon Sabre.",
   "ev.book_12_event.need_binghuo":
     "Zhang Wuji says grimly: 'My godfather is still on Ice and Fire Island. Until we reunite with him, the Bright Peak battle must wait.'",
   "ev.book_12_event.line_4":
@@ -398,8 +392,6 @@ export const EN_EVENTS: Record<string, string> = {
     "Wherever you go, Big Brother, I'll follow right behind you!",
   "ev.recruit_shi_potian.line_8":
     "Once you've had a few more adventures and gathered 3 books, I'll travel the jianghu with you!",
-  "ev.recruit_shi_potian.line_10":
-    "I don't really know jianghu rules... I hear the two Masters of Xiake Island are very strong—call me after you've met them!",
   "ev.recruit_shi_potian.line_4":
     "You seem like a good person! Let me travel with you—we can visit those two Xiake Island masters later!",
   "ev.recruit_shi_potian.opt_5": "Invite Brother Shi to join!",
@@ -418,8 +410,7 @@ export const EN_EVENTS: Record<string, string> = {
   "ev.book_10_event.xl_reunited_wait": "Guo'er is cured and back by my side in Heartless Valley. The world outside is dangerous—gather at least 4 books first, then come invite me.",
   "ev.book_10_event.xl_reunited_join": "Thank you for your help—Guo'er is cured and reunited with me here in Heartless Valley. Whenever you wish to travel the jianghu, I will gladly come along.",
   "ev.book_11_event.need_token": "Masters Long and Mu say coldly: 'Without the Reward-Good-Punish-Evil Tokens from Nanxian, you may not challenge us. Gather 5 books and earn them first.'",
-  "ev.xueshan_sect_event.away": "The Dharma King is away in Suzhou at Swallow Villa. No sparring is permitted until he returns.",
-  "ev.xueshan_sect_event.done": "You have already bested the Dharma King, and the sutra casket is open. Guardian monks will still spar with you so evil-path arts can keep being trained.",
+  "ev.xueshan_sect_event.done": "You have already bested the Dharma King, and the sutra casket is open. If the guardian monks can still temper evil-path arts, they will spar with you. Once they are outmatched, the Dharma King will spar again.",
   "ev.xueshan_sect_event.too_strong": "Your skill is already far beyond these guardian monks. Jiumozhi will still spar with you so evil-path arts can keep being trained.",
   "ev.xueshan_sect_event.jiumozhi_late": "Jiumozhi bows: 'You have already bested me once. Come back to Great Wheel Monastery later and we can spar again. Evil-path arts only ripen through repeated trials.'",
   "ev.wuliang_cave_event.statue_first": "Inside the cavern stands a lifelike jade statue. You bow respectfully—and discover a hidden scroll of Micro-Steps on the cushion!",

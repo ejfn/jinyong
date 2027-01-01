@@ -11,7 +11,7 @@ import { BATTLES, EVENTS } from '../src/data/events.ts';
 import { FLAGS, SAVE_MIGRATION_FLAGS, SYSTEM_PRODUCED_FLAGS } from '../src/data/flags.ts';
 import { ITEMS, BOOKS } from '../src/data/items.ts';
 import { SKILLS } from '../src/data/skills.ts';
-import { COMPANIONS, ENEMIES } from '../src/data/characters.ts';
+import { COMPANIONS, ENEMIES, NPC_PROFILES } from '../src/data/characters.ts';
 import { createNewGameState, createCharacterInstance, deserializeState, serializeState } from '../src/core/state.ts';
 import { createBattleState } from '../src/systems/battle.ts';
 import { addItemToInventory, getItemQty } from '../src/systems/progression.ts';
@@ -1038,6 +1038,19 @@ test('Jiumozhi does not overlap between Yanziwu and Xueshan Sect, and Taohua duo
   assert.equal(BATTLES.xueshan_jiumozhi_spar.isSparring, true);
   assert.deepEqual(BATTLES.xueshan_jiumozhi_spar.enemies, ['jiumozhi']);
   assert.ok(lateXueshanRes.labels.some((l) => l.includes('鳩摩智')));
+  assert.equal(NPC_PROFILES.xueshan_guide.title, 'loc.xueshan_sect.name');
+  assert.equal(
+    SCENES.xueshan_sect.npcs.some((n) => n.id === 'npc_xueshan_guide' && n.profile === 'xueshan_guide'),
+    true,
+    'Dalun host monk should show the Great Wheel Monastery title'
+  );
+  assert.equal(/仍接待護法番僧切磋/.test(ZH_HANT['ev.xueshan_sect_event.done']), false);
+  assert.equal(/大輪明王/.test(ZH_HANT['ev.xueshan_sect_event.done']), true);
+  assert.equal(/武當山/.test(ZH_HANT['ev.book_12_event.need_chain']), true);
+  assert.equal(/武當山/.test(ZH_HANT['ev.recruit_zhang_wuji.line_8']), true);
+  assert.equal(/光明頂局勢/.test(ZH_HANT['ev.recruit_zhang_wuji.line_8']), false);
+  assert.equal(/有恩於明教/.test(ZH_HANT['ev.recruit_zhang_wuji.line_10']), false);
+  assert.equal(/大輪寺/.test(ZH_HANT['ev.book_04_event.line_2']), true);
 
   // Taohua Island solo trials remain available (once matched); too weak politely declines; duo trial unlocks mid-late game
   const weakTaohua = createNewGameState('初入侠');
@@ -1799,6 +1812,24 @@ test('shenghuo_ling is unique to Spirit Snake Island first clear', () => {
     true,
     'Zhang Wuji should be recruitable on Mount Wudang'
   );
+  const brightLock = EVENTS.book_12_event[0];
+  assert.equal(brightLock.type, 'checkFlag');
+  if (brightLock.type === 'checkFlag') {
+    const reunionGate = brightLock.onFalse?.[0];
+    assert.equal(reunionGate?.type, 'checkFlag');
+    if (reunionGate?.type === 'checkFlag') {
+      const partyGate = reunionGate.onFalse?.[0];
+      assert.equal(partyGate?.type, 'checkParty');
+      if (partyGate?.type === 'checkParty') {
+        const lockLine = partyGate.onFalse?.[0];
+        assert.equal(lockLine?.type, 'dialogue');
+        if (lockLine?.type === 'dialogue') {
+          assert.equal(lockLine.speaker, 'loc.bright_peak.name');
+          assert.equal(lockLine.text, 'ev.book_12_event.need_chain');
+        }
+      }
+    }
+  }
 
   const binghuoChest = SCENES.binghuo_island.chests.find((c) => c.id === 'chest_binghuo');
   assert.ok(binghuoChest);

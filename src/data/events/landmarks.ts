@@ -74,7 +74,7 @@ export const LANDMARK_EVENTS = {
       type: 'checkFlag',
       flag: 'book_04_done',
       onFalse: [
-        { type: 'dialogue', speaker: 'char.monk_guide.name', profile: 'monk_guide', text: 'ev.xueshan_sect_event.line_6' },
+        { type: 'dialogue', speaker: 'char.monk_guide.name', profile: 'xueshan_guide', text: 'ev.xueshan_sect_event.line_6' },
         {
           type: 'choice',
           options: [
@@ -88,12 +88,12 @@ export const LANDMARK_EVENTS = {
           type: 'checkFlag',
           flag: 'xueshan_spar_won',
           onTrue: [
-            { type: 'dialogue', speaker: 'char.monk_guide.name', profile: 'monk_guide', text: 'ev.xueshan_sect_event.done' },
+            { type: 'dialogue', speaker: 'char.monk_guide.name', profile: 'xueshan_guide', text: 'ev.xueshan_sect_event.done' },
             {
               type: 'checkSparringGate',
               gateId: 'xueshan_monk_spar',
               onTooStrong: [
-                { type: 'dialogue', speaker: 'char.monk_guide.name', profile: 'monk_guide', text: 'ev.xueshan_sect_event.too_strong' },
+                { type: 'dialogue', speaker: 'char.monk_guide.name', profile: 'xueshan_guide', text: 'ev.xueshan_sect_event.too_strong' },
                 {
                   type: 'dialogue',
                   speaker: 'char.jiumozhi.name',
@@ -123,7 +123,7 @@ export const LANDMARK_EVENTS = {
             },
           ],
           onFalse: [
-            { type: 'dialogue', speaker: 'char.monk_guide.name', profile: 'monk_guide', text: 'ev.xueshan_sect_event.line_2' },
+            { type: 'dialogue', speaker: 'char.monk_guide.name', profile: 'xueshan_guide', text: 'ev.xueshan_sect_event.line_2' },
             {
               type: 'choice',
               options: [
