@@ -1924,9 +1924,9 @@ test('shenghuo_ling is unique to Spirit Snake Island first clear', () => {
   const fresh = createNewGameState('正道俠');
   assert.equal(fresh.morality, 60);
   assert.equal(getMoralityRoute(fresh.morality), 'righteous');
-  assert.equal(BALANCE.recruitment.guoJingMinMorality, BALANCE.morality.righteousThreshold);
+  assert.equal(BALANCE.recruitment.guoJingMinMorality, 65);
+  assert.ok(fresh.morality < BALANCE.recruitment.guoJingMinMorality);
   for (const gate of [
-    BALANCE.recruitment.guoJingMinMorality,
     BALANCE.recruitment.xuZhuMinMorality,
     BALANCE.recruitment.zhangWujiMinMorality,
     BALANCE.recruitment.diYunMinMorality,
@@ -1938,6 +1938,10 @@ test('shenghuo_ling is unique to Spirit Snake Island first clear', () => {
   }
 
   const righteousGain = [...positiveEventGains, ...positiveBattleGains].reduce((sum, delta) => sum + delta, 0);
+  assert.ok(
+    fresh.morality + righteousGain >= BALANCE.recruitment.guoJingMinMorality,
+    'righteous deeds from the starting Morality must still be able to reach Guo Jing'
+  );
   const redeemed = BALANCE.morality.evilThreshold - 1 + righteousGain;
   assert.ok(
     redeemed < BALANCE.morality.righteousThreshold,

@@ -220,7 +220,7 @@ export const BALANCE = {
     /** 虚竹入队最低道德 */
     xuZhuMinMorality: 60,
     /** 郭靖入队最低道德与天书数量 */
-    guoJingMinMorality: 60,
+    guoJingMinMorality: 65,
     guoJingMinBooks: 3,
     /** 张无忌入队最低道德与天书数量（光明顶决战前即可入隊） */
     zhangWujiMinMorality: 60,
@@ -334,7 +334,7 @@ export const BALANCE = {
     righteousLeaveDelta: 5,
     /** 正派同伴自動離隊道德底線（統一為招募道德門檻 - 5，保留於 roster 以便道德回升至招募門檻後重邀） */
     righteousLeaveThresholds: {
-      guo_jing: 55,
+      guo_jing: 60,
       zhang_wuji: 55,
       xu_zhu: 55,
       di_yun: 50,

@@ -1091,8 +1091,8 @@ test('righteous companions auto-leave on morality drops, block low-morality re-r
     return gs;
   };
 
-  // Batch A: the 4 morality-gated companions with uniform delta=5 (guo_jing/zhang_wuji/xu_zhu: 55, di_yun: 50) + huang_rong (non-gated)
-  const batchA = makeState(['guo_jing', 'zhang_wuji', 'xu_zhu', 'di_yun', 'huang_rong'], 60);
+  // Batch A: the 4 morality-gated companions with uniform delta=5 (guo_jing: 60, zhang_wuji/xu_zhu: 55, di_yun: 50) + huang_rong (non-gated)
+  const batchA = makeState(['guo_jing', 'zhang_wuji', 'xu_zhu', 'di_yun', 'huang_rong'], 65);
   batchA.flags.recruited_guo_jing = true;
   batchA.flags.recruited_zhang_wuji = true;
   batchA.flags.recruited_xuzhu = true;
@@ -1108,21 +1108,24 @@ test('righteous companions auto-leave on morality drops, block low-morality re-r
   xuzhu.level = 15;
   xuzhu.maxHp = 666;
 
-  // Drop 60 -> 56: still above every leave line, so nobody leaves
-  const drop56 = applyMoralityChange(batchA, -4);
-  assert.equal(drop56.morality, 56);
-  assert.deepEqual(drop56.departed, []);
+  // Drop 65 -> 59: only guo_jing (< 60) leaves
+  const drop59 = applyMoralityChange(batchA, -6);
+  assert.equal(drop59.morality, 59);
+  assert.deepEqual(
+    drop59.departed.map((m) => m.id),
+    ['guo_jing']
+  );
   assert.deepEqual(
     batchA.party.map((m) => m.id),
-    ['xiao_xiami', 'guo_jing', 'zhang_wuji', 'xu_zhu', 'di_yun', 'huang_rong']
+    ['xiao_xiami', 'zhang_wuji', 'xu_zhu', 'di_yun', 'huang_rong']
   );
 
-  // Drop 56 -> 54: guo_jing, zhang_wuji, and xu_zhu (< 55) leave
-  const drop54 = applyMoralityChange(batchA, -2);
+  // Drop 59 -> 54: zhang_wuji and xu_zhu (< 55) leave
+  const drop54 = applyMoralityChange(batchA, -5);
   assert.equal(drop54.morality, 54);
   assert.deepEqual(
     drop54.departed.map((m) => m.id),
-    ['guo_jing', 'zhang_wuji', 'xu_zhu']
+    ['zhang_wuji', 'xu_zhu']
   );
   assert.equal(batchA.roster.guo_jing.level, 19);
   assert.equal(batchA.roster.guo_jing.maxHp, 888);

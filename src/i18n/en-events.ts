@@ -211,7 +211,7 @@ export const EN_EVENTS: Record<string, string> = {
   "ev.book_05_event.line_8":
     "Thank you for driving off Western Venom! Peach Blossom Island still needs guarding for now—gather at least 3 books and gain more experience, then come travel with me!",
   "ev.book_05_event.line_10":
-    "The greatest of heroes serves the nation and its people. I care most about doing what is right. Do more good deeds before asking me to join (Requires Morality ≥ 60).",
+    "The greatest of heroes serves the nation and its people. I care most about doing what is right. Do more good deeds before asking me to join (Requires Morality ≥ 65).",
   "ev.book_05_event.line_12":
     "You arrived just in time! Western Venom Ouyang Feng and his son are making trouble on Peach Blossom Island again. Help me drive them off and The Legend of the Condor Heroes is yours. If your Morality and experience are high enough, I will gladly join you!",
   "ev.book_05_event.opt_13": "Stand up and repel Ouyang Feng!",
