@@ -1921,21 +1921,21 @@ test('shenghuo_ling is unique to Spirit Snake Island first clear', () => {
   const positiveBattleGains = Object.values(BATTLES_RECORD)
     .map((battle) => battle.moralityDelta || 0)
     .filter((delta) => delta > 0);
-  const righteousGain = [...positiveEventGains, ...positiveBattleGains].reduce((sum, delta) => sum + delta, 0);
-  const needForGuoJing = BALANCE.recruitment.guoJingMinMorality - BALANCE.morality.initial;
-  assert.ok(
-    righteousGain >= needForGuoJing + 5,
-    `righteous Morality gains (${righteousGain}) must cover Guo Jing's gate (${needForGuoJing}) with room to miss a deed`
-  );
-  const earlyHelpGain =
-    (BATTLES.fuwei_bandits.moralityDelta || 0) +
-    (BATTLES.book_01_battle.moralityDelta || 0) +
-    (BATTLES.book_09_battle.moralityDelta || 0) +
-    (BATTLES.book_05_battle.moralityDelta || 0);
-  assert.ok(
-    BALANCE.morality.initial + earlyHelpGain >= BALANCE.recruitment.zhangWujiMinMorality,
-    'early righteous help should reach the Zhang Wuji and Xu Zhu Morality gate'
-  );
+  const fresh = createNewGameState('正道俠');
+  assert.equal(fresh.morality, 60);
+  assert.equal(getMoralityRoute(fresh.morality), 'righteous');
+  assert.equal(BALANCE.recruitment.guoJingMinMorality, BALANCE.morality.righteousThreshold);
+  for (const gate of [
+    BALANCE.recruitment.guoJingMinMorality,
+    BALANCE.recruitment.xuZhuMinMorality,
+    BALANCE.recruitment.zhangWujiMinMorality,
+    BALANCE.recruitment.diYunMinMorality,
+  ]) {
+    assert.ok(
+      fresh.morality >= gate,
+      `a new righteous game should already meet the Morality gate ${gate}`
+    );
+  }
 
   let redeemed = BALANCE.morality.evilThreshold - 1;
   for (const delta of [...positiveEventGains, ...positiveBattleGains]) {

@@ -28,9 +28,9 @@ test('BALANCE invariants hold across morality, sparring, travel, bosses, and pro
   assert.ok(
     morality.min < morality.evilThreshold &&
       morality.evilThreshold < morality.initial &&
-      morality.initial < morality.righteousThreshold &&
+      morality.initial >= morality.righteousThreshold &&
       morality.righteousThreshold < morality.max,
-    'morality thresholds should be strictly ordered'
+    'a new game should start on the righteous path'
   );
 
   const recruitMinByCompanion: Record<string, number> = {
