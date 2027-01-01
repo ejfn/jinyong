@@ -62,7 +62,7 @@ Consumer cells list up to three readers.
 | `shaolin_spar_won` | battle:shaolin_spar | chest:chest_shaolin, gate:shaolin_spar |
 | `taohua_duo_trial_won` | battle:taohua_duo_trial | — |
 | `wudang_spar_won` | battle:wudang_spar | chest:chest_wudang, gate:wudang_spar |
-| `xueshan_spar_won` | battle:xueshan_spar | chest:chest_xueshan, gate:xueshan_monk_spar |
+| `xueshan_spar_won` | battle:xueshan_spar | chest:chest_xueshan, event:xueshan_sect_event |
 | `yang_guo_cured` | event:book_10_event, event:shendiao_cave_event | event:book_10_event, event:shendiao_cave_event |
 | `zhou_botong_spar_won` | battle:zhou_botong_spar | — |
 | `zuoyou_given` | event:zuoyou_event | event:zuoyou_event |

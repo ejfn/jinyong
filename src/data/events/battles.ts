@@ -135,7 +135,9 @@ const BATTLE_DATA = {
     enemies: ['jiumozhi', 'dalun_lama'],
     silverReward: 340,
     expReward: 440,
+    isSparring: true,
     firstClearDrops: [{ id: 'tianwang_pill', qty: 1 }],
+    drops: [{ id: 'jiuhua_pill', qty: 1 }, { id: 'jiedu_san', qty: 3 }, { id: 'xiaohuan_dan', qty: 3 }],
     onVictoryFlags: ['xueshan_spar_won'],
   },
   xueshan_monk_spar: {
@@ -147,16 +149,6 @@ const BATTLE_DATA = {
     expReward: 280,
     isSparring: true,
     drops: [{ id: 'zhixue_cao', qty: 2 }, { id: 'jiedu_san', qty: 2 }, { id: 'xiaohuan_dan', qty: 1 }],
-  },
-  xueshan_jiumozhi_spar: {
-    id: 'xueshan_jiumozhi_spar',
-    name: 'battle.xueshan_jiumozhi_spar.name',
-    arena: 'snow',
-    enemies: ['jiumozhi'],
-    silverReward: 340,
-    expReward: 520,
-    isSparring: true,
-    drops: [{ id: 'jiuhua_pill', qty: 1 }, { id: 'jiedu_san', qty: 3 }, { id: 'xiaohuan_dan', qty: 3 }],
   },
   leigu_zhenlong_battle: {
     id: 'leigu_zhenlong_battle',
