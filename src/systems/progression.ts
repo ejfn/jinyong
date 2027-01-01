@@ -545,12 +545,32 @@ export function changeMorality(state: GameState, delta: number): number {
   return applyMoralityChange(state, delta).morality;
 }
 
+const CONDOR_COUPLE = {
+  yang: 'yang_guo',
+  long: 'xiao_longnv',
+} as const;
+
+export function condorCoupleBondActive(state: GameState): boolean {
+  return Boolean(state.flags?.book_10_done);
+}
+
+function inParty(state: GameState, id: string): boolean {
+  return state.party.some((m) => m.id === id);
+}
+
 export function recruitCompanion(
   state: GameState,
   companionId: string
 ): { ok: true; member: CharacterInstance } | { ok: false; reason: string } {
   if (state.party.some((m) => m.id === companionId)) {
     return { ok: false, reason: t('ui.this_companion_is_already_in_the_party') };
+  }
+  if (
+    companionId === CONDOR_COUPLE.long &&
+    condorCoupleBondActive(state) &&
+    !inParty(state, CONDOR_COUPLE.yang)
+  ) {
+    return { ok: false, reason: t('ui.xiaolongnv_only_leaves_with_yang_guo') };
   }
   if (state.party.length >= MAX_PARTY_SIZE) {
     return {
@@ -571,18 +591,73 @@ export function recruitCompanion(
   return { ok: true, member };
 }
 
+function removeCompanion(state: GameState, memberId: string): CharacterInstance | null {
+  const idx = state.party.findIndex((m) => m.id === memberId);
+  if (idx < 0) return null;
+  const member = state.party[idx];
+  if (member.isHero) return null;
+  if (!state.roster) state.roster = {};
+  state.roster[memberId] = member;
+  state.party.splice(idx, 1);
+  return member;
+}
+
 export function dismissCompanion(
   state: GameState,
   memberId: string
-): { ok: true; member: CharacterInstance } | { ok: false; reason: string } {
+):
+  | {
+      ok: true;
+      member: CharacterInstance;
+      followed?: CharacterInstance;
+      followText?: string;
+    }
+  | { ok: false; reason: string } {
   const idx = state.party.findIndex((m) => m.id === memberId);
   if (idx < 0) return { ok: false, reason: t('ui.member_is_not_in_the_party') };
   const member = state.party[idx];
   if (member.isHero) return { ok: false, reason: t('ui.the_protagonist_cannot_leave_the_party') };
-  if (!state.roster) state.roster = {};
-  state.roster[memberId] = member;
-  state.party.splice(idx, 1);
-  return { ok: true, member };
+  const removed = removeCompanion(state, memberId);
+  if (!removed) return { ok: false, reason: t('ui.member_is_not_in_the_party') };
+
+  if (!condorCoupleBondActive(state)) return { ok: true, member: removed };
+
+  const partnerId =
+    memberId === CONDOR_COUPLE.yang
+      ? CONDOR_COUPLE.long
+      : memberId === CONDOR_COUPLE.long
+        ? CONDOR_COUPLE.yang
+        : null;
+  if (!partnerId || !inParty(state, partnerId)) return { ok: true, member: removed };
+
+  const followed = removeCompanion(state, partnerId);
+  if (!followed) return { ok: true, member: removed };
+  return {
+    ok: true,
+    member: removed,
+    followed,
+    followText:
+      partnerId === CONDOR_COUPLE.long
+        ? 'ui.xiaolongnv_leaves_with_yang_guo'
+        : 'ui.yang_guo_leaves_with_xiaolongnv',
+  };
+}
+
+/** After Heartless Valley, the couple will not leave the valley with only one of them. */
+export function releaseLoneCondorCouple(
+  state: GameState
+): { member: CharacterInstance; text: string } | null {
+  if (!condorCoupleBondActive(state)) return null;
+  const yang = inParty(state, CONDOR_COUPLE.yang);
+  const long = inParty(state, CONDOR_COUPLE.long);
+  if (yang === long) return null;
+  const id = yang ? CONDOR_COUPLE.yang : CONDOR_COUPLE.long;
+  const member = removeCompanion(state, id);
+  if (!member) return null;
+  return {
+    member,
+    text: yang ? 'ui.yang_guo_will_not_leave_valley_alone' : 'ui.xiaolongnv_will_not_leave_valley_alone',
+  };
 }
 
 export function hasZuoyouHubo(char: { aptitude?: number; skills?: { id: string }[] } | null | undefined): boolean {

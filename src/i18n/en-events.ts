@@ -109,10 +109,10 @@ export const EN_EVENTS: Record<string, string> = {
   "ev.recruit_xiaolongnv.line_2":
     "Our twin swords work as one.",
   "ev.recruit_xiaolongnv.line_4":
-    "Thank you for helping Guo'er find peace again. I will leave Heartless Valley with you.",
+    "Guo'er is with you, so I will leave Heartless Valley with you both.",
   "ev.recruit_xiaolongnv.opt_5": "Invite Miss Long to join",
   "ev.recruit_xiaolongnv.line_8":
-    "The world outside the valley is dangerous. Once you have gathered at least 4 books and can look after yourself, I will leave the valley with you.",
+    "Guo'er is with you, but the road beyond the valley is still dangerous. Gather at least 4 books, and I will leave with him.",
   "ev.recruit_xiaolongnv.line_10":
     "Jinlun Fawang is still watching Heartless Valley. Please help Guo'er drive him off first so we can have peace.",
   "ev.fuwei_event.after_extort":
@@ -406,10 +406,9 @@ export const EN_EVENTS: Record<string, string> = {
   "mig.npc_zhou_botong.0": "Called back behind the hill by Huang Yaoshi; ask the Island Master to summon him for sparring.",
   "ev.book_09_event.gaochang_clue": "Our elders say the ancient Gaochang Labyrinth lies further north beneath the desert cliff face. It blends into the rock and only reveals itself when you walk right up to it.",
   "ev.book_10_event.xl_intro": "I have waited for Guo'er so long, yet Jinlun Fawang and Huo Du found us first! Help me drive them off—Guo'er awaits at the Condor Sword Tomb to the southwest.",
-  "ev.book_10_event.xl_wait_yangguo": "Thank you for driving them back. Guo'er is still suffering from Passion Flower poison at the Condor Sword Tomb to the southwest—gather at least 4 books first, then return and we will go find him together.",
-  "ev.book_10_event.xl_recruit": "With Jinlun repelled, let me travel with you to find Guo'er at the Condor Sword Tomb!",
-  "ev.book_10_event.xl_reunited_wait": "Guo'er is cured and back by my side in Heartless Valley. The world outside is dangerous—gather at least 4 books first, then come invite me.",
-  "ev.book_10_event.xl_reunited_join": "Thank you for your help—Guo'er is cured and reunited with me here in Heartless Valley. Whenever you wish to travel the jianghu, I will gladly come along.",
+  "ev.book_10_event.xl_need_yang": "Guo'er is not with you. I will not leave Heartless Valley without him. Invite him first, and I will come along.",
+  "ev.book_10_event.xl_reunited_wait": "Guo'er is with you, but the road beyond the valley is still dangerous. Gather at least 4 books, and I will leave with him.",
+  "ev.book_10_event.xl_reunited_join": "Guo'er is travelling with you, so I will leave Heartless Valley with you both.",
   "ev.book_11_event.need_token": "Masters Long and Mu say coldly: 'Without the Reward-Good-Punish-Evil Tokens from Nanxian, you may not challenge us. Gather 5 books and earn them first.'",
   "ev.xueshan_sect_event.done": "You have already bested the Dharma King, and the sutra casket is open. If the guardian monks can still temper evil-path arts, they will spar with you. Once they are outmatched, the Dharma King will spar again.",
   "ev.xueshan_sect_event.too_strong": "Your skill is already far beyond these guardian monks. Jiumozhi will still spar with you so evil-path arts can keep being trained.",

@@ -116,6 +116,19 @@ export function renderPartyTab(host: MenuTabHost, state: GameState): void {
       if (res.ok) {
         host.cb.showToast(t('ui.name_has_left_the_party', { name: t(member.name) }));
         host.selectedMemberId = state.party[0].id;
+        if (res.followed && res.followText) {
+          host.cb.showToast(t('ui.name_has_left_the_party', { name: t(res.followed.name) }));
+          host.close();
+          host.cb.showDialogue({
+            speaker: res.followed.name,
+            role: res.followed.title || '',
+            portrait: res.followed.portrait,
+            text: t(res.followText),
+            choices: null,
+            onAdvance: null,
+          });
+          return;
+        }
         host.render();
       }
     });

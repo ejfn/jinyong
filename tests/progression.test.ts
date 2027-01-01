@@ -371,6 +371,8 @@ test('early companions are recruitable immediately while top-tier companions enf
   runEvent(EVENTS.book_10_event, shendiaoGs);
   runEvent(EVENTS.recruit_yang_guo, shendiaoGs);
   assert.equal(shendiaoGs.party.some((m) => m.id === 'yang_guo'), true);
+  assert.equal(shendiaoGs.party.some((m) => m.id === 'xiao_longnv'), false);
+  runEvent(EVENTS.book_10_event, shendiaoGs);
   assert.equal(shendiaoGs.party.some((m) => m.id === 'xiao_longnv'), true);
 });
 

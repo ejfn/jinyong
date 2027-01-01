@@ -116,7 +116,7 @@ export const EN_DATA_B: Record<string, string> = {
   "book.book_09.intel":
     'Travel to the Hui Tribe in the Western Regions and help the Fragrant Princess repel the Qing vanguard for the book; victory lets you open the desert chest without morality loss.',
   "book.book_10.intel":
-    'Head southwest to Heartless Valley to help Xiaolongnü repel Jinlun Fawang and Huo Du for the book. Gather Heartbreak Grass in the valley to cure Yang Guo at Condor Sword Tomb—once repelled and cured, he moves to Heartless Valley, the tomb casket unlocks Dark Iron Swordplay Manual, and with 4+ books either may join.',
+    'Head southwest to Heartless Valley to help Xiaolongnü repel Jinlun Fawang and Huo Du for the book. Gather Heartbreak Grass in the valley to cure Yang Guo at Condor Sword Tomb—once repelled and cured, he moves to Heartless Valley, the tomb casket unlocks Dark Iron Swordplay Manual, and with 4+ books invite Yang Guo first. Xiaolongnü leaves only with him, and if either later leaves the party, the other goes too.',
   "book.book_11.intel":
     "Sail far southeast to Xiake Island with Nanxian's Reward-Good-Punish-Evil Tokens and defeat Masters Long and Mu for the book; the stone casket holds the Taixuan Sutra Stone Rubbing. Shi Potian waits on Sky-Scraping Cliff and will join once you have 3 books, without first beating the island masters.",
   "book.book_12.intel":
