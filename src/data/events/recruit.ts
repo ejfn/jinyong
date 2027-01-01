@@ -548,30 +548,21 @@ export const RECRUIT_EVENTS = {
                 { type: 'dialogue', speaker: 'char.xiao_longnv.name', companionId: 'xiao_longnv', text: 'ev.book_10_event.xl_need_yang' },
               ],
               onTrue: [
+                { type: 'dialogue', speaker: 'char.xiao_longnv.name', companionId: 'xiao_longnv', text: 'ev.recruit_xiaolongnv.line_4' },
                 {
-                  type: 'checkBooks',
-                  count: BALANCE.recruitment.xiaoLongnvMinBooks,
-                  onFalse: [
-                    { type: 'dialogue', speaker: 'char.xiao_longnv.name', companionId: 'xiao_longnv', text: 'ev.recruit_xiaolongnv.line_8' },
-                  ],
-                  onTrue: [
-                    { type: 'dialogue', speaker: 'char.xiao_longnv.name', companionId: 'xiao_longnv', text: 'ev.recruit_xiaolongnv.line_4' },
+                  type: 'choice',
+                  options: [
                     {
-                      type: 'choice',
-                      options: [
+                      label: 'ev.recruit_xiaolongnv.opt_5',
+                      actions: [
                         {
-                          label: 'ev.recruit_xiaolongnv.opt_5',
-                          actions: [
-                            {
-                              type: 'recruit',
-                              companionId: 'xiao_longnv',
-                              onSuccess: [{ type: 'setFlag', flag: 'recruited_xiaolongnv', value: true }],
-                            },
-                          ],
+                          type: 'recruit',
+                          companionId: 'xiao_longnv',
+                          onSuccess: [{ type: 'setFlag', flag: 'recruited_xiaolongnv', value: true }],
                         },
-                        { label: 'ev.recruit_wang_yuyan.opt_6', actions: [] },
                       ],
                     },
+                    { label: 'ev.recruit_wang_yuyan.opt_6', actions: [] },
                   ],
                 },
               ],

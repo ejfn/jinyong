@@ -227,9 +227,8 @@ export const BALANCE = {
     zhangWujiMinBooks: 5,
     /** 令狐冲入队最低天书数量 */
     linghuMinBooks: 2,
-    /** 杨过 / 小龙女入队最低天书数量 */
+    /** 杨过入队最低天书数量。绝情谷战后小龙女只随已在队的杨过同行。 */
     yangGuoMinBooks: 4,
-    xiaoLongnvMinBooks: 4,
     /** 袁承志 / 狄云 / 石破天入队门槛（#57） */
     yuanChengzhiMinBooks: 3,
     diYunMinMorality: 55,

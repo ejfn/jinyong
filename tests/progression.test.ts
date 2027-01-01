@@ -405,6 +405,14 @@ test('after Heartless Valley, Yang Guo and Xiaolongnu stay together', () => {
   assert.equal(gated.party.some((m) => m.id === 'xiao_longnv'), false);
   assert.ok(refusedRecruit.seenTexts.some((text) => text.includes(t('ev.book_10_event.xl_need_yang'))));
 
+  const fewBooks = createNewGameState('少書俠');
+  fewBooks.flags.book_10_done = true;
+  fewBooks.collectedBooks = ['book_10'];
+  assert.equal(recruitCompanion(fewBooks, 'yang_guo').ok, true);
+  const joinedEarly = runEvent(EVENTS.book_10_event, fewBooks);
+  assert.equal(fewBooks.party.some((m) => m.id === 'xiao_longnv'), true);
+  assert.equal(joinedEarly.seenTexts.some((text) => text.includes('4')), false);
+
   assert.equal(recruitCompanion(gated, 'yang_guo').ok, true);
   const joined = runEvent(EVENTS.book_10_event, gated);
   assert.equal(gated.party.some((m) => m.id === 'xiao_longnv'), true);

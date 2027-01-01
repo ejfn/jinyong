@@ -111,8 +111,6 @@ export const EN_EVENTS: Record<string, string> = {
   "ev.recruit_xiaolongnv.line_4":
     "Guo'er is with you, so I will leave Heartless Valley with you both.",
   "ev.recruit_xiaolongnv.opt_5": "Invite Miss Long to join",
-  "ev.recruit_xiaolongnv.line_8":
-    "Guo'er is with you, but the road beyond the valley is still dangerous. Gather at least 4 books, and I will leave with him.",
   "ev.recruit_xiaolongnv.line_10":
     "Jinlun Fawang is still watching Heartless Valley. Please help Guo'er drive him off first so we can have peace.",
   "ev.fuwei_event.after_extort":
@@ -407,7 +405,6 @@ export const EN_EVENTS: Record<string, string> = {
   "ev.book_09_event.gaochang_clue": "Our elders say the ancient Gaochang Labyrinth lies further north beneath the desert cliff face. It blends into the rock and only reveals itself when you walk right up to it.",
   "ev.book_10_event.xl_intro": "I have waited for Guo'er so long, yet Jinlun Fawang and Huo Du found us first! Help me drive them off—Guo'er awaits at the Condor Sword Tomb to the southwest.",
   "ev.book_10_event.xl_need_yang": "Guo'er is not with you. I will not leave Heartless Valley without him. Invite him first, and I will come along.",
-  "ev.book_10_event.xl_reunited_wait": "Guo'er is with you, but the road beyond the valley is still dangerous. Gather at least 4 books, and I will leave with him.",
   "ev.book_10_event.xl_reunited_join": "Guo'er is travelling with you, so I will leave Heartless Valley with you both.",
   "ev.book_11_event.need_token": "Masters Long and Mu say coldly: 'Without the Reward-Good-Punish-Evil Tokens from Nanxian, you may not challenge us. Gather 5 books and earn them first.'",
   "ev.xueshan_sect_event.done": "You have already bested the Dharma King, and the sutra casket is open. If the guardian monks can still temper evil-path arts, they will spar with you. Once they are outmatched, the Dharma King will spar again.",
