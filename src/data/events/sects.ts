@@ -400,15 +400,8 @@ export const SECT_EVENTS = {
           companionId: 'zhang_wuji',
           onTrue: [
             { type: 'dialogue', speaker: 'char.xie_xun.name', profile: 'xie_xun', text: 'ev.binghuo_event.reunion' },
-            {
-              type: 'checkFlag',
-              flag: 'binghuo_done',
-              onFalse: [
-                { type: 'changeMorality', delta: 2 },
-                { type: 'setFlag', flag: 'binghuo_done', value: true },
-              ],
-            },
             { type: 'changeMorality', delta: 2 },
+            { type: 'setFlag', flag: 'binghuo_done', value: true },
             { type: 'setFlag', flag: 'binghuo_reunion_done', value: true },
             { type: 'dialogue', speaker: 'char.xie_xun.name', profile: 'xie_xun', text: 'ev.binghuo_event.bright_peak_clue' },
           ],

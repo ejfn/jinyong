@@ -1836,6 +1836,50 @@ test('shenghuo_ling is unique to Spirit Snake Island first clear', () => {
   assert.equal(binghuoChest.items.some((i) => i.id === 'manual_jiuyang'), true);
   assert.equal(binghuoChest.unlockFlag, 'binghuo_reunion_done');
 
+  const runBinghuo = (gs: ReturnType<typeof createNewGameState>) => {
+    const toasts: string[] = [];
+    let currentDlg: DialogueShowOptions | null = null;
+    const runner = new EventRunner({
+      showDialogue: (opts) => {
+        currentDlg = opts;
+      },
+      showToast: (text) => {
+        toasts.push(text);
+      },
+      startBattle: () => {},
+      openEnding: () => {},
+      onStateChange: () => {},
+    });
+    runner.run(EVENTS.binghuo_event, gs);
+    let guard = 0;
+    while (currentDlg && guard++ < 8) {
+      const dlg: DialogueShowOptions = currentDlg;
+      currentDlg = null;
+      dlg.onAdvance?.();
+    }
+    return toasts.filter((text) => text.includes('道德'));
+  };
+
+  const firstMeetWithWuji = createNewGameState('重逢俠');
+  assert.equal(recruitCompanion(firstMeetWithWuji, 'zhang_wuji').ok, true);
+  const moralityBeforeReunion = firstMeetWithWuji.morality;
+  const firstMeetToasts = runBinghuo(firstMeetWithWuji);
+  assert.deepEqual(firstMeetToasts, [t('ui.morality_delta', { delta: '+2' })]);
+  assert.equal(firstMeetWithWuji.morality, moralityBeforeReunion + 2);
+  assert.equal(firstMeetWithWuji.flags.binghuo_done, true);
+  assert.equal(firstMeetWithWuji.flags.binghuo_reunion_done, true);
+
+  const laterReunion = createNewGameState('後會俠');
+  const firstVisitToasts = runBinghuo(laterReunion);
+  assert.deepEqual(firstVisitToasts, [t('ui.morality_delta', { delta: '+2' })]);
+  assert.equal(laterReunion.flags.binghuo_done, true);
+  assert.equal(recruitCompanion(laterReunion, 'zhang_wuji').ok, true);
+  const moralityBeforeLater = laterReunion.morality;
+  const laterToasts = runBinghuo(laterReunion);
+  assert.deepEqual(laterToasts, [t('ui.morality_delta', { delta: '+2' })]);
+  assert.equal(laterReunion.morality, moralityBeforeLater + 2);
+  assert.equal(laterReunion.flags.binghuo_reunion_done, true);
+
   const rewardGs = createNewGameState('寶匣俠');
   assert.equal(recruitCompanion(rewardGs, 'zhang_wuji').ok, true);
   assert.equal(evaluateChestMorality(rewardGs, brightChest).isLocked, true);
