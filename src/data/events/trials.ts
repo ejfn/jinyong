@@ -98,7 +98,16 @@ export const TRIAL_EVENTS = {
           type: 'checkParty',
           companionId: 'zhang_wuji',
           onFalse: [
-            { type: 'dialogue', speaker: 'char.jinhua_popo.name', enemyProfile: 'jinhua_popo', text: 'ev.lingshe_persian_event.need_wuji' },
+            {
+              type: 'checkFlag',
+              flag: 'binghuo_reunion_done',
+              onTrue: [
+                { type: 'dialogue', speaker: 'char.jinhua_popo.name', enemyProfile: 'jinhua_popo', text: 'ev.lingshe_persian_event.need_wuji_bright_peak' },
+              ],
+              onFalse: [
+                { type: 'dialogue', speaker: 'char.jinhua_popo.name', enemyProfile: 'jinhua_popo', text: 'ev.lingshe_persian_event.need_wuji' },
+              ],
+            },
           ],
           onTrue: [
             {

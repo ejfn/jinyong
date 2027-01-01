@@ -231,6 +231,20 @@ export const NPC_MIGRATION_RULES: readonly NpcMigrationRule[] = [
     ],
   },
   {
+    npcId: 'npc_zhang_wuji',
+    name: 'char.zhang_wuji.name',
+    homeSceneId: 'wudang_mountain',
+    stages: [
+      {
+        when: { flagTrue: 'binghuo_reunion_done' },
+        sceneId: 'bright_peak',
+        x: 6,
+        y: 6,
+        whereaboutsNote: 'mig.npc_zhang_wuji.0',
+      },
+    ],
+  },
+  {
     npcId: 'npc_cheng_kun',
     name: 'char.cheng_kun.name',
     homeSceneId: 'bright_peak',

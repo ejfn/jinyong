@@ -92,6 +92,8 @@ export const EN_EVENTS: Record<string, string> = {
   "ev.recruit_zhang_wuji.opt_6": "Discuss later",
   "ev.recruit_zhang_wuji.line_8":
     "I am waiting on Mount Wudang. Gather at least 5 books, then come invite me!",
+  "ev.recruit_zhang_wuji.miss_godfather":
+    "I still miss my godfather. If you want me along again, I will travel with you.",
   "ev.recruit_zhang_wuji.line_10":
     "I will only travel with heroes of high Morality. Your deeds are not upright enough yet (Requires Morality ≥ 60).",
   "ev.recruit_huang_rong.line_2":
@@ -165,7 +167,7 @@ export const EN_EVENTS: Record<string, string> = {
   "ev.pili_event.line_4":
     "Welcome to Thunderbolt Hall! Take a few Thunderbolt Bombs for self-defence—they'll catch your foes off guard when it counts!",
   "ev.binghuo_event.line_2":
-    "Knowing Wuji travels with you puts this old man's heart at ease. Take good care out there in the jianghu!",
+    "Leaving Wuji in your care puts this old man's heart at ease.",
   "ev.binghuo_event.line_4":
     "To brave the seas and reach Ice and Fire Island—well done! Yet the Dragon Sabre and Nine Yang manual in this chest are too precious to part with until I see my godson Zhang Wuji safe with my own eyes.",
   "ev.saodi_spar_event.line_2":
@@ -458,6 +460,7 @@ export const EN_EVENTS: Record<string, string> = {
   "ev.lingshe_persian_event.jinhua_intro": "Granny Golden Flower taps her cane coldly as two Persian envoys step forward: 'Zhang Wuji is here, so Xie Xun's Dragon Sabre cannot be far! Hand over the sabre and the Sacred Flame Tablets, or sink beneath the East Sea!'",
   "ev.lingshe_persian_event.jinhua_after": "Granny Golden Flower sighs: 'Bright Peak is settled, and you still broke both my art and the Persian envoys... take these Sacred Flame Tablets.'",
   "ev.lingshe_persian_event.need_wuji": "Granny Golden Flower sneers: 'Nameless wanderers have no business on Spirit Snake Island. I am waiting for Zhang Wuji and Xie Xun's line. Find him on Mount Wudang first.'",
+  "ev.lingshe_persian_event.need_wuji_bright_peak": "Granny Golden Flower sneers: 'Nameless wanderers have no business on Spirit Snake Island. I am waiting for Zhang Wuji and Xie Xun's line. Find him on Bright Peak first.'",
   "ev.lingshe_persian_event.need_bright_peak": "Zhang Wuji says grimly: 'Cheng Kun still holds Bright Peak. Settle that first, then we can recover the Sacred Flame Tablets on Spirit Snake Island.'",
   "ev.nanxian_talk.line_all_books": "With all fourteen Heavenly Books gathered, the Sacred Hall atop Mount Hua awaits you. Rest and recover here if you wish before heading to the final duel!",
   "ev.nanxian_talk.route_righteous_final": "Your Morality is high, so you walk the Righteous path. At the Mount Hua Duel, villains like Dongfang Bubai will unite against you—stock up on elixirs and bring strong companions.",
