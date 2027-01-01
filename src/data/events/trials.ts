@@ -103,9 +103,9 @@ export const TRIAL_EVENTS = {
           onTrue: [
             {
               type: 'checkFlag',
-              flag: 'binghuo_reunion_done',
+              flag: 'book_12_done',
               onFalse: [
-                { type: 'dialogue', speaker: 'char.zhang_wuji.name', companionId: 'zhang_wuji', text: 'ev.lingshe_persian_event.need_reunion' },
+                { type: 'dialogue', speaker: 'char.zhang_wuji.name', companionId: 'zhang_wuji', text: 'ev.lingshe_persian_event.need_bright_peak' },
               ],
               onTrue: [
                 { type: 'dialogue', speaker: 'char.jinhua_popo.name', enemyProfile: 'jinhua_popo', text: 'ev.lingshe_persian_event.jinhua_intro' },

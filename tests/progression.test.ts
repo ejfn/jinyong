@@ -328,11 +328,14 @@ test('early companions are recruitable immediately while top-tier companions enf
   const peakLocked = runEvent(EVENTS.book_12_event, zhangGs);
   assert.deepEqual(peakLocked.battlesStarted, []);
   zhangGs.flags.binghuo_reunion_done = true;
-  const peakNeedLingshe = runEvent(EVENTS.book_12_event, zhangGs);
-  assert.deepEqual(peakNeedLingshe.battlesStarted, []);
-  zhangGs.flags.lingshe_done = true;
   const peakOpen = runEvent(EVENTS.book_12_event, zhangGs);
   assert.deepEqual(peakOpen.battlesStarted, ['book_12_battle']);
+
+  const lingsheLocked = runEvent(EVENTS.lingshe_persian_event, zhangGs);
+  assert.deepEqual(lingsheLocked.battlesStarted, []);
+  zhangGs.flags.book_12_done = true;
+  const lingsheOpen = runEvent(EVENTS.lingshe_persian_event, zhangGs);
+  assert.deepEqual(lingsheOpen.battlesStarted, ['lingshe_persian_battle']);
 
   // Yang Guo & Xiao Longnv are NOT pre-recruited and allow neutral/evil routes once books/flag are met
   const shendiaoGs = createNewGameState('邪派侠');

@@ -411,7 +411,7 @@ export const SECT_EVENTS = {
             },
             { type: 'changeMorality', delta: 2 },
             { type: 'setFlag', flag: 'binghuo_reunion_done', value: true },
-            { type: 'dialogue', speaker: 'char.xie_xun.name', profile: 'xie_xun', text: 'ev.binghuo_event.lingshe_clue' },
+            { type: 'dialogue', speaker: 'char.xie_xun.name', profile: 'xie_xun', text: 'ev.binghuo_event.bright_peak_clue' },
           ],
           onFalse: [
             {

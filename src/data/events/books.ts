@@ -368,7 +368,7 @@ export const BOOK_EVENTS = {
       onFalse: [
         {
           type: 'checkFlag',
-          flag: 'lingshe_done',
+          flag: 'binghuo_reunion_done',
           onFalse: [
             {
               type: 'checkParty',
@@ -377,16 +377,7 @@ export const BOOK_EVENTS = {
                 { type: 'dialogue', speaker: 'char.zhang_wuji.name', companionId: 'zhang_wuji', text: 'ev.book_12_event.need_chain' },
               ],
               onTrue: [
-                {
-                  type: 'checkFlag',
-                  flag: 'binghuo_reunion_done',
-                  onFalse: [
-                    { type: 'dialogue', speaker: 'char.zhang_wuji.name', companionId: 'zhang_wuji', text: 'ev.book_12_event.need_binghuo' },
-                  ],
-                  onTrue: [
-                    { type: 'dialogue', speaker: 'char.zhang_wuji.name', companionId: 'zhang_wuji', text: 'ev.book_12_event.need_lingshe' },
-                  ],
-                },
+                { type: 'dialogue', speaker: 'char.zhang_wuji.name', companionId: 'zhang_wuji', text: 'ev.book_12_event.need_binghuo' },
               ],
             },
           ],

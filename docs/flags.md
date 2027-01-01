@@ -17,7 +17,7 @@ Consumer cells list up to three readers.
 | Flag | Produced by | Read by |
 |---|---|---|
 | `binghuo_done` | event:binghuo_event | event:binghuo_event |
-| `binghuo_reunion_done` | event:binghuo_event | event:binghuo_event, event:lingshe_persian_event, event:book_12_event, chest:chest_binghuo |
+| `binghuo_reunion_done` | event:binghuo_event | event:binghuo_event, event:book_12_event, chest:chest_binghuo |
 | `book_01_done` | battle:book_01_battle | event:book_01_event, chest:chest_miao |
 | `book_02_done` | battle:book_02_battle | event:book_02_event, migrate:npc_tian_guinong |
 | `book_03_done` | battle:book_03_battle | event:book_03_event, event:recruit_di_yun, migrate:npc_xuedao |
@@ -29,7 +29,7 @@ Consumer cells list up to three readers.
 | `book_09_done` | battle:book_09_battle | event:book_09_event, chest:chest_hui |
 | `book_10_done` | battle:book_10_battle | event:recruit_xiaolongnv, event:book_10_event, chest:chest_jueqing_swords |
 | `book_11_done` | battle:book_11_battle | event:book_11_event |
-| `book_12_done` | battle:book_12_battle | event:book_12_event, chest:chest_bright_peak |
+| `book_12_done` | battle:book_12_battle | event:book_12_event, event:lingshe_persian_event, chest:chest_bright_peak |
 | `book_13_done` | battle:book_13_battle | event:book_13_event |
 | `book_14_done` | battle:book_14_battle | event:book_14_event, chest:chest_yuanyang |
 | `feng_qingyang_won` | battle:feng_qingyang_spar | gate:feng_qingyang_spar |
@@ -39,7 +39,7 @@ Consumer cells list up to three readers.
 | `huang_yaoshi_trial_won` | battle:huang_yaoshi_trial | event:huang_yaoshi_trial, gate:huang_yaoshi_trial |
 | `huashan_won` | summit battles | ending flow |
 | `leigu_done` | event:leigu_event | event:leigu_event, chest:chest_leigu, migrate:npc_xuzhu |
-| `lingshe_done` | battle:lingshe_persian_battle | event:lingshe_persian_event, event:book_12_event |
+| `lingshe_done` | battle:lingshe_persian_battle | event:lingshe_persian_event |
 | `nanxian_met` | event:nanxian_talk | event:nanxian_talk, chest:chest_nanxian |
 | `pili_done` | event:pili_event | event:pili_event, chest:chest_pili |
 | `recruited_cheng_lingsu` | event:recruit_cheng_lingsu | chest:chest_yaowang |

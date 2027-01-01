@@ -92,7 +92,7 @@ export const EN_EVENTS: Record<string, string> = {
   "ev.recruit_zhang_wuji.line_2":
     "All of the Ming Cult stands with you, come what may!",
   "ev.recruit_zhang_wuji.line_4":
-    "Cheng Kun's plot is still unbroken, my godfather Xie Xun remains on Ice and Fire Island, and Granny Golden Flower with the Persian envoys is after the Dragon Sabre on Spirit Snake Island. I will travel with you to find my godfather, recover the Sacred Fire Order, and then hold Bright Peak together!",
+    "Cheng Kun's plot is still unbroken, and my godfather Xie Xun remains on Ice and Fire Island. I will travel with you to find him, then hold Bright Peak. Granny Golden Flower and the Persian envoys on Spirit Snake Island can wait until Bright Peak is safe.",
   "ev.recruit_zhang_wuji.opt_5": "Invite Leader Zhang to join!",
   "ev.recruit_zhang_wuji.opt_6": "Discuss later",
   "ev.recruit_zhang_wuji.line_8":
@@ -271,13 +271,11 @@ export const EN_EVENTS: Record<string, string> = {
   "ev.book_12_event.line_2":
     "Heaven Sword and Dragon Sabre—righteousness endures forever.",
   "ev.book_12_event.with_wuji":
-    "Zhang Wuji says grimly: 'Cheng Kun stirred the Six Great Sects against Bright Peak. Now that my godfather and the Sacred Fire Order are settled, we expose his plot today!'",
+    "Zhang Wuji says grimly: 'Cheng Kun stirred the Six Great Sects against Bright Peak. Now that I have reunited with my godfather, we expose his plot today!'",
   "ev.book_12_event.need_chain":
-    "Zhang Wuji bows: 'Cheng Kun's plot is unbroken, but The Heaven Sword and Dragon Sabre is not lightly taken. Invite me first, then see my godfather on Ice and Fire Island and recover the Sacred Fire Order on Spirit Snake Island. Only then can we settle Bright Peak.'",
+    "Zhang Wuji bows: 'Cheng Kun's plot is unbroken, but The Heaven Sword and Dragon Sabre is not lightly taken. Invite me first, then see my godfather on Ice and Fire Island. Only then can we settle Bright Peak.'",
   "ev.book_12_event.need_binghuo":
     "Zhang Wuji says grimly: 'My godfather is still on Ice and Fire Island. Until we reunite with him, the Bright Peak battle must wait.'",
-  "ev.book_12_event.need_lingshe":
-    "Zhang Wuji says grimly: 'Granny Golden Flower and the Persian envoys are still on Spirit Snake Island. Recover the Sacred Fire Order first, then return to Bright Peak and face Cheng Kun.'",
   "ev.book_12_event.line_4":
     "The Six Great Sects and the Ming Cult have worn each other down—Bright Peak is mine at last! You want to save the Ming Cult and take The Heaven Sword and Dragon Sabre? In your dreams!",
   "ev.book_12_event.opt_5": "Expose the plot—battle on Bright Peak!",
@@ -360,7 +358,7 @@ export const EN_EVENTS: Record<string, string> = {
   "ev.lingshe_island_event.line_2":
     "Strong sea winds blow across this lonely East Sea island of thick woods. Legend says a strange master from the Western Regions once lived here.",
   "ev.lingshe_island_event.persian_clue":
-    "Faded carvings mention the Persian Main Altar and the Sacred Fire Order. If you have already taken Zhang Wuji to Ice and Fire Island to see Xie Xun, you can question Granny Golden Flower here.",
+    "Faded carvings mention the Persian Main Altar and the Sacred Flame Tablets. After Bright Peak is settled and Zhang Wuji is with you, you can question Granny Golden Flower here.",
   "ev.book_06_event.line_4":
     "It really is the Gaochang Fragment! The hidden chamber opens for you—take these rare desert elixirs!",
   "ev.book_06_event.line_6":
@@ -464,16 +462,16 @@ export const EN_EVENTS: Record<string, string> = {
   "ev.pili_event.buy_feihuang": "Locust Stone ×8 (50 Gold)",
   "ev.binghuo_event.need_wuji": "Xie Xun sighs deeply: 'The Dragon Sabre and Nine Yang manual rest in this chest, yet I will entrust them only when I see my godson Zhang Wuji safe.'",
   "ev.binghuo_event.reunion": "Xie Xun brushes Zhang Wuji's face with tears of joy: 'Wuji, my boy! You have grown so tall... The Dragon Sabre and Nine Yang manual are yours to safeguard!'",
-  "ev.binghuo_event.lingshe_clue": "Xie Xun rests a hand on the sabre: 'Granny Golden Flower and the Persian envoys covet the Dragon Sabre and have gone to Spirit Snake Island. Now that Wuji is with you, recover the Sacred Fire Order, then return to Bright Peak and deal with Cheng Kun.'",
+  "ev.binghuo_event.bright_peak_clue": "Xie Xun rests a hand on the sabre: 'Cheng Kun is stirring trouble on Bright Peak. Now that Wuji is with you, settle that first. Granny Golden Flower and the Persian envoys can wait until later on Spirit Snake Island.'",
   "ev.binghuo_event.need_wuji_clue": "Xie Xun adds: 'Find Wuji on Bright Peak first. Bring him here once he is safe. Granny Golden Flower's affair can wait until you two are reunited.'",
   "ev.nanxian_talk.give_shangshan": "Nanxian nods with a smile: 'With five books gathered, your name echoes across the jianghu. Take these Reward-Good-Punish-Evil Tokens—they open the way to Xiake Island!'",
   "ev.nanxian_talk.give_hero_invite": "Nanxian rises solemnly: 'All fourteen books are gathered! Take this Hero's Invitation to the Sacred Hall atop Mount Hua!'",
   "ev.sacred_hall_event.need_invite": "The stone statue rumbles: 'You have fourteen books, yet lack the Hero's Invitation. Visit Nanxian first to claim it.'",
   "ev.huang_yaoshi_trial.opt_summon_zhou": "Ask Master Huang to summon Zhou Botong to spar!",
-  "ev.lingshe_persian_event.jinhua_intro": "Granny Golden Flower taps her cane coldly as two Persian envoys step forward: 'Zhang Wuji is here, so Xie Xun's Dragon Sabre cannot be far! Hand over the sabre and the Sacred Fire Order, or sink beneath the East Sea!'",
-  "ev.lingshe_persian_event.jinhua_after": "Granny Golden Flower sighs: 'To break both my art and the Persian envoys... take this Sacred Fire Order. Cheng Kun's tricks on Bright Peak will not stay hidden from the Ming Cult.'",
+  "ev.lingshe_persian_event.jinhua_intro": "Granny Golden Flower taps her cane coldly as two Persian envoys step forward: 'Zhang Wuji is here, so Xie Xun's Dragon Sabre cannot be far! Hand over the sabre and the Sacred Flame Tablets, or sink beneath the East Sea!'",
+  "ev.lingshe_persian_event.jinhua_after": "Granny Golden Flower sighs: 'Bright Peak is settled, and you still broke both my art and the Persian envoys... take these Sacred Flame Tablets.'",
   "ev.lingshe_persian_event.need_wuji": "Granny Golden Flower sneers: 'Nameless wanderers have no business on Spirit Snake Island. I am waiting for Zhang Wuji and Xie Xun's line. Find him on Bright Peak first.'",
-  "ev.lingshe_persian_event.need_reunion": "Zhang Wuji says quietly: 'My godfather is still on Ice and Fire Island. I will not confront Granny Golden Flower until I have seen him.'",
+  "ev.lingshe_persian_event.need_bright_peak": "Zhang Wuji says grimly: 'Cheng Kun still holds Bright Peak. Settle that first, then we can recover the Sacred Flame Tablets on Spirit Snake Island.'",
   "ev.nanxian_talk.line_all_books": "With all fourteen Heavenly Books gathered, the Sacred Hall atop Mount Hua awaits you. Rest and recover here if you wish before heading to the final duel!",
   "ev.nanxian_talk.route_righteous_final": "Your Morality is high, so you walk the Righteous path. At the Mount Hua Duel, villains like Dongfang Bubai will unite against you—stock up on elixirs and bring strong companions.",
   "ev.nanxian_talk.route_evil_final": "Your deeds are ruthless, so you walk the Evil path. Righteous heroes will surround you atop Mount Hua—if you have gold to spare, buy rare elixirs from Beichou before the finale.",
