@@ -2421,6 +2421,25 @@ test('dialogues omit coordinates and martial arts insights are split between Fen
     }
   }
 
+  // Manuals that raise only HP or only MP say so in their item descriptions
+  for (const item of Object.values(ITEMS)) {
+    if (item.type !== 'manual') continue;
+    const raisesHp = 'maxHp' in item.statGrowth;
+    const raisesMp = 'maxMp' in item.statGrowth;
+    if (raisesHp === raisesMp) continue;
+    const zhDesc = ZH_HANT[item.description];
+    const enDesc = EN[item.description];
+    assert.ok(zhDesc, `${item.id} missing zh description`);
+    assert.ok(enDesc, `${item.id} missing en description`);
+    if (raisesHp) {
+      assert.match(zhDesc, /增長氣血/, `${item.id} zh description should mention HP growth`);
+      assert.match(enDesc, /\bHP\b/, `${item.id} en description should mention HP growth`);
+    } else {
+      assert.match(zhDesc, /(增長內力|內力修為|增[^。]*內力)/, `${item.id} zh description should mention MP growth`);
+      assert.match(enDesc, /\bMP\b/, `${item.id} en description should mention MP growth`);
+    }
+  }
+
   // Five Greats do NOT have martial arts insight choices
   const greatsGs = createNewGameState('五絕俠');
   greatsGs.party[0].level = 15;
