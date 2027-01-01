@@ -2401,16 +2401,23 @@ test('dialogues omit coordinates and martial arts insights are split between Fen
     t('ev.wudang_event.insight_2'),
   ]);
 
-  // Zhang Sanfeng names every manual whose equipped level-ups permanently raise HP or MP
-  const hpMpManuals = Object.values(ITEMS).filter(
-    (item) => item.type === 'manual' && ('maxHp' in item.statGrowth || 'maxMp' in item.statGrowth),
+  // Zhang Sanfeng names every manual whose equipped level-ups permanently raise both HP and MP
+  const hpAndMpManuals = Object.values(ITEMS).filter(
+    (item) => item.type === 'manual' && 'maxHp' in item.statGrowth && 'maxMp' in item.statGrowth,
   );
-  assert.equal(hpMpManuals.length, 14);
+  assert.equal(hpAndMpManuals.length, 4);
   for (const table of [ZH_HANT, EN]) {
     const insight = table['ev.wudang_event.insight_1'];
     assert.ok(insight);
-    for (const manual of hpMpManuals) {
+    for (const manual of hpAndMpManuals) {
       assert.equal(insight.includes(table[manual.name]), true, `${manual.id} missing from ${insight}`);
+    }
+    for (const item of Object.values(ITEMS)) {
+      if (item.type !== 'manual') continue;
+      const raisesHp = 'maxHp' in item.statGrowth;
+      const raisesMp = 'maxMp' in item.statGrowth;
+      if (raisesHp === raisesMp) continue;
+      assert.equal(insight.includes(table[item.name]), false, `${item.id} should not be named in ${insight}`);
     }
   }
 
