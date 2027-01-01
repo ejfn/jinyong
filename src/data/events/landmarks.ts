@@ -72,57 +72,57 @@ export const LANDMARK_EVENTS = {
   xueshan_sect_event: [
     {
       type: 'checkFlag',
-      flag: 'xueshan_spar_won',
-      onTrue: [
-        { type: 'dialogue', speaker: 'char.monk_guide.name', profile: 'monk_guide', text: 'ev.xueshan_sect_event.done' },
+      flag: 'book_04_done',
+      onFalse: [
+        { type: 'dialogue', speaker: 'char.monk_guide.name', profile: 'monk_guide', text: 'ev.xueshan_sect_event.line_6' },
         {
-          type: 'checkSparringGate',
-          gateId: 'xueshan_monk_spar',
-          onTooStrong: [
-            { type: 'dialogue', speaker: 'char.monk_guide.name', profile: 'monk_guide', text: 'ev.xueshan_sect_event.too_strong' },
-            {
-              type: 'dialogue',
-              speaker: 'char.jiumozhi.name',
-              enemyProfile: 'jiumozhi',
-              text: 'ev.xueshan_sect_event.jiumozhi_late',
-            },
-            {
-              type: 'choice',
-              options: [
-                {
-                  label: 'ev.xueshan_sect_event.opt_jiumozhi_spar',
-                  actions: [{ type: 'startBattle', battleId: 'xueshan_jiumozhi_spar' }],
-                },
-                { label: 'ev.xueshan_sect_event.opt_4', actions: [] },
-              ],
-            },
-          ],
-          onAllowed: [
-            {
-              type: 'choice',
-              options: [
-                { label: 'ev.xueshan_sect_event.opt_7', actions: [{ type: 'startBattle', battleId: 'xueshan_monk_spar' }] },
-                { label: 'ev.xueshan_sect_event.opt_4', actions: [] },
-              ],
-            },
+          type: 'choice',
+          options: [
+            { label: 'ev.xueshan_sect_event.opt_7', actions: [{ type: 'startBattle', battleId: 'xueshan_monk_spar' }] },
+            { label: 'ev.xueshan_sect_event.opt_4', actions: [] },
           ],
         },
       ],
-      onFalse: [
+      onTrue: [
         {
           type: 'checkFlag',
-          flag: 'book_04_done',
-          onFalse: [
-            { type: 'dialogue', speaker: 'char.monk_guide.name', profile: 'monk_guide', text: 'ev.xueshan_sect_event.line_6' },
+          flag: 'xueshan_spar_won',
+          onTrue: [
+            { type: 'dialogue', speaker: 'char.monk_guide.name', profile: 'monk_guide', text: 'ev.xueshan_sect_event.done' },
             {
-              type: 'choice',
-              options: [
-                { label: 'ev.xueshan_sect_event.opt_7', actions: [{ type: 'startBattle', battleId: 'xueshan_monk_spar' }] },
-                { label: 'ev.xueshan_sect_event.opt_4', actions: [] },
+              type: 'checkSparringGate',
+              gateId: 'xueshan_monk_spar',
+              onTooStrong: [
+                { type: 'dialogue', speaker: 'char.monk_guide.name', profile: 'monk_guide', text: 'ev.xueshan_sect_event.too_strong' },
+                {
+                  type: 'dialogue',
+                  speaker: 'char.jiumozhi.name',
+                  enemyProfile: 'jiumozhi',
+                  text: 'ev.xueshan_sect_event.jiumozhi_late',
+                },
+                {
+                  type: 'choice',
+                  options: [
+                    {
+                      label: 'ev.xueshan_sect_event.opt_jiumozhi_spar',
+                      actions: [{ type: 'startBattle', battleId: 'xueshan_jiumozhi_spar' }],
+                    },
+                    { label: 'ev.xueshan_sect_event.opt_4', actions: [] },
+                  ],
+                },
+              ],
+              onAllowed: [
+                {
+                  type: 'choice',
+                  options: [
+                    { label: 'ev.xueshan_sect_event.opt_7', actions: [{ type: 'startBattle', battleId: 'xueshan_monk_spar' }] },
+                    { label: 'ev.xueshan_sect_event.opt_4', actions: [] },
+                  ],
+                },
               ],
             },
           ],
-          onTrue: [
+          onFalse: [
             { type: 'dialogue', speaker: 'char.monk_guide.name', profile: 'monk_guide', text: 'ev.xueshan_sect_event.line_2' },
             {
               type: 'choice',

@@ -991,6 +991,24 @@ test('Jiumozhi does not overlap between Yanziwu and Xueshan Sect, and Taohua duo
   const beforeRes = runChoices(EVENTS.xueshan_sect_event, beforeGs);
   assert.deepEqual(beforeRes.battles, ['xueshan_monk_spar']);
   assert.equal(BATTLES.xueshan_monk_spar.isSparring, true);
+  assert.equal(beforeRes.labels.some((l) => l.includes('明王') || l.includes('鳩摩智')), false);
+
+  // Even a late-game party cannot spar Jiumozhi until he returns from Yanziwu
+  const earlyLateGs = createNewGameState('雪山侠');
+  earlyLateGs.party[0].level = 22;
+  earlyLateGs.collectedBooks = BOOKS.slice(0, 12).map((b) => b.id);
+  const earlyLateRes = runChoices(EVENTS.xueshan_sect_event, earlyLateGs);
+  assert.deepEqual(earlyLateRes.battles, ['xueshan_monk_spar']);
+  assert.equal(earlyLateRes.labels.some((l) => l.includes('明王') || l.includes('鳩摩智')), false);
+
+  // A stale xueshan_spar_won flag still cannot unlock Jiumozhi before Yanziwu is settled
+  const staleWinGs = createNewGameState('雪山侠');
+  staleWinGs.flags.xueshan_spar_won = true;
+  staleWinGs.party[0].level = 22;
+  staleWinGs.collectedBooks = BOOKS.slice(0, 12).map((b) => b.id);
+  const staleWinRes = runChoices(EVENTS.xueshan_sect_event, staleWinGs);
+  assert.deepEqual(staleWinRes.battles, ['xueshan_monk_spar']);
+  assert.equal(staleWinRes.labels.some((l) => l.includes('明王') || l.includes('鳩摩智')), false);
 
   // After book_04_done: Jiumozhi has returned; first choice remains the Dharma King trial
   const afterGs = createNewGameState('雪山侠');
