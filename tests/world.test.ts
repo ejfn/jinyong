@@ -1870,8 +1870,10 @@ test('shenghuo_ling is unique to Spirit Snake Island first clear', () => {
   assert.equal(firstMeetWithWuji.flags.binghuo_reunion_done, true);
 
   const laterReunion = createNewGameState('後會俠');
+  const moralityBeforeSolo = laterReunion.morality;
   const firstVisitToasts = runBinghuo(laterReunion);
-  assert.deepEqual(firstVisitToasts, [t('ui.morality_delta', { delta: '+2' })]);
+  assert.deepEqual(firstVisitToasts, []);
+  assert.equal(laterReunion.morality, moralityBeforeSolo);
   assert.equal(laterReunion.flags.binghuo_done, true);
   assert.equal(recruitCompanion(laterReunion, 'zhang_wuji').ok, true);
   const moralityBeforeLater = laterReunion.morality;
@@ -1879,6 +1881,21 @@ test('shenghuo_ling is unique to Spirit Snake Island first clear', () => {
   assert.deepEqual(laterToasts, [t('ui.morality_delta', { delta: '+2' })]);
   assert.equal(laterReunion.morality, moralityBeforeLater + 2);
   assert.equal(laterReunion.flags.binghuo_reunion_done, true);
+
+  const meetingMoralityEvents = [
+    EVENTS.recruit_hu_fei,
+    EVENTS.recruit_duan_yu,
+    EVENTS.recruit_cheng_lingsu,
+    EVENTS.pili_event,
+    EVENTS.wuliang_cave_event,
+  ];
+  for (const steps of meetingMoralityEvents) {
+    visitEventSteps(steps, (step) => {
+      if (step.type === 'changeMorality') {
+        assert.ok(step.delta <= 0, 'Meeting or recruiting must not grant Morality');
+      }
+    });
+  }
 
   const rewardGs = createNewGameState('寶匣俠');
   assert.equal(recruitCompanion(rewardGs, 'zhang_wuji').ok, true);

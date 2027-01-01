@@ -23,10 +23,7 @@ export const RECRUIT_EVENTS = {
                     {
                       type: 'checkFlag',
                       flag: 'recruited_hu_fei',
-                      onFalse: [
-                        { type: 'setFlag', flag: 'recruited_hu_fei', value: true },
-                        { type: 'changeMorality', delta: 2 },
-                      ],
+                      onFalse: [{ type: 'setFlag', flag: 'recruited_hu_fei', value: true }],
                     },
                   ],
                 },
@@ -77,10 +74,7 @@ export const RECRUIT_EVENTS = {
                         {
                           type: 'checkFlag',
                           flag: 'recruited_duan_yu',
-                          onFalse: [
-                            { type: 'setFlag', flag: 'recruited_duan_yu', value: true },
-                            { type: 'changeMorality', delta: 2 },
-                          ],
+                          onFalse: [{ type: 'setFlag', flag: 'recruited_duan_yu', value: true }],
                         },
                       ],
                     },
@@ -315,10 +309,7 @@ export const RECRUIT_EVENTS = {
                         {
                           type: 'checkFlag',
                           flag: 'recruited_cheng_lingsu',
-                          onFalse: [
-                            { type: 'setFlag', flag: 'recruited_cheng_lingsu', value: true },
-                            { type: 'changeMorality', delta: 2 },
-                          ],
+                          onFalse: [{ type: 'setFlag', flag: 'recruited_cheng_lingsu', value: true }],
                         },
                       ],
                 },
