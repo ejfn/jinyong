@@ -143,6 +143,8 @@ export const EN_DATA_B: Record<string, string> = {
     'Defeated on Divine Dragon Island; whereabouts unknown.',
   "mig.npc_dongfang.0":
     'Defeated at Blackwood Cliff and retired from the jianghu.',
+  "mig.npc_zhang_wuji.0":
+    'After reuniting with Xie Xun, if he leaves the party he returns to Bright Peak—you may still recruit him there.',
   "mig.npc_cheng_kun.0":
     'Fled Bright Peak after his scheme was exposed; whereabouts unknown.',
   "mig.npc_heluo_sparrer.0":

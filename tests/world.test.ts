@@ -1805,13 +1805,17 @@ test('shenghuo_ling is unique to Spirit Snake Island first clear', () => {
   assert.equal(
     SCENES.bright_peak.npcs.some((n) => n.id === 'npc_zhang_wuji'),
     false,
-    'Zhang Wuji should not wait on occupied Bright Peak'
+    'Zhang Wuji should not start on Bright Peak'
   );
   assert.equal(
     SCENES.wudang_mountain.npcs.some((n) => n.id === 'npc_zhang_wuji' && n.eventId === 'recruit_zhang_wuji'),
     true,
     'Zhang Wuji should be recruitable on Mount Wudang'
   );
+  const reunionWhereabouts = createNewGameState('尋峰俠');
+  reunionWhereabouts.flags.binghuo_reunion_done = true;
+  assert.equal(getSceneNpcs('wudang_mountain', reunionWhereabouts).some((n) => n.id === 'npc_zhang_wuji'), false);
+  assert.equal(getSceneNpcs('bright_peak', reunionWhereabouts).some((n) => n.id === 'npc_zhang_wuji'), true);
   const brightLock = EVENTS.book_12_event[0];
   assert.equal(brightLock.type, 'checkFlag');
   if (brightLock.type === 'checkFlag') {
