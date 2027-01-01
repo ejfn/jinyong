@@ -31,7 +31,7 @@ const BATTLE_DATA = {
     drops: [{ id: 'yuzhen_san', qty: 2 }, { id: 'zhixue_cao', qty: 2 }],
     firstClearDrops: [{ id: 'teng_armor', qty: 1 }],
     onVictoryFlags: ['fuwei_done'],
-    moralityDelta: 2,
+    moralityDelta: 3,
   },
   shaolin_spar: {
     id: 'shaolin_spar',
@@ -189,7 +189,7 @@ const BATTLE_DATA = {
     expReward: 220,
     drops: [{ id: 'book_01', qty: 1 }, { id: 'chuangwang_blade', qty: 1 }, { id: 'zhixue_cao', qty: 2 }, { id: 'jiedu_san', qty: 1 }],
     onVictoryFlags: ['book_01_done'],
-    moralityDelta: 2,
+    moralityDelta: 3,
   },
   book_02_battle: {
     id: 'book_02_battle',
@@ -230,7 +230,7 @@ const BATTLE_DATA = {
     expReward: 440,
     drops: [{ id: 'book_05', qty: 1 }, { id: 'jiedu_san', qty: 3 }, { id: 'zhixue_cao', qty: 2 }],
     onVictoryFlags: ['book_05_done'],
-    moralityDelta: 2,
+    moralityDelta: 3,
   },
   book_06_battle: {
     id: 'book_06_battle',
@@ -271,7 +271,7 @@ const BATTLE_DATA = {
     expReward: 290,
     drops: [{ id: 'book_09', qty: 1 }, { id: 'zhixue_cao', qty: 2 }, { id: 'xiaohuan_dan', qty: 2 }],
     onVictoryFlags: ['book_09_done'],
-    moralityDelta: 2,
+    moralityDelta: 3,
   },
   book_10_battle: {
     id: 'book_10_battle',
@@ -282,7 +282,7 @@ const BATTLE_DATA = {
     expReward: 540,
     drops: [{ id: 'book_10', qty: 1 }, { id: 'jiedu_san', qty: 2 }, { id: 'yuzhen_san', qty: 2 }],
     onVictoryFlags: ['book_10_done'],
-    moralityDelta: 2,
+    moralityDelta: 3,
   },
   book_11_battle: {
     id: 'book_11_battle',
@@ -303,7 +303,7 @@ const BATTLE_DATA = {
     expReward: 560,
     drops: [{ id: 'book_12', qty: 1 }, { id: 'yitian_jian', qty: 1 }],
     onVictoryFlags: ['book_12_done'],
-    moralityDelta: 2,
+    moralityDelta: 3,
   },
   book_13_battle: {
     id: 'book_13_battle',

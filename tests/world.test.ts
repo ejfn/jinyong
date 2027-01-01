@@ -1907,7 +1907,7 @@ test('shenghuo_ling is unique to Spirit Snake Island first clear', () => {
     'book_12_battle',
   ] as const;
   for (const battleId of helpBattles) {
-    assert.equal(BATTLES[battleId].moralityDelta, 2, `${battleId} should grant Morality +2 for helping`);
+    assert.equal(BATTLES[battleId].moralityDelta, 3, `${battleId} should grant Morality +3 for helping`);
   }
   assert.equal(BATTLES.book_04_battle.moralityDelta, undefined);
   assert.equal(BATTLES.lingshe_persian_battle.moralityDelta, undefined);
@@ -1924,8 +1924,17 @@ test('shenghuo_ling is unique to Spirit Snake Island first clear', () => {
   const righteousGain = [...positiveEventGains, ...positiveBattleGains].reduce((sum, delta) => sum + delta, 0);
   const needForGuoJing = BALANCE.recruitment.guoJingMinMorality - BALANCE.morality.initial;
   assert.ok(
-    righteousGain >= needForGuoJing,
-    `righteous Morality gains (${righteousGain}) must cover Guo Jing's gate (${needForGuoJing})`
+    righteousGain >= needForGuoJing + 5,
+    `righteous Morality gains (${righteousGain}) must cover Guo Jing's gate (${needForGuoJing}) with room to miss a deed`
+  );
+  const earlyHelpGain =
+    (BATTLES.fuwei_bandits.moralityDelta || 0) +
+    (BATTLES.book_01_battle.moralityDelta || 0) +
+    (BATTLES.book_09_battle.moralityDelta || 0) +
+    (BATTLES.book_05_battle.moralityDelta || 0);
+  assert.ok(
+    BALANCE.morality.initial + earlyHelpGain >= BALANCE.recruitment.zhangWujiMinMorality,
+    'early righteous help should reach the Zhang Wuji and Xu Zhu Morality gate'
   );
 
   let redeemed = BALANCE.morality.evilThreshold - 1;
