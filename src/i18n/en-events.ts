@@ -316,7 +316,7 @@ export const EN_EVENTS: Record<string, string> = {
   "ev.xueshan_sect_event.opt_7": "Seek instruction from the guardian monk!",
   "ev.xueshan_sect_event.opt_jiumozhi_spar": "Spar with Jiumozhi again!",
   "ev.xueshan_sect_event.line_2":
-    "Our Dharma King has returned from Swallow Villa with his Guardian Lama. You may challenge the Dharma King, or keep sparring with the guardian monks to train evil-path arts. Beat the Dharma King and the sutra casket is yours to study.",
+    "Our Dharma King has returned from Swallow Villa with his Guardian Lama. You may challenge the Dharma King—beat him and the sutra casket is yours to study.",
   "ev.huang_yaoshi_trial.line_2":
     "Your name is now known across the jianghu, young friend. If sparring alone is too easy, I can call the Old Urchin to fight you together!",
   "ev.huang_yaoshi_trial.opt_4": "Challenge Eastern Heretic & Old Urchin together!",

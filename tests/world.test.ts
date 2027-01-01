@@ -1010,14 +1010,14 @@ test('Jiumozhi does not overlap between Yanziwu and Xueshan Sect, and Taohua duo
   assert.deepEqual(staleWinRes.battles, ['xueshan_monk_spar']);
   assert.equal(staleWinRes.labels.some((l) => l.includes('明王') || l.includes('鳩摩智')), false);
 
-  // After book_04_done: Jiumozhi has returned; first choice remains the Dharma King trial
+  // After book_04_done: Jiumozhi has returned; only offer the Dharma King trial (no second guardian-monk option)
   const afterGs = createNewGameState('雪山侠');
   afterGs.flags.book_04_done = true;
   const afterRes = runChoices(EVENTS.xueshan_sect_event, afterGs);
   assert.deepEqual(afterRes.battles, ['xueshan_spar']);
   assert.equal(BATTLES.xueshan_spar.enemies.includes('jiumozhi'), true);
   assert.equal(BATTLES.xueshan_spar.enemies.includes('dalun_lama'), true);
-  assert.ok(afterRes.labels.some((l) => l.includes('護法番僧')));
+  assert.equal(afterRes.labels.some((l) => l.includes('護法番僧')), false);
 
   // After winning once: Dharma King trial ends, but guardian-monk sparring remains for evil-path training
   const wonGs = createNewGameState('雪山侠');
