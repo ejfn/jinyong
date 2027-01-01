@@ -14,12 +14,13 @@ import { createNewGameState } from '../src/core/state.ts';
 import { createBattleState } from '../src/systems/battle.ts';
 import { ITEMS } from '../src/data/items.ts';
 import { SKILLS } from '../src/data/skills.ts';
-import { ENEMIES } from '../src/data/characters.ts';
+import { COMPANIONS, ENEMIES } from '../src/data/characters.ts';
 import { BATTLES } from '../src/data/events.ts';
 import type { BattleDef, CharacterTemplate, ItemDef, SkillDef } from '../src/types.ts';
 
 const ITEMS_RECORD: Record<string, ItemDef> = ITEMS;
 const SKILLS_RECORD: Record<string, SkillDef> = SKILLS;
+const COMPANIONS_RECORD: Record<string, CharacterTemplate> = COMPANIONS;
 const ENEMIES_RECORD: Record<string, CharacterTemplate> = ENEMIES;
 
 test('BALANCE invariants hold across morality, sparring, travel, bosses, and progression', () => {
@@ -362,4 +363,46 @@ test('issue #144: grandmaster tiers, summit +2 level bonus, and staggered sparri
   const saodiWonBypass = createNewGameState('已胜扫地旧档');
   saodiWonBypass.flags.saodi_spar_won = true;
   assert.equal(evaluateSparringGate(saodiWonBypass, 'saodi_spar'), 'allowed');
+});
+
+test('mid-to-late companions outscale early recruits while staying below T1 grandmasters', () => {
+  const earlyMaxLevel = Math.max(
+    ...['hu_fei', 'duan_yu', 'cheng_lingsu', 'tian_boguang', 'wang_yuyan', 'linghu_chong', 'xu_zhu'].map(
+      (id) => COMPANIONS_RECORD[id].level ?? 1
+    )
+  );
+  const earlyMaxHp = Math.max(
+    ...['hu_fei', 'duan_yu', 'cheng_lingsu', 'tian_boguang', 'wang_yuyan', 'linghu_chong', 'xu_zhu'].map(
+      (id) => COMPANIONS_RECORD[id].maxHp ?? 0
+    )
+  );
+
+  for (const id of [
+    'yuan_chengzhi',
+    'di_yun',
+    'huang_rong',
+    'xiao_longnv',
+    'guo_jing',
+    'yang_guo',
+    'zhang_wuji',
+    'shi_potian',
+  ]) {
+    const tpl = COMPANIONS_RECORD[id];
+    assert.ok(
+      (tpl.level ?? 0) > earlyMaxLevel,
+      `${id} level ${tpl.level} should exceed early-game max (${earlyMaxLevel})`
+    );
+    assert.ok(
+      (tpl.maxHp ?? 0) > earlyMaxHp,
+      `${id} maxHp ${tpl.maxHp} should exceed early-game max (${earlyMaxHp})`
+    );
+    assert.ok(
+      (tpl.level ?? 0) < BALANCE.npcTiers.grandmasterT1.minLevel,
+      `${id} level ${tpl.level} should remain below T1 grandmaster min (${BALANCE.npcTiers.grandmasterT1.minLevel})`
+    );
+    assert.ok(
+      (tpl.maxHp ?? 0) < BALANCE.npcTiers.grandmasterT1.minHp / 2,
+      `${id} maxHp ${tpl.maxHp} should stay moderate relative to T1 grandmasters`
+    );
+  }
 });
