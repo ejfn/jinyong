@@ -312,8 +312,8 @@ export const EN_EVENTS: Record<string, string> = {
   "ev.beichou_talk.opt_20": "Back",
   "ev.nanxian_talk.opt_17": "Ask about heroes' whereabouts",
   "ev.xueshan_sect_event.line_6":
-    "This is the Great Wheel Monastery in the snowy mountains, a training ground for evil-path arts. Our Dharma King has gone south to Swallow Villa. You may still spar with our guardian monks as often as you like.",
-  "ev.xueshan_sect_event.opt_7": "Seek instruction from the guardian monk!",
+    "This is the Great Wheel Monastery in the snowy mountains, a training ground for evil-path arts. Our Dharma King has gone south to Swallow Villa. You may still spar with our guardian lamas as often as you like.",
+  "ev.xueshan_sect_event.opt_7": "Seek instruction from the guardian lama!",
   "ev.xueshan_sect_event.line_2":
     "Our Dharma King has returned from Swallow Villa with his Guardian Lama. You may challenge the Dharma King—beat him and the sutra casket is yours to study.",
   "ev.huang_yaoshi_trial.line_2":

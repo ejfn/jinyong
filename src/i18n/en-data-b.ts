@@ -395,6 +395,7 @@ export const EN_DATA_B: Record<string, string> = {
   "battle.leigu_zhenlong_battle.name": 'Drumbeat Mountain · Ding Chunqiu Ambush',
   "char.dalun_lama.name": 'Guardian Lama',
   "char.dalun_lama.title": 'Great Wheel Monastery Protector',
+  "char.xueshan_guide.name": 'Host Lama',
   "char.jinhua_popo.name": 'Granny Golden Flower',
   "char.jinhua_popo.title": 'Crone of Spirit Snake Island',
   "char.daiqisi.name": 'Daiqisi',
