@@ -276,6 +276,10 @@ function buildOverworldInternal(): { grid: Grid; seaMask: Uint8Array; mainlandMa
   createIsland(grid, seaMask, 106, 52, 4, 4, 102, 53, TILES.GRASS); // 灵蛇岛
   createIsland(grid, seaMask, 106, 94, 4, 4, 102, 95, TILES.GRASS); // 侠客岛
   createIsland(grid, seaMask, 104, 20, 4, 4, 100, 21, TILES.SNOW); // 冰火岛
+  // Decorative snow peak & pines framing Binghuo Island's outer perimeter (clear of dock at 100,21 and landmark footprint)
+  grid[17][105] = TILES.MOUNTAIN;
+  grid[17][103] = TILES.FOREST;
+  grid[19][107] = TILES.FOREST;
   createIsland(grid, seaMask, 96, 82, 4, 4, 92, 83, TILES.GRASS); // 鸳鸯岛
 
   // Mountain backdrops behind Gaochang Maze & Chuangwang Treasure so cave entrances nestle into cliffs
@@ -290,6 +294,23 @@ function buildOverworldInternal(): { grid: Grid; seaMask: Uint8Array; mainlandMa
     [50, 15], [53, 15],
   ]) {
     grid[my][mx] = TILES.MOUNTAIN;
+  }
+  // Natural wooded hillside backdrops framing Heartless Valley (37,81) and Golden Snake Cave (57,94)
+  for (const [fx, fy] of [
+    // 绝情谷北/西山坡 (keep south driveway at 37,82 open)
+    [35, 79], [36, 79], [37, 79], [38, 79],
+    [34, 80], [35, 80], [38, 80],
+    // 金蛇山洞北/西/东坡 (keep south approach at 57,95 open)
+    [55, 92], [56, 92], [57, 92], [58, 92],
+    [55, 93], [58, 93],
+  ]) {
+    grid[fy][fx] = TILES.FOREST;
+  }
+  for (const [bx, by] of [
+    [36, 78], [37, 78],
+    [56, 91], [57, 91],
+  ]) {
+    grid[by][bx] = TILES.MOUNTAIN;
   }
 
   // Major roads offset 1 tile outside landmark 2x2 footprints so crossroads sit flush at the SE corner:
