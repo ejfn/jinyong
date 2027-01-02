@@ -89,6 +89,7 @@ export type TileDrawOptions = {
   hasUncollectedBook?: boolean;
   neighbors?: TileNeighbors;
   isIndoor?: boolean;
+  biomeOverride?: 'grass' | 'snow' | 'desert';
   alwaysDrawProp?: boolean;
   layer?: 'all' | 'ground' | 'props';
 };
@@ -1696,7 +1697,7 @@ export function drawIsoTile(
 
     case TILES.MOUNTAIN: {
       const nb = options.neighbors;
-      const mountainBiome = inferMountainBiome(tx, ty, nb, !options.isIndoor);
+      const mountainBiome = options.biomeOverride ?? inferMountainBiome(tx, ty, nb, !options.isIndoor);
       const isSnow = mountainBiome === 'snow';
       const isDesert = mountainBiome === 'desert';
       if (layer !== 'props') {

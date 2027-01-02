@@ -601,7 +601,7 @@ export function buildScenes(): Record<string, SceneDef> {
 
   // 28. 华山圣堂 (Endgame: 华山论剑 + 圣堂)
   {
-    const g = createRoom(16, 16, TILES.STONE_FLOOR, TILES.MOUNTAIN);
+    const g = createRoom(16, 16, TILES.STONE_FLOOR, TILES.WALL);
     addProps(g, TILES.ALTAR, [[8, 3]]);
     addPillars(g, [[4, 5], [12, 5], [4, 10], [12, 10]]);
     scenes.huashan_summit = {
