@@ -82,8 +82,12 @@ When generating, redrawing, or replacing portraits, character sprites, landmarks
 - **Visual Benchmarks & Contrast**: Match the hand-painted classical wuxia quality and strong figure-ground pop of `jinshe_cave.png` (warm ochre rock + dark cavern) and `jueqing_valley.png` (deep moody ink cliffs + crisp white mist + vivid accents). Avoid both flat cartoon cel-shading and muted low-saturation grey-green drawings that blend into grass. Always separate subject hue/value clearly from its primary ground (grass, snow, or brown inn floorboards).
 - **Focal Features, Compact Proportions & Token Economy**:
   - Give each sprite **1–3 oversized, unmistakable focal features** that dominate the silhouette at 50–112px mobile scale (avoid burying key props in tiny rocks, twigs, or fabric clutter). Keep image prompts concise to improve clarity and save generation tokens.
+  - When upgrading `1× → 2×` assets, you may add fresh wuxia details or improve composition instead of strictly copying the old `1×` art, while preserving building orientation and iconic recognition.
   - Keep houses and caves **compact and grounded** (`height ≈ 0.75–0.90 × width` with a solid isometric footprint); let dramatic peaks, cliffs, and volcanoes (`heimu_cliff`, `leigu_mountain`, `binghuo_island`, `motian_cliff`, `wudang_mountain`, `huashan_sect`) keep taller imposing silhouettes with soft organic bases.
   - Character sprites (`src/assets/characters/*.png`) use unified **2.5–3 head cute wuxia chibi** proportions matching their corresponding `src/assets/portraits/*.jpg` portrait and Jin Yong novel attire/weapons.
+- **Image Generation Quota Hygiene (`image-generator` / Nano Banana)**:
+  - Invoke `image-generator` **strictly sequentially** (1 call at a time, 1 generation per subagent call — no extra self-retry framing tweaks when the image is already usable) to avoid HTTP 503 bursts and conserve quota.
+  - Stop all image generation immediately on HTTP 429 (`RESOURCE_EXHAUSTED`), commit/wrap completed assets cleanly, and note that Nano Banana uses a separate image-gen quota pool (not Antigravity's main reasoning model limit).
 - **Building Orientation**:
   - All houses, sect gates, halls, and caves must **face South (坐北朝南)** — front entrance facing down-left in the isometric grid.
   - Exception: the two roadside inns (`heluo_inn`, `yuelai_inn`) **face East toward the East Sea (面朝大海)** — front entrance facing down-right.
@@ -114,4 +118,4 @@ Content recipes, the event DSL, the flag table, and overlay gates: `docs/add-con
 
 - `node_modules/` and `dist/` are gitignored; do not commit generated build artifacts.
 - Do not add `npm` runtime dependencies without a strong reason.
-- **Branch & PR workflow**: Treat `main` as protected (server-side branch protection is unavailable while the repo is private on GitHub Free). Work on a feature branch, open a PR targeting `main`, and wait for the `PR` workflow (`.github/workflows/pr.yml`: `typecheck`, `test`, `build:bundle`) to pass before merging.
+- **Branch & PR workflow**: Treat `main` as protected (server-side branch protection is unavailable while the repo is private on GitHub Free). Before branching, pushing, or opening a PR, run `git fetch origin --prune`, check `gh pr list --state open`, and confirm whether prior PRs have merged (`gh pr view <num> --json state,mergedAt`) so branches stay rebased on the latest `origin/main`. After opening/updating a PR, verify `mergeable`/`mergeStateStatus` and wait for the `PR` workflow (`.github/workflows/pr.yml`: `typecheck`, `test`, `build:bundle`) to pass before merging.
