@@ -599,8 +599,8 @@ export const ENEMIES = {
   },
   dalun_lama: {
     id: 'dalun_lama', name: 'char.dalun_lama.name', title: 'char.dalun_lama.title', alignment: 'yang',
-    level: 11, maxHp: 560, maxMp: 240, atk: 78, def: 64, spd: 52, fist: 76, blade: 72,
-    skills: [{ id: 'flame_blade', level: 4 }, { id: 'yinyang_palm', level: 5 }],
+    level: 10, maxHp: 420, maxMp: 190, atk: 72, def: 62, spd: 46, fist: 74, blade: 68,
+    skills: [{ id: 'flame_blade', level: 3 }, { id: 'yinyang_palm', level: 4 }],
     sprite: { robe: '#9b3a24', trim: '#e0b354', hair: '#c7a982', skin: '#ddb58b', weapon: 'none' },
     portrait: { robe: '#9b3a24', accent: '#e0b354', hair: '#c7a982', style: 'monk', gender: 'm' },
   },

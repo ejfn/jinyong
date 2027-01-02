@@ -372,6 +372,7 @@ export const EN_DATA_B: Record<string, string> = {
   "battle.huang_yaoshi_trial.name": 'Peach Blossom Island · Eastern Heretic Trial',
   "battle.hong_qigong_trial.name": 'Inn · Northern Beggar Trial',
   "battle.lingshe_persian_battle.name": 'Spirit Snake Island · Persian Envoys',
+  "battle.xueshan_duo_trial.name": 'Great Wheel Monastery · Jiumozhi & Jinlun',
   "battle.xueshan_spar.name": 'Great Wheel Monastery · Esoteric Martial Trial',
   "battle.xueshan_monk_spar.name": 'Great Wheel Monastery · Tibetan Monk Trial',
   "battle.taohua_duo_trial.name": 'Peach Blossom Island · Eastern Heretic & Old Urchin Duo',
