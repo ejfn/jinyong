@@ -33,6 +33,31 @@ DEFAULT_MODEL = "gemini-2.5-flash-image"
 DEFAULT_VERTEX_LOCATION = "us-central1"
 
 
+def find_dotenv_candidates(explicit: str | None) -> list[Path]:
+    if explicit:
+        return [Path(explicit)]
+    candidates: list[Path] = [Path(".env")]
+    try:
+        proc = subprocess.run(
+            ["git", "rev-parse", "--git-common-dir"],
+            check=True,
+            capture_output=True,
+            text=True,
+            timeout=5,
+        )
+        common_dir = Path(proc.stdout.strip())
+        if not common_dir.is_absolute():
+            common_dir = (Path.cwd() / common_dir).resolve()
+        if common_dir.name == ".git":
+            main_env = common_dir.parent / ".env"
+            if main_env.resolve() != Path(".env").resolve():
+                candidates.append(main_env)
+    except (FileNotFoundError, subprocess.SubprocessError):
+        pass
+    candidates.append(Path.home() / ".config" / "jinyong" / "art.env")
+    return candidates
+
+
 def load_dotenv(path: Path) -> None:
     if not path.is_file():
         return
@@ -235,8 +260,8 @@ def main() -> None:
     parser.add_argument("--model", default=None, help="Override GCP_IMAGE_MODEL.")
     parser.add_argument(
         "--env-file",
-        default=".env",
-        help="Optional dotenv file path (default: .env).",
+        default=None,
+        help="Optional dotenv file path (defaults to ./.env, main repo .env, then ~/.config/jinyong/art.env).",
     )
     parser.add_argument(
         "--dry-run",
@@ -245,7 +270,8 @@ def main() -> None:
     )
     args = parser.parse_args()
 
-    load_dotenv(Path(args.env_file))
+    for env_path in find_dotenv_candidates(args.env_file):
+        load_dotenv(env_path)
     backend = detect_backend()
     model = (args.model or os.environ.get("GCP_IMAGE_MODEL") or DEFAULT_MODEL).strip()
     is_imagen = model.lower().startswith("imagen-")
