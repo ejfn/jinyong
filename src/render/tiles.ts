@@ -15,6 +15,7 @@ import {
 } from './terrainSprites.ts';
 import { getCharacterSpriteImage } from './characterSprites.ts';
 import { inferMountainBiome } from './mountainBiome.ts';
+import { inferLandmarkGround } from './landmarkGround.ts';
 
 function drawDiamond(ctx: CanvasRenderingContext2D, sx: number, sy: number, w = TILE_W, h = TILE_H): void {
   ctx.beginPath();
@@ -1994,7 +1995,8 @@ export function drawIsoTile(
         options.location || null,
         Boolean(options.hasUncollectedBook),
         options.neighbors,
-        layer
+        layer,
+        Boolean(options.isIndoor)
       );
       break;
     }
@@ -2056,38 +2058,25 @@ function drawSpecializedLandmark(
   loc: LocationDef | null,
   hasUncollectedBook: boolean,
   neighbors?: TileNeighbors,
-  layer: 'all' | 'ground' | 'props' = 'all'
+  layer: 'all' | 'ground' | 'props' = 'all',
+  isIndoor = false
 ): void {
-  const id = loc?.id || '';
   const roof = loc?.roofColor || '#9e3226';
-  const region = loc?.region || '';
 
   if (layer !== 'props') {
-    // Contextual biome ground tile beneath the landmark
-    let groundKey: TileTextureKey = 'grass';
-    let ground = '#557b40';
-    if (
-      region === 'region.snow_mountains' ||
-      id === 'miaorenfeng_home' ||
-      id === 'binghuo_island' ||
-      id === 'chuangwang_cave' ||
-      id === 'tangshi_cave'
-    ) {
-      groundKey = 'snow';
-      ground = '#cfdce6';
-    } else if (region === 'region.western_regions' || id === 'gaochang_maze') {
-      groundKey = 'desert';
-      ground = '#cca262';
-    } else if (id === 'yanziwu') {
-      groundKey = 'grass';
-      ground = '#557b40';
-    } else if (id === 'xiaoxiami_home' || id === 'nanxian_house' || id === 'heluo_inn' || id === 'yuelai_inn') {
-      groundKey = 'road';
-      ground = '#a9895e';
-    }
+    // Match the snow, desert, or meadow the landmark actually stands on.
+    const groundKey = inferLandmarkGround(loc, tx, ty, neighbors, !isIndoor);
+    const ground =
+      groundKey === 'snow'
+        ? '#cfdce6'
+        : groundKey === 'desert'
+          ? '#cca262'
+          : groundKey === 'road'
+            ? '#a9895e'
+            : '#557b40';
     fillGroundDiamond(ctx, sx, sy, groundKey, ground);
     if (groundKey === 'grass' || groundKey === 'snow' || groundKey === 'desert') {
-      drawBiomeTransitions(ctx, groundKey, sx, sy, tx, ty, neighbors);
+      drawBiomeTransitions(ctx, groundKey, sx, sy, tx, ty, neighbors, !isIndoor);
     }
   }
   if (layer === 'ground') return;
