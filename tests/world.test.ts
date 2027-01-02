@@ -1727,6 +1727,7 @@ test('all landmark sprites are valid RGBA PNGs with calibrated plaque clearance'
   assert.equal(resolveLandmarkSpriteKey(LOCATION_MAP.xueshan_sect), 'xueshan_sect');
   assert.equal(resolveLandmarkSpriteKey(LOCATION_MAP.yuanyang_island), 'yuanyang_island');
   assert.equal(resolveLandmarkSpriteKey(LOCATION_MAP.hui_tribe), 'hui_tribe');
+  assert.equal(resolveLandmarkSpriteKey(LOCATION_MAP.gaochang_maze), 'gaochang_maze');
   const seenKeys = new Map<string, string>();
   for (const loc of LOCATIONS) {
     const key = resolveLandmarkSpriteKey(loc);
