@@ -216,6 +216,7 @@ export function buildScenes(): Record<string, SceneDef> {
   // 9. 悦来客栈
   {
     const g = createRoom(16, 14, TILES.WOOD_FLOOR, TILES.WALL);
+    addPillars(g, [[4, 4], [11, 4], [4, 9], [11, 9]]);
     scenes.yuelai_inn = {
       id: 'yuelai_inn',
       name: 'loc.yuelai_inn.name',
@@ -477,6 +478,7 @@ export function buildScenes(): Record<string, SceneDef> {
   // 22. 霹雳堂
   {
     const g = createRoom(14, 14, TILES.STONE_FLOOR, TILES.WALL);
+    addPillars(g, [[4, 5], [9, 5]]);
     scenes.pili_hall = {
       id: 'pili_hall',
       name: 'loc.pili_hall.name',
