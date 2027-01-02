@@ -86,19 +86,45 @@ export const LANDMARK_EVENTS = {
       onTrue: [
         {
           type: 'checkFlag',
-          flag: 'xueshan_spar_won',
-          onTrue: [
-            { type: 'dialogue', speaker: 'char.xueshan_guide.name', profile: 'xueshan_guide', text: 'ev.xueshan_sect_event.done' },
-          ],
+          flag: 'book_10_done',
           onFalse: [
-            { type: 'dialogue', speaker: 'char.xueshan_guide.name', profile: 'xueshan_guide', text: 'ev.xueshan_sect_event.line_2' },
+            {
+              type: 'checkFlag',
+              flag: 'xueshan_spar_won',
+              onTrue: [
+                { type: 'dialogue', speaker: 'char.xueshan_guide.name', profile: 'xueshan_guide', text: 'ev.xueshan_sect_event.done' },
+              ],
+              onFalse: [
+                { type: 'dialogue', speaker: 'char.xueshan_guide.name', profile: 'xueshan_guide', text: 'ev.xueshan_sect_event.line_2' },
+              ],
+            },
+            {
+              type: 'choice',
+              options: [
+                { label: 'ev.xueshan_sect_event.opt_3', actions: [{ type: 'startBattle', battleId: 'xueshan_spar' }] },
+                { label: 'ev.xueshan_sect_event.opt_4', actions: [] },
+              ],
+            },
           ],
-        },
-        {
-          type: 'choice',
-          options: [
-            { label: 'ev.xueshan_sect_event.opt_3', actions: [{ type: 'startBattle', battleId: 'xueshan_spar' }] },
-            { label: 'ev.xueshan_sect_event.opt_4', actions: [] },
+          onTrue: [
+            {
+              type: 'checkFlag',
+              flag: 'xueshan_spar_won',
+              onTrue: [
+                { type: 'dialogue', speaker: 'char.xueshan_guide.name', profile: 'xueshan_guide', text: 'ev.xueshan_sect_event.done' },
+              ],
+              onFalse: [
+                { type: 'dialogue', speaker: 'char.xueshan_guide.name', profile: 'xueshan_guide', text: 'ev.xueshan_sect_event.duo_intro' },
+              ],
+            },
+            {
+              type: 'choice',
+              options: [
+                { label: 'ev.xueshan_sect_event.opt_3', actions: [{ type: 'startBattle', battleId: 'xueshan_spar' }] },
+                { label: 'ev.xueshan_sect_event.opt_duo', actions: [{ type: 'startBattle', battleId: 'xueshan_duo_trial' }] },
+                { label: 'ev.xueshan_sect_event.opt_4', actions: [] },
+              ],
+            },
           ],
         },
       ],

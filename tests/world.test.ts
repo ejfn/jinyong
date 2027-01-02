@@ -1010,16 +1010,16 @@ test('Jiumozhi does not overlap between Yanziwu and Xueshan Sect, and Taohua duo
   assert.deepEqual(staleWinRes.battles, ['xueshan_monk_spar']);
   assert.equal(staleWinRes.labels.some((l) => l.includes('明王') || l.includes('鳩摩智')), false);
 
-  // After book_04_done: Jiumozhi has returned; always offer the same xueshan_spar (Jiumozhi + Guardian Lama)
+  // After book_04_done: Jiumozhi has returned; always offer the same xueshan_spar (Jiumozhi + 2 Guardian Lamas)
   const afterGs = createNewGameState('雪山侠');
   afterGs.flags.book_04_done = true;
   const afterRes = runChoices(EVENTS.xueshan_sect_event, afterGs);
   assert.deepEqual(afterRes.battles, ['xueshan_spar']);
   assert.equal(BATTLES.xueshan_spar.isSparring, true);
-  assert.deepEqual(BATTLES.xueshan_spar.enemies, ['jiumozhi', 'dalun_lama']);
+  assert.deepEqual(BATTLES.xueshan_spar.enemies, ['jiumozhi', 'dalun_lama', 'dalun_lama']);
   assert.equal(afterRes.labels.some((l) => l.includes('護法番僧')), false);
 
-  // After winning once: repeat sparring is still xueshan_spar (Jiumozhi + Guardian Lama)
+  // After winning once: repeat sparring is still xueshan_spar (Jiumozhi + 2 Guardian Lamas)
   const wonGs = createNewGameState('雪山侠');
   wonGs.flags.book_04_done = true;
   wonGs.flags.xueshan_spar_won = true;
@@ -1028,7 +1028,7 @@ test('Jiumozhi does not overlap between Yanziwu and Xueshan Sect, and Taohua duo
   assert.equal(wonRes.labels.some((l) => l.includes('護法番僧')), false);
   assert.ok(wonRes.labels.some((l) => l.includes('明王')));
 
-  // Late game after beating Jiumozhi: still xueshan_spar (Jiumozhi + Guardian Lama)
+  // Late game after beating Jiumozhi: still xueshan_spar (Jiumozhi + 2 Guardian Lamas)
   const lateXueshanGs = createNewGameState('雪山侠');
   lateXueshanGs.flags.book_04_done = true;
   lateXueshanGs.flags.xueshan_spar_won = true;
@@ -1037,8 +1037,19 @@ test('Jiumozhi does not overlap between Yanziwu and Xueshan Sect, and Taohua duo
   const lateXueshanRes = runChoices(EVENTS.xueshan_sect_event, lateXueshanGs);
   assert.deepEqual(lateXueshanRes.battles, ['xueshan_spar']);
   assert.equal(BATTLES.xueshan_spar.isSparring, true);
-  assert.deepEqual(BATTLES.xueshan_spar.enemies, ['jiumozhi', 'dalun_lama']);
+  assert.deepEqual(BATTLES.xueshan_spar.enemies, ['jiumozhi', 'dalun_lama', 'dalun_lama']);
   assert.ok(lateXueshanRes.labels.some((l) => l.includes('明王')));
+
+  // After book_10_done as well: Jinlun Fawang joins for the duo trial (no lamas)
+  const duoXueshanGs = createNewGameState('雪山侠');
+  duoXueshanGs.flags.book_04_done = true;
+  duoXueshanGs.flags.book_10_done = true;
+  const duoXueshanRes = runChoices(EVENTS.xueshan_sect_event, duoXueshanGs);
+  assert.deepEqual(duoXueshanRes.battles, ['xueshan_duo_trial']);
+  assert.ok(duoXueshanRes.labels.some((l) => l.includes('請大輪明王賜教')));
+  assert.ok(duoXueshanRes.labels.some((l) => l.includes('金輪法王')));
+  assert.equal(BATTLES.xueshan_duo_trial.isSparring, true);
+  assert.deepEqual(BATTLES.xueshan_duo_trial.enemies, ['jiumozhi', 'jinlun_fawang']);
   assert.equal(NPC_PROFILES.xueshan_guide.title, 'loc.xueshan_sect.name');
   assert.equal(
     SCENES.xueshan_sect.npcs.some((n) => n.id === 'npc_xueshan_guide' && n.profile === 'xueshan_guide'),
@@ -2059,7 +2070,7 @@ test('all steles, plaques, named NPCs, and enemies resolve to exact character sp
   assert.equal(resolveCharacterSpriteKey('char.xueshan_guide.name', NPC_PROFILES.xueshan_guide.sprite, NPC_PROFILES.xueshan_guide.portrait), 'xueshan_guide');
   assert.ok(SCENES.xueshan_sect.npcs.some((n) => n.id === 'npc_xueshan_guide' && n.name === 'char.xueshan_guide.name'));
   assert.deepEqual(BATTLES.xueshan_monk_spar.enemies, ['dalun_lama', 'dalun_lama']);
-  assert.deepEqual(BATTLES.xueshan_spar.enemies, ['jiumozhi', 'dalun_lama']);
+  assert.deepEqual(BATTLES.xueshan_spar.enemies, ['jiumozhi', 'dalun_lama', 'dalun_lama']);
 });
 
 test('leigu_zhenlong_battle drops manual_six_meridian and evil puzzle path also awards it', () => {
