@@ -273,14 +273,34 @@ function buildOverworldInternal(): { grid: Grid; seaMask: Uint8Array; mainlandMa
   // East Sea Islands (dock flush on west shoreline, zero roads or bridges)
   createIsland(grid, seaMask, 100, 64, 4, 4, 96, 65, TILES.FLOWER); // 桃花岛
   createIsland(grid, seaMask, 102, 40, 4, 4, 98, 41, TILES.BAMBOO); // 神龙岛
+  // Thin Shenlong Island bamboo slightly for breathing room around dock, approach, and edges
+  for (const [bx, by] of [
+    [99, 41], [100, 41], [101, 41], [102, 41], [103, 41],
+    [100, 40], [101, 40], [102, 42], [103, 42],
+    [101, 38], [104, 38], [104, 43], [100, 43], [105, 40],
+  ]) {
+    grid[by][bx] = TILES.GRASS;
+  }
   createIsland(grid, seaMask, 106, 52, 4, 4, 102, 53, TILES.GRASS); // 灵蛇岛
+  // Subtle small mossy rocks (hill_rock under seed 777) framing Lingshe Island
+  for (const [rx, ry] of [[105, 49], [104, 50], [108, 55]]) {
+    grid[ry][rx] = TILES.MOUNTAIN;
+  }
   createIsland(grid, seaMask, 106, 94, 4, 4, 102, 95, TILES.GRASS); // 侠客岛
+  // Minimal framing props on Xiake Island (hill_rock + 1 pine, clear of dock and stele)
+  grid[92][105] = TILES.MOUNTAIN;
+  grid[96][108] = TILES.MOUNTAIN;
+  grid[95][107] = TILES.FOREST;
   createIsland(grid, seaMask, 104, 20, 4, 4, 100, 21, TILES.SNOW); // 冰火岛
-  // Decorative snow peak & pines framing Binghuo Island's outer perimeter (clear of dock at 100,21 and landmark footprint)
-  grid[17][105] = TILES.MOUNTAIN;
-  grid[17][103] = TILES.FOREST;
-  grid[19][107] = TILES.FOREST;
+  // Decorative snow pines (all n < 0.72 under seed 777 -> tree_snow, no mountain behind volcano)
+  for (const [sx, sy] of [[103, 17], [105, 17], [106, 19], [102, 22]]) {
+    grid[sy][sx] = TILES.FOREST;
+  }
   createIsland(grid, seaMask, 96, 82, 4, 4, 92, 83, TILES.GRASS); // 鸳鸯岛
+  // Minimal framing props on Yuanyang Island (1 hill_rock + 2 pines)
+  grid[79][95] = TILES.MOUNTAIN;
+  grid[80][93] = TILES.FOREST;
+  grid[84][96] = TILES.FOREST;
 
   // Mountain backdrops behind Gaochang Maze & Chuangwang Treasure so cave entrances nestle into cliffs
   for (const [mx, my] of [
