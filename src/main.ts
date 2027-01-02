@@ -1312,7 +1312,11 @@ function syncLangSwitchers(): void {
 }
 
 function applyLanguageUI(): void {
-  document.title = t('ui.heroes_of_jin_yong_web_edition');
+  const isPreviewHost =
+    typeof window !== 'undefined' && /^(?:preview|[0-9a-f]{8})-/.test(window.location.hostname);
+  document.title = isPreviewHost
+    ? `${t('ui.heroes_of_jin_yong_web_edition')} (Preview)`
+    : t('ui.heroes_of_jin_yong_web_edition');
   translateDom();
   syncLangSwitchers();
   syncAudioBtnLabel();

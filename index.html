@@ -14,6 +14,15 @@
   <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16x16.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <title>金庸群俠傳 · 網頁重製版</title>
+  <script>
+    if (/^(?:preview|[0-9a-f]{8})-/.test(location.hostname)) {
+      const manifestLink = document.querySelector('link[rel="manifest"]');
+      if (manifestLink) manifestLink.setAttribute('href', './manifest-preview.webmanifest');
+      const appleTitle = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+      if (appleTitle) appleTitle.setAttribute('content', '金庸群俠傳 (Preview)');
+      document.title = '金庸群俠傳 (Preview) · 網頁重製版';
+    }
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=EB+Garamond:wght@500;600;700&family=LXGW+WenKai+TC:wght@400;700&family=Ma+Shan+Zheng&family=Yuji+Boku&display=swap" />
