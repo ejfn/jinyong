@@ -68,6 +68,10 @@ import heroineRedUrl from '../assets/characters/heroine_red.png';
 import waiterUrl from '../assets/characters/waiter.png';
 import sectDiscipleUrl from '../assets/characters/sect_disciple.png';
 import shaolinMonkUrl from '../assets/characters/shaolin_monk.png';
+import jinhuaPopoUrl from '../assets/characters/jinhua_popo.png';
+import daiqisiUrl from '../assets/characters/daiqisi.png';
+import dalunLamaUrl from '../assets/characters/dalun_lama.png';
+import xueshanGuideUrl from '../assets/characters/xueshan_guide.png';
 import banditUrl from '../assets/characters/bandit.png';
 import steleUrl from '../assets/characters/stele.png';
 import boatUrl from '../assets/characters/boat.png';
@@ -137,6 +141,10 @@ export type CharacterSpriteKey =
   | 'waiter'
   | 'sect_disciple'
   | 'shaolin_monk'
+  | 'jinhua_popo'
+  | 'daiqisi'
+  | 'dalun_lama'
+  | 'xueshan_guide'
   | 'villain_boss'
   | 'elder_villain'
   | 'bandit'
@@ -208,6 +216,10 @@ export const CHARACTER_SPRITE_URLS: Record<CharacterSpriteKey, string> = {
   waiter: waiterUrl,
   sect_disciple: sectDiscipleUrl,
   shaolin_monk: shaolinMonkUrl,
+  jinhua_popo: jinhuaPopoUrl,
+  daiqisi: daiqisiUrl,
+  dalun_lama: dalunLamaUrl,
+  xueshan_guide: xueshanGuideUrl,
   villain_boss: villainBossUrl,
   elder_villain: elderVillainUrl,
   bandit: banditUrl,
@@ -291,17 +303,16 @@ export function resolveCharacterSpriteKey(
   if (n.includes('murong_fu')) return 'murong_fu';
   if (n.includes('jiumozhi')) return 'jiumozhi';
   if (n.includes('jinlun')) return 'jinlun_fawang';
-  // TODO(art): replace temporary stand-in with dedicated Tibetan lama sprite(s) once Nano Banana resets
-  if (n.includes('dalun_lama') || n.includes('xueshan_guide')) return 'jinlun_fawang';
+  if (n.includes('dalun_lama')) return 'dalun_lama';
+  if (n.includes('xueshan_guide')) return 'xueshan_guide';
   if (n.includes('huo_du')) return 'huo_du';
   if (n.includes('ren_woxing')) return 'ren_woxing';
   if (n.includes('ding_chunqiu')) return 'ding_chunqiu';
   if (n.includes('xuedao')) return 'xuedao_laozu';
   if (n.includes('hong_antong')) return 'hong_antong';
   if (n.includes('miejue')) return 'miejue_shitai';
-  // TODO(art): replace temporary stand-ins with dedicated jinhua_popo.png / daiqisi.png once image quota resets
-  if (n.includes('jinhua_popo')) return 'miejue_shitai';
-  if (n.includes('daiqisi')) return 'kasli';
+  if (n.includes('jinhua_popo')) return 'jinhua_popo';
+  if (n.includes('daiqisi')) return 'daiqisi';
   if (n.includes('cheng_kun')) return 'cheng_kun';
   if (n.includes('tian_guinong')) return 'tian_guinong';
   if (n.includes('yan_ji')) return 'yan_ji';

@@ -2029,10 +2029,11 @@ test('all steles, plaques, named NPCs, and enemies resolve to exact character sp
   assert.equal(resolveCharacterSpriteKey('char.doctor.name'), 'sect_disciple');
   assert.equal(resolvePortraitKey('char.doctor.name'), 'sect_disciple');
 
-  // Granny Golden Flower (disguise) and Daiqisi (true identity) never fall back to Xiaolongnü
-  assert.notEqual(resolvePortraitKey('char.jinhua_popo.name', ENEMIES.jinhua_popo.portrait), 'xiao_longnv');
-  assert.notEqual(resolvePortraitKey('char.daiqisi.name', ENEMIES.daiqisi.portrait), 'xiao_longnv');
-  assert.notEqual(resolvePortraitKey('char.daiqisi.name', ENEMIES.daiqisi.portrait), 'huang_rong');
+  // Granny Golden Flower (disguise) and Daiqisi (true identity) use dedicated art and never fall back to Xiaolongnü
+  assert.equal(resolvePortraitKey('char.jinhua_popo.name', ENEMIES.jinhua_popo.portrait), 'jinhua_popo');
+  assert.equal(resolveCharacterSpriteKey('char.jinhua_popo.name', ENEMIES.jinhua_popo.sprite, ENEMIES.jinhua_popo.portrait), 'jinhua_popo');
+  assert.equal(resolvePortraitKey('char.daiqisi.name', ENEMIES.daiqisi.portrait), 'daiqisi');
+  assert.equal(resolveCharacterSpriteKey('char.daiqisi.name', ENEMIES.daiqisi.sprite, ENEMIES.daiqisi.portrait), 'daiqisi');
   assert.notEqual(resolvePortraitKey('char.unknown_elder.name', { style: 'elder', gender: 'f' }), 'xiao_longnv');
   assert.equal(BATTLES.lingshe_persian_battle.enemies[0], 'daiqisi');
   assert.equal(BATTLES.lingshe_persian_battle.enemies.includes('jinhua_popo'), false);
@@ -2048,13 +2049,11 @@ test('all steles, plaques, named NPCs, and enemies resolve to exact character sp
   assert.equal(postNpc?.name, 'char.daiqisi.name');
   assert.equal(postNpc?.enemyProfile, 'daiqisi');
 
-  // Great Wheel Monastery lamas (both Guardian Lama and Host Lama) must never use Shaolin monk art or duplicate Jiumozhi
-  assert.notEqual(resolvePortraitKey('char.dalun_lama.name', ENEMIES.dalun_lama.portrait), 'shaolin_monk');
-  assert.notEqual(resolveCharacterSpriteKey('char.dalun_lama.name', ENEMIES.dalun_lama.sprite, ENEMIES.dalun_lama.portrait), 'shaolin_monk');
-  assert.notEqual(resolvePortraitKey('char.dalun_lama.name', ENEMIES.dalun_lama.portrait), 'jiumozhi');
-  assert.notEqual(resolveCharacterSpriteKey('char.dalun_lama.name', ENEMIES.dalun_lama.sprite, ENEMIES.dalun_lama.portrait), 'jiumozhi');
-  assert.notEqual(resolvePortraitKey('char.xueshan_guide.name', NPC_PROFILES.xueshan_guide.portrait), 'shaolin_monk');
-  assert.notEqual(resolveCharacterSpriteKey('char.xueshan_guide.name', NPC_PROFILES.xueshan_guide.sprite, NPC_PROFILES.xueshan_guide.portrait), 'shaolin_monk');
+  // Great Wheel Monastery lamas use dedicated Tibetan art (never Shaolin monk or Jiumozhi/Jinlun)
+  assert.equal(resolvePortraitKey('char.dalun_lama.name', ENEMIES.dalun_lama.portrait), 'dalun_lama');
+  assert.equal(resolveCharacterSpriteKey('char.dalun_lama.name', ENEMIES.dalun_lama.sprite, ENEMIES.dalun_lama.portrait), 'dalun_lama');
+  assert.equal(resolvePortraitKey('char.xueshan_guide.name', NPC_PROFILES.xueshan_guide.portrait), 'xueshan_guide');
+  assert.equal(resolveCharacterSpriteKey('char.xueshan_guide.name', NPC_PROFILES.xueshan_guide.sprite, NPC_PROFILES.xueshan_guide.portrait), 'xueshan_guide');
   assert.ok(SCENES.xueshan_sect.npcs.some((n) => n.id === 'npc_xueshan_guide' && n.name === 'char.xueshan_guide.name'));
   assert.deepEqual(BATTLES.xueshan_monk_spar.enemies, ['dalun_lama', 'dalun_lama']);
   assert.deepEqual(BATTLES.xueshan_spar.enemies, ['jiumozhi', 'dalun_lama']);
