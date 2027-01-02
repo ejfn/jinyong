@@ -99,7 +99,7 @@ const GROUND_PAD_BOTTOM = 24;
 const CHUNK_PAD_X = 96;
 const CHUNK_PAD_TOP = 160;
 const CHUNK_PAD_BOTTOM = 44;
-const MAX_CACHED_CHUNKS = 28;
+const MAX_CACHED_CHUNKS = 48;
 
 function releaseCanvas(c: HTMLCanvasElement | null | undefined): void {
   if (!c) return;
@@ -383,9 +383,7 @@ export class GameRenderer {
     this.resize();
   }
 
-  private getOrBuildOverworldChunk(cx: number, cy: number): OverworldChunk | null {
-    if (typeof document === 'undefined') return null;
-
+  private ensureChunkCacheState(): number {
     const assetsVersion = getTerrainAssetsVersion() + getLandmarkAssetsVersion();
     const desiredScale = Math.max(1, Math.min(2, this.dpr));
     if (this.chunkCacheAssetsVersion !== assetsVersion || Math.abs(this.chunkCacheScale - desiredScale) > 0.05) {
@@ -396,6 +394,25 @@ export class GameRenderer {
       this.chunkCacheAssetsVersion = assetsVersion;
       this.chunkCacheScale = desiredScale;
     }
+    return desiredScale;
+  }
+
+  private pruneChunkCache(protectedKeys: Set<string>): void {
+    const limit = Math.max(MAX_CACHED_CHUNKS, protectedKeys.size + 16);
+    if (this.chunkCache.size <= limit) return;
+    for (const k of this.chunkCache.keys()) {
+      if (this.chunkCache.size <= limit) break;
+      if (protectedKeys.has(k)) continue;
+      const old = this.chunkCache.get(k);
+      if (old) releaseChunk(old);
+      this.chunkCache.delete(k);
+    }
+  }
+
+  private getOrBuildOverworldChunk(cx: number, cy: number, deferEvict = false): OverworldChunk | null {
+    if (typeof document === 'undefined') return null;
+
+    const desiredScale = this.ensureChunkCacheState();
 
     const key = `${cx},${cy}`;
     const cached = this.chunkCache.get(key);
@@ -509,7 +526,7 @@ export class GameRenderer {
       worldH,
     };
     this.chunkCache.set(key, chunk);
-    if (this.chunkCache.size > MAX_CACHED_CHUNKS) {
+    if (!deferEvict && this.chunkCache.size > MAX_CACHED_CHUNKS) {
       const oldestKey = this.chunkCache.keys().next().value;
       if (oldestKey !== undefined) {
         const oldest = this.chunkCache.get(oldestKey);
@@ -522,6 +539,7 @@ export class GameRenderer {
 
   private renderOverworldGroundChunks(ctx: CanvasRenderingContext2D): boolean {
     if (typeof document === 'undefined') return false;
+    this.ensureChunkCacheState();
     const minSx = this.camX - this.width * 0.5 - 64;
     const maxSx = this.camX + this.width * 0.5 + 64;
     const minSy = this.camY - this.height * 0.5 - 64;
@@ -529,6 +547,7 @@ export class GameRenderer {
 
     const numChunks = Math.ceil(OVERWORLD_SIZE / CHUNK_TILES);
     const visible: OverworldChunk[] = [];
+    const visibleKeys = new Set<string>();
 
     for (let csum = 0; csum <= (numChunks - 1) * 2; csum++) {
       const cxStart = Math.max(0, csum - (numChunks - 1));
@@ -547,14 +566,16 @@ export class GameRenderer {
         const cMaxY = tileToScreen(x1, y1).sy + CHUNK_PAD_BOTTOM;
         if (cMaxY < minSy || cMinY > maxSy) continue;
 
-        const chunk = this.getOrBuildOverworldChunk(cx, cy);
+        const chunk = this.getOrBuildOverworldChunk(cx, cy, true);
         if (!chunk) return false;
         visible.push(chunk);
+        visibleKeys.add(`${cx},${cy}`);
       }
     }
     if (visible.length === 0) return false;
     // Pass 1: all ground diamonds across all chunks so no later tile/chunk clips an earlier landmark
     for (const chunk of visible) {
+      if (chunk.groundCanvas.width === 0 || chunk.groundCanvas.height === 0) continue;
       ctx.drawImage(
         chunk.groundCanvas,
         chunk.groundOriginX,
@@ -565,8 +586,10 @@ export class GameRenderer {
     }
     // Pass 2: all tall props (landmarks, mountains, trees, docks) in back-to-front isometric order
     for (const chunk of visible) {
+      if (chunk.propsCanvas.width === 0 || chunk.propsCanvas.height === 0) continue;
       ctx.drawImage(chunk.propsCanvas, chunk.originX, chunk.originY, chunk.worldW, chunk.worldH);
     }
+    this.pruneChunkCache(visibleKeys);
     return true;
   }
 
