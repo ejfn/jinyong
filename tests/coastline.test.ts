@@ -8,8 +8,10 @@ import {
   buildEastSeaMask,
   buildTaihuLakeMask,
   extractSmoothCoastData,
+  extractSmoothRiverPaths,
   resolveCoastalTreeOffset,
   sliceContourForRect,
+  sliceRiverForRect,
 } from '../src/render/coastline.ts';
 
 test('buildEastSeaMask isolates East Sea and excludes Taihu Lake and rivers', () => {
@@ -209,4 +211,47 @@ test('buildCoastalTreeOffsetMap precomputes coastal offsets and omits inland til
   for (const off of map.values()) {
     assert.ok(off.skip || off.dx !== 0 || off.dy !== 0);
   }
+});
+
+test('extractSmoothRiverPaths builds 3 smooth rivers with flared mouths and pinned bridges', () => {
+  const sea = buildEastSeaMask(OVERWORLD_GRID);
+  const taihu = buildTaihuLakeMask(OVERWORLD_GRID, sea);
+  const rivers = extractSmoothRiverPaths(OVERWORLD_GRID, sea, taihu);
+  assert.equal(rivers.length, 3);
+
+  for (const rv of rivers) {
+    assert.ok(rv.points.length >= 10);
+    assert.ok(Number.isFinite(rv.minSx) && Number.isFinite(rv.maxSx));
+    assert.ok(Number.isFinite(rv.minSy) && Number.isFinite(rv.maxSy));
+    for (const p of rv.points) {
+      assert.ok(Number.isFinite(p.sx) && Number.isFinite(p.sy));
+      assert.ok(Number.isFinite(p.nx) && Number.isFinite(p.ny));
+      assert.ok(p.halfWidth > 0);
+      assert.ok(p.bankFactor >= 0 && p.bankFactor <= 1);
+      assert.ok(p.bridgeMask >= 0 && p.bridgeMask <= 1);
+    }
+  }
+
+  // Long rivers (Yellow River & Upper Yangtze) flare wider at their open mouths than mid-channel
+  const longRivers = rivers.filter((rv) => !(rv.startOpen && rv.endOpen));
+  assert.equal(longRivers.length, 2);
+  for (const rv of longRivers) {
+    const mid = rv.points[Math.floor(rv.points.length / 2)];
+    const mouth = rv.endOpen ? rv.points[rv.points.length - 1] : rv.points[0];
+    assert.ok(mouth.halfWidth > mid.halfWidth + 5, `expected flared mouth (${mouth.halfWidth}) > mid (${mid.halfWidth})`);
+    assert.ok(mouth.bankFactor < 0.1, `expected riverbank dirt faded at mouth, got ${mouth.bankFactor}`);
+  }
+
+  // Every bridge tile must have a nearby river point with bridgeMask > 0.8
+  for (const [bx, by] of [[68, 48], [50, 69], [65, 72]] as const) {
+    const nearBridge = rivers.some((rv) =>
+      rv.points.some((p) => Math.hypot(p.gx - bx, p.gy - by) < 0.45 && p.bridgeMask > 0.8)
+    );
+    assert.ok(nearBridge, `expected pinned bridge point near (${bx},${by})`);
+  }
+
+  // sliceRiverForRect rejects unrelated chunks
+  const farMin = tileToScreen(10, 100);
+  const farMax = tileToScreen(19, 90);
+  assert.deepEqual(sliceRiverForRect(rivers[0], farMin.sx, farMax.sy, farMax.sx, farMin.sy, 64), []);
 });

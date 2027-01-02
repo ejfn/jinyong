@@ -1056,13 +1056,16 @@ function drawOrientedBridge(
   tx: number,
   ty: number,
   time: number,
-  neighbors?: TileNeighbors
+  neighbors?: TileNeighbors,
+  skipWaterFill = false
 ): void {
   const wave = Math.sin(time * 0.0024 + tx * 0.72 + ty * 0.54) * 0.5 + 0.5;
-  if (isNarrowRiverChannel(neighbors)) {
-    drawOrganicRiverWater(ctx, sx, sy, tx, ty, time, neighbors);
-  } else {
-    fillGroundDiamond(ctx, sx, sy, 'water', '#2a6b90', (time * 0.009) % 192, Math.sin(time * 0.0009) * 3);
+  if (!skipWaterFill) {
+    if (isNarrowRiverChannel(neighbors)) {
+      drawOrganicRiverWater(ctx, sx, sy, tx, ty, time, neighbors);
+    } else {
+      fillGroundDiamond(ctx, sx, sy, 'water', '#2a6b90', (time * 0.009) % 192, Math.sin(time * 0.0009) * 3);
+    }
   }
 
   // Determine bridge span axis: N-S (SW↔NE) vs E-W (NW↔SE), prioritizing road approaches then bridge continuity
@@ -1786,7 +1789,7 @@ export function drawIsoTile(
     }
 
     case TILES.BRIDGE: {
-      drawOrientedBridge(ctx, sx, sy, tx, ty, time, options.neighbors);
+      drawOrientedBridge(ctx, sx, sy, tx, ty, time, options.neighbors, Boolean(options.skipWaterFill));
       break;
     }
 
