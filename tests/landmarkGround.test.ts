@@ -48,6 +48,12 @@ test('desert, snow, grass, and island landmarks keep their local ground', () => 
   assert.equal(groundAt('binghuo_island'), 'snow');
 });
 
+test('Lingshe Island drops the rock hidden behind the cave', () => {
+  assert.equal(OVERWORLD_GRID[50][104], TILES.GRASS);
+  assert.equal(OVERWORLD_GRID[49][105], TILES.MOUNTAIN);
+  assert.equal(OVERWORLD_GRID[55][108], TILES.MOUNTAIN);
+});
+
 test('Miao Renfeng home yard stays on snow beside the driveway', () => {
   const loc = LOCATION_MAP.miaorenfeng_home;
   assert.ok(loc);
