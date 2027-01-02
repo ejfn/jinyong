@@ -12,11 +12,20 @@ import type {
   TileId,
 } from '../types.ts';
 import { OVERWORLD_SIZE, TILES } from '../core/constants.ts';
-import { hash2D } from '../core/rng.ts';
+import { hash2D, smoothNoise } from '../core/rng.ts';
 import { tileToScreen, screenToTile, tileKey, getAffectedTiles, manhattan } from '../core/iso.ts';
 import { drawIsoTile, drawChest, drawTileOverlay, drawWorldTargetMarker, getLandmarkLabelOffset, isNarrowRiverChannel } from './tiles.ts';
+import {
+  buildCoastalTreeOffsetMap,
+  buildEastSeaMask,
+  buildTaihuLakeMask,
+  extractSmoothCoastData,
+  sliceContourForRect,
+  type CoastContour,
+  type CoastPoint,
+} from './coastline.ts';
 import { preloadLandmarkSprites, getLandmarkAssetsVersion } from './landmarkSprites.ts';
-import { preloadTerrainSprites, getTerrainAssetsVersion, resetTilePatterns } from './terrainSprites.ts';
+import { preloadTerrainSprites, getTerrainAssetsVersion, getTileTexturePattern, resetTilePatterns, type TileTextureKey } from './terrainSprites.ts';
 import { preloadCharacterSprites } from './characterSprites.ts';
 import { drawCharacterSprite } from './sprites.ts';
 import { EffectsManager } from './effects.ts';
@@ -155,6 +164,324 @@ for (let y = 0; y < OVERWORLD_SIZE; y++) {
   }
 }
 
+const OVERWORLD_EAST_SEA_MASK = buildEastSeaMask(OVERWORLD_GRID);
+const OVERWORLD_TAIHU_MASK = buildTaihuLakeMask(OVERWORLD_GRID, OVERWORLD_EAST_SEA_MASK);
+const OVERWORLD_COAST_DATA = extractSmoothCoastData(OVERWORLD_GRID, OVERWORLD_EAST_SEA_MASK);
+const OVERWORLD_TREE_OFFSETS = buildCoastalTreeOffsetMap(
+  OVERWORLD_GRID,
+  OVERWORLD_EAST_SEA_MASK,
+  OVERWORLD_TAIHU_MASK,
+  OVERWORLD_COAST_DATA
+);
+
+function clamp01(v: number): number {
+  return v < 0 ? 0 : v > 1 ? 1 : v;
+}
+
+function isEastSeaCell(x: number, y: number): boolean {
+  if (x < 0) return false;
+  if (x >= OVERWORLD_SIZE) return true;
+  const cy = y < 0 ? 0 : y >= OVERWORLD_SIZE ? OVERWORLD_SIZE - 1 : y;
+  return OVERWORLD_EAST_SEA_MASK[cy * OVERWORLD_SIZE + x] === 1;
+}
+
+function isTaihuLakeCell(x: number, y: number): boolean {
+  if (x < 0 || y < 0 || x >= OVERWORLD_SIZE || y >= OVERWORLD_SIZE) return false;
+  return OVERWORLD_TAIHU_MASK[y * OVERWORLD_SIZE + x] === 1;
+}
+
+function isNarrowRiverCell(x: number, y: number): boolean {
+  if (x < 0 || y < 0 || x >= OVERWORLD_SIZE || y >= OVERWORLD_SIZE) return false;
+  return OVERWORLD_GRID[y][x] === TILES.WATER && !isEastSeaCell(x, y) && !isTaihuLakeCell(x, y);
+}
+
+function isNearTaihuLake(tx: number, ty: number, radius = 2): boolean {
+  for (let dy = -radius; dy <= radius; dy++) {
+    for (let dx = -radius; dx <= radius; dx++) {
+      if (isTaihuLakeCell(tx + dx, ty + dy)) return true;
+    }
+  }
+  return false;
+}
+
+function inferCoveFillBiome(tx: number, ty: number): TileTextureKey {
+  let snow = 0;
+  let desert = 0;
+  let grass = 0;
+  for (let dy = -1; dy <= 1; dy++) {
+    for (let dx = -1; dx <= 1; dx++) {
+      if (dx === 0 && dy === 0) continue;
+      const nx = tx + dx;
+      const ny = ty + dy;
+      if (isEastSeaCell(nx, ny) || isTaihuLakeCell(nx, ny)) continue;
+      const t = OVERWORLD_GRID[ny]?.[nx];
+      if (t === undefined || t === TILES.WATER || t === TILES.DEEP_WATER) continue;
+      const w = dx === 0 || dy === 0 ? 2 : 1;
+      if (t === TILES.SNOW || ((t === TILES.MOUNTAIN || t === TILES.FOREST) && ny < 24)) snow += w;
+      else if (t === TILES.DESERT) desert += w;
+      else grass += w;
+    }
+  }
+  if (snow > grass && snow >= desert) return 'snow';
+  if (desert > grass && desert >= snow) return 'desert';
+  return 'grass';
+}
+
+function traceContourClipPath(ctx: CanvasRenderingContext2D, contours: CoastContour[]): void {
+  ctx.beginPath();
+  for (const c of contours) {
+    const pts = c.landClipPoints;
+    if (pts.length < 3) continue;
+    ctx.moveTo(pts[0].sx, pts[0].sy);
+    for (let i = 1; i < pts.length; i++) {
+      ctx.lineTo(pts[i].sx, pts[i].sy);
+    }
+    ctx.closePath();
+  }
+}
+
+/**
+ * Draws bead-free filled ribbons along contour runs where outerOffset != innerOffset.
+ * Positive offsets move seaward along (nx, ny); negative offsets move inland.
+ */
+function fillCoastRibbon(
+  ctx: CanvasRenderingContext2D,
+  contour: CoastContour,
+  getOffsets: (p: CoastPoint, idx: number) => [number, number] | null,
+  fillStyle: string
+): void {
+  const pts = contour.points;
+  const n = pts.length;
+  if (n < 2) return;
+
+  const sample = (p: CoastPoint, idx: number): [number, number] | null => {
+    const o = getOffsets(p, idx);
+    if (!o || Math.abs(o[1] - o[0]) < 0.08) return null;
+    return o;
+  };
+
+  // Closed loops that are active everywhere can be drawn as one ring with evenodd fill
+  const allOffsets: ([number, number] | null)[] = new Array(n);
+  let activeCount = 0;
+  for (let i = 0; i < n; i++) {
+    const s = sample(pts[i], i);
+    allOffsets[i] = s;
+    if (s) activeCount++;
+  }
+  if (activeCount === 0) return;
+
+  ctx.fillStyle = fillStyle;
+
+  if (contour.closed && activeCount === n) {
+    ctx.beginPath();
+    for (let i = 0; i < n; i++) {
+      const p = pts[i];
+      const o = allOffsets[i]![1];
+      if (i === 0) ctx.moveTo(p.sx + p.nx * o, p.sy + p.ny * o);
+      else ctx.lineTo(p.sx + p.nx * o, p.sy + p.ny * o);
+    }
+    ctx.closePath();
+    for (let i = n - 1; i >= 0; i--) {
+      const p = pts[i];
+      const o = allOffsets[i]![0];
+      if (i === n - 1) ctx.moveTo(p.sx + p.nx * o, p.sy + p.ny * o);
+      else ctx.lineTo(p.sx + p.nx * o, p.sy + p.ny * o);
+    }
+    ctx.closePath();
+    ctx.fill('evenodd');
+    return;
+  }
+
+  // Split into contiguous active runs (handles wrapped closed loops cleanly)
+  const startIdx = contour.closed ? allOffsets.findIndex((o) => o === null) : 0;
+  const offset = startIdx === -1 ? 0 : startIdx;
+
+  let run: { p: CoastPoint; o0: number; o1: number }[] = [];
+  const flushRun = (): void => {
+    if (run.length < 2) {
+      run = [];
+      return;
+    }
+    ctx.beginPath();
+    ctx.moveTo(run[0].p.sx + run[0].p.nx * run[0].o1, run[0].p.sy + run[0].p.ny * run[0].o1);
+    for (let i = 1; i < run.length; i++) {
+      ctx.lineTo(run[i].p.sx + run[i].p.nx * run[i].o1, run[i].p.sy + run[i].p.ny * run[i].o1);
+    }
+    for (let i = run.length - 1; i >= 0; i--) {
+      ctx.lineTo(run[i].p.sx + run[i].p.nx * run[i].o0, run[i].p.sy + run[i].p.ny * run[i].o0);
+    }
+    ctx.closePath();
+    ctx.fill();
+    run = [];
+  };
+
+  for (let k = 0; k < n; k++) {
+    const idx = (offset + k) % n;
+    const o = allOffsets[idx];
+    if (o) {
+      run.push({ p: pts[idx], o0: o[0], o1: o[1] });
+    } else {
+      flushRun();
+    }
+  }
+  flushRun();
+}
+
+function openCoastMask(p: CoastPoint): number {
+  return (1 - p.weights.dock) * (1 - p.weights.riverMouth);
+}
+
+function flatSandStrength(p: CoastPoint): number {
+  const b = clamp01((p.weights.grassBeach + p.weights.woodlandBeach * 0.88 - 0.08) / 0.62);
+  return b * openCoastMask(p);
+}
+
+function woodlandShare(p: CoastPoint): number {
+  const denom = Math.max(0.01, p.weights.grassBeach + p.weights.woodlandBeach);
+  return clamp01(p.weights.woodlandBeach / denom);
+}
+
+function snowShoalStrength(p: CoastPoint): number {
+  const s = clamp01((p.weights.snow - 0.08) / 0.62);
+  return s * openCoastMask(p);
+}
+
+function cliffStrength(p: CoastPoint): number {
+  const c = clamp01((p.weights.mountain - 0.12) / 0.52);
+  return c * openCoastMask(p);
+}
+
+function cliffDropY(p: CoastPoint): number {
+  const s = cliffStrength(p);
+  if (s <= 0.05) return 0;
+  // South/east-facing cliffs show full vertical drop; north-facing back edges stay compact
+  const frontFacing = clamp01(0.45 + p.ny * 0.65);
+  const rockVar = 7 + 5 * smoothNoise(p.gx, p.gy, 2.2, 7717);
+  return rockVar * s * frontFacing;
+}
+
+/** Non-periodic organic beach width: pools wider in bays, thins gracefully on headlands. */
+function beachWidthFactor(p: CoastPoint): number {
+  const n = smoothNoise(p.gx, p.gy, 3.5, 4919);
+  const raw = 0.82 + n * 0.34 + p.bayFactor * 0.28;
+  return raw < 0.62 ? 0.62 : raw > 1.38 ? 1.38 : raw;
+}
+
+/** Extrude vertical cliff faces downward into the East Sea for rocky mountain segments. */
+function drawCoastCliffWalls(
+  ctx: CanvasRenderingContext2D,
+  contour: CoastContour,
+  bounds: { minX: number; minY: number; maxX: number; maxY: number }
+): void {
+  const pts = contour.points;
+  const n = pts.length;
+  if (n < 2) return;
+
+  const startIdx = contour.closed ? pts.findIndex((p) => cliffStrength(p) <= 0.12) : 0;
+  const offset = startIdx === -1 ? 0 : startIdx;
+
+  let run: CoastPoint[] = [];
+  const flushRun = (): void => {
+    if (run.length < 2) {
+      run = [];
+      return;
+    }
+    let snowSum = 0;
+    let totalW = 0;
+    let inBounds = false;
+    for (const p of run) {
+      snowSum += p.weights.snowMountain;
+      totalW += p.weights.mountain || 0.001;
+      if (p.sx >= bounds.minX - 24 && p.sx <= bounds.maxX + 24 && p.sy >= bounds.minY - 24 && p.sy <= bounds.maxY + 24) {
+        inBounds = true;
+      }
+    }
+    if (!inBounds) {
+      run = [];
+      return;
+    }
+    const isSnow = snowSum / totalW > 0.45;
+    const faceFill = isSnow ? '#5c6876' : '#4b4741';
+    const lipHighlight = isSnow ? 'rgba(214, 226, 238, 0.55)' : 'rgba(166, 158, 142, 0.46)';
+    const fissureDark = isSnow ? 'rgba(28, 36, 48, 0.40)' : 'rgba(26, 22, 18, 0.44)';
+    const ridgeLight = isSnow ? 'rgba(196, 212, 228, 0.24)' : 'rgba(182, 174, 158, 0.24)';
+
+    // Main vertical rock face dropping down from waterline to cliff base
+    ctx.beginPath();
+    ctx.moveTo(run[0].sx + run[0].nx * 0.5, run[0].sy + run[0].ny * 0.5 - 1);
+    for (let i = 1; i < run.length; i++) {
+      const p = run[i];
+      ctx.lineTo(p.sx + p.nx * 0.5, p.sy + p.ny * 0.5 - 1);
+    }
+    for (let i = run.length - 1; i >= 0; i--) {
+      const p = run[i];
+      const d = cliffDropY(p);
+      ctx.lineTo(p.sx + p.nx * 1.4, p.sy + p.ny * 1.2 + d);
+    }
+    ctx.closePath();
+    ctx.fillStyle = faceFill;
+    ctx.fill();
+
+    // Vertical rock strata & fissure strokes
+    let nextFissure = 0;
+    for (let i = 0; i < run.length; i++) {
+      const p = run[i];
+      if (p.arcLen < nextFissure) continue;
+      const d = cliffDropY(p);
+      if (d < 3.0) continue;
+      const h1 = hash2D(Math.round(p.gx * 10), Math.round(p.gy * 10), 6101);
+      const h2 = hash2D(Math.round(p.gx * 10), Math.round(p.gy * 10), 6199);
+      const xTop = p.sx + p.nx * 0.6;
+      const yTop = p.sy + p.ny * 0.6;
+      const xBot = p.sx + p.nx * 1.3 + (h1 - 0.5) * 1.4;
+      const yBot = p.sy + p.ny * 1.1 + d * (0.78 + h2 * 0.22);
+      ctx.strokeStyle = h1 > 0.35 ? fissureDark : ridgeLight;
+      ctx.lineWidth = h1 > 0.35 ? 1.1 : 0.9;
+      ctx.beginPath();
+      ctx.moveTo(xTop, yTop);
+      ctx.lineTo(xBot, yBot);
+      ctx.stroke();
+      nextFissure = p.arcLen + 5.5 + h2 * 4.5;
+    }
+
+    // Sunlit upper rock-lip highlight
+    ctx.strokeStyle = lipHighlight;
+    ctx.lineWidth = 1.4;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(run[0].sx, run[0].sy - 0.6);
+    for (let i = 1; i < run.length; i++) {
+      ctx.lineTo(run[i].sx, run[i].sy - 0.6);
+    }
+    ctx.stroke();
+
+    // Dark water-contact ambient occlusion at the cliff foot
+    ctx.strokeStyle = 'rgba(14, 22, 30, 0.50)';
+    ctx.lineWidth = 2.0;
+    ctx.beginPath();
+    ctx.moveTo(run[0].sx + run[0].nx * 1.4, run[0].sy + run[0].ny * 1.2 + cliffDropY(run[0]));
+    for (let i = 1; i < run.length; i++) {
+      const p = run[i];
+      ctx.lineTo(p.sx + p.nx * 1.4, p.sy + p.ny * 1.2 + cliffDropY(p));
+    }
+    ctx.stroke();
+
+    run = [];
+  };
+
+  for (let k = 0; k < n; k++) {
+    const idx = (offset + k) % n;
+    const p = pts[idx];
+    if (cliffStrength(p) > 0.12) {
+      run.push(p);
+    } else {
+      flushRun();
+    }
+  }
+  flushRun();
+}
+
 function isWideOverworldWater(grid: Grid, tx: number, ty: number): boolean {
   const tile = grid[ty]?.[tx];
   if (tile !== TILES.WATER && tile !== TILES.DEEP_WATER) return false;
@@ -169,6 +496,19 @@ function isWideOverworldWater(grid: Grid, tx: number, ty: number): boolean {
     se: grid[ty + 1]?.[tx + 1],
     sw: grid[ty + 1]?.[tx - 1],
   });
+}
+
+function isCoastalTreeTile(tile: TileId): boolean {
+  return tile === TILES.FOREST || tile === TILES.BAMBOO || tile === TILES.PEACH_TREE;
+}
+
+function isNearEastSea(tx: number, ty: number, radius = 2): boolean {
+  for (let dy = -radius; dy <= radius; dy++) {
+    for (let dx = -radius; dx <= radius; dx++) {
+      if (isEastSeaCell(tx + dx, ty + dy)) return true;
+    }
+  }
+  return false;
 }
 
 function isOverworldOpenSea(x: number, y: number): boolean {
@@ -227,6 +567,7 @@ export class GameRenderer {
   boatWake: BoatWakeNode[];
   lastWakePos: { sx: number; sy: number } | null;
   lowPowerMode: boolean;
+  smoothCoastEnabled: boolean;
   private emaFrameMs: number;
   private slowFrameStreak: number;
   private lastRenderTime: number;
@@ -235,6 +576,7 @@ export class GameRenderer {
   private chunkCacheScale: number;
   private mistSprite: HTMLCanvasElement | null;
   private cloudSprite: HTMLCanvasElement | null;
+  private coastScratchCanvas: HTMLCanvasElement | null;
   private gradientSizeKey: string;
   private bgGradients: {
     overworld: CanvasGradient;
@@ -274,12 +616,14 @@ export class GameRenderer {
     this.boatWake = [];
     this.lastWakePos = null;
     this.lowPowerMode = false;
+    this.smoothCoastEnabled = true;
     this.emaFrameMs = 16.7;
     this.slowFrameStreak = 0;
     this.lastRenderTime = 0;
     this.chunkCache = new Map();
     this.chunkCacheAssetsVersion = -1;
     this.chunkCacheScale = 1;
+    this.coastScratchCanvas = null;
     this.mistSprite = createRadialSprite([
       [0, 'rgba(234, 242, 248, 0.2)'],
       [0.55, 'rgba(222, 234, 244, 0.09)'],
@@ -354,6 +698,15 @@ export class GameRenderer {
     };
   }
 
+  setSmoothCoastEnabled(enabled: boolean): void {
+    if (this.smoothCoastEnabled === enabled) return;
+    this.smoothCoastEnabled = enabled;
+    for (const chunk of this.chunkCache.values()) {
+      releaseChunk(chunk);
+    }
+    this.chunkCache.clear();
+  }
+
   invalidateCaches(): void {
     for (const chunk of this.chunkCache.values()) {
       releaseChunk(chunk);
@@ -366,6 +719,8 @@ export class GameRenderer {
     this.lastMinimapKey = '';
     releaseCanvas(this.mistSprite);
     releaseCanvas(this.cloudSprite);
+    releaseCanvas(this.coastScratchCanvas);
+    this.coastScratchCanvas = null;
     this.mistSprite = createRadialSprite([
       [0, 'rgba(234, 242, 248, 0.2)'],
       [0.55, 'rgba(222, 234, 244, 0.09)'],
@@ -381,6 +736,20 @@ export class GameRenderer {
     this.vignetteGradients = null;
     resetTilePatterns();
     this.resize();
+  }
+
+  private getCoastScratchCanvas(width: number, height: number): HTMLCanvasElement {
+    let c = this.coastScratchCanvas;
+    if (!c) {
+      c = document.createElement('canvas');
+      c.width = width;
+      c.height = height;
+      this.coastScratchCanvas = c;
+      return c;
+    }
+    if (c.width !== width) c.width = width;
+    if (c.height !== height) c.height = height;
+    return c;
   }
 
   private ensureChunkCacheState(): number {
@@ -466,49 +835,1015 @@ export class GameRenderer {
     pctx.imageSmoothingQuality = 'high';
 
     const grid = OVERWORLD_GRID;
-    for (let sum = x0 + y0; sum <= x1 + y1; sum++) {
-      const txStart = Math.max(x0, sum - y1);
-      const txEnd = Math.min(x1, sum - y0);
-      for (let tx = txStart; tx <= txEnd; tx++) {
-        const ty = sum - tx;
-        const p = tileToScreen(tx, ty);
-        const tile = grid[ty][tx];
-        const loc = tile === TILES.LANDMARK ? getLocationAt(tx, ty) : null;
-        const drawTile = loc?.hidden ? TILES.DESERT : tile;
-        const neighbors = {
-          n: grid[ty - 1]?.[tx],
-          s: grid[ty + 1]?.[tx],
-          e: grid[ty]?.[tx + 1],
-          w: grid[ty]?.[tx - 1],
-          ne: grid[ty - 1]?.[tx + 1],
-          nw: grid[ty - 1]?.[tx - 1],
-          se: grid[ty + 1]?.[tx + 1],
-          sw: grid[ty + 1]?.[tx - 1],
-          seaN: isOverworldOpenSea(tx, ty - 1),
-          seaS: isOverworldOpenSea(tx, ty + 1),
-          seaE: isOverworldOpenSea(tx + 1, ty),
-          seaW: isOverworldOpenSea(tx - 1, ty),
-          wideWaterN: isWideOverworldWater(grid, tx, ty - 1),
-          wideWaterS: isWideOverworldWater(grid, tx, ty + 1),
-          wideWaterE: isWideOverworldWater(grid, tx + 1, ty),
-          wideWaterW: isWideOverworldWater(grid, tx - 1, ty),
+    const mx0 = Math.max(0, x0 - 1);
+    const my0 = Math.max(0, y0 - 1);
+    const mx1 = Math.min(OVERWORLD_SIZE - 1, x1 + 1);
+    const my1 = Math.min(OVERWORLD_SIZE - 1, y1 + 1);
+
+    const buildNeighbors = (tx: number, ty: number) => ({
+      n: grid[ty - 1]?.[tx],
+      s: grid[ty + 1]?.[tx],
+      e: grid[ty]?.[tx + 1],
+      w: grid[ty]?.[tx - 1],
+      ne: grid[ty - 1]?.[tx + 1],
+      nw: grid[ty - 1]?.[tx - 1],
+      se: grid[ty + 1]?.[tx + 1],
+      sw: grid[ty + 1]?.[tx - 1],
+      seaN: isOverworldOpenSea(tx, ty - 1),
+      seaS: isOverworldOpenSea(tx, ty + 1),
+      seaE: isOverworldOpenSea(tx + 1, ty),
+      seaW: isOverworldOpenSea(tx - 1, ty),
+      wideWaterN: isWideOverworldWater(grid, tx, ty - 1),
+      wideWaterS: isWideOverworldWater(grid, tx, ty + 1),
+      wideWaterE: isWideOverworldWater(grid, tx + 1, ty),
+      wideWaterW: isWideOverworldWater(grid, tx - 1, ty),
+    });
+
+    const touchesEastSea = (tx: number, ty: number): boolean => {
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          if (isEastSeaCell(tx + dx, ty + dy)) return true;
+        }
+      }
+      return false;
+    };
+
+    const touchesTaihuLake = (tx: number, ty: number): boolean => {
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          if (isTaihuLakeCell(tx + dx, ty + dy)) return true;
+        }
+      }
+      return false;
+    };
+
+    const clipCoastContours: CoastContour[] = [];
+    const localCoastSlices: CoastContour[] = [];
+    const clipShelfContours: CoastContour[] = [];
+    const localShelfSlices: CoastContour[] = [];
+    const clipLakeContours: CoastContour[] = [];
+    const localLakeSlices: CoastContour[] = [];
+
+    if (this.smoothCoastEnabled) {
+      for (const c of OVERWORLD_COAST_DATA.contours) {
+        const slices = sliceContourForRect(c, groundOriginX, groundOriginY, groundMaxX, groundMaxY, 64);
+        if (slices.length > 0) {
+          clipCoastContours.push(c);
+          for (const s of slices) localCoastSlices.push(s);
+        }
+      }
+      for (const c of OVERWORLD_COAST_DATA.shelfContours) {
+        const slices = sliceContourForRect(c, groundOriginX, groundOriginY, groundMaxX, groundMaxY, 64);
+        if (slices.length > 0) {
+          clipShelfContours.push(c);
+          for (const s of slices) localShelfSlices.push(s);
+        }
+      }
+      for (const c of OVERWORLD_COAST_DATA.lakeContours) {
+        const slices = sliceContourForRect(c, groundOriginX, groundOriginY, groundMaxX, groundMaxY, 56);
+        if (slices.length > 0) {
+          clipLakeContours.push(c);
+          for (const s of slices) localLakeSlices.push(s);
+        }
+      }
+    }
+
+    const hasSeaOrShelf = localCoastSlices.length > 0 || localShelfSlices.length > 0;
+    if (hasSeaOrShelf || localLakeSlices.length > 0) {
+      // Exact 10x10 chunk isometric diamond clip so neighboring chunks join with zero seams
+      const ct = tileToScreen(x0 - 0.5, y0 - 0.5);
+      const cr = tileToScreen(x1 + 0.5, y0 - 0.5);
+      const cb = tileToScreen(x1 + 0.5, y1 + 0.5);
+      const cl = tileToScreen(x0 - 0.5, y1 + 0.5);
+      const cxMid = (cl.sx + cr.sx) * 0.5;
+      const cyMid = (ct.sy + cb.sy) * 0.5;
+      const expandPt = (px: number, py: number, amt: number): [number, number] => {
+        const dx = px - cxMid;
+        const dy = py - cyMid;
+        const len = Math.hypot(dx, dy) || 1;
+        return [px + (dx / len) * amt, py + (dy / len) * amt];
+      };
+      const [ctX, ctY] = expandPt(ct.sx, ct.sy, 0.7);
+      const [crX, crY] = expandPt(cr.sx, cr.sy, 0.7);
+      const [cbX, cbY] = expandPt(cb.sx, cb.sy, 0.7);
+      const [clX, clY] = expandPt(cl.sx, cl.sy, 0.7);
+
+      gctx.save();
+      gctx.beginPath();
+      gctx.moveTo(ctX, ctY);
+      gctx.lineTo(crX, crY);
+      gctx.lineTo(cbX, cbY);
+      gctx.lineTo(clX, clY);
+      gctx.closePath();
+      gctx.clip();
+
+      // Layer 1: Seamless deep↔shallow water fill + subtle ripples (eliminates diamond depth triangles)
+      if (hasSeaOrShelf) {
+      let deepCount = 0;
+      let shallowCount = 0;
+      for (let ty = my0; ty <= my1; ty++) {
+        for (let tx = mx0; tx <= mx1; tx++) {
+          if (!isEastSeaCell(tx, ty)) continue;
+          if (grid[ty][tx] === TILES.DEEP_WATER) deepCount++;
+          else shallowCount++;
+        }
+      }
+
+      if (localShelfSlices.length > 0) {
+        gctx.fillStyle = getTileTexturePattern(gctx, 'deep_water') || '#1b4867';
+        gctx.fillRect(groundOriginX - 2, groundOriginY - 2, groundWorldW + 4, groundWorldH + 4);
+
+        const maskW = Math.max(1, Math.ceil(groundWorldW));
+        const maskH = Math.max(1, Math.ceil(groundWorldH));
+        const shelfCanvas = this.getCoastScratchCanvas(maskW, maskH);
+        const sctx = shelfCanvas.getContext('2d');
+        if (sctx) {
+          sctx.setTransform(1, 0, 0, 1, 0, 0);
+          sctx.globalCompositeOperation = 'source-over';
+          sctx.clearRect(0, 0, maskW, maskH);
+          sctx.setTransform(1, 0, 0, 1, -groundOriginX, -groundOriginY);
+          // Fill shallow interior solid white, then feather outward into deep water with 6 smooth steps
+          sctx.fillStyle = '#ffffff';
+          traceContourClipPath(sctx, clipShelfContours);
+          sctx.fill();
+
+          const shelfSteps = 6;
+          for (const sc of localShelfSlices) {
+            const mods = sc.points.map((p) => 0.88 + smoothNoise(p.gx, p.gy, 4.5, 8117) * 0.28);
+            for (let i = 0; i < shelfSteps; i++) {
+              const t = i / (shelfSteps - 1);
+              const maxD = 26 - t * 23.5;
+              const alpha = i === shelfSteps - 1 ? 0.62 : 0.11 + t * t * 0.24;
+              fillCoastRibbon(
+                sctx,
+                sc,
+                (_p, idx) => [-3, maxD * mods[idx]],
+                `rgba(255, 255, 255, ${alpha.toFixed(3)})`
+              );
+            }
+          }
+
+          sctx.globalCompositeOperation = 'source-in';
+          sctx.fillStyle = getTileTexturePattern(sctx, 'water') || '#30779e';
+          sctx.fillRect(groundOriginX - 2, groundOriginY - 2, groundWorldW + 4, groundWorldH + 4);
+          gctx.drawImage(shelfCanvas, groundOriginX, groundOriginY, groundWorldW, groundWorldH);
+        }
+      } else {
+        const useDeep = deepCount > shallowCount;
+        gctx.fillStyle = getTileTexturePattern(gctx, useDeep ? 'deep_water' : 'water') || (useDeep ? '#1b4867' : '#30779e');
+        gctx.fillRect(groundOriginX - 2, groundOriginY - 2, groundWorldW + 4, groundWorldH + 4);
+      }
+
+      for (let sum = mx0 + my0; sum <= mx1 + my1; sum++) {
+        const txStart = Math.max(mx0, sum - my1);
+        const txEnd = Math.min(mx1, sum - my0);
+        for (let tx = txStart; tx <= txEnd; tx++) {
+          const ty = sum - tx;
+          if (!isEastSeaCell(tx, ty)) continue;
+          const p = tileToScreen(tx, ty);
+          drawIsoTile(gctx, grid[ty][tx], p.sx, p.sy, tx, ty, 0, {
+            location: null,
+            hasUncollectedBook: false,
+            neighbors: buildNeighbors(tx, ty),
+            isIndoor: false,
+            layer: 'ground',
+            skipSeaCoastDecor: true,
+            skipWaterFill: true,
+          });
+        }
+      }
+      } // end if (hasSeaOrShelf)
+
+      // Taihu-only chunk: paint normal land ground first so smooth lake pass sits cleanly on top
+      if (!hasSeaOrShelf && localLakeSlices.length > 0) {
+        for (let ty = my0; ty <= my1; ty++) {
+          for (let tx = mx0; tx <= mx1; tx++) {
+            if (!isTaihuLakeCell(tx, ty)) continue;
+            const biome = inferCoveFillBiome(tx, ty);
+            const p = tileToScreen(tx, ty);
+            const pat = getTileTexturePattern(gctx, biome);
+            gctx.fillStyle = pat || (biome === 'snow' ? '#d6e3ed' : biome === 'desert' ? '#c89e5d' : '#557b40');
+            gctx.beginPath();
+            gctx.moveTo(p.sx, p.sy - 17);
+            gctx.lineTo(p.sx + 34, p.sy);
+            gctx.lineTo(p.sx, p.sy + 17);
+            gctx.lineTo(p.sx - 34, p.sy);
+            gctx.closePath();
+            gctx.fill();
+          }
+        }
+        for (let sum = mx0 + my0; sum <= mx1 + my1; sum++) {
+          const txStart = Math.max(mx0, sum - my1);
+          const txEnd = Math.min(mx1, sum - my0);
+          for (let tx = txStart; tx <= txEnd; tx++) {
+            const ty = sum - tx;
+            if (isTaihuLakeCell(tx, ty)) continue;
+            const p = tileToScreen(tx, ty);
+            const tile = grid[ty][tx];
+            const loc = tile === TILES.LANDMARK ? getLocationAt(tx, ty) : null;
+            const drawTile = loc?.hidden ? TILES.DESERT : tile;
+            const nearLake = touchesTaihuLake(tx, ty);
+            drawIsoTile(gctx, drawTile, p.sx, p.sy, tx, ty, 0, {
+              location: loc?.hidden ? null : loc,
+              hasUncollectedBook: false,
+              neighbors: buildNeighbors(tx, ty),
+              isIndoor: false,
+              layer: 'ground',
+              skipSeaCoastDecor: nearLake,
+            });
+          }
+        }
+      }
+
+      if (localCoastSlices.length > 0) {
+      // Terrain-aware silky shallow shoals & cliff plunge shadows (sliced to chunk-local points)
+      const hasSnowCoast = localCoastSlices.some((c) => c.points.some((p) => snowShoalStrength(p) > 0.05));
+      const hasCliffCoast = localCoastSlices.some((c) => c.points.some((p) => cliffStrength(p) > 0.05));
+
+      const shoalSteps = 6;
+      for (const c of localCoastSlices) {
+        const factors = c.points.map((p) => {
+          const s = flatSandStrength(p);
+          return s <= 0.04 ? 0 : (0.85 + smoothNoise(p.gx, p.gy, 4.2, 5209) * 0.35) * s;
+        });
+        for (let i = 0; i < shoalSteps; i++) {
+          const t = i / (shoalSteps - 1);
+          const maxD = 28 - t * 24;
+          const color =
+            t < 0.5 ? 'rgba(72, 168, 182, 0.088)' : 'rgba(148, 212, 198, 0.095)';
+          fillCoastRibbon(
+            gctx,
+            c,
+            (_p, idx) => (factors[idx] === 0 ? null : [-2, maxD * factors[idx]]),
+            color
+          );
+        }
+      }
+
+      if (hasSnowCoast) {
+        const snowShoalSteps = 6;
+        for (const c of localCoastSlices) {
+          const factors = c.points.map((p) => {
+            const s = snowShoalStrength(p);
+            return s <= 0.04 ? 0 : (0.85 + smoothNoise(p.gx, p.gy, 4.0, 5813) * 0.35) * s;
+          });
+          for (let i = 0; i < snowShoalSteps; i++) {
+            const t = i / (snowShoalSteps - 1);
+            const maxD = 26 - t * 22;
+            const color =
+              t < 0.5 ? 'rgba(104, 162, 198, 0.085)' : 'rgba(176, 214, 234, 0.10)';
+            fillCoastRibbon(
+              gctx,
+              c,
+              (_p, idx) => (factors[idx] === 0 ? null : [-2, maxD * factors[idx]]),
+              color
+            );
+          }
+        }
+      }
+
+      if (hasCliffCoast) {
+        for (const c of localCoastSlices) {
+          for (let i = 0; i < 6; i++) {
+            const t = i / 5;
+            const maxD = 12 - t * 8;
+            fillCoastRibbon(
+              gctx,
+              c,
+              (p) => {
+                const s = cliffStrength(p);
+                if (s <= 0.05) return null;
+                return [-1, maxD * s + cliffDropY(p) * 0.4];
+              },
+              'rgba(14, 34, 50, 0.068)'
+            );
+          }
+        }
+      }
+
+      // Layer 2: Smooth-clipped land ground (fills concave coves cleanly where curve bulges into water)
+      gctx.save();
+      traceContourClipPath(gctx, clipCoastContours);
+      gctx.clip();
+
+      for (let ty = my0; ty <= my1; ty++) {
+        for (let tx = mx0; tx <= mx1; tx++) {
+          if (!isEastSeaCell(tx, ty)) continue;
+          // Never cove-fill an East Sea cell bordering a river mouth (keeps estuaries wide open)
+          if (
+            isNarrowRiverCell(tx + 1, ty) ||
+            isNarrowRiverCell(tx - 1, ty) ||
+            isNarrowRiverCell(tx, ty + 1) ||
+            isNarrowRiverCell(tx, ty - 1)
+          ) {
+            continue;
+          }
+          let touchesLand = false;
+          for (let dy = -1; dy <= 1 && !touchesLand; dy++) {
+            for (let dx = -1; dx <= 1; dx++) {
+              if (!isEastSeaCell(tx + dx, ty + dy)) {
+                touchesLand = true;
+                break;
+              }
+            }
+          }
+          if (!touchesLand) continue;
+          const biome = inferCoveFillBiome(tx, ty);
+          const p = tileToScreen(tx, ty);
+          const pat = getTileTexturePattern(gctx, biome);
+          gctx.fillStyle = pat || (biome === 'snow' ? '#d6e3ed' : biome === 'desert' ? '#c89e5d' : '#557b40');
+          gctx.beginPath();
+          gctx.moveTo(p.sx, p.sy - 17);
+          gctx.lineTo(p.sx + 34, p.sy);
+          gctx.lineTo(p.sx, p.sy + 17);
+          gctx.lineTo(p.sx - 34, p.sy);
+          gctx.closePath();
+          gctx.fill();
+        }
+      }
+
+      for (let sum = mx0 + my0; sum <= mx1 + my1; sum++) {
+        const txStart = Math.max(mx0, sum - my1);
+        const txEnd = Math.min(mx1, sum - my0);
+        for (let tx = txStart; tx <= txEnd; tx++) {
+          const ty = sum - tx;
+          if (isEastSeaCell(tx, ty)) continue;
+          if (isTaihuLakeCell(tx, ty)) {
+            const biome = inferCoveFillBiome(tx, ty);
+            const lp = tileToScreen(tx, ty);
+            const lpat = getTileTexturePattern(gctx, biome);
+            gctx.fillStyle = lpat || (biome === 'snow' ? '#d6e3ed' : biome === 'desert' ? '#c89e5d' : '#557b40');
+            gctx.beginPath();
+            gctx.moveTo(lp.sx, lp.sy - 17);
+            gctx.lineTo(lp.sx + 34, lp.sy);
+            gctx.lineTo(lp.sx, lp.sy + 17);
+            gctx.lineTo(lp.sx - 34, lp.sy);
+            gctx.closePath();
+            gctx.fill();
+            continue;
+          }
+          const p = tileToScreen(tx, ty);
+          const tile = grid[ty][tx];
+          const loc = tile === TILES.LANDMARK ? getLocationAt(tx, ty) : null;
+          const drawTile = loc?.hidden ? TILES.DESERT : tile;
+          const nb = buildNeighbors(tx, ty);
+          const nearEastSea = touchesEastSea(tx, ty);
+          const nearLake = touchesTaihuLake(tx, ty);
+          drawIsoTile(gctx, drawTile, p.sx, p.sy, tx, ty, 0, {
+            location: loc?.hidden ? null : loc,
+            hasUncollectedBook: false,
+            neighbors: nearEastSea
+              ? {
+                  ...nb,
+                  seaN: isEastSeaCell(tx, ty - 1),
+                  seaS: isEastSeaCell(tx, ty + 1),
+                  seaE: isEastSeaCell(tx + 1, ty),
+                  seaW: isEastSeaCell(tx - 1, ty),
+                }
+              : nb,
+            isIndoor: false,
+            layer: 'ground',
+            skipSeaCoastDecor: nearEastSea || nearLake,
+          });
+        }
+      }
+
+      // Layer 3A: Stages 1 & 2 — Continuous warm sand beach (grass/flower/bamboo/forest)
+      const hasFlatSand = localCoastSlices.some((c) => c.points.some((p) => flatSandStrength(p) > 0.04));
+      if (hasFlatSand) {
+        const maskW = Math.max(1, Math.ceil(groundWorldW));
+        const maskH = Math.max(1, Math.ceil(groundWorldH));
+        const maskCanvas = this.getCoastScratchCanvas(maskW, maskH);
+        const mctx = maskCanvas.getContext('2d');
+        if (mctx) {
+          mctx.setTransform(1, 0, 0, 1, 0, 0);
+          mctx.globalCompositeOperation = 'source-over';
+          mctx.clearRect(0, 0, maskW, maskH);
+          mctx.setTransform(1, 0, 0, 1, -groundOriginX, -groundOriginY);
+          mctx.save();
+          traceContourClipPath(mctx, clipCoastContours);
+          mctx.clip();
+
+          const beachSteps = 7;
+          for (const c of localCoastSlices) {
+            const widths = c.points.map((p) => {
+              const s = flatSandStrength(p);
+              return s <= 0.02 ? 0 : s * beachWidthFactor(p);
+            });
+            for (let i = 0; i < beachSteps; i++) {
+              const t = i / (beachSteps - 1);
+              const maxW = 24.0 - t * 19.2;
+              const alpha = i === beachSteps - 1 ? 0.94 : 0.15 + t * t * 0.28;
+              const white = `rgba(255, 255, 255, ${alpha.toFixed(3)})`;
+              fillCoastRibbon(
+                mctx,
+                c,
+                (_p, idx) => (widths[idx] === 0 ? null : [-maxW * widths[idx], 3]),
+                white
+              );
+            }
+          }
+          mctx.restore();
+
+          mctx.globalCompositeOperation = 'source-in';
+          mctx.fillStyle = getTileTexturePattern(mctx, 'desert') || '#d8be8a';
+          mctx.fillRect(groundOriginX - 2, groundOriginY - 2, groundWorldW + 4, groundWorldH + 4);
+          mctx.globalCompositeOperation = 'source-atop';
+          mctx.fillStyle = 'rgba(246, 232, 198, 0.34)';
+          mctx.fillRect(groundOriginX - 2, groundOriginY - 2, groundWorldW + 4, groundWorldH + 4);
+
+          gctx.drawImage(maskCanvas, groundOriginX, groundOriginY, groundWorldW, groundWorldH);
+        }
+
+        // Canopy-shaded earthy olive transition glaze where bamboo/forest borders sand
+        for (const c of localCoastSlices) {
+          for (let i = 0; i < 5; i++) {
+            const t = i / 4;
+            const innerW = 23.0 - t * 3.5;
+            const outerW = 10.5 - t * 2.0;
+            fillCoastRibbon(
+              gctx,
+              c,
+              (p) => {
+                const s = flatSandStrength(p) * woodlandShare(p);
+                if (s <= 0.14) return null;
+                const bf = beachWidthFactor(p);
+                return [-innerW * s * bf, -outerW * s * bf];
+              },
+              'rgba(104, 118, 76, 0.055)'
+            );
+          }
+        }
+
+        // Soft damp wet-sand rim hugging the waterline (6 feather steps)
+        for (const c of localCoastSlices) {
+          for (let i = 0; i < 6; i++) {
+            const t = i / 5;
+            const rimW = 5.2 - t * 3.4;
+            fillCoastRibbon(
+              gctx,
+              c,
+              (p) => {
+                const s = flatSandStrength(p);
+                if (s <= 0.08) return null;
+                return [-rimW * s * beachWidthFactor(p), 1.5];
+              },
+              'rgba(138, 110, 74, 0.06)'
+            );
+          }
+        }
+
+        // World-seeded organic pebbles and grass/moss tufts along sand↔land margin
+        for (const c of localCoastSlices) {
+          let nextMark = 0;
+          for (let i = 0; i < c.points.length; i++) {
+            const p = c.points[i];
+            if (p.arcLen < nextMark) continue;
+            const s = flatSandStrength(p);
+            if (s < 0.36) continue;
+            if (p.sx < groundOriginX - 10 || p.sx > groundMaxX + 10 || p.sy < groundOriginY - 10 || p.sy > groundMaxY + 10) {
+              nextMark = p.arcLen + 14;
+              continue;
+            }
+            const h1 = hash2D(Math.round(p.gx * 8), Math.round(p.gy * 8), 3109);
+            const h2 = hash2D(Math.round(p.gx * 8), Math.round(p.gy * 8), 3187);
+            const bw = 18 * s * beachWidthFactor(p);
+            const isWood = woodlandShare(p) > 0.45;
+            if (h1 > 0.54) {
+              const gx = p.sx - p.nx * (bw * (0.72 + h2 * 0.28));
+              const gy = p.sy - p.ny * (bw * (0.72 + h2 * 0.28));
+              gctx.strokeStyle = isWood ? 'rgba(72, 102, 52, 0.54)' : 'rgba(96, 134, 66, 0.52)';
+              gctx.lineWidth = 1.05;
+              gctx.beginPath();
+              gctx.moveTo(gx - 1.5, gy + 1.5);
+              gctx.lineTo(gx - 2.3, gy - 2.2);
+              gctx.moveTo(gx + 0.5, gy + 1.5);
+              gctx.lineTo(gx + 1.2, gy - 2.8);
+              gctx.stroke();
+            } else if (h1 < 0.30) {
+              const px = p.sx - p.nx * (4.5 + h2 * (bw * 0.45));
+              const py = p.sy - p.ny * (4.5 + h2 * (bw * 0.45));
+              gctx.fillStyle = isWood
+                ? h2 > 0.5 ? 'rgba(112, 104, 86, 0.50)' : 'rgba(150, 142, 120, 0.48)'
+                : h2 > 0.5 ? 'rgba(138, 122, 98, 0.46)' : 'rgba(182, 168, 140, 0.48)';
+              gctx.beginPath();
+              gctx.ellipse(px, py, 1.3 + h2 * 0.9, 0.8 + h2 * 0.4, h1 * Math.PI, 0, Math.PI * 2);
+              gctx.fill();
+            }
+            nextMark = p.arcLen + 11 + h2 * 10;
+          }
+        }
+      }
+
+      // Layer 3B: Stage 3 — Cold snow shingle shoal (snow.jpg + cool slate-blue wash, zero yellow sand)
+      if (hasSnowCoast) {
+        const maskW = Math.max(1, Math.ceil(groundWorldW));
+        const maskH = Math.max(1, Math.ceil(groundWorldH));
+        const snowCanvas = this.getCoastScratchCanvas(maskW, maskH);
+        const nctx = snowCanvas.getContext('2d');
+        if (nctx) {
+          nctx.setTransform(1, 0, 0, 1, 0, 0);
+          nctx.globalCompositeOperation = 'source-over';
+          nctx.clearRect(0, 0, maskW, maskH);
+          nctx.setTransform(1, 0, 0, 1, -groundOriginX, -groundOriginY);
+          nctx.save();
+          traceContourClipPath(nctx, clipCoastContours);
+          nctx.clip();
+          const snowSteps = 6;
+          for (const c of localCoastSlices) {
+            const widths = c.points.map((p) => {
+              const s = snowShoalStrength(p);
+              return s <= 0.02 ? 0 : s * beachWidthFactor(p);
+            });
+            for (let i = 0; i < snowSteps; i++) {
+              const t = i / (snowSteps - 1);
+              const maxW = 22 - t * 17.5;
+              const alpha = i === snowSteps - 1 ? 0.92 : 0.16 + t * t * 0.28;
+              fillCoastRibbon(
+                nctx,
+                c,
+                (_p, idx) => (widths[idx] === 0 ? null : [-maxW * widths[idx], 3]),
+                `rgba(255, 255, 255, ${alpha.toFixed(3)})`
+              );
+            }
+          }
+          nctx.restore();
+          nctx.globalCompositeOperation = 'source-in';
+          nctx.fillStyle = getTileTexturePattern(nctx, 'snow') || '#d6e3ed';
+          nctx.fillRect(groundOriginX - 2, groundOriginY - 2, groundWorldW + 4, groundWorldH + 4);
+          nctx.globalCompositeOperation = 'source-atop';
+          nctx.fillStyle = 'rgba(154, 178, 198, 0.44)';
+          nctx.fillRect(groundOriginX - 2, groundOriginY - 2, groundWorldW + 4, groundWorldH + 4);
+
+          gctx.drawImage(snowCanvas, groundOriginX, groundOriginY, groundWorldW, groundWorldH);
+        }
+
+        // Cool icy wet-slate waterline rim
+        for (const c of localCoastSlices) {
+          for (let i = 0; i < 5; i++) {
+            const t = i / 4;
+            const rimW = 5.0 - t * 3.2;
+            fillCoastRibbon(
+              gctx,
+              c,
+              (p) => {
+                const s = snowShoalStrength(p);
+                if (s <= 0.08) return null;
+                return [-rimW * s * beachWidthFactor(p), 1.5];
+              },
+              'rgba(88, 116, 138, 0.068)'
+            );
+          }
+        }
+
+        // Cool grey shingle pebbles & frost specks along snow shoal
+        for (const c of localCoastSlices) {
+          let nextMark = 0;
+          for (let i = 0; i < c.points.length; i++) {
+            const p = c.points[i];
+            if (p.arcLen < nextMark) continue;
+            const s = snowShoalStrength(p);
+            if (s < 0.36) continue;
+            if (p.sx < groundOriginX - 10 || p.sx > groundMaxX + 10 || p.sy < groundOriginY - 10 || p.sy > groundMaxY + 10) {
+              nextMark = p.arcLen + 14;
+              continue;
+            }
+            const h1 = hash2D(Math.round(p.gx * 8), Math.round(p.gy * 8), 4211);
+            const h2 = hash2D(Math.round(p.gx * 8), Math.round(p.gy * 8), 4273);
+            const bw = 16 * s * beachWidthFactor(p);
+            const px = p.sx - p.nx * (4.0 + h2 * (bw * 0.52));
+            const py = p.sy - p.ny * (4.0 + h2 * (bw * 0.52));
+            gctx.fillStyle = h1 > 0.45 ? 'rgba(118, 138, 156, 0.48)' : 'rgba(232, 242, 250, 0.52)';
+            gctx.beginPath();
+            gctx.ellipse(px, py, 1.3 + h2 * 0.85, 0.8 + h2 * 0.4, h1 * Math.PI, 0, Math.PI * 2);
+            gctx.fill();
+            nextMark = p.arcLen + 11 + h2 * 9;
+          }
+        }
+      }
+
+      // Layer 3C: Stage 4 — Weathered rocky cliff-top ledge inside land clip
+      if (hasCliffCoast) {
+        for (const c of localCoastSlices) {
+          for (let i = 0; i < 8; i++) {
+            const t = i / 7;
+            const rimW = 12 - t * 8.5;
+            fillCoastRibbon(
+              gctx,
+              c,
+              (p) => {
+                const s = cliffStrength(p);
+                if (s <= 0.06) return null;
+                return [-rimW * s, 2];
+              },
+              'rgba(98, 94, 86, 0.14)'
+            );
+          }
+          // Subtle frosted highlight on snow-mountain cliff tops
+          for (let i = 0; i < 4; i++) {
+            const t = i / 3;
+            const rimW = 7 - t * 4;
+            fillCoastRibbon(
+              gctx,
+              c,
+              (p) => {
+                const s = cliffStrength(p);
+                if (s <= 0.08 || p.weights.snowMountain < 0.12) return null;
+                return [-rimW * s, 1.5];
+              },
+              'rgba(182, 198, 214, 0.14)'
+            );
+          }
+        }
+      }
+
+      gctx.restore(); // release land clip
+
+      // Extrude vertical rocky cliff walls on mountain segments (outside land clip, before surf)
+      if (hasCliffCoast) {
+        const cliffBounds = {
+          minX: groundOriginX,
+          minY: groundOriginY,
+          maxX: groundMaxX,
+          maxY: groundMaxY,
         };
-        const tileOpts = {
-          location: loc?.hidden ? null : loc,
-          hasUncollectedBook: false,
-          neighbors,
-          isIndoor: false,
-        };
-        drawIsoTile(gctx, drawTile, p.sx, p.sy, tx, ty, 0, { ...tileOpts, layer: 'ground' });
-        if (
-          drawTile === TILES.FOREST ||
-          drawTile === TILES.BAMBOO ||
-          drawTile === TILES.PEACH_TREE ||
-          drawTile === TILES.MOUNTAIN ||
-          drawTile === TILES.DOCK ||
-          drawTile === TILES.LANDMARK
-        ) {
-          drawIsoTile(pctx, drawTile, p.sx, p.sy, tx, ty, 0, { ...tileOpts, layer: 'props' });
+        for (const c of localCoastSlices) {
+          drawCoastCliffWalls(gctx, c, cliffBounds);
+        }
+      }
+
+      // Layer 4: Organic broken surf foam + cliff-foot spray (attenuated near docks & river mouths)
+      for (const c of localCoastSlices) {
+        fillCoastRibbon(
+          gctx,
+          c,
+          (p) => {
+            const m = openCoastMask(p);
+            if (m <= 0.08) return null;
+            const dOff = cliffStrength(p) > 0.25 ? cliffDropY(p) * 0.45 : 0;
+            const wave = 0.85 + smoothNoise(p.gx, p.gy, 2.8, 7103) * 0.45;
+            return [-0.4 + dOff, (3.6 * wave + dOff) * m];
+          },
+          'rgba(226, 248, 255, 0.19)'
+        );
+
+        fillCoastRibbon(
+          gctx,
+          c,
+          (p) => {
+            const m = openCoastMask(p);
+            if (m <= 0.28) return null;
+            const cliff = cliffStrength(p) > 0.25;
+            const dOff = cliff ? cliffDropY(p) * 0.55 + 0.8 : 0;
+            const signal = smoothNoise(p.gx, p.gy, 2.4, 7307) * 2 - 1;
+            const t = clamp01((signal + (cliff ? 0.35 : 0.16)) / 0.55);
+            if (t <= 0.04) return null;
+            const halfW = (0.3 + t * (cliff ? 1.15 : 0.85)) * m;
+            const center = 1.0 + t * 0.7 + dOff;
+            return [center - halfW, center + halfW];
+          },
+          'rgba(248, 253, 255, 0.58)'
+        );
+
+        fillCoastRibbon(
+          gctx,
+          c,
+          (p) => {
+            const m = openCoastMask(p);
+            if (m <= 0.35) return null;
+            const cliff = cliffStrength(p) > 0.25;
+            const dOff = cliff ? cliffDropY(p) * 0.55 + 1.2 : 0;
+            const signal = smoothNoise(p.gx, p.gy, 3.1, 7523) * 2 - 1;
+            const t = clamp01((signal - 0.12) / 0.48);
+            if (t <= 0.05) return null;
+            const halfW = (0.2 + t * 0.55) * m;
+            const center = 6.2 + t * 1.4 + dOff;
+            return [center - halfW, center + halfW];
+          },
+          'rgba(224, 248, 255, 0.28)'
+        );
+      }
+      } // end if (localCoastSlices.length > 0)
+
+      // Smooth Taihu Lake (太湖) & Yanziwu garden isle pass (textured Jiangnan earthen bank + reeds + jade shallows)
+      if (localLakeSlices.length > 0) {
+        // Feathered world-space road.jpg earthen-pebble bank verge onto land along (nx, ny)
+        const maskW = Math.max(1, Math.ceil(groundWorldW));
+        const maskH = Math.max(1, Math.ceil(groundWorldH));
+        const bankCanvas = this.getCoastScratchCanvas(maskW, maskH);
+        const bctx = bankCanvas.getContext('2d');
+        if (bctx) {
+          bctx.setTransform(1, 0, 0, 1, 0, 0);
+          bctx.globalCompositeOperation = 'source-over';
+          bctx.clearRect(0, 0, maskW, maskH);
+          bctx.setTransform(1, 0, 0, 1, -groundOriginX, -groundOriginY);
+          const bankSteps = 6;
+          for (const lc of localLakeSlices) {
+            const factors = lc.points.map((p) => {
+              const m = openCoastMask(p);
+              return m <= 0.08 ? 0 : (0.78 + smoothNoise(p.gx, p.gy, 3.0, 9413) * 0.48) * m;
+            });
+            for (let i = 0; i < bankSteps; i++) {
+              const t = i / (bankSteps - 1);
+              const maxD = 14.5 - t * 12;
+              const alpha = i === bankSteps - 1 ? 0.90 : 0.16 + t * t * 0.28;
+              fillCoastRibbon(
+                bctx,
+                lc,
+                (_p, idx) => (factors[idx] === 0 ? null : [-1.5, maxD * factors[idx]]),
+                `rgba(255, 255, 255, ${alpha.toFixed(3)})`
+              );
+            }
+          }
+          bctx.globalCompositeOperation = 'source-in';
+          bctx.fillStyle = getTileTexturePattern(bctx, 'road') || '#a8946e';
+          bctx.fillRect(groundOriginX - 2, groundOriginY - 2, groundWorldW + 4, groundWorldH + 4);
+          bctx.globalCompositeOperation = 'source-atop';
+          bctx.fillStyle = 'rgba(158, 150, 114, 0.28)';
+          bctx.fillRect(groundOriginX - 2, groundOriginY - 2, groundWorldW + 4, groundWorldH + 4);
+          gctx.drawImage(bankCanvas, groundOriginX, groundOriginY, groundWorldW, groundWorldH);
+        }
+
+        // Damp earthen shoreline rim (4 steps)
+        for (const lc of localLakeSlices) {
+          for (let i = 0; i < 4; i++) {
+            const t = i / 3;
+            const maxD = 3.8 - t * 2.4;
+            fillCoastRibbon(
+              gctx,
+              lc,
+              (p) => {
+                const m = openCoastMask(p);
+                if (m <= 0.08) return null;
+                return [-0.5, maxD * m];
+              },
+              'rgba(88, 76, 52, 0.095)'
+            );
+          }
+        }
+
+        // Clip to smooth Taihu Lake polygon (evenodd carves out Yanziwu island cleanly)
+        gctx.save();
+        traceContourClipPath(gctx, clipLakeContours);
+        gctx.clip('evenodd');
+
+        gctx.fillStyle = getTileTexturePattern(gctx, 'water') || '#30779e';
+        gctx.fillRect(groundOriginX - 2, groundOriginY - 2, groundWorldW + 4, groundWorldH + 4);
+
+        // Soft 5-step Jiangnan jade-teal shallow lake margin inward (-13px..+1px)
+        for (const lc of localLakeSlices) {
+          const masks = lc.points.map((p) => {
+            const m = openCoastMask(p);
+            return m <= 0.08 ? 0 : m;
+          });
+          for (let i = 0; i < 5; i++) {
+            const t = i / 4;
+            const dIn = 13 - t * 10;
+            fillCoastRibbon(
+              gctx,
+              lc,
+              (_p, idx) => (masks[idx] === 0 ? null : [-dIn * masks[idx], 1.5]),
+              'rgba(116, 186, 182, 0.086)'
+            );
+          }
+        }
+
+        // Subtle animated ripples & glints inside Taihu Lake
+        for (let sum = mx0 + my0; sum <= mx1 + my1; sum++) {
+          const txStart = Math.max(mx0, sum - my1);
+          const txEnd = Math.min(mx1, sum - my0);
+          for (let tx = txStart; tx <= txEnd; tx++) {
+            const ty = sum - tx;
+            if (!isTaihuLakeCell(tx, ty)) continue;
+            const lp = tileToScreen(tx, ty);
+            drawIsoTile(gctx, TILES.WATER, lp.sx, lp.sy, tx, ty, 0, {
+              location: null,
+              hasUncollectedBook: false,
+              neighbors: buildNeighbors(tx, ty),
+              isIndoor: false,
+              layer: 'ground',
+              skipSeaCoastDecor: true,
+              skipWaterFill: true,
+            });
+          }
+        }
+
+        // Delicate broken lakeside water shimmer (attenuated at docks and river inlets/outlets)
+        for (const lc of localLakeSlices) {
+          fillCoastRibbon(
+            gctx,
+            lc,
+            (p) => {
+              const m = openCoastMask(p);
+              if (m <= 0.35) return null;
+              const signal = smoothNoise(p.gx, p.gy, 2.8, 9127) * 2 - 1;
+              const t = clamp01((signal + 0.1) / 0.6);
+              if (t <= 0.04) return null;
+              const halfW = (0.3 + t * 0.65) * m;
+              const center = -1.1 - t * 0.4;
+              return [center - halfW, center + halfW];
+            },
+            'rgba(228, 248, 255, 0.34)'
+          );
+        }
+
+        gctx.restore(); // release lake clip
+
+        // Soft 4-step water-to-earth edge feather straddling the waterline so no hard vector line remains
+        for (const lc of localLakeSlices) {
+          for (let i = 0; i < 4; i++) {
+            const t = i / 3;
+            const pad = 2.8 - t * 1.6;
+            fillCoastRibbon(
+              gctx,
+              lc,
+              (p) => {
+                const m = openCoastMask(p);
+                if (m <= 0.15) return null;
+                return [-pad * m, (pad * 0.78) * m];
+              },
+              'rgba(124, 166, 142, 0.075)'
+            );
+          }
+
+          // World-seeded mossy stones, lakeside reeds & soft grass tufts breaking up the bank silhouette
+          let nextMark = 0;
+          for (let i = 0; i < lc.points.length; i++) {
+            const p = lc.points[i];
+            if (p.arcLen < nextMark) continue;
+            if (openCoastMask(p) <= 0.45) continue;
+            if (p.sx < groundOriginX - 10 || p.sx > groundMaxX + 10 || p.sy < groundOriginY - 10 || p.sy > groundMaxY + 10) {
+              nextMark = p.arcLen + 14;
+              continue;
+            }
+            const h1 = hash2D(Math.round(p.gx * 8), Math.round(p.gy * 8), 9511);
+            const h2 = hash2D(Math.round(p.gx * 8), Math.round(p.gy * 8), 9587);
+            if (h1 < 0.36) {
+              const bx = p.sx + p.nx * (1.2 + h2 * 4.2);
+              const by = p.sy + p.ny * (1.2 + h2 * 4.2);
+              gctx.fillStyle = h2 > 0.5 ? '#7b786e' : '#9c9688';
+              gctx.beginPath();
+              gctx.ellipse(bx, by, 1.8 + h2 * 1.4, 1.0 + h2 * 0.6, h1 * Math.PI, 0, Math.PI * 2);
+              gctx.fill();
+            } else if (h1 < 0.68) {
+              const rx = p.sx + p.nx * (0.5 + h2 * 4.5);
+              const ry = p.sy + p.ny * (0.5 + h2 * 4.5);
+              gctx.strokeStyle = 'rgba(68, 110, 52, 0.72)';
+              gctx.lineWidth = 1.05;
+              gctx.beginPath();
+              gctx.moveTo(rx - 1.4, ry + 1.2);
+              gctx.lineTo(rx - 2.6, ry - 4.6 - h2 * 2);
+              gctx.moveTo(rx + 0.3, ry + 1.2);
+              gctx.lineTo(rx + 0.8, ry - 5.4 - h2 * 2);
+              gctx.moveTo(rx + 2.0, ry + 1.2);
+              gctx.lineTo(rx + 3.0, ry - 3.8 - h2 * 1.5);
+              gctx.stroke();
+            } else {
+              const gx = p.sx + p.nx * (5.5 + h2 * 5.0);
+              const gy = p.sy + p.ny * (5.5 + h2 * 5.0);
+              gctx.strokeStyle = 'rgba(96, 134, 66, 0.56)';
+              gctx.lineWidth = 1.0;
+              gctx.beginPath();
+              gctx.moveTo(gx - 1.2, gy + 1.2);
+              gctx.lineTo(gx - 2.0, gy - 2.0);
+              gctx.moveTo(gx + 0.8, gy + 1.2);
+              gctx.lineTo(gx + 1.5, gy - 2.4);
+              gctx.stroke();
+            }
+            nextMark = p.arcLen + 13 + h2 * 9;
+          }
+        }
+      }
+
+      // Open flared estuary / river-mouth pass so rivers flow unobstructed into East Sea & Taihu Lake
+      const waterPat = getTileTexturePattern(gctx, 'water') || '#30779e';
+      const estuaryDirs: [number, number, number, number][] = [
+        [1, 0, 32, 32],
+        [-1, 0, -32, -32],
+        [0, -1, 32, -32],
+        [0, 1, -32, 32],
+      ];
+      for (let ty = my0; ty <= my1; ty++) {
+        for (let tx = mx0; tx <= mx1; tx++) {
+          if (!isNarrowRiverCell(tx, ty)) continue;
+          const rp = tileToScreen(tx, ty);
+          for (const [dx, dy, ux, uy] of estuaryDirs) {
+            const nx = tx + dx;
+            const ny = ty + dy;
+            if (!isEastSeaCell(nx, ny) && !isTaihuLakeCell(nx, ny)) continue;
+            const len = Math.hypot(ux, uy);
+            const fx = ux / len;
+            const fy = uy / len;
+            const px = -fy;
+            const py = fx;
+            const ext = 1.38;
+            const innerHalf = 13.25;
+            const outerHalf = 22.5;
+            const toWorld = (lx: number, ly: number): [number, number] => [rp.sx + lx, rp.sy + ly * 0.5];
+
+            const fillEstuaryChannel = (extraHalf: number, style: string | CanvasPattern): void => {
+              const iH = innerHalf + extraHalf;
+              const oH = outerHalf + extraHalf * 0.6;
+              const a1 = toWorld(-px * iH, -py * iH);
+              const a2 = toWorld(px * iH, py * iH);
+              const b1 = toWorld(ux * ext - px * oH, uy * ext - py * oH);
+              const b2 = toWorld(ux * ext + px * oH, uy * ext + py * oH);
+              const c1 = toWorld(ux * 0.55 - px * (iH + (oH - iH) * 0.35), uy * 0.55 - py * (iH + (oH - iH) * 0.35));
+              const c2 = toWorld(ux * 0.55 + px * (iH + (oH - iH) * 0.35), uy * 0.55 + py * (iH + (oH - iH) * 0.35));
+              gctx.fillStyle = style;
+              gctx.beginPath();
+              gctx.moveTo(a1[0], a1[1]);
+              gctx.quadraticCurveTo(c1[0], c1[1], b1[0], b1[1]);
+              gctx.lineTo(b2[0], b2[1]);
+              gctx.quadraticCurveTo(c2[0], c2[1], a2[0], a2[1]);
+              gctx.closePath();
+              gctx.fill();
+            };
+
+            // Wide uninterrupted world-space water body flaring cleanly into sea/lake (no protruding foam whiskers)
+            fillEstuaryChannel(0, waterPat);
+          }
+        }
+      }
+
+      gctx.restore(); // release chunk diamond clip
+
+      // Props pass stays identical in back-to-front isometric order for [x0..x1, y0..y1]
+      for (let sum = x0 + y0; sum <= x1 + y1; sum++) {
+        const txStart = Math.max(x0, sum - y1);
+        const txEnd = Math.min(x1, sum - y0);
+        for (let tx = txStart; tx <= txEnd; tx++) {
+          const ty = sum - tx;
+          const tile = grid[ty][tx];
+          const loc = tile === TILES.LANDMARK ? getLocationAt(tx, ty) : null;
+          const drawTile = loc?.hidden ? TILES.DESERT : tile;
+          if (
+            drawTile === TILES.FOREST ||
+            drawTile === TILES.BAMBOO ||
+            drawTile === TILES.PEACH_TREE ||
+            drawTile === TILES.MOUNTAIN ||
+            drawTile === TILES.DOCK ||
+            drawTile === TILES.LANDMARK
+          ) {
+            const p = tileToScreen(tx, ty);
+            let px = p.sx;
+            let py = p.sy;
+            if (isCoastalTreeTile(drawTile)) {
+              const adj = OVERWORLD_TREE_OFFSETS.get(ty * OVERWORLD_SIZE + tx);
+              if (adj) {
+                if (adj.skip) continue;
+                px += adj.dx;
+                py += adj.dy;
+              }
+            }
+            drawIsoTile(pctx, drawTile, px, py, tx, ty, 0, {
+              location: loc?.hidden ? null : loc,
+              hasUncollectedBook: false,
+              neighbors: buildNeighbors(tx, ty),
+              isIndoor: false,
+              layer: 'props',
+            });
+          }
+        }
+      }
+    } else {
+      for (let sum = x0 + y0; sum <= x1 + y1; sum++) {
+        const txStart = Math.max(x0, sum - y1);
+        const txEnd = Math.min(x1, sum - y0);
+        for (let tx = txStart; tx <= txEnd; tx++) {
+          const ty = sum - tx;
+          const p = tileToScreen(tx, ty);
+          const tile = grid[ty][tx];
+          const loc = tile === TILES.LANDMARK ? getLocationAt(tx, ty) : null;
+          const drawTile = loc?.hidden ? TILES.DESERT : tile;
+          const neighbors = buildNeighbors(tx, ty);
+          const tileOpts = {
+            location: loc?.hidden ? null : loc,
+            hasUncollectedBook: false,
+            neighbors,
+            isIndoor: false,
+          };
+          drawIsoTile(gctx, drawTile, p.sx, p.sy, tx, ty, 0, { ...tileOpts, layer: 'ground' });
+          if (
+            drawTile === TILES.FOREST ||
+            drawTile === TILES.BAMBOO ||
+            drawTile === TILES.PEACH_TREE ||
+            drawTile === TILES.MOUNTAIN ||
+            drawTile === TILES.DOCK ||
+            drawTile === TILES.LANDMARK
+          ) {
+            let px = p.sx;
+            let py = p.sy;
+            if (this.smoothCoastEnabled && isCoastalTreeTile(drawTile)) {
+              const adj = OVERWORLD_TREE_OFFSETS.get(ty * OVERWORLD_SIZE + tx);
+              if (adj) {
+                if (adj.skip) continue;
+                px += adj.dx;
+                py += adj.dy;
+              }
+            }
+            drawIsoTile(pctx, drawTile, px, py, tx, ty, 0, { ...tileOpts, layer: 'props' });
+          }
         }
       }
     }
@@ -548,6 +1883,7 @@ export class GameRenderer {
     const numChunks = Math.ceil(OVERWORLD_SIZE / CHUNK_TILES);
     const visible: OverworldChunk[] = [];
     const visibleKeys = new Set<string>();
+    let bakedThisFrame = 0;
 
     for (let csum = 0; csum <= (numChunks - 1) * 2; csum++) {
       const cxStart = Math.max(0, csum - (numChunks - 1));
@@ -566,10 +1902,13 @@ export class GameRenderer {
         const cMaxY = tileToScreen(x1, y1).sy + CHUNK_PAD_BOTTOM;
         if (cMaxY < minSy || cMinY > maxSy) continue;
 
+        const key = `${cx},${cy}`;
+        const wasCached = this.chunkCache.has(key);
         const chunk = this.getOrBuildOverworldChunk(cx, cy, true);
         if (!chunk) return false;
+        if (!wasCached) bakedThisFrame++;
         visible.push(chunk);
-        visibleKeys.add(`${cx},${cy}`);
+        visibleKeys.add(key);
       }
     }
     if (visible.length === 0) return false;
@@ -589,6 +1928,46 @@ export class GameRenderer {
       if (chunk.propsCanvas.width === 0 || chunk.propsCanvas.height === 0) continue;
       ctx.drawImage(chunk.propsCanvas, chunk.originX, chunk.originY, chunk.worldW, chunk.worldH);
     }
+
+    // Idle-frame pre-warm: bake at most 1 nearest border chunk so walking avoids boundary hitches
+    if (bakedThisFrame === 0) {
+      const pMinSx = minSx - 340;
+      const pMaxSx = maxSx + 340;
+      const pMinSy = minSy - 180;
+      const pMaxSy = maxSy + 180;
+      let bestDistSq = Infinity;
+      let bestCx = -1;
+      let bestCy = -1;
+      for (let cy = 0; cy < numChunks; cy++) {
+        for (let cx = 0; cx < numChunks; cx++) {
+          const key = `${cx},${cy}`;
+          if (this.chunkCache.has(key)) continue;
+          const x0 = cx * CHUNK_TILES;
+          const y0 = cy * CHUNK_TILES;
+          const x1 = Math.min(OVERWORLD_SIZE - 1, x0 + CHUNK_TILES - 1);
+          const y1 = Math.min(OVERWORLD_SIZE - 1, y0 + CHUNK_TILES - 1);
+          const cMinX = tileToScreen(x0, y1).sx - CHUNK_PAD_X;
+          const cMaxX = tileToScreen(x1, y0).sx + CHUNK_PAD_X;
+          if (cMaxX < pMinSx || cMinX > pMaxSx) continue;
+          const cMinY = tileToScreen(x0, y0).sy - CHUNK_PAD_TOP;
+          const cMaxY = tileToScreen(x1, y1).sy + CHUNK_PAD_BOTTOM;
+          if (cMaxY < pMinSy || cMinY > pMaxSy) continue;
+          const midX = (cMinX + cMaxX) * 0.5;
+          const midY = (cMinY + cMaxY) * 0.5;
+          const dSq = (midX - this.camX) * (midX - this.camX) + (midY - this.camY) * (midY - this.camY);
+          if (dSq < bestDistSq) {
+            bestDistSq = dSq;
+            bestCx = cx;
+            bestCy = cy;
+          }
+        }
+      }
+      if (bestCx >= 0) {
+        this.getOrBuildOverworldChunk(bestCx, bestCy, true);
+        visibleKeys.add(`${bestCx},${bestCy}`);
+      }
+    }
+
     this.pruneChunkCache(visibleKeys);
     return true;
   }
@@ -838,6 +2217,16 @@ export class GameRenderer {
           const p = tileToScreen(tx, ty);
           if (Math.abs(p.sx - playerDrawScreen.sx) > 105) continue;
           if (p.sy < playerDrawScreen.sy - 8 || p.sy > playerDrawScreen.sy + 145) continue;
+          let px = p.sx;
+          let py = p.sy;
+          if (this.smoothCoastEnabled && isCoastalTreeTile(tile)) {
+            const adj = OVERWORLD_TREE_OFFSETS.get(ty * OVERWORLD_SIZE + tx);
+            if (adj) {
+              if (adj.skip) continue;
+              px += adj.dx;
+              py += adj.dy;
+            }
+          }
           const loc = tile === TILES.LANDMARK ? getLocationAt(tx, ty) : null;
           if (loc?.hidden && !isLocationRevealed(loc, state)) continue;
           const needNeighbors = tile === TILES.FOREST || tile === TILES.MOUNTAIN || tile === TILES.DOCK;
@@ -853,7 +2242,7 @@ export class GameRenderer {
                 sw: grid[ty + 1]?.[tx - 1],
               }
             : undefined;
-          drawIsoTile(ctx, tile, p.sx, p.sy, tx, ty, time, {
+          drawIsoTile(ctx, tile, px, py, tx, ty, time, {
             location: loc,
             hasUncollectedBook: false,
             neighbors,
