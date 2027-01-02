@@ -732,14 +732,19 @@ export class GameRenderer {
         for (const drawFn of playerEnts) drawFn(playerDrawScreen.sx, playerDrawScreen.sy);
       }
 
-      // Re-draw only the small neighborhood of foreground tall props directly in front of the player
-      // so the player still walks cleanly behind trees, mountains, and landmarks.
+      // Re-draw only the small neighborhood of foreground tall props directly in front of the player,
+      // clipped strictly to the player/boat sprite bounds so a closer prop can never overwrite a
+      // further-forward landmark or cliff outside the player's silhouette (e.g. Xiake Island stele).
       const playerSum = playerDepthX + playerDepthY;
       const ocMinX = Math.max(0, playerDepthX - 2);
       const ocMaxX = Math.min(w - 1, playerDepthX + 5);
       const ocMinY = Math.max(0, playerDepthY - 2);
       const ocMaxY = Math.min(h - 1, playerDepthY + 5);
       const ocMaxSum = Math.min(w + h - 2, playerSum + 6);
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(playerDrawScreen.sx - 44, playerDrawScreen.sy - 84, 88, 98);
+      ctx.clip();
       for (let sum = playerSum + 1; sum <= ocMaxSum; sum++) {
         const txStart = Math.max(ocMinX, sum - ocMaxY);
         const txEnd = Math.min(ocMaxX, sum - ocMinY);
@@ -783,6 +788,7 @@ export class GameRenderer {
           });
         }
       }
+      ctx.restore();
 
       // Collect visible landmark plaques directly from the LOCATIONS table (skip unrevealed hidden locations)
       for (const loc of LOCATIONS) {
