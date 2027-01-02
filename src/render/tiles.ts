@@ -14,6 +14,7 @@ import {
   type TileTextureKey,
 } from './terrainSprites.ts';
 import { getCharacterSpriteImage } from './characterSprites.ts';
+import { inferMountainBiome } from './mountainBiome.ts';
 
 function drawDiamond(ctx: CanvasRenderingContext2D, sx: number, sy: number, w = TILE_W, h = TILE_H): void {
   ctx.beginPath();
@@ -1694,7 +1695,7 @@ export function drawIsoTile(
 
     case TILES.MOUNTAIN: {
       const nb = options.neighbors;
-      const mountainBiome = inferSurroundingBiome(tx, ty, nb, !options.isIndoor);
+      const mountainBiome = inferMountainBiome(tx, ty, nb, !options.isIndoor);
       const isSnow = mountainBiome === 'snow';
       const isDesert = mountainBiome === 'desert';
       if (layer !== 'props') {
