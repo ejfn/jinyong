@@ -287,10 +287,10 @@ function buildOverworldInternal(): { grid: Grid; seaMask: Uint8Array; mainlandMa
     grid[ry][rx] = TILES.MOUNTAIN;
   }
   createIsland(grid, seaMask, 106, 94, 4, 4, 102, 95, TILES.GRASS); // 侠客岛
-  // Minimal framing props on Xiake Island (hill_rock + 1 pine, clear of dock and stele)
-  grid[92][105] = TILES.MOUNTAIN;
-  grid[96][108] = TILES.MOUNTAIN;
-  grid[95][107] = TILES.FOREST;
+  // Minimal framing props on Xiake Island outer meadows (clear of dock, stele, and red gate)
+  grid[92][108] = TILES.MOUNTAIN; // hill_rock (right)
+  grid[97][105] = TILES.MOUNTAIN; // hill_green (bottom-left)
+  grid[92][107] = TILES.FOREST;   // forest_a (back-right)
   createIsland(grid, seaMask, 104, 20, 4, 4, 100, 21, TILES.SNOW); // 冰火岛
   // Decorative snow pines (all n < 0.72 under seed 777 -> tree_snow, no mountain behind volcano)
   for (const [sx, sy] of [[103, 17], [105, 17], [106, 19], [102, 22]]) {
