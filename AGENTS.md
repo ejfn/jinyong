@@ -87,7 +87,7 @@ When generating, redrawing, or replacing portraits, character sprites, landmarks
 - **Image Generation Quota Hygiene (`image-generator` / Nano Banana)**:
   - Invoke `image-generator` **strictly sequentially** (1 call at a time, 1 generation per subagent call — no extra self-retry framing tweaks when the image is already usable) to avoid HTTP 503 bursts and conserve quota.
   - Note that Nano Banana uses a separate image-gen quota pool (not Antigravity's main reasoning model limit).
-  - On HTTP 429 (`RESOURCE_EXHAUSTED`), stop calling `image-generator` immediately and fall back to `scripts/art/generate_image_fallback.py --env-file /home/eric/repos/jinyong/.env` (`BypassSandbox: true`; reads `GCP_IMAGE_API_KEY`; never print or commit keys). If unconfigured (exit code `2`), wrap completed assets and stop.
+  - On HTTP 429 (`RESOURCE_EXHAUSTED`), stop calling `image-generator` immediately, wrap completed assets, and wait for the built-in Nano Banana quota reset.
 - **Building Orientation**:
   - All houses, sect gates, halls, and caves must **face South (坐北朝南)** — front entrance facing down-left in the isometric grid.
   - Exception: the two roadside inns (`heluo_inn`, `yuelai_inn`) **face East toward the East Sea (面朝大海)** — front entrance facing down-right.
@@ -96,7 +96,7 @@ When generating, redrawing, or replacing portraits, character sprites, landmarks
   - Character sprites (`src/assets/characters/*.png`): 8-bit RGBA PNG, `height = 136px` (matching `hero.png`), tight-cropped from flat `#FF00FF` magenta background with edge despill.
   - Landmarks (`src/assets/landmarks/*.png`): 8-bit RGBA PNG, `max_dim = 320px`, tight-cropped from flat `#FF00FF` magenta background with edge despill; keep 100% unique sprite keys across all `LOCATIONS` and calibrate `LANDMARK_SPRITE_METRICS` plaque clearance (`labelOffsetY >= drawH - baseOffsetY + 12`).
   - Ground tiles (`src/assets/tiles/*.jpg`): `192×192` JPEG (quality 88), flat top-down even lighting, seamless via toroidal cross-fade blending (never 4-way mirror flipping / kaleidoscope patterns).
-- **Verification**: Visually inspect every cutout and 2×2 tile preview before committing, and run `npm test` (`tests/world.test.ts` enforces RGBA PNG format, landmark uniqueness, and plaque clearance).
+- **Verification**: Visually inspect every cutout, composite landmark preview on real ground tiles, and 2×2 tile preview before committing, and run `npm test` (`tests/world.test.ts` enforces RGBA PNG format, landmark uniqueness, and plaque clearance).
 
 ## Where code goes
 
