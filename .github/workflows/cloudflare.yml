@@ -19,7 +19,7 @@ jobs:
     timeout-minutes: 10
     environment:
       name: cloudflare
-      url: ${{ steps.deploy.outputs.deployment-url }}
+      url: https://preview-jinyong.absee.workers.dev
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -49,4 +49,4 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: deploy --message "${{ steps.meta.outputs.message }}"
+          command: versions upload --preview-alias preview --message "${{ steps.meta.outputs.message }}"
