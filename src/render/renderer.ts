@@ -14,7 +14,7 @@ import type {
 import { OVERWORLD_SIZE, TILES } from '../core/constants.ts';
 import { hash2D } from '../core/rng.ts';
 import { tileToScreen, screenToTile, tileKey, getAffectedTiles, manhattan } from '../core/iso.ts';
-import { drawIsoTile, drawChest, drawTileOverlay, drawWorldTargetMarker, drawGrassSeaBeach, getLandmarkLabelOffset, isNarrowRiverChannel } from './tiles.ts';
+import { drawIsoTile, drawChest, drawTileOverlay, drawWorldTargetMarker, paintGrassSeaShores, getLandmarkLabelOffset, isNarrowRiverChannel } from './tiles.ts';
 import { preloadLandmarkSprites, getLandmarkAssetsVersion } from './landmarkSprites.ts';
 import { preloadTerrainSprites, getTerrainAssetsVersion, resetTilePatterns } from './terrainSprites.ts';
 import { preloadCharacterSprites } from './characterSprites.ts';
@@ -99,7 +99,7 @@ const GROUND_PAD_BOTTOM = 24;
 const CHUNK_PAD_X = 96;
 const CHUNK_PAD_TOP = 160;
 const CHUNK_PAD_BOTTOM = 44;
-const MAX_CACHED_CHUNKS = 28;
+const MAX_CACHED_CHUNKS = 48;
 
 function releaseCanvas(c: HTMLCanvasElement | null | undefined): void {
   if (!c) return;
@@ -194,7 +194,7 @@ function overworldCoastNeighbors(tx: number, ty: number) {
   };
 }
 
-/** Paint beaches after the ground tiles, so inland sand is not clipped to one diamond. */
+/** Paint beaches after the ground tiles, so the shore can curve across tile seams. */
 function paintOverworldGrassBeaches(
   ctx: CanvasRenderingContext2D,
   x0: number,
@@ -203,14 +203,17 @@ function paintOverworldGrassBeaches(
   y1: number
 ): void {
   const grid = OVERWORLD_GRID;
-  for (let ty = y0; ty <= y1; ty++) {
-    for (let tx = x0; tx <= x1; tx++) {
-      const tile = grid[ty]?.[tx];
-      if (tile !== TILES.GRASS && tile !== TILES.FLOWER) continue;
-      const p = tileToScreen(tx, ty);
-      drawGrassSeaBeach(ctx, p.sx, p.sy, tx, ty, overworldCoastNeighbors(tx, ty));
-    }
-  }
+  paintGrassSeaShores(
+    ctx,
+    {
+      tileAt: (tx, ty) => grid[ty]?.[tx],
+      openSeaAt: (tx, ty) => isOverworldOpenSea(tx, ty),
+    },
+    x0,
+    y0,
+    x1,
+    y1
+  );
 }
 
 const OVERWORLD_MIST_ANCHORS: { sx: number; sy: number; seed: number }[] = [];
@@ -535,10 +538,10 @@ export class GameRenderer {
     }
     paintOverworldGrassBeaches(
       gctx,
-      Math.max(0, x0 - 1),
-      Math.max(0, y0 - 1),
-      Math.min(OVERWORLD_SIZE - 1, x1 + 1),
-      Math.min(OVERWORLD_SIZE - 1, y1 + 1)
+      Math.max(0, x0 - 12),
+      Math.max(0, y0 - 12),
+      Math.min(OVERWORLD_SIZE - 1, x1 + 12),
+      Math.min(OVERWORLD_SIZE - 1, y1 + 12)
     );
 
     const chunk: OverworldChunk = {
@@ -554,14 +557,6 @@ export class GameRenderer {
       worldH,
     };
     this.chunkCache.set(key, chunk);
-    if (this.chunkCache.size > MAX_CACHED_CHUNKS) {
-      const oldestKey = this.chunkCache.keys().next().value;
-      if (oldestKey !== undefined) {
-        const oldest = this.chunkCache.get(oldestKey);
-        if (oldest) releaseChunk(oldest);
-        this.chunkCache.delete(oldestKey);
-      }
-    }
     return chunk;
   }
 
@@ -611,6 +606,18 @@ export class GameRenderer {
     // Pass 2: all tall props (landmarks, mountains, trees, docks) in back-to-front isometric order
     for (const chunk of visible) {
       ctx.drawImage(chunk.propsCanvas, chunk.originX, chunk.originY, chunk.worldW, chunk.worldH);
+    }
+    const keep = new Set(visible);
+    while (this.chunkCache.size > MAX_CACHED_CHUNKS) {
+      let evicted = false;
+      for (const [cachedKey, cached] of this.chunkCache) {
+        if (keep.has(cached)) continue;
+        releaseChunk(cached);
+        this.chunkCache.delete(cachedKey);
+        evicted = true;
+        break;
+      }
+      if (!evicted) break;
     }
     return true;
   }
@@ -983,16 +990,6 @@ export class GameRenderer {
             isIndoor: !isOverworld,
             biomeOverride: sceneBiomeOverride,
           });
-          if (isOverworld) {
-            paintOverworldGrassBeaches(
-              ctx,
-              Math.max(0, tx - 1),
-              Math.max(0, ty - 1),
-              Math.min(OVERWORLD_SIZE - 1, tx + 1),
-              Math.min(OVERWORLD_SIZE - 1, ty + 1)
-            );
-          }
-
           if (!this.lowPowerMode && isOverworld && tile === TILES.MOUNTAIN) {
             const mCount =
               (neighbors.n === TILES.MOUNTAIN ? 1 : 0) +
@@ -1026,6 +1023,10 @@ export class GameRenderer {
           }
         }
       }
+    }
+
+    if (isOverworld && !usedBakedChunks) {
+      paintOverworldGrassBeaches(ctx, 0, 0, OVERWORLD_SIZE - 1, OVERWORLD_SIZE - 1);
     }
 
     // Living overworld atmospheric layers (world-space): mountain mist, cloud shadows, flying cranes
