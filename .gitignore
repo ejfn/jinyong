@@ -2,3 +2,5 @@ node_modules/
 dist/
 .wrangler/
 __pycache__/
+.env
+.env.*

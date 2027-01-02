@@ -86,7 +86,8 @@ When generating, redrawing, or replacing portraits, character sprites, landmarks
   - Character sprites (`src/assets/characters/*.png`) use unified **2.5–3 head cute wuxia chibi** proportions matching their corresponding `src/assets/portraits/*.jpg` portrait and Jin Yong novel attire/weapons.
 - **Image Generation Quota Hygiene (`image-generator` / Nano Banana)**:
   - Invoke `image-generator` **strictly sequentially** (1 call at a time, 1 generation per subagent call — no extra self-retry framing tweaks when the image is already usable) to avoid HTTP 503 bursts and conserve quota.
-  - Stop all image generation immediately on HTTP 429 (`RESOURCE_EXHAUSTED`), commit/wrap completed assets cleanly, and note that Nano Banana uses a separate image-gen quota pool (not Antigravity's main reasoning model limit).
+  - Note that Nano Banana uses a separate image-gen quota pool (not Antigravity's main reasoning model limit).
+  - On HTTP 429 (`RESOURCE_EXHAUSTED`), stop calling `image-generator` immediately and fall back to `scripts/art/generate_image_fallback.py --env-file /home/eric/repos/jinyong/.env` (`BypassSandbox: true`; reads `GCP_IMAGE_API_KEY`; never print or commit keys). If unconfigured (exit code `2`), wrap completed assets and stop.
 - **Building Orientation**:
   - All houses, sect gates, halls, and caves must **face South (坐北朝南)** — front entrance facing down-left in the isometric grid.
   - Exception: the two roadside inns (`heluo_inn`, `yuelai_inn`) **face East toward the East Sea (面朝大海)** — front entrance facing down-right.
