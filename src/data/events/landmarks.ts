@@ -120,7 +120,6 @@ export const LANDMARK_EVENTS = {
             {
               type: 'choice',
               options: [
-                { label: 'ev.xueshan_sect_event.opt_3', actions: [{ type: 'startBattle', battleId: 'xueshan_spar' }] },
                 { label: 'ev.xueshan_sect_event.opt_duo', actions: [{ type: 'startBattle', battleId: 'xueshan_duo_trial' }] },
                 { label: 'ev.xueshan_sect_event.opt_4', actions: [] },
               ],

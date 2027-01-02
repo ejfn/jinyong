@@ -3,7 +3,13 @@ import { getRegionAt } from '../data/overworld.ts';
 import { SCENES } from '../data/scenes.ts';
 import { generatePortraitSvg } from '../render/sprites.ts';
 import { byId } from './dom.ts';
-import { t, tSceneName } from '../i18n/index.ts';
+import { getLang, t, tSceneName } from '../i18n/index.ts';
+
+let lastPartySignature = '';
+
+function setTextIfChanged(el: HTMLElement, next: string): void {
+  if (el.textContent !== next) el.textContent = next;
+}
 
 export function showToast(text: string, variant = ''): void {
   const container = byId('toast-container');
@@ -33,26 +39,43 @@ export function updateHud(
 
   if (state.mode === 'overworld') {
     const region = getRegionAt(state.overworldPos.x, state.overworldPos.y);
-    locNameEl.textContent = t(region);
-    coordsEl.textContent = `(${state.overworldPos.x}, ${state.overworldPos.y})`;
-    minimapCap.textContent = t('ui.world_map_2');
+    setTextIfChanged(locNameEl, t(region));
+    setTextIfChanged(coordsEl, `(${state.overworldPos.x}, ${state.overworldPos.y})`);
+    setTextIfChanged(minimapCap, t('ui.world_map_2'));
   } else {
     const sc = SCENES[state.sceneId];
-    locNameEl.textContent = sc ? tSceneName(sc, state.playerName) : state.sceneId;
-    coordsEl.textContent = t('ui.sx_sy_map_ox_oy', {
-      sx: state.scenePos.x,
-      sy: state.scenePos.y,
-      ox: state.overworldPos.x,
-      oy: state.overworldPos.y,
-    });
-    minimapCap.textContent = t('ui.world_map_2');
+    setTextIfChanged(locNameEl, sc ? tSceneName(sc, state.playerName) : state.sceneId);
+    setTextIfChanged(
+      coordsEl,
+      t('ui.sx_sy_map_ox_oy', {
+        sx: state.scenePos.x,
+        sy: state.scenePos.y,
+        ox: state.overworldPos.x,
+        oy: state.overworldPos.y,
+      })
+    );
+    setTextIfChanged(minimapCap, t('ui.world_map_2'));
   }
 
-  booksPill.textContent = t('ui.books_n_14', { n: (state.collectedBooks || []).length });
-  silverPill.textContent = t('ui.silver_n_2', { n: state.silver ?? 0 });
-  moralityPill.textContent = t('ui.moral_n', { n: state.morality ?? 50 });
-  boatPill.textContent = t('ui.boat_ready');
+  setTextIfChanged(booksPill, t('ui.books_n_14', { n: (state.collectedBooks || []).length }));
+  setTextIfChanged(silverPill, t('ui.silver_n_2', { n: state.silver ?? 0 }));
+  setTextIfChanged(moralityPill, t('ui.moral_n', { n: state.morality ?? 50 }));
+  setTextIfChanged(boatPill, t('ui.boat_ready'));
   boatPill.classList.toggle('hidden', !state.hasBoat);
+
+  const partySignature =
+    getLang() +
+    '|' +
+    state.party
+      .map(
+        (m) =>
+          `${m.id}:${m.name}:${m.portrait}:${m.level}:${m.hp}/${m.maxHp}:${m.mp}/${m.maxMp}:${m.poisonLevel || 0}`
+      )
+      .join(';');
+  if (partySignature === lastPartySignature && strip.childElementCount === state.party.length) {
+    return;
+  }
+  lastPartySignature = partySignature;
 
   strip.innerHTML = '';
   for (const m of state.party) {

@@ -1,6 +1,7 @@
 import type { Grid, TileId } from '../types.ts';
 import { OVERWORLD_SIZE, TILES } from '../core/constants.ts';
 import { tileToScreen } from '../core/iso.ts';
+import { smoothNoise } from '../core/rng.ts';
 
 export interface CoastTerrainWeights {
   grassBeach: number;
@@ -38,10 +39,34 @@ export interface CoastContour {
   landClipPoints: { sx: number; sy: number }[];
 }
 
+export interface RiverPoint {
+  gx: number;
+  gy: number;
+  sx: number;
+  sy: number;
+  nx: number;
+  ny: number;
+  halfWidth: number;
+  bankFactor: number;
+  bridgeMask: number;
+  arcLen: number;
+}
+
+export interface RiverPath {
+  points: RiverPoint[];
+  minSx: number;
+  maxSx: number;
+  minSy: number;
+  maxSy: number;
+  startOpen: boolean;
+  endOpen: boolean;
+}
+
 export interface OverworldCoastData {
   contours: CoastContour[];
   shelfContours: CoastContour[];
   lakeContours: CoastContour[];
+  riverPaths: RiverPath[];
 }
 
 function isPureWater(tile: TileId | undefined): boolean {
@@ -681,7 +706,7 @@ export function extractSmoothCoastData(
 ): OverworldCoastData {
   const h = grid.length;
   const w = h > 0 ? grid[0].length : 0;
-  if (w === 0 || h === 0) return { contours: [], shelfContours: [], lakeContours: [] };
+  if (w === 0 || h === 0) return { contours: [], shelfContours: [], lakeContours: [], riverPaths: [] };
 
   const taihuMask = buildTaihuLakeMask(grid, eastSeaMask);
 
@@ -708,7 +733,357 @@ export function extractSmoothCoastData(
     contours: extractContoursFromField(grid, eastSeaMask, isLand, true, 0.44, taihuMask),
     shelfContours: extractContoursFromField(grid, eastSeaMask, isShallowOrLand, false, 0.45, taihuMask),
     lakeContours: extractContoursFromField(grid, eastSeaMask, isLakeWater, true, 0.42, taihuMask, 4, true),
+    riverPaths: extractSmoothRiverPaths(grid, eastSeaMask, taihuMask),
   };
+}
+
+/**
+ * Extracts continuous Taubin+Chaikin spline paths for inland narrow rivers (including bridges
+ * and the Taihu-to-East-Sea estuary), flaring open mouths seamlessly into lakes and seas.
+ */
+export function extractSmoothRiverPaths(
+  grid: Grid,
+  eastSeaMask: Uint8Array,
+  taihuMask: Uint8Array
+): RiverPath[] {
+  const h = grid.length;
+  const w = h > 0 ? grid[0].length : 0;
+  if (w === 0 || h === 0) return [];
+
+  const isWide = (x: number, y: number): boolean => {
+    if (x < 0 || y < 0 || x >= w || y >= h) return false;
+    const idx = y * w + x;
+    return eastSeaMask[idx] === 1 || taihuMask[idx] === 1;
+  };
+
+  const isRiver = (x: number, y: number): boolean => {
+    if (x < 0 || y < 0 || x >= w || y >= h) return false;
+    const t = grid[y][x];
+    if (t === TILES.BRIDGE) return true;
+    const idx = y * w + x;
+    return t === TILES.WATER && eastSeaMask[idx] === 0 && taihuMask[idx] === 0;
+  };
+
+  const bridges: { x: number; y: number }[] = [];
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      if (grid[y][x] === TILES.BRIDGE) bridges.push({ x, y });
+    }
+  }
+
+  const visited = new Uint8Array(w * h);
+  const paths: RiverPath[] = [];
+  const dirs: [number, number][] = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+
+  for (let sy = 0; sy < h; sy++) {
+    for (let sx = 0; sx < w; sx++) {
+      if (!isRiver(sx, sy) || visited[sy * w + sx]) continue;
+      const queue: [number, number][] = [[sx, sy]];
+      visited[sy * w + sx] = 1;
+      const cells: [number, number][] = [];
+      const cellSet = new Set<number>();
+      let qh = 0;
+      while (qh < queue.length) {
+        const [cx, cy] = queue[qh++];
+        cells.push([cx, cy]);
+        cellSet.add(cy * w + cx);
+        for (const [dx, dy] of dirs) {
+          const nx = cx + dx;
+          const ny = cy + dy;
+          if (!isRiver(nx, ny)) continue;
+          const nIdx = ny * w + nx;
+          if (visited[nIdx]) continue;
+          visited[nIdx] = 1;
+          queue.push([nx, ny]);
+        }
+      }
+
+      let rawPts: Vec2[] = [];
+      let pinned: boolean[] = [];
+      let startOpen = false;
+      let endOpen = false;
+
+      if (cells.length === 1) {
+        // Short 1-tile estuary channel (e.g. Taihu (77,70) <-> (78,70) <-> East Sea (79,70))
+        const [ex, ey] = cells[0];
+        const openDirs = dirs.filter(([dx, dy]) => isWide(ex + dx, ey + dy));
+        if (openDirs.length >= 2) {
+          // Order west-to-east if horizontal
+          openDirs.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+          const [d1x, d1y] = openDirs[0];
+          const [d2x, d2y] = openDirs[openDirs.length - 1];
+          rawPts = [
+            { x: ex + d1x * 1.15, y: ey + d1y * 1.15 },
+            { x: ex + d1x * 0.55, y: ey + d1y * 0.55 },
+            { x: ex, y: ey },
+            { x: ex + d2x * 0.55, y: ey + d2y * 0.55 },
+            { x: ex + d2x * 1.15, y: ey + d2y * 1.15 },
+          ];
+          pinned = [true, true, true, true, true];
+          startOpen = true;
+          endOpen = true;
+        } else {
+          continue;
+        }
+      } else {
+        // Find west-most degree-1 endpoint and walk linearly through the component
+        const endpoints = cells.filter(([cx, cy]) => {
+          let deg = 0;
+          for (const [dx, dy] of dirs) {
+            if (cellSet.has((cy + dy) * w + (cx + dx))) deg++;
+          }
+          return deg <= 1;
+        });
+        endpoints.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+        const startCell = endpoints[0] || cells[0];
+        const ordered: [number, number][] = [startCell];
+        const seen = new Set<number>([startCell[1] * w + startCell[0]]);
+        let cur = startCell;
+        while (true) {
+          let nextCell: [number, number] | null = null;
+          for (const [dx, dy] of dirs) {
+            const nx = cur[0] + dx;
+            const ny = cur[1] + dy;
+            const nIdx = ny * w + nx;
+            if (cellSet.has(nIdx) && !seen.has(nIdx)) {
+              nextCell = [nx, ny];
+              break;
+            }
+          }
+          if (!nextCell) break;
+          seen.add(nextCell[1] * w + nextCell[0]);
+          ordered.push(nextCell);
+          cur = nextCell;
+        }
+
+        // Order west-to-east consistently
+        if (ordered[0][0] > ordered[ordered.length - 1][0]) {
+          ordered.reverse();
+        }
+
+        const first = ordered[0];
+        const last = ordered[ordered.length - 1];
+        const startWide = dirs.find(([dx, dy]) => isWide(first[0] + dx, first[1] + dy));
+        const endWide = dirs.find(([dx, dy]) => isWide(last[0] + dx, last[1] + dy));
+
+        if (startWide) {
+          const [wx, wy] = [first[0] + startWide[0], first[1] + startWide[1]];
+          rawPts.push({ x: wx + startWide[0] * 0.55, y: wy + startWide[1] * 0.55 });
+          rawPts.push({ x: wx, y: wy });
+          pinned.push(true, true);
+          startOpen = true;
+        }
+        for (const [cx, cy] of ordered) {
+          rawPts.push({ x: cx, y: cy });
+          pinned.push(grid[cy][cx] === TILES.BRIDGE);
+        }
+        if (endWide) {
+          const [wx, wy] = [last[0] + endWide[0], last[1] + endWide[1]];
+          rawPts.push({ x: wx, y: wy });
+          rawPts.push({ x: wx + endWide[0] * 0.55, y: wy + endWide[1] * 0.55 });
+          pinned.push(true, true);
+          endOpen = true;
+        }
+      }
+
+      const attens = pinned.map((isPin) => (isPin ? 0 : 1));
+      let relaxed = rawPts.slice();
+      for (let pass = 0; pass < 6; pass++) {
+        relaxed = taubinStep(relaxed, rawPts, attens, false, 0.48, 0.48);
+        relaxed = taubinStep(relaxed, rawPts, attens, false, -0.50, 0.48);
+      }
+      const smoothed = chaikinPass(chaikinPass(relaxed, false), false);
+
+      // Compute screen positions & cumulative arc length
+      const n = smoothed.length;
+      const sxArr = new Float64Array(n);
+      const syArr = new Float64Array(n);
+      const arcArr = new Float64Array(n);
+      let minSx = Infinity;
+      let maxSx = -Infinity;
+      let minSy = Infinity;
+      let maxSy = -Infinity;
+      for (let i = 0; i < n; i++) {
+        const sp = tileToScreen(smoothed[i].x, smoothed[i].y);
+        sxArr[i] = sp.sx;
+        syArr[i] = sp.sy;
+        if (sp.sx < minSx) minSx = sp.sx;
+        if (sp.sx > maxSx) maxSx = sp.sx;
+        if (sp.sy < minSy) minSy = sp.sy;
+        if (sp.sy > maxSy) maxSy = sp.sy;
+        if (i > 0) {
+          arcArr[i] = arcArr[i - 1] + Math.hypot(sp.sx - sxArr[i - 1], sp.sy - syArr[i - 1]);
+        }
+      }
+      const totalLen = Math.max(1, arcArr[n - 1]);
+
+      const points: RiverPoint[] = new Array(n);
+      for (let i = 0; i < n; i++) {
+        const p = smoothed[i];
+        const prevI = Math.max(0, i - 1);
+        const nextI = Math.min(n - 1, i + 1);
+        const tx = sxArr[nextI] - sxArr[prevI];
+        const ty = syArr[nextI] - syArr[prevI];
+        const len = Math.hypot(tx, ty) || 1;
+        const nx = ty / len;
+        const ny = -tx / len;
+
+        const arcLen = arcArr[i];
+        const progress = arcLen / totalLen;
+        const isoScale = 1 / Math.hypot(nx, ny * 1.42);
+        let halfWidth: number;
+        let bankFactor = 1;
+        if (startOpen && endOpen) {
+          const bell = Math.sin(progress * Math.PI);
+          const flare = Math.pow(Math.max(0, 1 - bell), 1.6);
+          const baseHalf =
+            (8.8 + (smoothNoise(p.x, p.y, 2.5, 6421) - 0.5) * 1.4) * isoScale;
+          halfWidth = baseHalf + flare * 8.5 * isoScale;
+          bankFactor = Math.pow(Math.max(0, bell), 1.4) * 0.9;
+        } else {
+          let baseHalf =
+            (10.5 + progress * 2.2 + (smoothNoise(p.x, p.y, 2.5, 6421) - 0.5) * 2.0) * isoScale;
+          if (!startOpen) {
+            baseHalf *= 0.4 + 0.6 * clamp01(arcLen / 24);
+          }
+
+          let flareAmt = 0;
+          if (startOpen) {
+            const f = clamp01(1 - arcLen / 72);
+            if (f > flareAmt) flareAmt = f;
+            bankFactor = Math.min(bankFactor, clamp01((arcLen - 38) / 68));
+          }
+          if (endOpen) {
+            const distEnd = totalLen - arcLen;
+            const f = clamp01(1 - distEnd / 72);
+            if (f > flareAmt) flareAmt = f;
+            bankFactor = Math.min(bankFactor, clamp01((distEnd - 38) / 68));
+          }
+
+          halfWidth = baseHalf + flareAmt * flareAmt * 18 * isoScale;
+        }
+
+        let minBridgeDist = Infinity;
+        for (const b of bridges) {
+          const d = Math.hypot(p.x - b.x, p.y - b.y);
+          if (d < minBridgeDist) minBridgeDist = d;
+        }
+        const bridgeMask =
+          minBridgeDist < 0.95 ? clamp01(1 - (minBridgeDist - 0.25) / 0.7) : 0;
+        if (bridgeMask > 0) {
+          const bridgeHalf = 11.5 * isoScale;
+          halfWidth = halfWidth + (bridgeHalf - halfWidth) * bridgeMask;
+        }
+
+        points[i] = {
+          gx: p.x,
+          gy: p.y,
+          sx: sxArr[i],
+          sy: syArr[i],
+          nx,
+          ny,
+          halfWidth,
+          bankFactor,
+          bridgeMask,
+          arcLen,
+        };
+      }
+
+      paths.push({ points, minSx, maxSx, minSy, maxSy, startOpen, endOpen });
+    }
+  }
+
+  return paths;
+}
+
+/** Slices a river spline down to contiguous runs touching a chunk rect (expanded by 3 neighbors). */
+export function sliceRiverForRect(
+  river: RiverPath,
+  minX: number,
+  minY: number,
+  maxX: number,
+  maxY: number,
+  pad: number
+): RiverPath[] {
+  if (
+    river.maxSx < minX - pad ||
+    river.minSx > maxX + pad ||
+    river.maxSy < minY - pad ||
+    river.minSy > maxY + pad
+  ) {
+    return [];
+  }
+  const pts = river.points;
+  const n = pts.length;
+  if (n < 2) return [];
+
+  const x0 = minX - pad;
+  const x1 = maxX + pad;
+  const y0 = minY - pad;
+  const y1 = maxY + pad;
+
+  const active = new Uint8Array(n);
+  let activeCount = 0;
+  for (let i = 0; i < n; i++) {
+    const p = pts[i];
+    if (p.sx >= x0 && p.sx <= x1 && p.sy >= y0 && p.sy <= y1) {
+      active[i] = 1;
+      activeCount++;
+    }
+  }
+  if (activeCount === 0) return [];
+  if (activeCount === n) return [river];
+
+  const expanded = new Uint8Array(n);
+  const expand = 3;
+  for (let i = 0; i < n; i++) {
+    if (!active[i]) continue;
+    const lo = Math.max(0, i - expand);
+    const hi = Math.min(n - 1, i + expand);
+    for (let j = lo; j <= hi; j++) expanded[j] = 1;
+  }
+
+  const slices: RiverPath[] = [];
+  let run: RiverPoint[] = [];
+  let runStartIdx = -1;
+  let runEndIdx = -1;
+  const flush = (): void => {
+    if (run.length >= 2) {
+      let sMinX = Infinity;
+      let sMaxX = -Infinity;
+      let sMinY = Infinity;
+      let sMaxY = -Infinity;
+      for (const p of run) {
+        if (p.sx < sMinX) sMinX = p.sx;
+        if (p.sx > sMaxX) sMaxX = p.sx;
+        if (p.sy < sMinY) sMinY = p.sy;
+        if (p.sy > sMaxY) sMaxY = p.sy;
+      }
+      slices.push({
+        points: run,
+        minSx: sMinX,
+        maxSx: sMaxX,
+        minSy: sMinY,
+        maxSy: sMaxY,
+        startOpen: river.startOpen && runStartIdx === 0,
+        endOpen: river.endOpen && runEndIdx === n - 1,
+      });
+    }
+    run = [];
+    runStartIdx = -1;
+    runEndIdx = -1;
+  };
+  for (let i = 0; i < n; i++) {
+    if (expanded[i]) {
+      if (runStartIdx === -1) runStartIdx = i;
+      runEndIdx = i;
+      run.push(pts[i]);
+    } else {
+      flush();
+    }
+  }
+  flush();
+  return slices;
 }
 
 export function isContourNearRect(

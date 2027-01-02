@@ -1046,7 +1046,7 @@ test('Jiumozhi does not overlap between Yanziwu and Xueshan Sect, and Taohua duo
   duoXueshanGs.flags.book_10_done = true;
   const duoXueshanRes = runChoices(EVENTS.xueshan_sect_event, duoXueshanGs);
   assert.deepEqual(duoXueshanRes.battles, ['xueshan_duo_trial']);
-  assert.ok(duoXueshanRes.labels.some((l) => l.includes('請大輪明王賜教')));
+  assert.equal(duoXueshanRes.labels.some((l) => l.includes('請大輪明王賜教')), false);
   assert.ok(duoXueshanRes.labels.some((l) => l.includes('金輪法王')));
   assert.equal(BATTLES.xueshan_duo_trial.isSparring, true);
   assert.deepEqual(BATTLES.xueshan_duo_trial.enemies, ['jiumozhi', 'jinlun_fawang']);

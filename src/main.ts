@@ -1544,8 +1544,8 @@ function tick(now: number): void {
     } else {
       visualPlayerPos = p;
     }
-    // Lock camera directly to continuous visualPlayerPos for zero-judder constant-velocity scrolling
-    renderer.snapCamera(visualPlayerPos.x, visualPlayerPos.y);
+    // Smoothly damped camera filters 4-way grid staircase steps into a continuous glide
+    renderer.updateCamera(visualPlayerPos.x, visualPlayerPos.y, dt);
   } else {
     const cx = OVERWORLD_SIZE / 2;
     renderer.updateCamera(cx + Math.sin(now * 0.0002) * 3, cx + Math.cos(now * 0.00018) * 3, dt);

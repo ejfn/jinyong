@@ -21,8 +21,11 @@ import {
   buildTaihuLakeMask,
   extractSmoothCoastData,
   sliceContourForRect,
+  sliceRiverForRect,
   type CoastContour,
   type CoastPoint,
+  type RiverPath,
+  type RiverPoint,
 } from './coastline.ts';
 import { preloadLandmarkSprites, getLandmarkAssetsVersion } from './landmarkSprites.ts';
 import { preloadTerrainSprites, getTerrainAssetsVersion, getTileTexturePattern, resetTilePatterns, type TileTextureKey } from './terrainSprites.ts';
@@ -108,7 +111,7 @@ const GROUND_PAD_BOTTOM = 24;
 const CHUNK_PAD_X = 96;
 const CHUNK_PAD_TOP = 160;
 const CHUNK_PAD_BOTTOM = 44;
-const MAX_CACHED_CHUNKS = 48;
+const MAX_CACHED_CHUNKS = 64;
 
 function releaseCanvas(c: HTMLCanvasElement | null | undefined): void {
   if (!c) return;
@@ -320,6 +323,48 @@ function fillCoastRibbon(
     const o = allOffsets[idx];
     if (o) {
       run.push({ p: pts[idx], o0: o[0], o1: o[1] });
+    } else {
+      flushRun();
+    }
+  }
+  flushRun();
+}
+
+/** Symmetric ribbon fill along a smooth river centerline slice using (left, right) normal offsets. */
+function fillRiverRibbon(
+  ctx: CanvasRenderingContext2D,
+  river: RiverPath,
+  getLeftRight: (p: RiverPoint, idx: number) => [number, number] | null,
+  fillStyle: string | CanvasPattern
+): void {
+  const pts = river.points;
+  const n = pts.length;
+  if (n < 2) return;
+
+  ctx.fillStyle = fillStyle;
+  let run: { p: RiverPoint; l: number; r: number }[] = [];
+  const flushRun = (): void => {
+    if (run.length < 2) {
+      run = [];
+      return;
+    }
+    ctx.beginPath();
+    ctx.moveTo(run[0].p.sx + run[0].p.nx * run[0].r, run[0].p.sy + run[0].p.ny * run[0].r);
+    for (let i = 1; i < run.length; i++) {
+      ctx.lineTo(run[i].p.sx + run[i].p.nx * run[i].r, run[i].p.sy + run[i].p.ny * run[i].r);
+    }
+    for (let i = run.length - 1; i >= 0; i--) {
+      ctx.lineTo(run[i].p.sx + run[i].p.nx * run[i].l, run[i].p.sy + run[i].p.ny * run[i].l);
+    }
+    ctx.closePath();
+    ctx.fill();
+    run = [];
+  };
+
+  for (let i = 0; i < n; i++) {
+    const o = getLeftRight(pts[i], i);
+    if (o && Math.abs(o[1] - o[0]) >= 0.08) {
+      run.push({ p: pts[i], l: o[0], r: o[1] });
     } else {
       flushRun();
     }
@@ -767,7 +812,7 @@ export class GameRenderer {
   }
 
   private pruneChunkCache(protectedKeys: Set<string>): void {
-    const limit = Math.max(MAX_CACHED_CHUNKS, protectedKeys.size + 16);
+    const limit = Math.max(MAX_CACHED_CHUNKS, protectedKeys.size + 24);
     if (this.chunkCache.size <= limit) return;
     for (const k of this.chunkCache.keys()) {
       if (this.chunkCache.size <= limit) break;
@@ -883,6 +928,7 @@ export class GameRenderer {
     const localShelfSlices: CoastContour[] = [];
     const clipLakeContours: CoastContour[] = [];
     const localLakeSlices: CoastContour[] = [];
+    const localRiverSlices: RiverPath[] = [];
 
     if (this.smoothCoastEnabled) {
       for (const c of OVERWORLD_COAST_DATA.contours) {
@@ -906,10 +952,14 @@ export class GameRenderer {
           for (const s of slices) localLakeSlices.push(s);
         }
       }
+      for (const rv of OVERWORLD_COAST_DATA.riverPaths) {
+        const slices = sliceRiverForRect(rv, groundOriginX, groundOriginY, groundMaxX, groundMaxY, 64);
+        for (const s of slices) localRiverSlices.push(s);
+      }
     }
 
     const hasSeaOrShelf = localCoastSlices.length > 0 || localShelfSlices.length > 0;
-    if (hasSeaOrShelf || localLakeSlices.length > 0) {
+    if (hasSeaOrShelf || localLakeSlices.length > 0 || localRiverSlices.length > 0) {
       // Exact 10x10 chunk isometric diamond clip so neighboring chunks join with zero seams
       const ct = tileToScreen(x0 - 0.5, y0 - 0.5);
       const cr = tileToScreen(x1 + 0.5, y0 - 0.5);
@@ -1014,11 +1064,14 @@ export class GameRenderer {
       }
       } // end if (hasSeaOrShelf)
 
-      // Taihu-only chunk: paint normal land ground first so smooth lake pass sits cleanly on top
-      if (!hasSeaOrShelf && localLakeSlices.length > 0) {
+      // Taihu-only or inland-river chunk: paint normal land ground first so smooth lake/river passes sit cleanly on top
+      if (!hasSeaOrShelf && (localLakeSlices.length > 0 || localRiverSlices.length > 0)) {
         for (let ty = my0; ty <= my1; ty++) {
           for (let tx = mx0; tx <= mx1; tx++) {
-            if (!isTaihuLakeCell(tx, ty)) continue;
+            const tile = grid[ty][tx];
+            const isRiverOrBridge =
+              localRiverSlices.length > 0 && (isNarrowRiverCell(tx, ty) || tile === TILES.BRIDGE);
+            if (!isTaihuLakeCell(tx, ty) && !isRiverOrBridge) continue;
             const biome = inferCoveFillBiome(tx, ty);
             const p = tileToScreen(tx, ty);
             const pat = getTileTexturePattern(gctx, biome);
@@ -1037,9 +1090,10 @@ export class GameRenderer {
           const txEnd = Math.min(mx1, sum - my0);
           for (let tx = txStart; tx <= txEnd; tx++) {
             const ty = sum - tx;
-            if (isTaihuLakeCell(tx, ty)) continue;
-            const p = tileToScreen(tx, ty);
             const tile = grid[ty][tx];
+            if (isTaihuLakeCell(tx, ty)) continue;
+            if (localRiverSlices.length > 0 && (isNarrowRiverCell(tx, ty) || tile === TILES.BRIDGE)) continue;
+            const p = tileToScreen(tx, ty);
             const loc = tile === TILES.LANDMARK ? getLocationAt(tx, ty) : null;
             const drawTile = loc?.hidden ? TILES.DESERT : tile;
             const nearLake = touchesTaihuLake(tx, ty);
@@ -1184,6 +1238,19 @@ export class GameRenderer {
           }
           const p = tileToScreen(tx, ty);
           const tile = grid[ty][tx];
+          if (localRiverSlices.length > 0 && (isNarrowRiverCell(tx, ty) || tile === TILES.BRIDGE)) {
+            const biome = inferCoveFillBiome(tx, ty);
+            const rpat = getTileTexturePattern(gctx, biome);
+            gctx.fillStyle = rpat || (biome === 'snow' ? '#d6e3ed' : biome === 'desert' ? '#c89e5d' : '#557b40');
+            gctx.beginPath();
+            gctx.moveTo(p.sx, p.sy - 17);
+            gctx.lineTo(p.sx + 34, p.sy);
+            gctx.lineTo(p.sx, p.sy + 17);
+            gctx.lineTo(p.sx - 34, p.sy);
+            gctx.closePath();
+            gctx.fill();
+            continue;
+          }
           const loc = tile === TILES.LANDMARK ? getLocationAt(tx, ty) : null;
           const drawTile = loc?.hidden ? TILES.DESERT : tile;
           const nb = buildNeighbors(tx, ty);
@@ -1715,53 +1782,266 @@ export class GameRenderer {
         }
       }
 
-      // Open flared estuary / river-mouth pass so rivers flow unobstructed into East Sea & Taihu Lake
-      const waterPat = getTileTexturePattern(gctx, 'water') || '#30779e';
-      const estuaryDirs: [number, number, number, number][] = [
-        [1, 0, 32, 32],
-        [-1, 0, -32, -32],
-        [0, -1, 32, -32],
-        [0, 1, -32, 32],
-      ];
-      for (let ty = my0; ty <= my1; ty++) {
-        for (let tx = mx0; tx <= mx1; tx++) {
-          if (!isNarrowRiverCell(tx, ty)) continue;
-          const rp = tileToScreen(tx, ty);
-          for (const [dx, dy, ux, uy] of estuaryDirs) {
-            const nx = tx + dx;
-            const ny = ty + dy;
-            if (!isEastSeaCell(nx, ny) && !isTaihuLakeCell(nx, ny)) continue;
-            const len = Math.hypot(ux, uy);
-            const fx = ux / len;
-            const fy = uy / len;
-            const px = -fy;
-            const py = fx;
-            const ext = 1.38;
-            const innerHalf = 13.25;
-            const outerHalf = 22.5;
-            const toWorld = (lx: number, ly: number): [number, number] => [rp.sx + lx, rp.sy + ly * 0.5];
+      // Smooth feathered inland riverbanks (strictly clipped to land) & alpha-feathered river water
+      if (localRiverSlices.length > 0) {
+        const maskW = Math.max(1, Math.ceil(groundWorldW));
+        const maskH = Math.max(1, Math.ceil(groundWorldH));
+        const rBankCanvas = this.getCoastScratchCanvas(maskW, maskH);
+        const rbctx = rBankCanvas.getContext('2d');
+        if (rbctx) {
+          rbctx.setTransform(1, 0, 0, 1, 0, 0);
+          rbctx.globalCompositeOperation = 'source-over';
+          rbctx.clearRect(0, 0, maskW, maskH);
+          rbctx.setTransform(1, 0, 0, 1, -groundOriginX, -groundOriginY);
 
-            const fillEstuaryChannel = (extraHalf: number, style: string | CanvasPattern): void => {
-              const iH = innerHalf + extraHalf;
-              const oH = outerHalf + extraHalf * 0.6;
-              const a1 = toWorld(-px * iH, -py * iH);
-              const a2 = toWorld(px * iH, py * iH);
-              const b1 = toWorld(ux * ext - px * oH, uy * ext - py * oH);
-              const b2 = toWorld(ux * ext + px * oH, uy * ext + py * oH);
-              const c1 = toWorld(ux * 0.55 - px * (iH + (oH - iH) * 0.35), uy * 0.55 - py * (iH + (oH - iH) * 0.35));
-              const c2 = toWorld(ux * 0.55 + px * (iH + (oH - iH) * 0.35), uy * 0.55 + py * (iH + (oH - iH) * 0.35));
-              gctx.fillStyle = style;
-              gctx.beginPath();
-              gctx.moveTo(a1[0], a1[1]);
-              gctx.quadraticCurveTo(c1[0], c1[1], b1[0], b1[1]);
-              gctx.lineTo(b2[0], b2[1]);
-              gctx.quadraticCurveTo(c2[0], c2[1], a2[0], a2[1]);
-              gctx.closePath();
-              gctx.fill();
+          if (clipCoastContours.length > 0) {
+            rbctx.save();
+            traceContourClipPath(rbctx, clipCoastContours);
+            rbctx.clip();
+          }
+          const rBankSteps = 5;
+          for (const rv of localRiverSlices) {
+            const mods = rv.points.map((p) =>
+              p.bankFactor <= 0.12 ? 0 : (0.78 + smoothNoise(p.gx, p.gy, 3.0, 6571) * 0.44) * p.bankFactor
+            );
+            for (let i = 0; i < rBankSteps; i++) {
+              const t = i / (rBankSteps - 1);
+              const extraD = 10.5 - t * 8.0;
+              const alpha = i === rBankSteps - 1 ? 0.88 : 0.16 + t * t * 0.28;
+              fillRiverRibbon(
+                rbctx,
+                rv,
+                (p, idx) => {
+                  const m = mods[idx];
+                  if (m === 0) return null;
+                  return [-(p.halfWidth + extraD * m), -p.halfWidth + 1.5];
+                },
+                `rgba(255, 255, 255, ${alpha.toFixed(3)})`
+              );
+              fillRiverRibbon(
+                rbctx,
+                rv,
+                (p, idx) => {
+                  const m = mods[idx];
+                  if (m === 0) return null;
+                  return [p.halfWidth - 1.5, p.halfWidth + extraD * m];
+                },
+                `rgba(255, 255, 255, ${alpha.toFixed(3)})`
+              );
+            }
+          }
+          if (clipCoastContours.length > 0) {
+            rbctx.restore();
+          }
+          if (clipLakeContours.length > 0) {
+            rbctx.globalCompositeOperation = 'destination-out';
+            traceContourClipPath(rbctx, clipLakeContours);
+            rbctx.fill('evenodd');
+          }
+
+          rbctx.globalCompositeOperation = 'source-in';
+          rbctx.fillStyle = getTileTexturePattern(rbctx, 'road') || '#a8946e';
+          rbctx.fillRect(groundOriginX - 2, groundOriginY - 2, groundWorldW + 4, groundWorldH + 4);
+          rbctx.globalCompositeOperation = 'source-atop';
+          rbctx.fillStyle = 'rgba(154, 146, 108, 0.28)';
+          rbctx.fillRect(groundOriginX - 2, groundOriginY - 2, groundWorldW + 4, groundWorldH + 4);
+
+          // Damp earthen river rim (3 steps, clipped strictly to the land-masked bank)
+          for (const rv of localRiverSlices) {
+            for (let i = 0; i < 3; i++) {
+              const t = i / 2;
+              const extraD = 3.2 - t * 1.8;
+              fillRiverRibbon(
+                rbctx,
+                rv,
+                (p) => {
+                  if (p.bankFactor <= 0.12) return null;
+                  return [-(p.halfWidth + extraD * p.bankFactor), -p.halfWidth + 1.0];
+                },
+                'rgba(86, 74, 52, 0.14)'
+              );
+              fillRiverRibbon(
+                rbctx,
+                rv,
+                (p) => {
+                  if (p.bankFactor <= 0.12) return null;
+                  return [p.halfWidth - 1.0, p.halfWidth + extraD * p.bankFactor];
+                },
+                'rgba(86, 74, 52, 0.14)'
+              );
+            }
+          }
+          gctx.drawImage(rBankCanvas, groundOriginX, groundOriginY, groundWorldW, groundWorldH);
+
+          // Continuous flared river water with alpha-feathered open mouths (reuses rBankCanvas)
+          rbctx.setTransform(1, 0, 0, 1, 0, 0);
+          rbctx.globalCompositeOperation = 'source-over';
+          rbctx.clearRect(0, 0, maskW, maskH);
+          rbctx.setTransform(1, 0, 0, 1, -groundOriginX, -groundOriginY);
+          const riverWaterPat = getTileTexturePattern(rbctx, 'water') || '#30779e';
+          for (const rv of localRiverSlices) {
+            fillRiverRibbon(rbctx, rv, (p) => [-p.halfWidth, p.halfWidth], riverWaterPat);
+
+            // Soft 3-step jade-teal shallow margin hugging both riverbanks
+            rbctx.globalCompositeOperation = 'source-atop';
+            for (let i = 0; i < 3; i++) {
+              const t = i / 2;
+              const wIn = 3.8 - t * 2.2;
+              fillRiverRibbon(
+                rbctx,
+                rv,
+                (p) => {
+                  if (p.bankFactor <= 0.1) return null;
+                  const d = Math.min(p.halfWidth * 0.45, wIn * p.bankFactor);
+                  return [-p.halfWidth, -p.halfWidth + d];
+                },
+                'rgba(116, 186, 182, 0.095)'
+              );
+              fillRiverRibbon(
+                rbctx,
+                rv,
+                (p) => {
+                  if (p.bankFactor <= 0.1) return null;
+                  const d = Math.min(p.halfWidth * 0.45, wIn * p.bankFactor);
+                  return [p.halfWidth - d, p.halfWidth];
+                },
+                'rgba(116, 186, 182, 0.095)'
+              );
+            }
+            rbctx.globalCompositeOperation = 'source-over';
+
+            // Feather open river mouths smoothly into sea/lake water to eliminate hard diagonal seams
+            const fadeLen = rv.startOpen && rv.endOpen ? 24 : 34;
+            const featherTip = (atStart: boolean): void => {
+              const pTip = atStart ? rv.points[0] : rv.points[rv.points.length - 1];
+              const pIn = atStart
+                ? rv.points[Math.min(rv.points.length - 1, 2)]
+                : rv.points[Math.max(0, rv.points.length - 3)];
+              const dx = pIn.sx - pTip.sx;
+              const dy = pIn.sy - pTip.sy;
+              const len = Math.hypot(dx, dy) || 1;
+              const ux = dx / len;
+              const uy = dy / len;
+              const padW = pTip.halfWidth + 16;
+
+              const grad = rbctx.createLinearGradient(
+                pTip.sx - ux * 4,
+                pTip.sy - uy * 4,
+                pTip.sx + ux * fadeLen,
+                pTip.sy + uy * fadeLen
+              );
+              grad.addColorStop(0, 'rgba(0, 0, 0, 1)');
+              grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+
+              rbctx.save();
+              rbctx.globalCompositeOperation = 'destination-out';
+              rbctx.fillStyle = grad;
+              rbctx.beginPath();
+              rbctx.moveTo(pTip.sx - ux * 6 - pTip.nx * padW, pTip.sy - uy * 6 - pTip.ny * padW);
+              rbctx.lineTo(pTip.sx - ux * 6 + pTip.nx * padW, pTip.sy - uy * 6 + pTip.ny * padW);
+              rbctx.lineTo(pTip.sx + ux * fadeLen + pTip.nx * padW, pTip.sy + uy * fadeLen + pTip.ny * padW);
+              rbctx.lineTo(pTip.sx + ux * fadeLen - pTip.nx * padW, pTip.sy + uy * fadeLen - pTip.ny * padW);
+              rbctx.closePath();
+              rbctx.fill();
+              rbctx.restore();
             };
+            if (rv.startOpen && rv.points.length >= 2) featherTip(true);
+            if (rv.endOpen && rv.points.length >= 2) featherTip(false);
+          }
+          gctx.drawImage(rBankCanvas, groundOriginX, groundOriginY, groundWorldW, groundWorldH);
+        }
 
-            // Wide uninterrupted world-space water body flaring cleanly into sea/lake (no protruding foam whiskers)
-            fillEstuaryChannel(0, waterPat);
+        for (const rv of localRiverSlices) {
+          // Soft water-to-bank edge feather straddling both waterlines (matching Taihu Lake)
+          for (let i = 0; i < 3; i++) {
+            const t = i / 2;
+            const pad = 2.4 - t * 1.4;
+            fillRiverRibbon(
+              gctx,
+              rv,
+              (p) => (p.bankFactor <= 0.18 ? null : [-p.halfWidth - pad, -p.halfWidth + pad * 0.7]),
+              'rgba(124, 166, 142, 0.065)'
+            );
+            fillRiverRibbon(
+              gctx,
+              rv,
+              (p) => (p.bankFactor <= 0.18 ? null : [p.halfWidth - pad * 0.7, p.halfWidth + pad]),
+              'rgba(124, 166, 142, 0.065)'
+            );
+          }
+
+          // Subtle world-seeded flow ripples along river centerline (skip under bridges)
+          let nextRipple = 0;
+          gctx.strokeStyle = 'rgba(226, 246, 255, 0.28)';
+          gctx.lineWidth = 1.05;
+          for (let i = 1; i < rv.points.length - 1; i++) {
+            const p = rv.points[i];
+            if (p.arcLen < nextRipple || p.bridgeMask > 0.4) continue;
+            if (p.sx < groundOriginX - 8 || p.sx > groundMaxX + 8 || p.sy < groundOriginY - 8 || p.sy > groundMaxY + 8) {
+              nextRipple = p.arcLen + 18;
+              continue;
+            }
+            const h1 = hash2D(Math.round(p.gx * 6), Math.round(p.gy * 6), 6619);
+            const h2 = hash2D(Math.round(p.gx * 6), Math.round(p.gy * 6), 6679);
+            const off = (h1 - 0.5) * p.halfWidth * 0.9;
+            const rx = p.sx + p.nx * off;
+            const ry = p.sy + p.ny * off;
+            const tx = -p.ny;
+            const ty = p.nx;
+            const rLen = 4.5 + h2 * 4.5;
+            gctx.beginPath();
+            gctx.moveTo(rx - tx * rLen, ry - ty * rLen * 0.55);
+            gctx.lineTo(rx + tx * rLen, ry + ty * rLen * 0.55);
+            gctx.stroke();
+            nextRipple = p.arcLen + 18 + h2 * 14;
+          }
+
+          // Sparse mossy stones & lakeside reeds breaking up riverbank silhouettes
+          let nextMark = 0;
+          for (let i = 0; i < rv.points.length; i++) {
+            const p = rv.points[i];
+            if (p.arcLen < nextMark || p.bankFactor <= 0.5 || p.bridgeMask >= 0.2) continue;
+            if (p.sx < groundOriginX - 10 || p.sx > groundMaxX + 10 || p.sy < groundOriginY - 10 || p.sy > groundMaxY + 10) {
+              nextMark = p.arcLen + 16;
+              continue;
+            }
+            const h1 = hash2D(Math.round(p.gx * 8), Math.round(p.gy * 8), 6709);
+            const h2 = hash2D(Math.round(p.gx * 8), Math.round(p.gy * 8), 6779);
+            const side = h1 > 0.5 ? 1 : -1;
+            const mx = p.sx + p.nx * side * (p.halfWidth + 1.2 + h2 * 3.0);
+            const my = p.sy + p.ny * side * (p.halfWidth + 1.2 + h2 * 3.0);
+            if (h1 < 0.34 || (h1 >= 0.5 && h1 < 0.67)) {
+              gctx.fillStyle = h2 > 0.5 ? '#7b786e' : '#9c9688';
+              gctx.beginPath();
+              gctx.ellipse(mx, my, 1.5 + h2 * 1.1, 0.85 + h2 * 0.5, h1 * Math.PI, 0, Math.PI * 2);
+              gctx.fill();
+            } else {
+              gctx.strokeStyle = 'rgba(68, 110, 52, 0.66)';
+              gctx.lineWidth = 1.0;
+              gctx.beginPath();
+              gctx.moveTo(mx - 1.2, my + 1.0);
+              gctx.lineTo(mx - 2.2, my - 3.8 - h2 * 1.8);
+              gctx.moveTo(mx + 0.6, my + 1.0);
+              gctx.lineTo(mx + 1.2, my - 4.4 - h2 * 1.6);
+              gctx.stroke();
+            }
+            nextMark = p.arcLen + 16 + h2 * 12;
+          }
+        }
+
+        // Draw bridges cleanly above the smooth river water
+        for (let ty = my0; ty <= my1; ty++) {
+          for (let tx = mx0; tx <= mx1; tx++) {
+            if (grid[ty][tx] !== TILES.BRIDGE) continue;
+            const bp = tileToScreen(tx, ty);
+            drawIsoTile(gctx, TILES.BRIDGE, bp.sx, bp.sy, tx, ty, 0, {
+              location: null,
+              hasUncollectedBook: false,
+              neighbors: buildNeighbors(tx, ty),
+              isIndoor: false,
+              layer: 'ground',
+              skipWaterFill: true,
+            });
           }
         }
       }
@@ -1814,6 +2094,19 @@ export class GameRenderer {
           const ty = sum - tx;
           const p = tileToScreen(tx, ty);
           const tile = grid[ty][tx];
+          if (localRiverSlices.length > 0 && (isNarrowRiverCell(tx, ty) || tile === TILES.BRIDGE)) {
+            const biome = inferCoveFillBiome(tx, ty);
+            const rpat = getTileTexturePattern(gctx, biome);
+            gctx.fillStyle = rpat || (biome === 'snow' ? '#d6e3ed' : biome === 'desert' ? '#c89e5d' : '#557b40');
+            gctx.beginPath();
+            gctx.moveTo(p.sx, p.sy - 17);
+            gctx.lineTo(p.sx + 34, p.sy);
+            gctx.lineTo(p.sx, p.sy + 17);
+            gctx.lineTo(p.sx - 34, p.sy);
+            gctx.closePath();
+            gctx.fill();
+            continue;
+          }
           const loc = tile === TILES.LANDMARK ? getLocationAt(tx, ty) : null;
           const drawTile = loc?.hidden ? TILES.DESERT : tile;
           const neighbors = buildNeighbors(tx, ty);
@@ -1912,6 +2205,8 @@ export class GameRenderer {
       }
     }
     if (visible.length === 0) return false;
+    const prevSmoothing = ctx.imageSmoothingQuality;
+    ctx.imageSmoothingQuality = 'low';
     // Pass 1: all ground diamonds across all chunks so no later tile/chunk clips an earlier landmark
     for (const chunk of visible) {
       if (chunk.groundCanvas.width === 0 || chunk.groundCanvas.height === 0) continue;
@@ -1928,13 +2223,15 @@ export class GameRenderer {
       if (chunk.propsCanvas.width === 0 || chunk.propsCanvas.height === 0) continue;
       ctx.drawImage(chunk.propsCanvas, chunk.originX, chunk.originY, chunk.worldW, chunk.worldH);
     }
+    ctx.imageSmoothingQuality = prevSmoothing;
 
-    // Idle-frame pre-warm: bake at most 1 nearest border chunk so walking avoids boundary hitches
-    if (bakedThisFrame === 0) {
-      const pMinSx = minSx - 340;
-      const pMaxSx = maxSx + 340;
-      const pMinSy = minSy - 180;
-      const pMaxSy = maxSy + 180;
+    // Idle-frame pre-warm: bake at most 1 nearest border chunk strictly below prune limit (no eviction loop)
+    const prewarmCap = Math.max(MAX_CACHED_CHUNKS, visibleKeys.size + 20);
+    if (bakedThisFrame === 0 && this.chunkCache.size < prewarmCap) {
+      const pMinSx = minSx - 220;
+      const pMaxSx = maxSx + 220;
+      const pMinSy = minSy - 120;
+      const pMaxSy = maxSy + 120;
       let bestDistSq = Infinity;
       let bestCx = -1;
       let bestCy = -1;
@@ -1985,10 +2282,17 @@ export class GameRenderer {
 
   updateCamera(tx: number, ty: number, dt: number): void {
     const p = tileToScreen(tx, ty);
-    // Smooth exponential damping that tracks continuous visualPlayerPos without start-stop lurching
-    const lerp = 1 - Math.exp(-dt * 0.011);
-    this.camX += (p.sx - this.camX) * lerp;
-    this.camY += (p.sy - this.camY) * lerp;
+    const dx = p.sx - this.camX;
+    const dy = p.sy - this.camY;
+    if (dx * dx + dy * dy < 0.04) {
+      this.camX = p.sx;
+      this.camY = p.sy;
+      return;
+    }
+    // Smooth exponential damping that filters 4-way grid staircase jitter into a silky glide
+    const lerp = 1 - Math.exp(-dt * 0.009);
+    this.camX += dx * lerp;
+    this.camY += dy * lerp;
   }
 
   screenPointToTile(clientX: number, clientY: number): Coord {
