@@ -17,13 +17,13 @@ export const EN_DATA_B: Record<string, string> = {
   "book.book_03.name": 'A Deadly Secret',
   "book.book_03.rumor":
     'A merchant recently fled the snow mountains pale with fright, muttering about eerie laughter and the smell of blood drifting from an old cavern.',
-  "book.book_03.rumor_source": 'Yuelai Inn · Merchant Rumour',
+  "book.book_03.rumor_source": 'Yuelai Inn · Merchant Rumor',
   "book.book_03.hint":
     'Explore Tang Poetry Cave to uncover the stone-wall cipher and confront the Blood Sabre Elder.',
   "book.book_04.char": 'IV',
   "book.book_04.name": 'Demi-Gods and Semi-Devils',
   "book.book_04.rumor":
-    'Foreign monks have been spotted travelling through the Southeast lately, and gossip says tension is rising behind the walls of a grand lakeside manor.',
+    'Foreign monks have been spotted traveling through the Southeast lately, and gossip says tension is rising behind the walls of a grand lakeside manor.',
   "book.book_04.rumor_source": 'Yuelai Inn · Young Master Duan\'s Passing Remark',
   "book.book_04.hint":
     'Travel to Swallow Villa in the Southeast to defeat Murong Fu and Jiumozhi.',
@@ -65,7 +65,7 @@ export const EN_DATA_B: Record<string, string> = {
   "book.book_10.char": 'X',
   "book.book_10.name": 'The Return of the Condor Heroes',
   "book.book_10.rumor":
-    'Mist hangs thick over the deep valleys of the Southwest. Rumour says a foreign master has intruded there, while someone gravely poisoned lies waiting in the hills.',
+    'Mist hangs thick over the deep valleys of the Southwest. Rumor says a foreign master has intruded there, while someone gravely poisoned lies waiting in the hills.',
   "book.book_10.rumor_source": 'Nanxian\'s Abode · Urgent Jianghu Dispatch',
   "book.book_10.hint":
     'Venture to Heartless Valley to find Heartbreak Grass and help reunite Yang Guo and Xiaolongnü.',
@@ -152,7 +152,7 @@ export const EN_DATA_B: Record<string, string> = {
   "mig.npc_heluo_sparrer.0":
     'Seeing your rising renown, he has retired from hosting novice spars.',
   "mig.npc_saodi_monk.0":
-    'Meditating deep in the Scripture Pavilion; appears only after clearing the Arhat Array, reaching avg Lv.20, and gathering 9 books.',
+    'Meditating in the Sutra Library; appears after clearing the Arhat Formation, reaching avg. Lv.20, and gathering 9 books.',
   "mig.npc_feng_qingyang.0":
     'In seclusion upon Repentance Cliff; appears once you are ready or introduced by Linghu Chong.',
 
@@ -230,7 +230,7 @@ export const EN_DATA_B: Record<string, string> = {
     "Dugu Qiubai's heavy-sword legacy—a blunt blade wielded without artifice, radiating supreme power with the Dark Iron Heavy Sword.",
   "skill.wudang_sword.name": 'Liangyi Swordplay',
   "skill.wudang_sword.desc":
-    'Exquisite swordplay balancing yin and yang in seamless offence and defence.',
+    'Balanced yin-yang swordplay for offense and defense.',
   "item.manual_yunv_heart.name": 'Jade Maiden Heart Sutra',
   "skill.yunv_heart.desc":
     'Secret internal art of the Ancient Tomb Sect, harming foes while gently restoring some HP.',
@@ -239,7 +239,7 @@ export const EN_DATA_B: Record<string, string> = {
     'Heirloom sabre art of Liaodong Hero Hu Yidao, sweeping down with the momentum of rolling thunder.',
   "skill.kuangfeng_blade.name": 'Wild Wind Sabre Technique',
   "skill.kuangfeng_blade.desc":
-    'The famed rapid sabre of Tian Boguang, Lone Traveller of Ten Thousand Miles, relentless as a howling tempest.',
+    'Tian Boguang\'s rapid sabre, swift as a gale.',
   "skill.blood_blade.name": 'Blood Sabre Skill',
   "skill.blood_blade.desc":
     'Ferocious sabre art of the Blood Sabre Sect—the longer the fight, the fiercer its killing aura.',
@@ -254,7 +254,7 @@ export const EN_DATA_B: Record<string, string> = {
     'Essence of the Mandarin Duck Blades—"the benevolent have no rival," one stroke breaking ten thousand techniques.',
   "skill.dog_beating_staff.name": 'Dog-Beating Staff Technique',
   "skill.dog_beating_staff.desc":
-    'The Beggar Clan\'s supreme art of trip, cleave, entangle, poke, lift, lead, seal, and turn—exquisite beyond compare.',
+    'The Beggar Clan\'s supreme staff art, famed for its eight intricate principles.',
   "skill.sunflower_manual.desc":
     'The peerless manual by which Dongfang Bubai dominated the realm, unimaginably fast.',
   "skill.yiyang_finger.name": 'One Yang Finger',
@@ -270,7 +270,7 @@ export const EN_DATA_B: Record<string, string> = {
     'The Old Urchin\'s unique art (requires Aptitude < 45). Learned at max level: every non-medical skill strikes twice!',
   "skill.shenlong_hook.name": 'Bone-Dissolving Soft Palm',
   "skill.shenlong_hook.desc":
-    'An insidious palm art of the Divine Dragon Sect—soft on the outside yet lethal within, turning a victim\'s bones to mush.',
+    'An insidious Divine Dragon Cult palm art—soft outside, lethal within, crippling the target\'s bones.',
   "skill.healing_art.name": 'Healing Arts',
   "skill.healing_art.desc":
     'Restores an ally\'s HP; higher Medicine skill yields greater healing.',
@@ -291,7 +291,7 @@ export const EN_DATA_B: Record<string, string> = {
   "char.xiao_longnv.title": 'Heir of the Ancient Tomb',
   "char.xu_zhu.title": 'Head of the Carefree Sect',
   "char.cheng_lingsu.title": 'Poison-Handed Apothecary',
-  "char.tian_boguang.title": 'Lone Traveller of Ten Thousand Miles',
+  "char.tian_boguang.title": 'Lone Traveler of Ten Thousand Miles',
   "char.wang_yuyan.title": 'Living Dictionary of Martial Arts',
   "char.bandit.name": 'Bandit Chieftain',
   "char.bandit.title": 'Greenwood Outlaw',
@@ -315,7 +315,7 @@ export const EN_DATA_B: Record<string, string> = {
   "char.ding_chunqiu.title": 'Old Monster of the Star Constellation Sect',
   "char.shenlong_elder.name": 'Divine Dragon Guardian',
   "char.shenlong_elder.title": 'Divine Dragon Elder',
-  "char.hong_antong.title": 'Leader of the Divine Dragon Sect',
+  "char.hong_antong.title": 'Leader of the Divine Dragon Cult',
   "char.dongfang_bubai.title": 'Leader of the Sun Moon Holy Cult',
   "char.ren_woxing.name": 'Ren Woxing',
   "char.ren_woxing.title": 'Star-Absorbing Old Fiend',
@@ -364,18 +364,18 @@ export const EN_DATA_B: Record<string, string> = {
   // Battle encounter titles
   "battle.sparring_heluo.name": 'Heluo Inn · Friendly Spar',
   "battle.fuwei_bandits.name": 'Fuwei Escort Agency · Repel the Intruders',
-  "battle.shaolin_spar.name": 'Shaolin Temple · Arhat Formation Trial',
-  "battle.wudang_spar.name": 'Mount Wudang · Seek Guidance from Zhang Sanfeng',
+  "battle.shaolin_spar.name": 'Shaolin Temple · Arhat Formation',
+  "battle.wudang_spar.name": 'Mount Wudang · Zhang Sanfeng',
   "battle.feng_qingyang_spar.name": 'Repentance Cliff · Sword Faction Test',
   "battle.zhou_botong_spar.name": 'Peach Blossom Island · Spar with the Old Urchin',
-  "battle.saodi_spar.name": 'Shaolin Temple · Seek Guidance from the Sweeper Monk',
+  "battle.saodi_spar.name": 'Shaolin Temple · Sweeper Monk',
   "battle.huang_yaoshi_trial.name": 'Peach Blossom Island · Eastern Heretic Trial',
   "battle.hong_qigong_trial.name": 'Inn · Northern Beggar Trial',
   "battle.lingshe_persian_battle.name": 'Spirit Snake Island · Persian Envoys',
   "battle.xueshan_spar.name": 'Great Wheel Monastery · Esoteric Martial Trial',
   "battle.xueshan_monk_spar.name": 'Great Wheel Monastery · Tibetan Monk Trial',
   "battle.taohua_duo_trial.name": 'Peach Blossom Island · Eastern Heretic & Old Urchin Duo',
-  "battle.book_01_battle.name": 'Miao Renfeng\'s Residence · Quack Doctor Yan Ji',
+  "battle.book_01_battle.name": 'Miao Renfeng\'s Home · Yan Ji',
   "battle.book_02_battle.name": 'Li Zicheng\'s Vault · Heavenly Dragon Ambush',
   "battle.book_03_battle.name": 'Tang Poetry Cave · Blood Sabre Elder',
   "battle.book_04_battle.name": 'Swallow Villa · Showdown with Murong Fu',
@@ -392,7 +392,7 @@ export const EN_DATA_B: Record<string, string> = {
   "battle.huashan_summit_righteous.name": 'Sword Debate on Mount Hua · Righteous Purge of Evil',
   "battle.huashan_summit_evil.name": 'Sword Debate on Mount Hua · Siege of the Righteous Heroes',
   "battle.huashan_summit_battle.name": 'Sword Debate on Mount Hua · Clash of the Champions',
-  "battle.leigu_zhenlong_battle.name": 'Drumbeat Mountain · Ding Chunqiu Ambush',
+  "battle.leigu_zhenlong_battle.name": 'Mount Leigu · Ding Chunqiu',
   "char.dalun_lama.name": 'Guardian Lama',
   "char.dalun_lama.title": 'Great Wheel Monastery Protector',
   "char.xueshan_guide.name": 'Host Lama',
@@ -400,6 +400,6 @@ export const EN_DATA_B: Record<string, string> = {
   "char.jinhua_popo.title": 'Crone of Spirit Snake Island',
   "char.daiqisi.name": 'Daiqisi',
   "char.daiqisi.title": 'Purple-Robed Dragon King',
-  "char.xingxiu_disciple.name": 'Star Constellations Disciple',
+  "char.xingxiu_disciple.name": 'Star Constellation Disciple',
   "char.xingxiu_disciple.title": 'Follower of Ding Chunqiu',
 };
