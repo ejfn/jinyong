@@ -1431,6 +1431,32 @@ byId('btn-ending-new').addEventListener('click', () => {
 
 window.addEventListener('resize', () => renderer.resize());
 
+// Mobile WebKit / PWA often evicts offscreen <canvas> backing stores while backgrounded,
+// leaving cached chunks, patterns, and the minimap permanently black after resume.
+let wasHidden = false;
+function handleGraphicsResume(): void {
+  renderer.invalidateCaches();
+  menuUI.invalidateWorldMapCache();
+  if (gameState && !battle) {
+    renderer.renderMinimap(gameState, performance.now());
+  }
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') {
+    wasHidden = true;
+  } else if (wasHidden) {
+    wasHidden = false;
+    handleGraphicsResume();
+  }
+});
+window.addEventListener('pageshow', (e) => {
+  if (e.persisted) handleGraphicsResume();
+});
+for (const c of [canvas, minimapCanvas]) {
+  c.addEventListener('contextlost', (e) => e.preventDefault());
+  c.addEventListener('contextrestored', () => handleGraphicsResume());
+}
+
 // === Main Loop ===
 function stepFromHeldOrPath(overshootMs: number, stepDuration: number): void {
   if (!gameState) return;

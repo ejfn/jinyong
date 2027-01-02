@@ -84,8 +84,12 @@ const TILE_TEXTURE_URLS: Record<TileTextureKey, string> = {
 
 const imageCache = new Map<TerrainSpriteKey, HTMLImageElement>();
 const tileImageCache = new Map<TileTextureKey, HTMLImageElement>();
-const patternCache = new WeakMap<CanvasRenderingContext2D, Map<TileTextureKey, CanvasPattern>>();
+let patternCache = new WeakMap<CanvasRenderingContext2D, Map<TileTextureKey, CanvasPattern>>();
 let terrainAssetsVersion = 0;
+
+export function resetTilePatterns(): void {
+  patternCache = new WeakMap();
+}
 
 export function getTerrainAssetsVersion(): number {
   return terrainAssetsVersion;

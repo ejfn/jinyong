@@ -16,7 +16,7 @@ import { hash2D } from '../core/rng.ts';
 import { tileToScreen, screenToTile, tileKey, getAffectedTiles, manhattan } from '../core/iso.ts';
 import { drawIsoTile, drawChest, drawTileOverlay, drawWorldTargetMarker, getLandmarkLabelOffset, isNarrowRiverChannel } from './tiles.ts';
 import { preloadLandmarkSprites, getLandmarkAssetsVersion } from './landmarkSprites.ts';
-import { preloadTerrainSprites, getTerrainAssetsVersion } from './terrainSprites.ts';
+import { preloadTerrainSprites, getTerrainAssetsVersion, resetTilePatterns } from './terrainSprites.ts';
 import { preloadCharacterSprites } from './characterSprites.ts';
 import { drawCharacterSprite } from './sprites.ts';
 import { EffectsManager } from './effects.ts';
@@ -99,7 +99,18 @@ const GROUND_PAD_BOTTOM = 24;
 const CHUNK_PAD_X = 96;
 const CHUNK_PAD_TOP = 160;
 const CHUNK_PAD_BOTTOM = 44;
-const MAX_CACHED_CHUNKS = 64;
+const MAX_CACHED_CHUNKS = 28;
+
+function releaseCanvas(c: HTMLCanvasElement | null | undefined): void {
+  if (!c) return;
+  c.width = 0;
+  c.height = 0;
+}
+
+function releaseChunk(chunk: OverworldChunk): void {
+  releaseCanvas(chunk.groundCanvas);
+  releaseCanvas(chunk.propsCanvas);
+}
 
 export function computeAdaptiveDpr(
   _cssWidth: number,
@@ -343,12 +354,44 @@ export class GameRenderer {
     };
   }
 
+  invalidateCaches(): void {
+    for (const chunk of this.chunkCache.values()) {
+      releaseChunk(chunk);
+    }
+    this.chunkCache.clear();
+    this.chunkCacheAssetsVersion = -1;
+    releaseCanvas(this.minimapCache);
+    this.minimapCache = null;
+    this.lastMinimapTime = -Infinity;
+    this.lastMinimapKey = '';
+    releaseCanvas(this.mistSprite);
+    releaseCanvas(this.cloudSprite);
+    this.mistSprite = createRadialSprite([
+      [0, 'rgba(234, 242, 248, 0.2)'],
+      [0.55, 'rgba(222, 234, 244, 0.09)'],
+      [1, 'rgba(222, 234, 244, 0)'],
+    ]);
+    this.cloudSprite = createRadialSprite([
+      [0, 'rgba(12, 18, 28, 0.11)'],
+      [0.6, 'rgba(12, 18, 28, 0.05)'],
+      [1, 'rgba(12, 18, 28, 0)'],
+    ]);
+    this.gradientSizeKey = '';
+    this.bgGradients = null;
+    this.vignetteGradients = null;
+    resetTilePatterns();
+    this.resize();
+  }
+
   private getOrBuildOverworldChunk(cx: number, cy: number): OverworldChunk | null {
     if (typeof document === 'undefined') return null;
 
     const assetsVersion = getTerrainAssetsVersion() + getLandmarkAssetsVersion();
     const desiredScale = Math.max(1, Math.min(2, this.dpr));
     if (this.chunkCacheAssetsVersion !== assetsVersion || Math.abs(this.chunkCacheScale - desiredScale) > 0.05) {
+      for (const chunk of this.chunkCache.values()) {
+        releaseChunk(chunk);
+      }
       this.chunkCache.clear();
       this.chunkCacheAssetsVersion = assetsVersion;
       this.chunkCacheScale = desiredScale;
@@ -356,10 +399,14 @@ export class GameRenderer {
 
     const key = `${cx},${cy}`;
     const cached = this.chunkCache.get(key);
-    if (cached) {
+    if (cached && cached.groundCanvas.width > 0 && cached.propsCanvas.width > 0) {
       this.chunkCache.delete(key);
       this.chunkCache.set(key, cached);
       return cached;
+    }
+    if (cached) {
+      releaseChunk(cached);
+      this.chunkCache.delete(key);
     }
 
     const x0 = cx * CHUNK_TILES;
@@ -464,7 +511,11 @@ export class GameRenderer {
     this.chunkCache.set(key, chunk);
     if (this.chunkCache.size > MAX_CACHED_CHUNKS) {
       const oldestKey = this.chunkCache.keys().next().value;
-      if (oldestKey !== undefined) this.chunkCache.delete(oldestKey);
+      if (oldestKey !== undefined) {
+        const oldest = this.chunkCache.get(oldestKey);
+        if (oldest) releaseChunk(oldest);
+        this.chunkCache.delete(oldestKey);
+      }
     }
     return chunk;
   }
@@ -1370,7 +1421,7 @@ export class GameRenderer {
   }
 
   private ensureMinimapCache(cw: number): HTMLCanvasElement | null {
-    if (this.minimapCache && this.minimapCache.width === cw) {
+    if (this.minimapCache && this.minimapCache.width === cw && this.minimapCache.height === cw) {
       return this.minimapCache;
     }
     if (typeof document === 'undefined') return null;
