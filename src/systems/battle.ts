@@ -67,7 +67,7 @@ function buildArenaGrid(arena: BattleArena = 'plains'): Grid {
     temple: TILES.STONE_FLOOR,
     snow: TILES.SNOW,
     desert: TILES.DESERT,
-    island: TILES.FLOWER,
+    island: TILES.GRASS,
     peach: TILES.FLOWER,
     cliff: TILES.STONE_FLOOR,
     summit: TILES.STONE_FLOOR,

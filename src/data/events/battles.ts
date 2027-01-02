@@ -24,7 +24,7 @@ const BATTLE_DATA = {
   fuwei_bandits: {
     id: 'fuwei_bandits',
     name: 'battle.fuwei_bandits.name',
-    arena: 'plains',
+    arena: 'temple',
     enemies: ['bully', 'bully'],
     silverReward: 200,
     expReward: 150,
@@ -120,7 +120,7 @@ const BATTLE_DATA = {
   lingshe_persian_battle: {
     id: 'lingshe_persian_battle',
     name: 'battle.lingshe_persian_battle.name',
-    arena: 'island',
+    arena: 'plains',
     enemies: ['daiqisi', 'persian_envoy', 'persian_envoy'],
     silverReward: 720,
     expReward: 620,
@@ -196,7 +196,7 @@ const BATTLE_DATA = {
   book_03_battle: {
     id: 'book_03_battle',
     name: 'battle.book_03_battle.name',
-    arena: 'snow',
+    arena: 'cliff',
     enemies: ['xuedao_laozu', 'bandit'],
     silverReward: 400,
     expReward: 340,
@@ -206,7 +206,7 @@ const BATTLE_DATA = {
   book_04_battle: {
     id: 'book_04_battle',
     name: 'battle.book_04_battle.name',
-    arena: 'island',
+    arena: 'inn',
     enemies: ['murong_fu', 'jiumozhi'],
     silverReward: 520,
     expReward: 420,
@@ -279,7 +279,7 @@ const BATTLE_DATA = {
   book_11_battle: {
     id: 'book_11_battle',
     name: 'battle.book_11_battle.name',
-    arena: 'island',
+    arena: 'cliff',
     enemies: ['longmu_master', 'mu_master'],
     silverReward: 800,
     expReward: 660,
@@ -289,7 +289,7 @@ const BATTLE_DATA = {
   book_12_battle: {
     id: 'book_12_battle',
     name: 'battle.book_12_battle.name',
-    arena: 'desert',
+    arena: 'cliff',
     enemies: ['cheng_kun', 'miejue_shitai'],
     silverReward: 700,
     expReward: 560,
@@ -310,7 +310,7 @@ const BATTLE_DATA = {
   book_14_battle: {
     id: 'book_14_battle',
     name: 'battle.book_14_battle.name',
-    arena: 'island',
+    arena: 'plains',
     enemies: ['yuanyang_guard'],
     silverReward: 320,
     expReward: 270,

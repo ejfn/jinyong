@@ -1335,14 +1335,15 @@ export function drawIsoTile(
     case TILES.WATER:
     case TILES.DEEP_WATER: {
       const deep = tile === TILES.DEEP_WATER;
-      const wave = Math.sin(time * 0.0024 + tx * 0.72 + ty * 0.54) * 0.5 + 0.5;
-      const wave2 = Math.cos(time * 0.0018 + tx * 0.45 - ty * 0.65) * 0.5 + 0.5;
+      const isIndoor = Boolean(options.isIndoor);
+      const wave = isIndoor ? 0 : Math.sin(time * 0.0024 + tx * 0.72 + ty * 0.54) * 0.5 + 0.5;
+      const wave2 = isIndoor ? 0 : Math.cos(time * 0.0018 + tx * 0.45 - ty * 0.65) * 0.5 + 0.5;
 
       if (!deep && isNarrowRiverChannel(options.neighbors)) {
-        drawOrganicRiverWater(ctx, sx, sy, tx, ty, time, options.neighbors, !options.isIndoor);
+        drawOrganicRiverWater(ctx, sx, sy, tx, ty, isIndoor ? 0 : time, options.neighbors, !isIndoor);
       } else {
-        const driftX = (time * (deep ? 0.005 : 0.009)) % 192;
-        const driftY = Math.sin(time * 0.0009) * 3;
+        const driftX = isIndoor ? 0 : (time * (deep ? 0.005 : 0.009)) % 192;
+        const driftY = isIndoor ? 0 : Math.sin(time * 0.0009) * 3;
 
         fillGroundDiamond(
           ctx,
@@ -1493,24 +1494,27 @@ export function drawIsoTile(
         }
       }
 
-      // Layered animated ripples
-      ctx.strokeStyle = deep
-        ? `rgba(150, 210, 244, ${0.12 + wave * 0.14})`
-        : `rgba(220, 246, 255, ${0.2 + wave * 0.22})`;
-      ctx.lineWidth = 1.1;
-      ctx.beginPath();
-      ctx.moveTo(sx - 12 + wave * 5, sy - 3);
-      ctx.quadraticCurveTo(sx - 3 + wave * 5, sy - 5, sx + 5 + wave * 5, sy - 3);
-      ctx.moveTo(sx - 5 - wave2 * 4, sy + 5);
-      ctx.quadraticCurveTo(sx + 3 - wave2 * 4, sy + 3, sx + 10 - wave2 * 4, sy + 5);
-      ctx.stroke();
-
-      // Subtle sunlight glint
-      if (!deep && n > 0.72 && wave > 0.74) {
-        ctx.fillStyle = `rgba(255, 252, 232, ${(wave - 0.74) * 2.4})`;
+      // Skip animated ripples and sunlight glint indoors so pond/canal water stays serene (e.g. Yanziwu)
+      if (!isIndoor) {
+        // Layered animated ripples
+        ctx.strokeStyle = deep
+          ? `rgba(150, 210, 244, ${0.12 + wave * 0.14})`
+          : `rgba(220, 246, 255, ${0.2 + wave * 0.22})`;
+        ctx.lineWidth = 1.1;
         ctx.beginPath();
-        ctx.arc(sx + (n2 - 0.5) * 16, sy + (n - 0.8) * 10, 1.4, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.moveTo(sx - 12 + wave * 5, sy - 3);
+        ctx.quadraticCurveTo(sx - 3 + wave * 5, sy - 5, sx + 5 + wave * 5, sy - 3);
+        ctx.moveTo(sx - 5 - wave2 * 4, sy + 5);
+        ctx.quadraticCurveTo(sx + 3 - wave2 * 4, sy + 3, sx + 10 - wave2 * 4, sy + 5);
+        ctx.stroke();
+
+        // Subtle sunlight glint
+        if (!deep && n > 0.72 && wave > 0.74) {
+          ctx.fillStyle = `rgba(255, 252, 232, ${(wave - 0.74) * 2.4})`;
+          ctx.beginPath();
+          ctx.arc(sx + (n2 - 0.5) * 16, sy + (n - 0.8) * 10, 1.4, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
       break;
     }
