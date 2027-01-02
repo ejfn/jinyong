@@ -3,7 +3,14 @@ import assert from 'node:assert/strict';
 import { OVERWORLD_SIZE, TILES } from '../src/core/constants.ts';
 import { MAINLAND_HARBORS, OVERWORLD_GRID } from '../src/data/overworld.ts';
 import { tileToScreen } from '../src/core/iso.ts';
-import { buildEastSeaMask, buildTaihuLakeMask, extractSmoothCoastData, resolveCoastalTreeOffset } from '../src/render/coastline.ts';
+import {
+  buildCoastalTreeOffsetMap,
+  buildEastSeaMask,
+  buildTaihuLakeMask,
+  extractSmoothCoastData,
+  resolveCoastalTreeOffset,
+  sliceContourForRect,
+} from '../src/render/coastline.ts';
 
 test('buildEastSeaMask isolates East Sea and excludes Taihu Lake and rivers', () => {
   const mask = buildEastSeaMask(OVERWORLD_GRID);
@@ -161,4 +168,44 @@ test('resolveCoastalTreeOffset clears or nudges shoreline trees and leaves inlan
     if (res.skip || res.dx !== 0 || res.dy !== 0) clearedOrNudged++;
   }
   assert.ok(clearedOrNudged >= 4, `expected coastal trees to be cleared or nudged, got ${clearedOrNudged}`);
+});
+
+test('sliceContourForRect rejects inland false positives and trims coastal runs', () => {
+  const mask = buildEastSeaMask(OVERWORLD_GRID);
+  const data = extractSmoothCoastData(OVERWORLD_GRID, mask);
+  const mainland = data.contours.find((c) => !c.closed)!;
+
+  // Inland chunk around (50,50) must return zero slices despite overlapping mainland AABB
+  const inMin = tileToScreen(50, 59);
+  const inMax = tileToScreen(59, 50);
+  const inTop = tileToScreen(50, 50);
+  const inBot = tileToScreen(59, 59);
+  assert.deepEqual(
+    sliceContourForRect(mainland, inMin.sx - 48, inTop.sy - 32, inMax.sx + 48, inBot.sy + 24, 64),
+    []
+  );
+
+  // Coastal chunk around (80..89, 80..89) slices down from 1,200 points to a tiny local run
+  const cMin = tileToScreen(80, 89);
+  const cMax = tileToScreen(89, 80);
+  const cTop = tileToScreen(80, 80);
+  const cBot = tileToScreen(89, 89);
+  const slices = sliceContourForRect(mainland, cMin.sx - 48, cTop.sy - 32, cMax.sx + 48, cBot.sy + 24, 64);
+  assert.ok(slices.length >= 1);
+  const slicedPts = slices.reduce((sum, s) => sum + s.points.length, 0);
+  assert.ok(slicedPts < 150, `expected sliced mainland run < 150 pts, got ${slicedPts}`);
+  assert.ok(slicedPts < mainland.points.length / 4);
+});
+
+test('buildCoastalTreeOffsetMap precomputes coastal offsets and omits inland tiles', () => {
+  const sea = buildEastSeaMask(OVERWORLD_GRID);
+  const taihu = buildTaihuLakeMask(OVERWORLD_GRID, sea);
+  const data = extractSmoothCoastData(OVERWORLD_GRID, sea);
+  const map = buildCoastalTreeOffsetMap(OVERWORLD_GRID, sea, taihu, data);
+
+  assert.ok(map.size > 0);
+  assert.equal(map.get(50 * OVERWORLD_SIZE + 50), undefined);
+  for (const off of map.values()) {
+    assert.ok(off.skip || off.dx !== 0 || off.dy !== 0);
+  }
 });
