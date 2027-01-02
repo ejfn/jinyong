@@ -16,7 +16,16 @@ import {
 import { getCharacterSpriteImage } from './characterSprites.ts';
 import { inferMountainBiome } from './mountainBiome.ts';
 import { inferLandmarkGround } from './landmarkGround.ts';
-import { grassBeachSides, grassBeachStyle, type CoastSide } from './coastShore.ts';
+import {
+  EDGE_CORNERS,
+  cornerLandOffsets,
+  grassBeachSides,
+  grassBeachTips,
+  isGrassBeachTile,
+  shoreWidthAtCorner,
+  type CoastCorner,
+  type CoastSide,
+} from './coastShore.ts';
 
 function drawDiamond(ctx: CanvasRenderingContext2D, sx: number, sy: number, w = TILE_W, h = TILE_H): void {
   ctx.beginPath();
@@ -83,6 +92,7 @@ export type TileNeighbors = {
   wideWaterS?: boolean;
   wideWaterE?: boolean;
   wideWaterW?: boolean;
+  openSea?: boolean;
 };
 
 export type TileDrawOptions = {
@@ -416,15 +426,67 @@ function coastEdgePoints(
   return [sx, sy - hh, sx - hw, sy];
 }
 
-function insetToward(x: number, y: number, sx: number, sy: number, dist: number): [number, number] {
-  const dx = sx - x;
-  const dy = sy - y;
-  const len = Math.hypot(dx, dy) || 1;
-  return [x + (dx / len) * dist, y + (dy / len) * dist];
+function coastCornerPoint(corner: CoastCorner, sx: number, sy: number): [number, number] {
+  const hw = TILE_W / 2;
+  const hh = TILE_H / 2;
+  if (corner === 'top') return [sx, sy - hh];
+  if (corner === 'right') return [sx + hw, sy];
+  if (corner === 'bottom') return [sx, sy + hh];
+  return [sx - hw, sy];
 }
 
-/** Varied sand shelf on grass that faces open sea. Drawn before corner rounding. */
-function drawGrassSeaBeach(
+const BEACH_SAND = 'rgba(212, 188, 132, 0.97)';
+
+/** Inland sand point shared by every tile that meets this diamond corner. */
+function shoreInnerPoint(
+  corner: CoastCorner,
+  sx: number,
+  sy: number,
+  tx: number,
+  ty: number,
+  neighbors?: TileNeighbors
+): [number, number] {
+  const [cx, cy] = coastCornerPoint(corner, sx, sy);
+  const land = cornerLandOffsets(neighbors, corner);
+  let lx = 0;
+  let ly = 0;
+  for (const [dx, dy] of land) {
+    lx += sx + (dx - dy) * (TILE_W / 2);
+    ly += sy + (dx + dy) * (TILE_H / 2);
+  }
+  const count = land.length || 1;
+  const txc = lx / count;
+  const tyc = ly / count;
+  const vx = txc - cx;
+  const vy = tyc - cy;
+  const len = Math.hypot(vx, vy) || 1;
+  // Keep the shared width even when the land centroid sits close to the corner.
+  const width = shoreWidthAtCorner(tx, ty, corner);
+  return [cx + (vx / len) * width, cy + (vy / len) * width];
+}
+
+const CORNER_WALK: CoastCorner[] = ['top', 'right', 'bottom', 'left'];
+
+function coastSideMidpoint(side: CoastSide, sx: number, sy: number): [number, number] {
+  const hw = TILE_W / 2;
+  const hh = TILE_H / 2;
+  if (side === 'n') return [sx + hw * 0.5, sy - hh * 0.5];
+  if (side === 'e') return [sx + hw * 0.5, sy + hh * 0.5];
+  if (side === 's') return [sx - hw * 0.5, sy + hh * 0.5];
+  return [sx - hw * 0.5, sy - hh * 0.5];
+}
+
+function coastTipVertex(corner: CoastCorner, sx: number, sy: number): [number, number] {
+  const hw = TILE_W / 2;
+  const hh = TILE_H / 2;
+  if (corner === 'top') return [sx, sy - hh - 0.3];
+  if (corner === 'right') return [sx + hw + 0.4, sy];
+  if (corner === 'bottom') return [sx, sy + hh + 0.3];
+  return [sx - hw - 0.4, sy];
+}
+
+/** Sand whose inland edge skips diamond tips, so a stepped shore stays one band. */
+export function drawGrassSeaBeach(
   ctx: CanvasRenderingContext2D,
   sx: number,
   sy: number,
@@ -434,67 +496,96 @@ function drawGrassSeaBeach(
 ): void {
   const sides = grassBeachSides(neighbors);
   if (sides.length === 0) return;
-  const style = grassBeachStyle(tx, ty);
-  const sand =
-    style.warmth > 0.66
-      ? 'rgba(222, 198, 138, 0.96)'
-      : style.warmth > 0.33
-        ? 'rgba(206, 182, 126, 0.95)'
-        : 'rgba(190, 170, 122, 0.94)';
-  const wet = 'rgba(148, 126, 84, 0.72)';
+  const sideSet = new Set(sides);
+  const tips = new Set(grassBeachTips(neighbors));
 
   ctx.save();
-  drawDiamond(ctx, sx, sy, TILE_W + 0.6, TILE_H + 0.4);
-  ctx.clip();
+  ctx.fillStyle = BEACH_SAND;
 
-  for (const side of sides) {
-    const [x1, y1, x2, y2] = coastEdgePoints(side, sx, sy);
-    const [ix1, iy1] = insetToward(x1, y1, sx, sy, style.width);
-    const [ix2, iy2] = insetToward(x2, y2, sx, sy, style.width * (0.86 + style.warmth * 0.2));
-    const mx = (x1 + x2) * 0.5;
-    const my = (y1 + y2) * 0.5;
-    const bulge = (style.warmth - 0.5) * 2.4;
-    const [bx, by] = insetToward(mx, my, sx, sy, style.width + bulge);
-
-    ctx.fillStyle = sand;
-    ctx.beginPath();
-    ctx.moveTo(x1, y1);
-    ctx.lineTo(x2, y2);
-    ctx.lineTo(ix2, iy2);
-    ctx.quadraticCurveTo(bx, by, ix1, iy1);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.strokeStyle = wet;
-    ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    ctx.moveTo(x1, y1);
-    ctx.lineTo(x2, y2);
-    ctx.stroke();
-
-    if (style.grassLip) {
-      ctx.strokeStyle = 'rgba(92, 128, 62, 0.55)';
-      ctx.lineWidth = 1.1;
+  if (tips.size === 0) {
+    for (const side of sides) {
+      const [startCorner, endCorner] = EDGE_CORNERS[side];
+      const [x1, y1, x2, y2] = coastEdgePoints(side, sx, sy);
+      const [ix1, iy1] = shoreInnerPoint(startCorner, sx, sy, tx, ty, neighbors);
+      const [ix2, iy2] = shoreInnerPoint(endCorner, sx, sy, tx, ty, neighbors);
       ctx.beginPath();
-      ctx.moveTo(ix1, iy1);
-      ctx.quadraticCurveTo(bx, by, ix2, iy2);
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.lineTo(ix2, iy2);
+      ctx.lineTo(ix1, iy1);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = BEACH_SAND;
+      ctx.lineWidth = 1.4;
       ctx.stroke();
     }
-
-    for (let i = 0; i < style.pebbles; i++) {
-      const t = hash2D(tx + i * 3, ty - i * 5, 3331 + i);
-      const px = x1 + (x2 - x1) * (0.22 + t * 0.56);
-      const py = y1 + (y2 - y1) * (0.22 + t * 0.56);
-      const [qx, qy] = insetToward(px, py, sx, sy, 1.6 + t * 2.2);
-      ctx.fillStyle = i % 2 === 0 ? 'rgba(122, 112, 92, 0.8)' : 'rgba(168, 154, 126, 0.85)';
-      ctx.beginPath();
-      ctx.ellipse(qx, qy, 1.3 + t, 0.8 + t * 0.4, t * 1.2, 0, Math.PI * 2);
-      ctx.fill();
-    }
+    ctx.restore();
+    return;
   }
 
+  const nextCorner = (corner: CoastCorner): CoastCorner =>
+    CORNER_WALK[(CORNER_WALK.indexOf(corner) + 1) % CORNER_WALK.length];
+  const sideFrom = (corner: CoastCorner): CoastSide => SIDE_FROM[corner];
+
+  let start = CORNER_WALK.find((corner) => !tips.has(corner) && sideSet.has(sideFrom(corner)));
+  if (!start) start = CORNER_WALK.find((corner) => sideSet.has(sideFrom(corner)));
+  if (!start) {
+    ctx.restore();
+    return;
+  }
+
+  const innerCorners: CoastCorner[] = [];
+  ctx.beginPath();
+  const [startX, startY] = coastCornerPoint(start, sx, sy);
+  ctx.moveTo(startX, startY);
+  if (!tips.has(start)) innerCorners.push(start);
+
+  let corner = start;
+  for (let step = 0; step < 4; step++) {
+    const side = sideFrom(corner);
+    if (!sideSet.has(side)) break;
+    let next = nextCorner(corner);
+    if (tips.has(next)) {
+      const [mx, my] = coastSideMidpoint(side, sx, sy);
+      ctx.lineTo(mx, my);
+      while (tips.has(next)) {
+        const afterSide = sideFrom(next);
+        const [nx, ny] = coastSideMidpoint(afterSide, sx, sy);
+        const [vx, vy] = coastTipVertex(next, sx, sy);
+        ctx.quadraticCurveTo(sx + (vx - sx) * 0.48, sy + (vy - sy) * 0.48, nx, ny);
+        corner = nextCorner(next);
+        next = corner;
+      }
+      const [ex, ey] = coastCornerPoint(corner, sx, sy);
+      ctx.lineTo(ex, ey);
+    } else {
+      const [ex, ey] = coastCornerPoint(next, sx, sy);
+      ctx.lineTo(ex, ey);
+      corner = next;
+    }
+    if (!tips.has(corner) && corner !== start) innerCorners.push(corner);
+    if (corner === start) break;
+  }
+
+  for (let i = innerCorners.length - 1; i >= 0; i--) {
+    const [ix, iy] = shoreInnerPoint(innerCorners[i], sx, sy, tx, ty, neighbors);
+    ctx.lineTo(ix, iy);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = BEACH_SAND;
+  ctx.lineWidth = 1.4;
+  ctx.lineJoin = 'round';
+  ctx.stroke();
   ctx.restore();
 }
+
+const SIDE_FROM: Record<CoastCorner, CoastSide> = {
+  top: 'n',
+  right: 'e',
+  bottom: 's',
+  left: 'w',
+};
 
 function drawLandCoastRounding(
   ctx: CanvasRenderingContext2D,
@@ -555,7 +646,8 @@ function drawWaterCoveRounding(
   ty: number,
   wave: number,
   neighbors?: TileNeighbors,
-  useOverworldFallback = true
+  useOverworldFallback = true,
+  openSea = false
 ): void {
   if (!neighbors) return;
   const hw = TILE_W / 2;
@@ -587,7 +679,8 @@ function drawWaterCoveRounding(
 
     const ctrlX = sx + (vx - sx) * 0.48;
     const ctrlY = sy + (vy - sy) * 0.48;
-    const pat = getTileTexturePattern(ctx, biome);
+    const sandCove = openSea && isGrassBeachTile(t1) && isGrassBeachTile(t2);
+    const pat = sandCove ? null : getTileTexturePattern(ctx, biome);
 
     ctx.save();
     ctx.beginPath();
@@ -596,8 +689,13 @@ function drawWaterCoveRounding(
     ctx.lineTo(m2x, m2y);
     ctx.quadraticCurveTo(ctrlX, ctrlY, m1x, m1y);
     ctx.closePath();
-    ctx.fillStyle = pat || (biome === 'snow' ? '#d6e3ed' : biome === 'desert' ? '#c89e5d' : '#557b40');
-    ctx.fill();
+    if (sandCove) {
+      ctx.fillStyle = BEACH_SAND;
+      ctx.fill();
+    } else {
+      ctx.fillStyle = pat || (biome === 'snow' ? '#d6e3ed' : biome === 'desert' ? '#c89e5d' : '#557b40');
+      ctx.fill();
+    }
     ctx.restore();
 
     // Smooth curved bay beach & surf foam
@@ -1587,7 +1685,7 @@ export function drawIsoTile(
             ctx.restore();
           }
           // Round concave inner bay corners smoothly
-          drawWaterCoveRounding(ctx, sx, sy, tx, ty, wave, nb, !options.isIndoor);
+          drawWaterCoveRounding(ctx, sx, sy, tx, ty, wave, nb, !options.isIndoor, Boolean(nb?.openSea));
         }
       }
 
@@ -1619,7 +1717,6 @@ export function drawIsoTile(
     case TILES.GRASS: {
       fillGroundDiamond(ctx, sx, sy, 'grass', n > 0.5 ? '#587e42' : '#50753c');
       drawBiomeTransitions(ctx, 'grass', sx, sy, tx, ty, options.neighbors, !options.isIndoor);
-      drawGrassSeaBeach(ctx, sx, sy, tx, ty, options.neighbors);
       drawLandCoastRounding(ctx, sx, sy, tx, ty, time, options.neighbors);
 
       // Subtle painterly grass tufts on scattered tiles
@@ -1644,7 +1741,6 @@ export function drawIsoTile(
     case TILES.FLOWER: {
       fillGroundDiamond(ctx, sx, sy, 'grass', n > 0.5 ? '#618748' : '#597f43');
       drawBiomeTransitions(ctx, 'grass', sx, sy, tx, ty, options.neighbors, !options.isIndoor);
-      drawGrassSeaBeach(ctx, sx, sy, tx, ty, options.neighbors);
       drawLandCoastRounding(ctx, sx, sy, tx, ty, time, options.neighbors);
       const sway = Math.sin(time * 0.0028 + tx * 0.9 + ty) * 1.1;
       const petals = n > 0.6 ? ['#f09ab0', '#ffd0dc'] : n > 0.3 ? ['#f6c85f', '#ffe8a3'] : ['#f5a9c4', '#ffffff'];

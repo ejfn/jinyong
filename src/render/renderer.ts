@@ -14,7 +14,7 @@ import type {
 import { OVERWORLD_SIZE, TILES } from '../core/constants.ts';
 import { hash2D } from '../core/rng.ts';
 import { tileToScreen, screenToTile, tileKey, getAffectedTiles, manhattan } from '../core/iso.ts';
-import { drawIsoTile, drawChest, drawTileOverlay, drawWorldTargetMarker, getLandmarkLabelOffset, isNarrowRiverChannel } from './tiles.ts';
+import { drawIsoTile, drawChest, drawTileOverlay, drawWorldTargetMarker, drawGrassSeaBeach, getLandmarkLabelOffset, isNarrowRiverChannel } from './tiles.ts';
 import { preloadLandmarkSprites, getLandmarkAssetsVersion } from './landmarkSprites.ts';
 import { preloadTerrainSprites, getTerrainAssetsVersion, resetTilePatterns } from './terrainSprites.ts';
 import { preloadCharacterSprites } from './characterSprites.ts';
@@ -174,6 +174,43 @@ function isWideOverworldWater(grid: Grid, tx: number, ty: number): boolean {
 function isOverworldOpenSea(x: number, y: number): boolean {
   if (x < 0 || y < 0 || x >= OVERWORLD_SIZE || y >= OVERWORLD_SIZE) return false;
   return OVERWORLD_SEA_MAP[y * OVERWORLD_SIZE + x] === 1;
+}
+
+function overworldCoastNeighbors(tx: number, ty: number) {
+  const grid = OVERWORLD_GRID;
+  return {
+    n: grid[ty - 1]?.[tx],
+    s: grid[ty + 1]?.[tx],
+    e: grid[ty]?.[tx + 1],
+    w: grid[ty]?.[tx - 1],
+    ne: grid[ty - 1]?.[tx + 1],
+    nw: grid[ty - 1]?.[tx - 1],
+    se: grid[ty + 1]?.[tx + 1],
+    sw: grid[ty + 1]?.[tx - 1],
+    seaN: isOverworldOpenSea(tx, ty - 1),
+    seaS: isOverworldOpenSea(tx, ty + 1),
+    seaE: isOverworldOpenSea(tx + 1, ty),
+    seaW: isOverworldOpenSea(tx - 1, ty),
+  };
+}
+
+/** Paint beaches after the ground tiles, so inland sand is not clipped to one diamond. */
+function paintOverworldGrassBeaches(
+  ctx: CanvasRenderingContext2D,
+  x0: number,
+  y0: number,
+  x1: number,
+  y1: number
+): void {
+  const grid = OVERWORLD_GRID;
+  for (let ty = y0; ty <= y1; ty++) {
+    for (let tx = x0; tx <= x1; tx++) {
+      const tile = grid[ty]?.[tx];
+      if (tile !== TILES.GRASS && tile !== TILES.FLOWER) continue;
+      const p = tileToScreen(tx, ty);
+      drawGrassSeaBeach(ctx, p.sx, p.sy, tx, ty, overworldCoastNeighbors(tx, ty));
+    }
+  }
 }
 
 const OVERWORLD_MIST_ANCHORS: { sx: number; sy: number; seed: number }[] = [];
@@ -475,6 +512,7 @@ export class GameRenderer {
           wideWaterS: isWideOverworldWater(grid, tx, ty + 1),
           wideWaterE: isWideOverworldWater(grid, tx + 1, ty),
           wideWaterW: isWideOverworldWater(grid, tx - 1, ty),
+          openSea: isOverworldOpenSea(tx, ty),
         };
         const tileOpts = {
           location: loc?.hidden ? null : loc,
@@ -495,6 +533,13 @@ export class GameRenderer {
         }
       }
     }
+    paintOverworldGrassBeaches(
+      gctx,
+      Math.max(0, x0 - 1),
+      Math.max(0, y0 - 1),
+      Math.min(OVERWORLD_SIZE - 1, x1 + 1),
+      Math.min(OVERWORLD_SIZE - 1, y1 + 1)
+    );
 
     const chunk: OverworldChunk = {
       groundCanvas,
@@ -928,6 +973,7 @@ export class GameRenderer {
             wideWaterS: isOverworld ? isWideOverworldWater(grid, tx, ty + 1) : false,
             wideWaterE: isOverworld ? isWideOverworldWater(grid, tx + 1, ty) : false,
             wideWaterW: isOverworld ? isWideOverworldWater(grid, tx - 1, ty) : false,
+            openSea: isOverworld ? isOverworldOpenSea(tx, ty) : isSceneOpenSea(tx, ty),
           };
 
           drawIsoTile(ctx, tile, p.sx, p.sy, tx, ty, time, {
@@ -937,6 +983,15 @@ export class GameRenderer {
             isIndoor: !isOverworld,
             biomeOverride: sceneBiomeOverride,
           });
+          if (isOverworld) {
+            paintOverworldGrassBeaches(
+              ctx,
+              Math.max(0, tx - 1),
+              Math.max(0, ty - 1),
+              Math.min(OVERWORLD_SIZE - 1, tx + 1),
+              Math.min(OVERWORLD_SIZE - 1, ty + 1)
+            );
+          }
 
           if (!this.lowPowerMode && isOverworld && tile === TILES.MOUNTAIN) {
             const mCount =
