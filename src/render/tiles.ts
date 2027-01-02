@@ -92,6 +92,8 @@ export type TileDrawOptions = {
   biomeOverride?: 'grass' | 'snow' | 'desert';
   alwaysDrawProp?: boolean;
   layer?: 'all' | 'ground' | 'props';
+  skipSeaCoastDecor?: boolean;
+  skipWaterFill?: boolean;
 };
 
 function isLandTile(tile: TileId | undefined): boolean {
@@ -1344,7 +1346,7 @@ export function drawIsoTile(
 
       if (!deep && isNarrowRiverChannel(options.neighbors)) {
         drawOrganicRiverWater(ctx, sx, sy, tx, ty, isIndoor ? 0 : time, options.neighbors, !isIndoor);
-      } else {
+      } else if (!options.skipWaterFill) {
         const driftX = isIndoor ? 0 : (time * (deep ? 0.005 : 0.009)) % 192;
         const driftY = isIndoor ? 0 : Math.sin(time * 0.0009) * 3;
 
@@ -1420,6 +1422,7 @@ export function drawIsoTile(
                 ctx.stroke();
                 continue;
               }
+              if (options.skipSeaCoastDecor) continue;
               const sx1 = trimStart ? (x1 + x2) * 0.5 : x1;
               const sy1 = trimStart ? (y1 + y2) * 0.5 : y1;
               const sx2 = trimEnd ? (x1 + x2) * 0.5 : x2;
@@ -1443,9 +1446,10 @@ export function drawIsoTile(
             } else if (!deep && nbTile === TILES.DEEP_WATER) {
               const mx = (x1 + x2) * 0.5;
               const my = (y1 + y2) * 0.5;
+              const peak = options.skipSeaCoastDecor ? 0.4 : 0.58;
               const grad = ctx.createLinearGradient(mx, my, mx + (sx - mx) * 0.78, my + (sy - my) * 0.78);
-              grad.addColorStop(0, 'rgba(22, 62, 92, 0.58)');
-              grad.addColorStop(0.55, 'rgba(22, 62, 92, 0.24)');
+              grad.addColorStop(0, `rgba(22, 62, 92, ${peak})`);
+              grad.addColorStop(0.55, `rgba(22, 62, 92, ${(peak * 0.42).toFixed(2)})`);
               grad.addColorStop(1, 'rgba(22, 62, 92, 0)');
               ctx.fillStyle = grad;
               ctx.beginPath();
@@ -1457,9 +1461,10 @@ export function drawIsoTile(
             } else if (deep && nbTile === TILES.WATER) {
               const mx = (x1 + x2) * 0.5;
               const my = (y1 + y2) * 0.5;
+              const peak = options.skipSeaCoastDecor ? 0.34 : 0.45;
               const grad = ctx.createLinearGradient(mx, my, mx + (sx - mx) * 0.72, my + (sy - my) * 0.72);
-              grad.addColorStop(0, 'rgba(54, 130, 172, 0.45)');
-              grad.addColorStop(0.55, 'rgba(54, 130, 172, 0.18)');
+              grad.addColorStop(0, `rgba(54, 130, 172, ${peak})`);
+              grad.addColorStop(0.55, `rgba(54, 130, 172, ${(peak * 0.4).toFixed(2)})`);
               grad.addColorStop(1, 'rgba(54, 130, 172, 0)');
               ctx.fillStyle = grad;
               ctx.beginPath();
@@ -1478,22 +1483,25 @@ export function drawIsoTile(
             [nb.se, sx, sy + hh],
             [nb.sw, sx - hw, sy],
           ];
+          const diagR = options.skipSeaCoastDecor ? 22 : 15;
           for (const [dTile, vx, vy] of waterDiags) {
             if (dTile !== targetWater) continue;
             ctx.save();
             drawDiamond(ctx, sx, sy, TILE_W + 0.8, TILE_H + 0.5);
             ctx.clip();
-            const grad = ctx.createRadialGradient(vx, vy, 1, vx, vy, 15);
+            const grad = ctx.createRadialGradient(vx, vy, 1, vx, vy, diagR);
             grad.addColorStop(0, deep ? 'rgba(54, 130, 172, 0.34)' : 'rgba(22, 62, 92, 0.4)');
             grad.addColorStop(1, 'rgba(22, 62, 92, 0)');
             ctx.fillStyle = grad;
             ctx.beginPath();
-            ctx.arc(vx, vy, 15, 0, Math.PI * 2);
+            ctx.arc(vx, vy, diagR, 0, Math.PI * 2);
             ctx.fill();
             ctx.restore();
           }
           // Round concave inner bay corners smoothly
-          drawWaterCoveRounding(ctx, sx, sy, tx, ty, wave, nb, !options.isIndoor);
+          if (!options.skipSeaCoastDecor) {
+            drawWaterCoveRounding(ctx, sx, sy, tx, ty, wave, nb, !options.isIndoor);
+          }
         }
       }
 
@@ -1525,10 +1533,18 @@ export function drawIsoTile(
     case TILES.GRASS: {
       fillGroundDiamond(ctx, sx, sy, 'grass', n > 0.5 ? '#587e42' : '#50753c');
       drawBiomeTransitions(ctx, 'grass', sx, sy, tx, ty, options.neighbors, !options.isIndoor);
-      drawLandCoastRounding(ctx, sx, sy, tx, ty, time, options.neighbors);
+      if (!options.skipSeaCoastDecor) {
+        drawLandCoastRounding(ctx, sx, sy, tx, ty, time, options.neighbors);
+      }
 
-      // Subtle painterly grass tufts on scattered tiles
-      if (n > 0.68) {
+      // Subtle painterly grass tufts on scattered tiles (keep open-sea shore clean for beach blend)
+      const grassNb = options.neighbors;
+      const grassOnSea = Boolean(
+        options.skipSeaCoastDecor &&
+          grassNb &&
+          (grassNb.seaN || grassNb.seaS || grassNb.seaE || grassNb.seaW)
+      );
+      if (n > 0.68 && !grassOnSea) {
         const gx = sx + (n2 - 0.5) * 22;
         const gy = sy + (n - 0.82) * 10;
         const sway = Math.sin(time * 0.0022 + tx + ty) * 1.0;
@@ -1549,7 +1565,9 @@ export function drawIsoTile(
     case TILES.FLOWER: {
       fillGroundDiamond(ctx, sx, sy, 'grass', n > 0.5 ? '#618748' : '#597f43');
       drawBiomeTransitions(ctx, 'grass', sx, sy, tx, ty, options.neighbors, !options.isIndoor);
-      drawLandCoastRounding(ctx, sx, sy, tx, ty, time, options.neighbors);
+      if (!options.skipSeaCoastDecor) {
+        drawLandCoastRounding(ctx, sx, sy, tx, ty, time, options.neighbors);
+      }
       const sway = Math.sin(time * 0.0028 + tx * 0.9 + ty) * 1.1;
       const petals = n > 0.6 ? ['#f09ab0', '#ffd0dc'] : n > 0.3 ? ['#f6c85f', '#ffe8a3'] : ['#f5a9c4', '#ffffff'];
       const spots: [number, number][] = [
@@ -1558,8 +1576,20 @@ export function drawIsoTile(
         [1, -5],
         [-2, 4],
       ];
+      const fnb = options.neighbors;
+      const pullSea = Boolean(
+        options.skipSeaCoastDecor && fnb && (fnb.seaN || fnb.seaS || fnb.seaE || fnb.seaW)
+      );
       for (let i = 0; i < spots.length; i++) {
         const [ox, oy] = spots[i];
+        if (pullSea) {
+          // Keep petals off open-sea edges so the feathered beach doesn't bury flowers
+          const nearN = fnb?.seaN && ox - oy * 2 > 1;
+          const nearS = fnb?.seaS && ox - oy * 2 < -1;
+          const nearE = fnb?.seaE && ox + oy * 2 > 1;
+          const nearW = fnb?.seaW && ox + oy * 2 < -1;
+          if (nearN || nearS || nearE || nearW) continue;
+        }
         ctx.fillStyle = '#3d612e';
         ctx.fillRect(sx + ox - 0.5, sy + oy, 1.2, 3);
         ctx.fillStyle = petals[i % 2];
@@ -1585,7 +1615,7 @@ export function drawIsoTile(
       if (layer !== 'props') {
         fillGroundDiamond(ctx, sx, sy, isNorthern ? 'snow' : 'grass', isNorthern ? '#cedbe5' : '#4a6d37');
         drawBiomeTransitions(ctx, isNorthern ? 'snow' : 'grass', sx, sy, tx, ty, nb, !options.isIndoor);
-        drawLandCoastRounding(ctx, sx, sy, tx, ty, time, nb);
+        if (!options.skipSeaCoastDecor) drawLandCoastRounding(ctx, sx, sy, tx, ty, time, nb);
       }
       if (layer === 'ground') break;
 
@@ -1620,7 +1650,7 @@ export function drawIsoTile(
       if (layer !== 'props') {
         fillGroundDiamond(ctx, sx, sy, 'grass', n > 0.5 ? '#4a7041' : '#44683c');
         drawBiomeTransitions(ctx, 'grass', sx, sy, tx, ty, options.neighbors, !options.isIndoor);
-        drawLandCoastRounding(ctx, sx, sy, tx, ty, time, options.neighbors);
+        if (!options.skipSeaCoastDecor) drawLandCoastRounding(ctx, sx, sy, tx, ty, time, options.neighbors);
       }
       if (layer === 'ground') break;
 
@@ -1649,7 +1679,7 @@ export function drawIsoTile(
       if (layer !== 'props') {
         fillGroundDiamond(ctx, sx, sy, 'grass', n > 0.5 ? '#587c42' : '#50723b');
         drawBiomeTransitions(ctx, 'grass', sx, sy, tx, ty, options.neighbors, !options.isIndoor);
-        drawLandCoastRounding(ctx, sx, sy, tx, ty, time, options.neighbors);
+        if (!options.skipSeaCoastDecor) drawLandCoastRounding(ctx, sx, sy, tx, ty, time, options.neighbors);
       }
       if (layer === 'ground') break;
       const jitterX = (n2 - 0.5) * 6;
@@ -1668,7 +1698,7 @@ export function drawIsoTile(
     case TILES.SNOW: {
       fillGroundDiamond(ctx, sx, sy, 'snow', n > 0.5 ? '#e2ecf4' : '#d6e3ed');
       drawBiomeTransitions(ctx, 'snow', sx, sy, tx, ty, options.neighbors, !options.isIndoor);
-      drawLandCoastRounding(ctx, sx, sy, tx, ty, time, options.neighbors);
+      if (!options.skipSeaCoastDecor) drawLandCoastRounding(ctx, sx, sy, tx, ty, time, options.neighbors);
 
       // Crisp frost sparkle
       if (n > 0.72 && Math.sin(time * 0.004 + tx * 3 + ty) > 0.68) {
@@ -1681,7 +1711,7 @@ export function drawIsoTile(
     case TILES.DESERT: {
       fillGroundDiamond(ctx, sx, sy, 'desert', n > 0.5 ? '#cfa564' : '#c69b5b');
       drawBiomeTransitions(ctx, 'desert', sx, sy, tx, ty, options.neighbors, !options.isIndoor);
-      drawLandCoastRounding(ctx, sx, sy, tx, ty, time, options.neighbors);
+      if (!options.skipSeaCoastDecor) drawLandCoastRounding(ctx, sx, sy, tx, ty, time, options.neighbors);
 
       // Subtle sunlit sand-ripple glint
       if (n > 0.65) {
@@ -1709,7 +1739,7 @@ export function drawIsoTile(
           isSnow ? '#cddae4' : isDesert ? '#c99f5e' : '#557542'
         );
         drawBiomeTransitions(ctx, mountainBiome, sx, sy, tx, ty, nb, !options.isIndoor);
-        drawLandCoastRounding(ctx, sx, sy, tx, ty, time, nb);
+        if (!options.skipSeaCoastDecor) drawLandCoastRounding(ctx, sx, sy, tx, ty, time, nb);
       }
       if (layer === 'ground') break;
 
