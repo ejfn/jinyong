@@ -16,11 +16,11 @@ import { hash2D, smoothNoise } from '../core/rng.ts';
 import { tileToScreen, screenToTile, tileKey, getAffectedTiles, manhattan } from '../core/iso.ts';
 import { drawIsoTile, drawChest, drawTileOverlay, drawWorldTargetMarker, getLandmarkLabelOffset, isNarrowRiverChannel } from './tiles.ts';
 import {
+  buildCoastalTreeOffsetMap,
   buildEastSeaMask,
   buildTaihuLakeMask,
   extractSmoothCoastData,
-  isContourNearRect,
-  resolveCoastalTreeOffset,
+  sliceContourForRect,
   type CoastContour,
   type CoastPoint,
 } from './coastline.ts';
@@ -167,6 +167,12 @@ for (let y = 0; y < OVERWORLD_SIZE; y++) {
 const OVERWORLD_EAST_SEA_MASK = buildEastSeaMask(OVERWORLD_GRID);
 const OVERWORLD_TAIHU_MASK = buildTaihuLakeMask(OVERWORLD_GRID, OVERWORLD_EAST_SEA_MASK);
 const OVERWORLD_COAST_DATA = extractSmoothCoastData(OVERWORLD_GRID, OVERWORLD_EAST_SEA_MASK);
+const OVERWORLD_TREE_OFFSETS = buildCoastalTreeOffsetMap(
+  OVERWORLD_GRID,
+  OVERWORLD_EAST_SEA_MASK,
+  OVERWORLD_TAIHU_MASK,
+  OVERWORLD_COAST_DATA
+);
 
 function clamp01(v: number): number {
   return v < 0 ? 0 : v > 1 ? 1 : v;
@@ -570,6 +576,7 @@ export class GameRenderer {
   private chunkCacheScale: number;
   private mistSprite: HTMLCanvasElement | null;
   private cloudSprite: HTMLCanvasElement | null;
+  private coastScratchCanvas: HTMLCanvasElement | null;
   private gradientSizeKey: string;
   private bgGradients: {
     overworld: CanvasGradient;
@@ -616,6 +623,7 @@ export class GameRenderer {
     this.chunkCache = new Map();
     this.chunkCacheAssetsVersion = -1;
     this.chunkCacheScale = 1;
+    this.coastScratchCanvas = null;
     this.mistSprite = createRadialSprite([
       [0, 'rgba(234, 242, 248, 0.2)'],
       [0.55, 'rgba(222, 234, 244, 0.09)'],
@@ -711,6 +719,8 @@ export class GameRenderer {
     this.lastMinimapKey = '';
     releaseCanvas(this.mistSprite);
     releaseCanvas(this.cloudSprite);
+    releaseCanvas(this.coastScratchCanvas);
+    this.coastScratchCanvas = null;
     this.mistSprite = createRadialSprite([
       [0, 'rgba(234, 242, 248, 0.2)'],
       [0.55, 'rgba(222, 234, 244, 0.09)'],
@@ -726,6 +736,20 @@ export class GameRenderer {
     this.vignetteGradients = null;
     resetTilePatterns();
     this.resize();
+  }
+
+  private getCoastScratchCanvas(width: number, height: number): HTMLCanvasElement {
+    let c = this.coastScratchCanvas;
+    if (!c) {
+      c = document.createElement('canvas');
+      c.width = width;
+      c.height = height;
+      this.coastScratchCanvas = c;
+      return c;
+    }
+    if (c.width !== width) c.width = width;
+    if (c.height !== height) c.height = height;
+    return c;
   }
 
   private getOrBuildOverworldChunk(cx: number, cy: number): OverworldChunk | null {
@@ -836,24 +860,39 @@ export class GameRenderer {
       return false;
     };
 
-    const intersectingContours = this.smoothCoastEnabled
-      ? OVERWORLD_COAST_DATA.contours.filter((c) =>
-          isContourNearRect(c, groundOriginX, groundOriginY, groundMaxX, groundMaxY, 56)
-        )
-      : [];
-    const intersectingShelfContours = this.smoothCoastEnabled
-      ? OVERWORLD_COAST_DATA.shelfContours.filter((c) =>
-          isContourNearRect(c, groundOriginX, groundOriginY, groundMaxX, groundMaxY, 56)
-        )
-      : [];
-    const intersectingLakeContours = this.smoothCoastEnabled
-      ? OVERWORLD_COAST_DATA.lakeContours.filter((c) =>
-          isContourNearRect(c, groundOriginX, groundOriginY, groundMaxX, groundMaxY, 48)
-        )
-      : [];
+    const clipCoastContours: CoastContour[] = [];
+    const localCoastSlices: CoastContour[] = [];
+    const clipShelfContours: CoastContour[] = [];
+    const localShelfSlices: CoastContour[] = [];
+    const clipLakeContours: CoastContour[] = [];
+    const localLakeSlices: CoastContour[] = [];
 
-    const hasSeaOrShelf = intersectingContours.length > 0 || intersectingShelfContours.length > 0;
-    if (hasSeaOrShelf || intersectingLakeContours.length > 0) {
+    if (this.smoothCoastEnabled) {
+      for (const c of OVERWORLD_COAST_DATA.contours) {
+        const slices = sliceContourForRect(c, groundOriginX, groundOriginY, groundMaxX, groundMaxY, 64);
+        if (slices.length > 0) {
+          clipCoastContours.push(c);
+          for (const s of slices) localCoastSlices.push(s);
+        }
+      }
+      for (const c of OVERWORLD_COAST_DATA.shelfContours) {
+        const slices = sliceContourForRect(c, groundOriginX, groundOriginY, groundMaxX, groundMaxY, 64);
+        if (slices.length > 0) {
+          clipShelfContours.push(c);
+          for (const s of slices) localShelfSlices.push(s);
+        }
+      }
+      for (const c of OVERWORLD_COAST_DATA.lakeContours) {
+        const slices = sliceContourForRect(c, groundOriginX, groundOriginY, groundMaxX, groundMaxY, 56);
+        if (slices.length > 0) {
+          clipLakeContours.push(c);
+          for (const s of slices) localLakeSlices.push(s);
+        }
+      }
+    }
+
+    const hasSeaOrShelf = localCoastSlices.length > 0 || localShelfSlices.length > 0;
+    if (hasSeaOrShelf || localLakeSlices.length > 0) {
       // Exact 10x10 chunk isometric diamond clip so neighboring chunks join with zero seams
       const ct = tileToScreen(x0 - 0.5, y0 - 0.5);
       const cr = tileToScreen(x1 + 0.5, y0 - 0.5);
@@ -893,27 +932,28 @@ export class GameRenderer {
         }
       }
 
-      if (intersectingShelfContours.length > 0) {
+      if (localShelfSlices.length > 0) {
         gctx.fillStyle = getTileTexturePattern(gctx, 'deep_water') || '#1b4867';
         gctx.fillRect(groundOriginX - 2, groundOriginY - 2, groundWorldW + 4, groundWorldH + 4);
 
-        const shelfCanvas = document.createElement('canvas');
-        shelfCanvas.width = groundCanvas.width;
-        shelfCanvas.height = groundCanvas.height;
+        const shelfCanvas = this.getCoastScratchCanvas(groundCanvas.width, groundCanvas.height);
         const sctx = shelfCanvas.getContext('2d');
         if (sctx) {
+          sctx.setTransform(1, 0, 0, 1, 0, 0);
+          sctx.globalCompositeOperation = 'source-over';
+          sctx.clearRect(0, 0, shelfCanvas.width, shelfCanvas.height);
           sctx.setTransform(desiredScale, 0, 0, desiredScale, -groundOriginX * desiredScale, -groundOriginY * desiredScale);
-          // Fill shallow interior solid white, then feather outward into deep water with 14 smooth steps
+          // Fill shallow interior solid white, then feather outward into deep water with 10 smooth steps
           sctx.fillStyle = '#ffffff';
-          traceContourClipPath(sctx, intersectingShelfContours);
+          traceContourClipPath(sctx, clipShelfContours);
           sctx.fill();
 
-          const shelfSteps = 14;
-          for (const sc of intersectingShelfContours) {
+          const shelfSteps = 10;
+          for (const sc of localShelfSlices) {
             for (let i = 0; i < shelfSteps; i++) {
               const t = i / (shelfSteps - 1);
               const maxD = 26 - t * 23.5;
-              const alpha = i === shelfSteps - 1 ? 0.52 : 0.055 + t * t * 0.14;
+              const alpha = i === shelfSteps - 1 ? 0.54 : 0.065 + t * t * 0.16;
               fillCoastRibbon(
                 sctx,
                 sc,
@@ -930,7 +970,6 @@ export class GameRenderer {
           sctx.fillStyle = getTileTexturePattern(sctx, 'water') || '#30779e';
           sctx.fillRect(groundOriginX - 2, groundOriginY - 2, groundWorldW + 4, groundWorldH + 4);
           gctx.drawImage(shelfCanvas, groundOriginX, groundOriginY, groundWorldW, groundWorldH);
-          releaseCanvas(shelfCanvas);
         }
       } else {
         const useDeep = deepCount > shallowCount;
@@ -959,7 +998,7 @@ export class GameRenderer {
       } // end if (hasSeaOrShelf)
 
       // Taihu-only chunk: paint normal land ground first so smooth lake pass sits cleanly on top
-      if (!hasSeaOrShelf && intersectingLakeContours.length > 0) {
+      if (!hasSeaOrShelf && localLakeSlices.length > 0) {
         for (let ty = my0; ty <= my1; ty++) {
           for (let tx = mx0; tx <= mx1; tx++) {
             if (!isTaihuLakeCell(tx, ty)) continue;
@@ -999,18 +1038,18 @@ export class GameRenderer {
         }
       }
 
-      if (intersectingContours.length > 0) {
-      // Terrain-aware silky shallow shoals & cliff plunge shadows (zero banding, non-periodic widths)
-      const hasSnowCoast = intersectingContours.some((c) => c.points.some((p) => snowShoalStrength(p) > 0.05));
-      const hasCliffCoast = intersectingContours.some((c) => c.points.some((p) => cliffStrength(p) > 0.05));
+      if (localCoastSlices.length > 0) {
+      // Terrain-aware silky shallow shoals & cliff plunge shadows (sliced to chunk-local points)
+      const hasSnowCoast = localCoastSlices.some((c) => c.points.some((p) => snowShoalStrength(p) > 0.05));
+      const hasCliffCoast = localCoastSlices.some((c) => c.points.some((p) => cliffStrength(p) > 0.05));
 
-      const shoalSteps = 14;
-      for (const c of intersectingContours) {
+      const shoalSteps = 10;
+      for (const c of localCoastSlices) {
         for (let i = 0; i < shoalSteps; i++) {
           const t = i / (shoalSteps - 1);
           const maxD = 28 - t * 24;
           const color =
-            t < 0.5 ? 'rgba(72, 168, 182, 0.042)' : 'rgba(148, 212, 198, 0.046)';
+            t < 0.5 ? 'rgba(72, 168, 182, 0.054)' : 'rgba(148, 212, 198, 0.06)';
           fillCoastRibbon(
             gctx,
             c,
@@ -1026,13 +1065,13 @@ export class GameRenderer {
       }
 
       if (hasSnowCoast) {
-        const snowShoalSteps = 12;
-        for (const c of intersectingContours) {
+        const snowShoalSteps = 10;
+        for (const c of localCoastSlices) {
           for (let i = 0; i < snowShoalSteps; i++) {
             const t = i / (snowShoalSteps - 1);
             const maxD = 26 - t * 22;
             const color =
-              t < 0.5 ? 'rgba(104, 162, 198, 0.044)' : 'rgba(176, 214, 234, 0.054)';
+              t < 0.5 ? 'rgba(104, 162, 198, 0.052)' : 'rgba(176, 214, 234, 0.064)';
             fillCoastRibbon(
               gctx,
               c,
@@ -1049,7 +1088,7 @@ export class GameRenderer {
       }
 
       if (hasCliffCoast) {
-        for (const c of intersectingContours) {
+        for (const c of localCoastSlices) {
           for (let i = 0; i < 6; i++) {
             const t = i / 5;
             const maxD = 12 - t * 8;
@@ -1069,7 +1108,7 @@ export class GameRenderer {
 
       // Layer 2: Smooth-clipped land ground (fills concave coves cleanly where curve bulges into water)
       gctx.save();
-      traceContourClipPath(gctx, intersectingContours);
+      traceContourClipPath(gctx, clipCoastContours);
       gctx.clip();
 
       for (let ty = my0; ty <= my1; ty++) {
@@ -1155,24 +1194,25 @@ export class GameRenderer {
       }
 
       // Layer 3A: Stages 1 & 2 — Continuous warm sand beach (grass/flower/bamboo/forest)
-      const hasFlatSand = intersectingContours.some((c) => c.points.some((p) => flatSandStrength(p) > 0.04));
+      const hasFlatSand = localCoastSlices.some((c) => c.points.some((p) => flatSandStrength(p) > 0.04));
       if (hasFlatSand) {
-        const maskCanvas = document.createElement('canvas');
-        maskCanvas.width = groundCanvas.width;
-        maskCanvas.height = groundCanvas.height;
+        const maskCanvas = this.getCoastScratchCanvas(groundCanvas.width, groundCanvas.height);
         const mctx = maskCanvas.getContext('2d');
         if (mctx) {
+          mctx.setTransform(1, 0, 0, 1, 0, 0);
+          mctx.globalCompositeOperation = 'source-over';
+          mctx.clearRect(0, 0, maskCanvas.width, maskCanvas.height);
           mctx.setTransform(desiredScale, 0, 0, desiredScale, -groundOriginX * desiredScale, -groundOriginY * desiredScale);
           mctx.save();
-          traceContourClipPath(mctx, intersectingContours);
+          traceContourClipPath(mctx, clipCoastContours);
           mctx.clip();
 
-          const beachSteps = 16;
-          for (const c of intersectingContours) {
+          const beachSteps = 12;
+          for (const c of localCoastSlices) {
             for (let i = 0; i < beachSteps; i++) {
               const t = i / (beachSteps - 1);
               const maxW = 24.0 - t * 19.2;
-              const alpha = i === beachSteps - 1 ? 0.92 : 0.07 + t * t * 0.16;
+              const alpha = i === beachSteps - 1 ? 0.92 : 0.09 + t * t * 0.2;
               const white = `rgba(255, 255, 255, ${alpha.toFixed(3)})`;
               fillCoastRibbon(
                 mctx,
@@ -1197,11 +1237,10 @@ export class GameRenderer {
           mctx.fillRect(groundOriginX - 2, groundOriginY - 2, groundWorldW + 4, groundWorldH + 4);
 
           gctx.drawImage(maskCanvas, groundOriginX, groundOriginY, groundWorldW, groundWorldH);
-          releaseCanvas(maskCanvas);
         }
 
         // Canopy-shaded earthy olive transition glaze where bamboo/forest borders sand
-        for (const c of intersectingContours) {
+        for (const c of localCoastSlices) {
           for (let i = 0; i < 5; i++) {
             const t = i / 4;
             const innerW = 23.0 - t * 3.5;
@@ -1221,7 +1260,7 @@ export class GameRenderer {
         }
 
         // Soft damp wet-sand rim hugging the waterline (6 feather steps)
-        for (const c of intersectingContours) {
+        for (const c of localCoastSlices) {
           for (let i = 0; i < 6; i++) {
             const t = i / 5;
             const rimW = 5.2 - t * 3.4;
@@ -1239,7 +1278,7 @@ export class GameRenderer {
         }
 
         // World-seeded organic pebbles and grass/moss tufts along sand↔land margin
-        for (const c of intersectingContours) {
+        for (const c of localCoastSlices) {
           let nextMark = 0;
           for (let i = 0; i < c.points.length; i++) {
             const p = c.points[i];
@@ -1282,21 +1321,22 @@ export class GameRenderer {
 
       // Layer 3B: Stage 3 — Cold snow shingle shoal (snow.jpg + cool slate-blue wash, zero yellow sand)
       if (hasSnowCoast) {
-        const snowCanvas = document.createElement('canvas');
-        snowCanvas.width = groundCanvas.width;
-        snowCanvas.height = groundCanvas.height;
+        const snowCanvas = this.getCoastScratchCanvas(groundCanvas.width, groundCanvas.height);
         const nctx = snowCanvas.getContext('2d');
         if (nctx) {
+          nctx.setTransform(1, 0, 0, 1, 0, 0);
+          nctx.globalCompositeOperation = 'source-over';
+          nctx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
           nctx.setTransform(desiredScale, 0, 0, desiredScale, -groundOriginX * desiredScale, -groundOriginY * desiredScale);
           nctx.save();
-          traceContourClipPath(nctx, intersectingContours);
+          traceContourClipPath(nctx, clipCoastContours);
           nctx.clip();
-          const snowSteps = 14;
-          for (const c of intersectingContours) {
+          const snowSteps = 10;
+          for (const c of localCoastSlices) {
             for (let i = 0; i < snowSteps; i++) {
               const t = i / (snowSteps - 1);
               const maxW = 22 - t * 17.5;
-              const alpha = i === snowSteps - 1 ? 0.90 : 0.08 + t * t * 0.16;
+              const alpha = i === snowSteps - 1 ? 0.90 : 0.1 + t * t * 0.2;
               fillCoastRibbon(
                 nctx,
                 c,
@@ -1318,11 +1358,10 @@ export class GameRenderer {
           nctx.fillRect(groundOriginX - 2, groundOriginY - 2, groundWorldW + 4, groundWorldH + 4);
 
           gctx.drawImage(snowCanvas, groundOriginX, groundOriginY, groundWorldW, groundWorldH);
-          releaseCanvas(snowCanvas);
         }
 
         // Cool icy wet-slate waterline rim
-        for (const c of intersectingContours) {
+        for (const c of localCoastSlices) {
           for (let i = 0; i < 5; i++) {
             const t = i / 4;
             const rimW = 5.0 - t * 3.2;
@@ -1340,7 +1379,7 @@ export class GameRenderer {
         }
 
         // Cool grey shingle pebbles & frost specks along snow shoal
-        for (const c of intersectingContours) {
+        for (const c of localCoastSlices) {
           let nextMark = 0;
           for (let i = 0; i < c.points.length; i++) {
             const p = c.points[i];
@@ -1367,7 +1406,7 @@ export class GameRenderer {
 
       // Layer 3C: Stage 4 — Weathered rocky cliff-top ledge inside land clip
       if (hasCliffCoast) {
-        for (const c of intersectingContours) {
+        for (const c of localCoastSlices) {
           for (let i = 0; i < 8; i++) {
             const t = i / 7;
             const rimW = 12 - t * 8.5;
@@ -1410,13 +1449,13 @@ export class GameRenderer {
           maxX: groundMaxX,
           maxY: groundMaxY,
         };
-        for (const c of intersectingContours) {
+        for (const c of localCoastSlices) {
           drawCoastCliffWalls(gctx, c, cliffBounds);
         }
       }
 
       // Layer 4: Organic broken surf foam + cliff-foot spray (attenuated near docks & river mouths)
-      for (const c of intersectingContours) {
+      for (const c of localCoastSlices) {
         fillCoastRibbon(
           gctx,
           c,
@@ -1466,40 +1505,76 @@ export class GameRenderer {
           'rgba(224, 248, 255, 0.28)'
         );
       }
-      } // end if (intersectingContours.length > 0)
+      } // end if (localCoastSlices.length > 0)
 
-      // Smooth Taihu Lake (太湖) & Yanziwu garden isle pass (serene Jiangnan bank + jade shallows)
-      if (intersectingLakeContours.length > 0) {
-        // Delicate earthy-mossy bank verge onto land along (nx, ny)
-        for (const lc of intersectingLakeContours) {
-          for (let i = 0; i < 8; i++) {
-            const t = i / 7;
-            const maxD = 8.5 - t * 6.5;
+      // Smooth Taihu Lake (太湖) & Yanziwu garden isle pass (textured Jiangnan earthen bank + reeds + jade shallows)
+      if (localLakeSlices.length > 0) {
+        // Feathered world-space road.jpg earthen-pebble bank verge onto land along (nx, ny)
+        const bankCanvas = this.getCoastScratchCanvas(groundCanvas.width, groundCanvas.height);
+        const bctx = bankCanvas.getContext('2d');
+        if (bctx) {
+          bctx.setTransform(1, 0, 0, 1, 0, 0);
+          bctx.globalCompositeOperation = 'source-over';
+          bctx.clearRect(0, 0, bankCanvas.width, bankCanvas.height);
+          bctx.setTransform(desiredScale, 0, 0, desiredScale, -groundOriginX * desiredScale, -groundOriginY * desiredScale);
+          const bankSteps = 10;
+          for (const lc of localLakeSlices) {
+            for (let i = 0; i < bankSteps; i++) {
+              const t = i / (bankSteps - 1);
+              const maxD = 14.5 - t * 12;
+              const alpha = i === bankSteps - 1 ? 0.88 : 0.1 + t * t * 0.2;
+              fillCoastRibbon(
+                bctx,
+                lc,
+                (p) => {
+                  const m = openCoastMask(p);
+                  if (m <= 0.08) return null;
+                  const mod = 0.78 + smoothNoise(p.gx, p.gy, 3.0, 9413) * 0.48;
+                  return [-1.5, maxD * mod * m];
+                },
+                `rgba(255, 255, 255, ${alpha.toFixed(3)})`
+              );
+            }
+          }
+          bctx.globalCompositeOperation = 'source-in';
+          bctx.fillStyle = getTileTexturePattern(bctx, 'road') || '#a8946e';
+          bctx.fillRect(groundOriginX - 2, groundOriginY - 2, groundWorldW + 4, groundWorldH + 4);
+          bctx.globalCompositeOperation = 'source-atop';
+          bctx.fillStyle = 'rgba(158, 150, 114, 0.28)';
+          bctx.fillRect(groundOriginX - 2, groundOriginY - 2, groundWorldW + 4, groundWorldH + 4);
+          gctx.drawImage(bankCanvas, groundOriginX, groundOriginY, groundWorldW, groundWorldH);
+        }
+
+        // Damp earthen shoreline rim (4 steps)
+        for (const lc of localLakeSlices) {
+          for (let i = 0; i < 4; i++) {
+            const t = i / 3;
+            const maxD = 3.8 - t * 2.4;
             fillCoastRibbon(
               gctx,
               lc,
               (p) => {
                 const m = openCoastMask(p);
                 if (m <= 0.08) return null;
-                return [-1, maxD * m];
+                return [-0.5, maxD * m];
               },
-              'rgba(154, 144, 108, 0.055)'
+              'rgba(88, 76, 52, 0.095)'
             );
           }
         }
 
         // Clip to smooth Taihu Lake polygon (evenodd carves out Yanziwu island cleanly)
         gctx.save();
-        traceContourClipPath(gctx, intersectingLakeContours);
+        traceContourClipPath(gctx, clipLakeContours);
         gctx.clip('evenodd');
 
         gctx.fillStyle = getTileTexturePattern(gctx, 'water') || '#30779e';
         gctx.fillRect(groundOriginX - 2, groundOriginY - 2, groundWorldW + 4, groundWorldH + 4);
 
-        // Soft 10-step Jiangnan jade-teal shallow lake margin inward (-13px..+1px)
-        for (const lc of intersectingLakeContours) {
-          for (let i = 0; i < 10; i++) {
-            const t = i / 9;
+        // Soft 8-step Jiangnan jade-teal shallow lake margin inward (-13px..+1px)
+        for (const lc of localLakeSlices) {
+          for (let i = 0; i < 8; i++) {
+            const t = i / 7;
             const dIn = 13 - t * 10;
             fillCoastRibbon(
               gctx,
@@ -1509,7 +1584,7 @@ export class GameRenderer {
                 if (m <= 0.08) return null;
                 return [-dIn * m, 1.5];
               },
-              'rgba(116, 186, 182, 0.042)'
+              'rgba(116, 186, 182, 0.056)'
             );
           }
         }
@@ -1535,7 +1610,7 @@ export class GameRenderer {
         }
 
         // Delicate broken lakeside water shimmer (attenuated at docks and river inlets/outlets)
-        for (const lc of intersectingLakeContours) {
+        for (const lc of localLakeSlices) {
           fillCoastRibbon(
             gctx,
             lc,
@@ -1549,11 +1624,76 @@ export class GameRenderer {
               const center = -1.1 - t * 0.4;
               return [center - halfW, center + halfW];
             },
-            'rgba(228, 248, 255, 0.36)'
+            'rgba(228, 248, 255, 0.34)'
           );
         }
 
         gctx.restore(); // release lake clip
+
+        // Soft 4-step water-to-earth edge feather straddling the waterline so no hard vector line remains
+        for (const lc of localLakeSlices) {
+          for (let i = 0; i < 4; i++) {
+            const t = i / 3;
+            const pad = 2.8 - t * 1.6;
+            fillCoastRibbon(
+              gctx,
+              lc,
+              (p) => {
+                const m = openCoastMask(p);
+                if (m <= 0.15) return null;
+                return [-pad * m, (pad * 0.78) * m];
+              },
+              'rgba(124, 166, 142, 0.075)'
+            );
+          }
+
+          // World-seeded mossy stones, lakeside reeds & soft grass tufts breaking up the bank silhouette
+          let nextMark = 0;
+          for (let i = 0; i < lc.points.length; i++) {
+            const p = lc.points[i];
+            if (p.arcLen < nextMark) continue;
+            if (openCoastMask(p) <= 0.45) continue;
+            if (p.sx < groundOriginX - 10 || p.sx > groundMaxX + 10 || p.sy < groundOriginY - 10 || p.sy > groundMaxY + 10) {
+              nextMark = p.arcLen + 14;
+              continue;
+            }
+            const h1 = hash2D(Math.round(p.gx * 8), Math.round(p.gy * 8), 9511);
+            const h2 = hash2D(Math.round(p.gx * 8), Math.round(p.gy * 8), 9587);
+            if (h1 < 0.36) {
+              const bx = p.sx + p.nx * (1.2 + h2 * 4.2);
+              const by = p.sy + p.ny * (1.2 + h2 * 4.2);
+              gctx.fillStyle = h2 > 0.5 ? '#7b786e' : '#9c9688';
+              gctx.beginPath();
+              gctx.ellipse(bx, by, 1.8 + h2 * 1.4, 1.0 + h2 * 0.6, h1 * Math.PI, 0, Math.PI * 2);
+              gctx.fill();
+            } else if (h1 < 0.68) {
+              const rx = p.sx + p.nx * (0.5 + h2 * 4.5);
+              const ry = p.sy + p.ny * (0.5 + h2 * 4.5);
+              gctx.strokeStyle = 'rgba(68, 110, 52, 0.72)';
+              gctx.lineWidth = 1.05;
+              gctx.beginPath();
+              gctx.moveTo(rx - 1.4, ry + 1.2);
+              gctx.lineTo(rx - 2.6, ry - 4.6 - h2 * 2);
+              gctx.moveTo(rx + 0.3, ry + 1.2);
+              gctx.lineTo(rx + 0.8, ry - 5.4 - h2 * 2);
+              gctx.moveTo(rx + 2.0, ry + 1.2);
+              gctx.lineTo(rx + 3.0, ry - 3.8 - h2 * 1.5);
+              gctx.stroke();
+            } else {
+              const gx = p.sx + p.nx * (5.5 + h2 * 5.0);
+              const gy = p.sy + p.ny * (5.5 + h2 * 5.0);
+              gctx.strokeStyle = 'rgba(96, 134, 66, 0.56)';
+              gctx.lineWidth = 1.0;
+              gctx.beginPath();
+              gctx.moveTo(gx - 1.2, gy + 1.2);
+              gctx.lineTo(gx - 2.0, gy - 2.0);
+              gctx.moveTo(gx + 0.8, gy + 1.2);
+              gctx.lineTo(gx + 1.5, gy - 2.4);
+              gctx.stroke();
+            }
+            nextMark = p.arcLen + 13 + h2 * 9;
+          }
+        }
       }
 
       // Open flared estuary / river-mouth pass so rivers flow unobstructed into East Sea & Taihu Lake
@@ -1629,11 +1769,13 @@ export class GameRenderer {
             const p = tileToScreen(tx, ty);
             let px = p.sx;
             let py = p.sy;
-            if (isCoastalTreeTile(drawTile) && (isNearEastSea(tx, ty) || isNearTaihuLake(tx, ty))) {
-              const adj = resolveCoastalTreeOffset(OVERWORLD_COAST_DATA, px, py);
-              if (adj.skip) continue;
-              px += adj.dx;
-              py += adj.dy;
+            if (isCoastalTreeTile(drawTile)) {
+              const adj = OVERWORLD_TREE_OFFSETS.get(ty * OVERWORLD_SIZE + tx);
+              if (adj) {
+                if (adj.skip) continue;
+                px += adj.dx;
+                py += adj.dy;
+              }
             }
             drawIsoTile(pctx, drawTile, px, py, tx, ty, 0, {
               location: loc?.hidden ? null : loc,
@@ -1673,11 +1815,13 @@ export class GameRenderer {
           ) {
             let px = p.sx;
             let py = p.sy;
-            if (this.smoothCoastEnabled && isCoastalTreeTile(drawTile) && (isNearEastSea(tx, ty) || isNearTaihuLake(tx, ty))) {
-              const adj = resolveCoastalTreeOffset(OVERWORLD_COAST_DATA, px, py);
-              if (adj.skip) continue;
-              px += adj.dx;
-              py += adj.dy;
+            if (this.smoothCoastEnabled && isCoastalTreeTile(drawTile)) {
+              const adj = OVERWORLD_TREE_OFFSETS.get(ty * OVERWORLD_SIZE + tx);
+              if (adj) {
+                if (adj.skip) continue;
+                px += adj.dx;
+                py += adj.dy;
+              }
             }
             drawIsoTile(pctx, drawTile, px, py, tx, ty, 0, { ...tileOpts, layer: 'props' });
           }
@@ -2006,11 +2150,13 @@ export class GameRenderer {
           if (p.sy < playerDrawScreen.sy - 8 || p.sy > playerDrawScreen.sy + 145) continue;
           let px = p.sx;
           let py = p.sy;
-          if (this.smoothCoastEnabled && isCoastalTreeTile(tile) && (isNearEastSea(tx, ty) || isNearTaihuLake(tx, ty))) {
-            const adj = resolveCoastalTreeOffset(OVERWORLD_COAST_DATA, px, py);
-            if (adj.skip) continue;
-            px += adj.dx;
-            py += adj.dy;
+          if (this.smoothCoastEnabled && isCoastalTreeTile(tile)) {
+            const adj = OVERWORLD_TREE_OFFSETS.get(ty * OVERWORLD_SIZE + tx);
+            if (adj) {
+              if (adj.skip) continue;
+              px += adj.dx;
+              py += adj.dy;
+            }
           }
           const loc = tile === TILES.LANDMARK ? getLocationAt(tx, ty) : null;
           if (loc?.hidden && !isLocationRevealed(loc, state)) continue;

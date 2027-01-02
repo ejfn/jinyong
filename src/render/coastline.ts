@@ -736,3 +736,142 @@ export function resolveCoastalTreeOffset(
   }
   return { skip: false, dx: 0, dy: 0 };
 }
+
+/**
+ * Slices a contour down to only the contiguous point runs touching a chunk rect (with neighbor
+ * margin so ribbons join seamlessly across chunk borders). Returns [] for inland false-positive AABBs.
+ */
+export function sliceContourForRect(
+  contour: CoastContour,
+  minX: number,
+  minY: number,
+  maxX: number,
+  maxY: number,
+  pad: number
+): CoastContour[] {
+  if (!isContourNearRect(contour, minX, minY, maxX, maxY, pad)) return [];
+  const pts = contour.points;
+  const n = pts.length;
+  if (n === 0) return [];
+
+  const x0 = minX - pad;
+  const x1 = maxX + pad;
+  const y0 = minY - pad;
+  const y1 = maxY + pad;
+
+  const active = new Uint8Array(n);
+  let activeCount = 0;
+  for (let i = 0; i < n; i++) {
+    const p = pts[i];
+    if (p.sx >= x0 && p.sx <= x1 && p.sy >= y0 && p.sy <= y1) {
+      active[i] = 1;
+      activeCount++;
+    }
+  }
+  if (activeCount === 0) return [];
+  if (activeCount === n) return [contour];
+
+  // Expand each active run by 2 neighbor vertices on both ends so ribbon caps/joins match across chunks
+  const expanded = new Uint8Array(n);
+  const expand = 2;
+  for (let i = 0; i < n; i++) {
+    if (!active[i]) continue;
+    for (let d = -expand; d <= expand; d++) {
+      let j = i + d;
+      if (contour.closed) {
+        j = (j + n) % n;
+      } else if (j < 0 || j >= n) {
+        continue;
+      }
+      expanded[j] = 1;
+    }
+  }
+
+  let expCount = 0;
+  for (let i = 0; i < n; i++) if (expanded[i]) expCount++;
+  if (expCount === n) return [contour];
+
+  const startIdx = contour.closed ? expanded.findIndex((v) => v === 0) : 0;
+  const offset = startIdx === -1 ? 0 : startIdx;
+
+  const slices: CoastContour[] = [];
+  let run: CoastPoint[] = [];
+  const flush = (): void => {
+    if (run.length >= 2) {
+      let sMinX = Infinity;
+      let sMaxX = -Infinity;
+      let sMinY = Infinity;
+      let sMaxY = -Infinity;
+      for (const p of run) {
+        if (p.sx < sMinX) sMinX = p.sx;
+        if (p.sx > sMaxX) sMaxX = p.sx;
+        if (p.sy < sMinY) sMinY = p.sy;
+        if (p.sy > sMaxY) sMaxY = p.sy;
+      }
+      slices.push({
+        points: run,
+        closed: false,
+        minSx: sMinX,
+        maxSx: sMaxX,
+        minSy: sMinY,
+        maxSy: sMaxY,
+        landClipPoints: contour.landClipPoints,
+      });
+    }
+    run = [];
+  };
+
+  for (let k = 0; k < n; k++) {
+    const idx = (offset + k) % n;
+    if (expanded[idx]) {
+      run.push(pts[idx]);
+    } else {
+      flush();
+    }
+  }
+  flush();
+
+  return slices;
+}
+
+/**
+ * Precomputes coastal/lakeside tree/bamboo visual offsets once at startup so chunk baking
+ * and per-frame player occlusion redraws stay O(1).
+ */
+export function buildCoastalTreeOffsetMap(
+  grid: Grid,
+  eastSeaMask: Uint8Array,
+  taihuMask: Uint8Array,
+  data: OverworldCoastData
+): Map<number, CoastalPropOffset> {
+  const h = grid.length;
+  const w = h > 0 ? grid[0].length : 0;
+  const map = new Map<number, CoastalPropOffset>();
+  for (let ty = 0; ty < h; ty++) {
+    for (let tx = 0; tx < w; tx++) {
+      const t = grid[ty][tx];
+      if (t !== TILES.FOREST && t !== TILES.BAMBOO && t !== TILES.PEACH_TREE) continue;
+      let near = false;
+      for (let dy = -2; dy <= 2 && !near; dy++) {
+        const ny = ty + dy;
+        if (ny < 0 || ny >= h) continue;
+        for (let dx = -2; dx <= 2; dx++) {
+          const nx = tx + dx;
+          if (nx < 0 || nx >= w) continue;
+          const idx = ny * w + nx;
+          if (eastSeaMask[idx] === 1 || taihuMask[idx] === 1) {
+            near = true;
+            break;
+          }
+        }
+      }
+      if (!near) continue;
+      const p = tileToScreen(tx, ty);
+      const off = resolveCoastalTreeOffset(data, p.sx, p.sy);
+      if (off.skip || off.dx !== 0 || off.dy !== 0) {
+        map.set(ty * w + tx, off);
+      }
+    }
+  }
+  return map;
+}
