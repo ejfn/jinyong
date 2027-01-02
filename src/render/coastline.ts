@@ -813,11 +813,11 @@ export function extractSmoothRiverPaths(
           const [d1x, d1y] = openDirs[0];
           const [d2x, d2y] = openDirs[openDirs.length - 1];
           rawPts = [
-            { x: ex + d1x * 2.0, y: ey + d1y * 2.0 },
-            { x: ex + d1x, y: ey + d1y },
+            { x: ex + d1x * 1.15, y: ey + d1y * 1.15 },
+            { x: ex + d1x * 0.55, y: ey + d1y * 0.55 },
             { x: ex, y: ey },
-            { x: ex + d2x, y: ey + d2y },
-            { x: ex + d2x * 2.0, y: ey + d2y * 2.0 },
+            { x: ex + d2x * 0.55, y: ey + d2y * 0.55 },
+            { x: ex + d2x * 1.15, y: ey + d2y * 1.15 },
           ];
           pinned = [true, true, true, true, true];
           startOpen = true;
@@ -868,7 +868,7 @@ export function extractSmoothRiverPaths(
 
         if (startWide) {
           const [wx, wy] = [first[0] + startWide[0], first[1] + startWide[1]];
-          rawPts.push({ x: wx + startWide[0] * 0.9, y: wy + startWide[1] * 0.9 });
+          rawPts.push({ x: wx + startWide[0] * 0.55, y: wy + startWide[1] * 0.55 });
           rawPts.push({ x: wx, y: wy });
           pinned.push(true, true);
           startOpen = true;
@@ -880,7 +880,7 @@ export function extractSmoothRiverPaths(
         if (endWide) {
           const [wx, wy] = [last[0] + endWide[0], last[1] + endWide[1]];
           rawPts.push({ x: wx, y: wy });
-          rawPts.push({ x: wx + endWide[0] * 0.9, y: wy + endWide[1] * 0.9 });
+          rawPts.push({ x: wx + endWide[0] * 0.55, y: wy + endWide[1] * 0.55 });
           pinned.push(true, true);
           endOpen = true;
         }
@@ -931,26 +931,37 @@ export function extractSmoothRiverPaths(
         const arcLen = arcArr[i];
         const progress = arcLen / totalLen;
         const isoScale = 1 / Math.hypot(nx, ny * 1.42);
-        let baseHalf = (10.5 + progress * 2.2 + (smoothNoise(p.x, p.y, 2.5, 6421) - 0.5) * 2.0) * isoScale;
-        if (!startOpen) {
-          baseHalf *= 0.4 + 0.6 * clamp01(arcLen / 24);
-        }
+        let halfWidth: number;
+        let bankFactor = 1;
+        if (startOpen && endOpen) {
+          const bell = Math.sin(progress * Math.PI);
+          const flare = Math.pow(Math.max(0, 1 - bell), 1.6);
+          const baseHalf =
+            (8.8 + (smoothNoise(p.x, p.y, 2.5, 6421) - 0.5) * 1.4) * isoScale;
+          halfWidth = baseHalf + flare * 8.5 * isoScale;
+          bankFactor = Math.pow(Math.max(0, bell), 1.4) * 0.9;
+        } else {
+          let baseHalf =
+            (10.5 + progress * 2.2 + (smoothNoise(p.x, p.y, 2.5, 6421) - 0.5) * 2.0) * isoScale;
+          if (!startOpen) {
+            baseHalf *= 0.4 + 0.6 * clamp01(arcLen / 24);
+          }
 
-        let flareAmt = 0;
-        let bankFactor = startOpen && endOpen ? 0 : 1;
-        if (startOpen) {
-          const f = clamp01(1 - arcLen / 78);
-          if (f > flareAmt) flareAmt = f;
-          if (!endOpen) bankFactor = Math.min(bankFactor, 1 - clamp01(1 - arcLen / 96));
-        }
-        if (endOpen) {
-          const distEnd = totalLen - arcLen;
-          const f = clamp01(1 - distEnd / 78);
-          if (f > flareAmt) flareAmt = f;
-          if (!startOpen) bankFactor = Math.min(bankFactor, 1 - clamp01(1 - distEnd / 96));
-        }
+          let flareAmt = 0;
+          if (startOpen) {
+            const f = clamp01(1 - arcLen / 72);
+            if (f > flareAmt) flareAmt = f;
+            bankFactor = Math.min(bankFactor, clamp01((arcLen - 38) / 68));
+          }
+          if (endOpen) {
+            const distEnd = totalLen - arcLen;
+            const f = clamp01(1 - distEnd / 72);
+            if (f > flareAmt) flareAmt = f;
+            bankFactor = Math.min(bankFactor, clamp01((distEnd - 38) / 68));
+          }
 
-        let halfWidth = baseHalf + flareAmt * flareAmt * 20 * isoScale;
+          halfWidth = baseHalf + flareAmt * flareAmt * 18 * isoScale;
+        }
 
         let minBridgeDist = Infinity;
         for (const b of bridges) {
@@ -1034,6 +1045,8 @@ export function sliceRiverForRect(
 
   const slices: RiverPath[] = [];
   let run: RiverPoint[] = [];
+  let runStartIdx = -1;
+  let runEndIdx = -1;
   const flush = (): void => {
     if (run.length >= 2) {
       let sMinX = Infinity;
@@ -1052,15 +1065,22 @@ export function sliceRiverForRect(
         maxSx: sMaxX,
         minSy: sMinY,
         maxSy: sMaxY,
-        startOpen: false,
-        endOpen: false,
+        startOpen: river.startOpen && runStartIdx === 0,
+        endOpen: river.endOpen && runEndIdx === n - 1,
       });
     }
     run = [];
+    runStartIdx = -1;
+    runEndIdx = -1;
   };
   for (let i = 0; i < n; i++) {
-    if (expanded[i]) run.push(pts[i]);
-    else flush();
+    if (expanded[i]) {
+      if (runStartIdx === -1) runStartIdx = i;
+      runEndIdx = i;
+      run.push(pts[i]);
+    } else {
+      flush();
+    }
   }
   flush();
   return slices;

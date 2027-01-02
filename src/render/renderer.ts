@@ -1782,7 +1782,7 @@ export class GameRenderer {
         }
       }
 
-      // Smooth feathered inland riverbanks drawn before river water (and inside/before final mouth blend)
+      // Smooth feathered inland riverbanks (strictly clipped to land) & alpha-feathered river water
       if (localRiverSlices.length > 0) {
         const maskW = Math.max(1, Math.ceil(groundWorldW));
         const maskH = Math.max(1, Math.ceil(groundWorldH));
@@ -1793,6 +1793,12 @@ export class GameRenderer {
           rbctx.globalCompositeOperation = 'source-over';
           rbctx.clearRect(0, 0, maskW, maskH);
           rbctx.setTransform(1, 0, 0, 1, -groundOriginX, -groundOriginY);
+
+          if (clipCoastContours.length > 0) {
+            rbctx.save();
+            traceContourClipPath(rbctx, clipCoastContours);
+            rbctx.clip();
+          }
           const rBankSteps = 5;
           for (const rv of localRiverSlices) {
             const mods = rv.points.map((p) =>
@@ -1824,69 +1830,143 @@ export class GameRenderer {
               );
             }
           }
+          if (clipCoastContours.length > 0) {
+            rbctx.restore();
+          }
+          if (clipLakeContours.length > 0) {
+            rbctx.globalCompositeOperation = 'destination-out';
+            traceContourClipPath(rbctx, clipLakeContours);
+            rbctx.fill('evenodd');
+          }
+
           rbctx.globalCompositeOperation = 'source-in';
           rbctx.fillStyle = getTileTexturePattern(rbctx, 'road') || '#a8946e';
           rbctx.fillRect(groundOriginX - 2, groundOriginY - 2, groundWorldW + 4, groundWorldH + 4);
           rbctx.globalCompositeOperation = 'source-atop';
           rbctx.fillStyle = 'rgba(154, 146, 108, 0.28)';
           rbctx.fillRect(groundOriginX - 2, groundOriginY - 2, groundWorldW + 4, groundWorldH + 4);
+
+          // Damp earthen river rim (3 steps, clipped strictly to the land-masked bank)
+          for (const rv of localRiverSlices) {
+            for (let i = 0; i < 3; i++) {
+              const t = i / 2;
+              const extraD = 3.2 - t * 1.8;
+              fillRiverRibbon(
+                rbctx,
+                rv,
+                (p) => {
+                  if (p.bankFactor <= 0.12) return null;
+                  return [-(p.halfWidth + extraD * p.bankFactor), -p.halfWidth + 1.0];
+                },
+                'rgba(86, 74, 52, 0.14)'
+              );
+              fillRiverRibbon(
+                rbctx,
+                rv,
+                (p) => {
+                  if (p.bankFactor <= 0.12) return null;
+                  return [p.halfWidth - 1.0, p.halfWidth + extraD * p.bankFactor];
+                },
+                'rgba(86, 74, 52, 0.14)'
+              );
+            }
+          }
+          gctx.drawImage(rBankCanvas, groundOriginX, groundOriginY, groundWorldW, groundWorldH);
+
+          // Continuous flared river water with alpha-feathered open mouths (reuses rBankCanvas)
+          rbctx.setTransform(1, 0, 0, 1, 0, 0);
+          rbctx.globalCompositeOperation = 'source-over';
+          rbctx.clearRect(0, 0, maskW, maskH);
+          rbctx.setTransform(1, 0, 0, 1, -groundOriginX, -groundOriginY);
+          const riverWaterPat = getTileTexturePattern(rbctx, 'water') || '#30779e';
+          for (const rv of localRiverSlices) {
+            fillRiverRibbon(rbctx, rv, (p) => [-p.halfWidth, p.halfWidth], riverWaterPat);
+
+            // Soft 3-step jade-teal shallow margin hugging both riverbanks
+            rbctx.globalCompositeOperation = 'source-atop';
+            for (let i = 0; i < 3; i++) {
+              const t = i / 2;
+              const wIn = 3.8 - t * 2.2;
+              fillRiverRibbon(
+                rbctx,
+                rv,
+                (p) => {
+                  if (p.bankFactor <= 0.1) return null;
+                  const d = Math.min(p.halfWidth * 0.45, wIn * p.bankFactor);
+                  return [-p.halfWidth, -p.halfWidth + d];
+                },
+                'rgba(116, 186, 182, 0.095)'
+              );
+              fillRiverRibbon(
+                rbctx,
+                rv,
+                (p) => {
+                  if (p.bankFactor <= 0.1) return null;
+                  const d = Math.min(p.halfWidth * 0.45, wIn * p.bankFactor);
+                  return [p.halfWidth - d, p.halfWidth];
+                },
+                'rgba(116, 186, 182, 0.095)'
+              );
+            }
+            rbctx.globalCompositeOperation = 'source-over';
+
+            // Feather open river mouths smoothly into sea/lake water to eliminate hard diagonal seams
+            const fadeLen = rv.startOpen && rv.endOpen ? 24 : 34;
+            const featherTip = (atStart: boolean): void => {
+              const pTip = atStart ? rv.points[0] : rv.points[rv.points.length - 1];
+              const pIn = atStart
+                ? rv.points[Math.min(rv.points.length - 1, 2)]
+                : rv.points[Math.max(0, rv.points.length - 3)];
+              const dx = pIn.sx - pTip.sx;
+              const dy = pIn.sy - pTip.sy;
+              const len = Math.hypot(dx, dy) || 1;
+              const ux = dx / len;
+              const uy = dy / len;
+              const padW = pTip.halfWidth + 16;
+
+              const grad = rbctx.createLinearGradient(
+                pTip.sx - ux * 4,
+                pTip.sy - uy * 4,
+                pTip.sx + ux * fadeLen,
+                pTip.sy + uy * fadeLen
+              );
+              grad.addColorStop(0, 'rgba(0, 0, 0, 1)');
+              grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+
+              rbctx.save();
+              rbctx.globalCompositeOperation = 'destination-out';
+              rbctx.fillStyle = grad;
+              rbctx.beginPath();
+              rbctx.moveTo(pTip.sx - ux * 6 - pTip.nx * padW, pTip.sy - uy * 6 - pTip.ny * padW);
+              rbctx.lineTo(pTip.sx - ux * 6 + pTip.nx * padW, pTip.sy - uy * 6 + pTip.ny * padW);
+              rbctx.lineTo(pTip.sx + ux * fadeLen + pTip.nx * padW, pTip.sy + uy * fadeLen + pTip.ny * padW);
+              rbctx.lineTo(pTip.sx + ux * fadeLen - pTip.nx * padW, pTip.sy + uy * fadeLen - pTip.ny * padW);
+              rbctx.closePath();
+              rbctx.fill();
+              rbctx.restore();
+            };
+            if (rv.startOpen && rv.points.length >= 2) featherTip(true);
+            if (rv.endOpen && rv.points.length >= 2) featherTip(false);
+          }
           gctx.drawImage(rBankCanvas, groundOriginX, groundOriginY, groundWorldW, groundWorldH);
         }
 
-        // Damp earthen river rim (3 steps)
         for (const rv of localRiverSlices) {
+          // Soft water-to-bank edge feather straddling both waterlines (matching Taihu Lake)
           for (let i = 0; i < 3; i++) {
             const t = i / 2;
-            const extraD = 3.2 - t * 1.8;
+            const pad = 2.4 - t * 1.4;
             fillRiverRibbon(
               gctx,
               rv,
-              (p) => {
-                if (p.bankFactor <= 0.12) return null;
-                return [-(p.halfWidth + extraD * p.bankFactor), -p.halfWidth + 1.0];
-              },
-              'rgba(86, 74, 52, 0.095)'
+              (p) => (p.bankFactor <= 0.18 ? null : [-p.halfWidth - pad, -p.halfWidth + pad * 0.7]),
+              'rgba(124, 166, 142, 0.065)'
             );
             fillRiverRibbon(
               gctx,
               rv,
-              (p) => {
-                if (p.bankFactor <= 0.12) return null;
-                return [p.halfWidth - 1.0, p.halfWidth + extraD * p.bankFactor];
-              },
-              'rgba(86, 74, 52, 0.095)'
-            );
-          }
-        }
-
-        // Continuous flared river water (merges seamlessly into East Sea & Taihu Lake water.jpg)
-        const riverWaterPat = getTileTexturePattern(gctx, 'water') || '#30779e';
-        for (const rv of localRiverSlices) {
-          fillRiverRibbon(gctx, rv, (p) => [-p.halfWidth, p.halfWidth], riverWaterPat);
-
-          // Soft 3-step jade-teal shallow margin hugging both riverbanks
-          for (let i = 0; i < 3; i++) {
-            const t = i / 2;
-            const wIn = 3.8 - t * 2.2;
-            fillRiverRibbon(
-              gctx,
-              rv,
-              (p) => {
-                if (p.bankFactor <= 0.1) return null;
-                const d = Math.min(p.halfWidth * 0.45, wIn * p.bankFactor);
-                return [-p.halfWidth, -p.halfWidth + d];
-              },
-              'rgba(116, 186, 182, 0.095)'
-            );
-            fillRiverRibbon(
-              gctx,
-              rv,
-              (p) => {
-                if (p.bankFactor <= 0.1) return null;
-                const d = Math.min(p.halfWidth * 0.45, wIn * p.bankFactor);
-                return [p.halfWidth - d, p.halfWidth];
-              },
-              'rgba(116, 186, 182, 0.095)'
+              (p) => (p.bankFactor <= 0.18 ? null : [p.halfWidth - pad * 0.7, p.halfWidth + pad]),
+              'rgba(124, 166, 142, 0.065)'
             );
           }
 
@@ -2202,10 +2282,17 @@ export class GameRenderer {
 
   updateCamera(tx: number, ty: number, dt: number): void {
     const p = tileToScreen(tx, ty);
-    // Smooth exponential damping that tracks continuous visualPlayerPos without start-stop lurching
-    const lerp = 1 - Math.exp(-dt * 0.011);
-    this.camX += (p.sx - this.camX) * lerp;
-    this.camY += (p.sy - this.camY) * lerp;
+    const dx = p.sx - this.camX;
+    const dy = p.sy - this.camY;
+    if (dx * dx + dy * dy < 0.04) {
+      this.camX = p.sx;
+      this.camY = p.sy;
+      return;
+    }
+    // Smooth exponential damping that filters 4-way grid staircase jitter into a silky glide
+    const lerp = 1 - Math.exp(-dt * 0.009);
+    this.camX += dx * lerp;
+    this.camY += dy * lerp;
   }
 
   screenPointToTile(clientX: number, clientY: number): Coord {

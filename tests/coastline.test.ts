@@ -254,4 +254,22 @@ test('extractSmoothRiverPaths builds 3 smooth rivers with flared mouths and pinn
   const farMin = tileToScreen(10, 100);
   const farMax = tileToScreen(19, 90);
   assert.deepEqual(sliceRiverForRect(rivers[0], farMin.sx, farMax.sy, farMax.sx, farMin.sy, 64), []);
+
+  // sliceRiverForRect preserves open-mouth flags on mouth chunks and clears them on inland chunks
+  const yellow = rivers.find((rv) =>
+    rv.points.some((p) => Math.hypot(p.gx - 79, p.gy - 47) < 0.6)
+  )!;
+  const mouthMin = tileToScreen(70, 49);
+  const mouthMax = tileToScreen(79, 40);
+  const mouthTop = tileToScreen(70, 40);
+  const mouthBot = tileToScreen(79, 49);
+  const mouthSlices = sliceRiverForRect(yellow, mouthMin.sx, mouthTop.sy, mouthMax.sx, mouthBot.sy, 64);
+  assert.ok(mouthSlices.some((s) => s.endOpen), 'expected endOpen=true on Yellow River mouth chunk');
+
+  const midMin = tileToScreen(40, 49);
+  const midMax = tileToScreen(49, 40);
+  const midTop = tileToScreen(40, 40);
+  const midBot = tileToScreen(49, 49);
+  const midSlices = sliceRiverForRect(yellow, midMin.sx, midTop.sy, midMax.sx, midBot.sy, 64);
+  assert.ok(midSlices.length > 0 && midSlices.every((s) => !s.endOpen), 'expected endOpen=false on inland chunk');
 });
