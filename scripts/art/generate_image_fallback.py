@@ -35,6 +35,13 @@ def load_dotenv(path: Path) -> None:
 
 
 def main() -> None:
+    print(
+        "DISABLED: Paid Gemini image-gen API fallback is disabled. "
+        "Wait for built-in Nano Banana (image-generator) quota reset.",
+        file=sys.stderr,
+    )
+    sys.exit(3)
+
     parser = argparse.ArgumentParser(description="Fallback Gemini image generator.")
     parser.add_argument("--prompt", required=True)
     parser.add_argument("--out", required=True)
