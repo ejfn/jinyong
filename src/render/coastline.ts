@@ -1,0 +1,738 @@
+import type { Grid, TileId } from '../types.ts';
+import { OVERWORLD_SIZE, TILES } from '../core/constants.ts';
+import { tileToScreen } from '../core/iso.ts';
+
+export interface CoastTerrainWeights {
+  grassBeach: number;
+  woodlandBeach: number;
+  snow: number;
+  mountain: number;
+  snowMountain: number;
+  riverMouth: number;
+  dock: number;
+}
+
+export interface CoastPoint {
+  gx: number;
+  gy: number;
+  sx: number;
+  sy: number;
+  /** Outward (seaward) unit normal in screen space. */
+  nx: number;
+  ny: number;
+  /** Signed local curvature: positive inside concave bays, negative on convex headlands (-1..1). */
+  bayFactor: number;
+  weights: CoastTerrainWeights;
+  arcLen: number;
+  /** Distance (in tiles) to the raw unsmoothed Marching Squares polyline. */
+  rawDist: number;
+}
+
+export interface CoastContour {
+  points: CoastPoint[];
+  closed: boolean;
+  minSx: number;
+  maxSx: number;
+  minSy: number;
+  maxSy: number;
+  landClipPoints: { sx: number; sy: number }[];
+}
+
+export interface OverworldCoastData {
+  contours: CoastContour[];
+  shelfContours: CoastContour[];
+  lakeContours: CoastContour[];
+}
+
+function isPureWater(tile: TileId | undefined): boolean {
+  return tile === TILES.WATER || tile === TILES.DEEP_WATER;
+}
+
+function isWaterConnected(tile: TileId | undefined): boolean {
+  return (
+    tile === TILES.WATER ||
+    tile === TILES.DEEP_WATER ||
+    tile === TILES.BRIDGE ||
+    tile === TILES.DOCK
+  );
+}
+
+/** Pure headless twin of tiles.ts isNarrowRiverChannel so coastline.ts stays asset-free for Node tests. */
+function isNarrowRiverAt(grid: Grid, x: number, y: number): boolean {
+  const n = grid[y - 1]?.[x];
+  const s = grid[y + 1]?.[x];
+  const e = grid[y]?.[x + 1];
+  const w = grid[y]?.[x - 1];
+  if (n === undefined || s === undefined || e === undefined || w === undefined) {
+    return false;
+  }
+  const hasN = isWaterConnected(n);
+  const hasS = isWaterConnected(s);
+  const hasE = isWaterConnected(e);
+  const hasW = isWaterConnected(w);
+  const count = (hasN ? 1 : 0) + (hasS ? 1 : 0) + (hasE ? 1 : 0) + (hasW ? 1 : 0);
+  if (count <= 1) return true;
+  if (count === 2) {
+    if ((hasN && hasS) || (hasE && hasW)) return true;
+    if (hasN && hasE) return !isWaterConnected(grid[y - 1]?.[x + 1]);
+    if (hasN && hasW) return !isWaterConnected(grid[y - 1]?.[x - 1]);
+    if (hasS && hasE) return !isWaterConnected(grid[y + 1]?.[x + 1]);
+    if (hasS && hasW) return !isWaterConnected(grid[y + 1]?.[x - 1]);
+  }
+  return false;
+}
+
+/**
+ * Flood-fill from the eastern ocean border and all deep-water cells across non-river water.
+ * Keeps inland rivers and Taihu Lake cleanly at 0 so only the East Sea and islands are smoothed.
+ */
+export function buildEastSeaMask(grid: Grid): Uint8Array {
+  const h = grid.length;
+  const w = h > 0 ? grid[0].length : 0;
+  const mask = new Uint8Array(w * h);
+  if (w === 0 || h === 0) return mask;
+
+  const queue: number[] = [];
+  const trySeed = (x: number, y: number): void => {
+    const idx = y * w + x;
+    if (mask[idx]) return;
+    const t = grid[y][x];
+    if (!isPureWater(t)) return;
+    mask[idx] = 1;
+    queue.push(idx);
+  };
+
+  for (let y = 0; y < h; y++) {
+    trySeed(w - 1, y);
+    for (let x = 0; x < w; x++) {
+      if (grid[y][x] === TILES.DEEP_WATER) {
+        trySeed(x, y);
+      }
+    }
+  }
+
+  let head = 0;
+  while (head < queue.length) {
+    const idx = queue[head++];
+    const cx = idx % w;
+    const cy = (idx - cx) / w;
+    const neighbors: [number, number][] = [
+      [cx + 1, cy],
+      [cx - 1, cy],
+      [cx, cy + 1],
+      [cx, cy - 1],
+    ];
+    for (const [nx, ny] of neighbors) {
+      if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+      const nIdx = ny * w + nx;
+      if (mask[nIdx]) continue;
+      const t = grid[ny][nx];
+      if (!isPureWater(t)) continue;
+      if (t !== TILES.DEEP_WATER && isNarrowRiverAt(grid, nx, ny)) continue;
+      mask[nIdx] = 1;
+      queue.push(nIdx);
+    }
+  }
+
+  return mask;
+}
+
+type Vec2 = { x: number; y: number };
+type Segment = { a: Vec2; b: Vec2 };
+
+function ptKey(p: Vec2): string {
+  return `${Math.round(p.x * 2)},${Math.round(p.y * 2)}`;
+}
+
+function clamp01(v: number): number {
+  return v < 0 ? 0 : v > 1 ? 1 : v;
+}
+
+function clampOffset(p: Vec2, origin: Vec2, maxDist: number): Vec2 {
+  const dx = p.x - origin.x;
+  const dy = p.y - origin.y;
+  const d = Math.hypot(dx, dy);
+  if (d <= maxDist || d === 0) return p;
+  const s = maxDist / d;
+  return { x: origin.x + dx * s, y: origin.y + dy * s };
+}
+
+function taubinStep(
+  pts: Vec2[],
+  rawPts: Vec2[],
+  attens: number[],
+  closed: boolean,
+  factor: number,
+  maxOffset: number
+): Vec2[] {
+  const n = pts.length;
+  const out: Vec2[] = new Array(n);
+  for (let i = 0; i < n; i++) {
+    if (!closed && (i === 0 || i === n - 1)) {
+      out[i] = pts[i];
+      continue;
+    }
+    const prev = pts[(i - 1 + n) % n];
+    const next = pts[(i + 1) % n];
+    const cur = pts[i];
+    const avgX = 0.5 * (prev.x + next.x);
+    const avgY = 0.5 * (prev.y + next.y);
+    const k = factor * attens[i];
+    const moved = {
+      x: cur.x + k * (avgX - cur.x),
+      y: cur.y + k * (avgY - cur.y),
+    };
+    out[i] = clampOffset(moved, rawPts[i], maxOffset);
+  }
+  return out;
+}
+
+function chaikinPass(pts: Vec2[], closed: boolean): Vec2[] {
+  if (pts.length < 2) return pts.slice();
+  const out: Vec2[] = [];
+  if (!closed) {
+    out.push({ x: pts[0].x, y: pts[0].y });
+  }
+  const segCount = closed ? pts.length : pts.length - 1;
+  for (let i = 0; i < segCount; i++) {
+    const a = pts[i];
+    const b = pts[(i + 1) % pts.length];
+    out.push({ x: a.x * 0.75 + b.x * 0.25, y: a.y * 0.75 + b.y * 0.25 });
+    out.push({ x: a.x * 0.25 + b.x * 0.75, y: a.y * 0.25 + b.y * 0.75 });
+  }
+  if (!closed) {
+    const last = pts[pts.length - 1];
+    out.push({ x: last.x, y: last.y });
+  }
+  return out;
+}
+
+function nearestDockDistance(grid: Grid, gx: number, gy: number): number {
+  const h = grid.length;
+  const w = h > 0 ? grid[0].length : 0;
+  let minD = Infinity;
+  const minX = Math.max(0, Math.floor(gx) - 2);
+  const maxX = Math.min(w - 1, Math.ceil(gx) + 2);
+  const minY = Math.max(0, Math.floor(gy) - 2);
+  const maxY = Math.min(h - 1, Math.ceil(gy) + 2);
+  for (let y = minY; y <= maxY; y++) {
+    for (let x = minX; x <= maxX; x++) {
+      if (grid[y][x] === TILES.DOCK) {
+        const d = Math.hypot(x - gx, y - gy);
+        if (d < minD) minD = d;
+      }
+    }
+  }
+  return minD;
+}
+
+function minDistanceToPolyline(p: Vec2, poly: Vec2[]): number {
+  let minSq = Infinity;
+  for (let i = 0; i < poly.length; i++) {
+    const dx = p.x - poly[i].x;
+    const dy = p.y - poly[i].y;
+    const dSq = dx * dx + dy * dy;
+    if (dSq < minSq) minSq = dSq;
+  }
+  return Math.sqrt(minSq);
+}
+
+function isSnowZoneTile(grid: Grid, x: number, y: number): boolean {
+  if (y < 24) return true;
+  let snowCount = 0;
+  if (grid[y - 1]?.[x] === TILES.SNOW) snowCount++;
+  if (grid[y + 1]?.[x] === TILES.SNOW) snowCount++;
+  if (grid[y]?.[x + 1] === TILES.SNOW) snowCount++;
+  if (grid[y]?.[x - 1] === TILES.SNOW) snowCount++;
+  return snowCount >= 2;
+}
+
+/**
+ * Marks inland wide lake water (Taihu Lake surrounding Yanziwu), excluding both the East Sea
+ * and narrow river channels so rivers keep their existing organic banks until handled separately.
+ */
+export function buildTaihuLakeMask(grid: Grid, eastSeaMask: Uint8Array): Uint8Array {
+  const h = grid.length;
+  const w = h > 0 ? grid[0].length : 0;
+  const mask = new Uint8Array(w * h);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      if (eastSeaMask[y * w + x] === 1) continue;
+      if (grid[y][x] !== TILES.WATER) continue;
+      if (isNarrowRiverAt(grid, x, y)) continue;
+      mask[y * w + x] = 1;
+    }
+  }
+  return mask;
+}
+
+function computeTerrainWeights(
+  grid: Grid,
+  eastSeaMask: Uint8Array,
+  gx: number,
+  gy: number,
+  taihuMask?: Uint8Array
+): CoastTerrainWeights {
+  const h = grid.length;
+  const w = h > 0 ? grid[0].length : 0;
+  const minX = Math.max(0, Math.floor(gx) - 2);
+  const maxX = Math.min(w - 1, Math.ceil(gx) + 2);
+  const minY = Math.max(0, Math.floor(gy) - 2);
+  const maxY = Math.min(h - 1, Math.ceil(gy) + 2);
+
+  let grassBeach = 0;
+  let woodlandBeach = 0;
+  let snow = 0;
+  let mountain = 0;
+  let snowMountain = 0;
+  let minDockDist = Infinity;
+  let minRiverDist = Infinity;
+
+  const radius = 1.45;
+  for (let y = minY; y <= maxY; y++) {
+    for (let x = minX; x <= maxX; x++) {
+      if (eastSeaMask[y * w + x] === 1) continue;
+      const dist = Math.hypot(x - gx, y - gy);
+      const t = grid[y][x];
+      if (t === TILES.DOCK && dist < minDockDist) {
+        minDockDist = dist;
+      }
+      if (
+        (t === TILES.WATER || t === TILES.DEEP_WATER || t === TILES.BRIDGE) &&
+        (!taihuMask || taihuMask[y * w + x] === 0) &&
+        dist < minRiverDist
+      ) {
+        minRiverDist = dist;
+      }
+      if (dist > radius) continue;
+      const weight = 1 / (0.18 + dist * dist);
+      switch (t) {
+        case TILES.GRASS:
+        case TILES.FLOWER:
+        case TILES.DESERT:
+          grassBeach += weight;
+          break;
+        case TILES.FOREST:
+          if (isSnowZoneTile(grid, x, y)) {
+            snow += weight;
+          } else {
+            woodlandBeach += weight;
+          }
+          break;
+        case TILES.BAMBOO:
+        case TILES.PEACH_TREE:
+          woodlandBeach += weight;
+          break;
+        case TILES.SNOW:
+          snow += weight;
+          break;
+        case TILES.MOUNTAIN:
+          mountain += weight;
+          if (isSnowZoneTile(grid, x, y)) {
+            snowMountain += weight;
+          }
+          break;
+        case TILES.WATER:
+        case TILES.DEEP_WATER:
+        case TILES.BRIDGE:
+        case TILES.DOCK:
+        case TILES.ROAD:
+        case TILES.LANDMARK:
+          break;
+        default:
+          grassBeach += weight * 0.5;
+          break;
+      }
+    }
+  }
+
+  const total = grassBeach + woodlandBeach + snow + mountain;
+  if (total > 0) {
+    grassBeach /= total;
+    woodlandBeach /= total;
+    snow /= total;
+    mountain /= total;
+    snowMountain /= total;
+  } else {
+    grassBeach = 1;
+  }
+
+  // Smooth attenuation around harbor docks and river mouths (full cutout across the 1-tile mouth)
+  const dock = minDockDist === Infinity ? 0 : clamp01(1 - (minDockDist - 0.5) / 0.85);
+  const riverMouth = minRiverDist === Infinity ? 0 : clamp01(1 - (minRiverDist - 0.85) / 0.75);
+
+  return { grassBeach, woodlandBeach, snow, mountain, snowMountain, riverMouth, dock };
+}
+
+function stitchSegments(segments: Segment[]): { pts: Vec2[]; closed: boolean }[] {
+  const byStart = new Map<string, number[]>();
+  const hasIncoming = new Set<string>();
+  for (let i = 0; i < segments.length; i++) {
+    const k = ptKey(segments[i].a);
+    const list = byStart.get(k);
+    if (list) list.push(i);
+    else byStart.set(k, [i]);
+    hasIncoming.add(ptKey(segments[i].b));
+  }
+
+  const used = new Uint8Array(segments.length);
+  const chains: { pts: Vec2[]; closed: boolean }[] = [];
+
+  const trace = (startIdx: number): { pts: Vec2[]; closed: boolean } => {
+    const seg = segments[startIdx];
+    used[startIdx] = 1;
+    const pts: Vec2[] = [seg.a, seg.b];
+    const startKey = ptKey(seg.a);
+    let cur = seg.b;
+    while (true) {
+      const ck = ptKey(cur);
+      if (ck === startKey) {
+        pts.pop();
+        return { pts, closed: true };
+      }
+      const nextList = byStart.get(ck);
+      if (!nextList) return { pts, closed: false };
+      let nextIdx = -1;
+      for (const candidate of nextList) {
+        if (!used[candidate]) {
+          nextIdx = candidate;
+          break;
+        }
+      }
+      if (nextIdx === -1) return { pts, closed: false };
+      used[nextIdx] = 1;
+      cur = segments[nextIdx].b;
+      pts.push(cur);
+    }
+  };
+
+  // Trace open chains first (e.g. mainland coastline entering top and exiting bottom border)
+  for (let i = 0; i < segments.length; i++) {
+    if (used[i]) continue;
+    if (!hasIncoming.has(ptKey(segments[i].a))) {
+      chains.push(trace(i));
+    }
+  }
+  // Then trace remaining closed loops (islands)
+  for (let i = 0; i < segments.length; i++) {
+    if (used[i]) continue;
+    chains.push(trace(i));
+  }
+
+  return chains;
+}
+
+function extractContoursFromField(
+  grid: Grid,
+  eastSeaMask: Uint8Array,
+  isInside: (x: number, y: number) => number,
+  pinToDocks: boolean,
+  maxOffset: number,
+  taihuMask?: Uint8Array
+): CoastContour[] {
+  const h = grid.length;
+  const w = h > 0 ? grid[0].length : 0;
+  if (w === 0 || h === 0) return [];
+
+  const segments: Segment[] = [];
+  for (let iy = -1; iy < h; iy++) {
+    for (let ix = -1; ix < w; ix++) {
+      const v0 = isInside(ix, iy);
+      const v1 = isInside(ix + 1, iy);
+      const v2 = isInside(ix + 1, iy + 1);
+      const v3 = isInside(ix, iy + 1);
+      const mask = (v0 << 3) | (v1 << 2) | (v2 << 1) | v3;
+      if (mask === 0 || mask === 15) continue;
+
+      const top: Vec2 = { x: ix + 0.5, y: iy };
+      const right: Vec2 = { x: ix + 1, y: iy + 0.5 };
+      const bottom: Vec2 = { x: ix + 0.5, y: iy + 1 };
+      const left: Vec2 = { x: ix, y: iy + 0.5 };
+
+      // Directed edges keeping interior on the RIGHT side (orientation-preserving into iso screen space)
+      switch (mask) {
+        case 1: segments.push({ a: left, b: bottom }); break;
+        case 2: segments.push({ a: bottom, b: right }); break;
+        case 3: segments.push({ a: left, b: right }); break;
+        case 4: segments.push({ a: right, b: top }); break;
+        case 5:
+          segments.push({ a: right, b: top });
+          segments.push({ a: left, b: bottom });
+          break;
+        case 6: segments.push({ a: bottom, b: top }); break;
+        case 7: segments.push({ a: left, b: top }); break;
+        case 8: segments.push({ a: top, b: left }); break;
+        case 9: segments.push({ a: top, b: bottom }); break;
+        case 10:
+          segments.push({ a: top, b: left });
+          segments.push({ a: bottom, b: right });
+          break;
+        case 11: segments.push({ a: top, b: right }); break;
+        case 12: segments.push({ a: right, b: left }); break;
+        case 13: segments.push({ a: right, b: bottom }); break;
+        case 14: segments.push({ a: bottom, b: left }); break;
+        default: break;
+      }
+    }
+  }
+
+  const rawChains = stitchSegments(segments);
+  const contours: CoastContour[] = [];
+
+  for (const chain of rawChains) {
+    if (chain.pts.length < 3) continue;
+
+    const rawPts = chain.pts.map((p) => ({ x: p.x, y: p.y }));
+    const attens = pinToDocks
+      ? rawPts.map((p) => {
+          const dockDist = nearestDockDistance(grid, p.x, p.y);
+          return dockDist === Infinity ? 1 : clamp01((dockDist - 0.55) / 0.85);
+        })
+      : rawPts.map(() => 1);
+
+    // Shrink-free Taubin smoothing relaxes 1-tile staircase ripples into long sweeping arcs
+    let relaxed = rawPts.slice();
+    for (let pass = 0; pass < 8; pass++) {
+      relaxed = taubinStep(relaxed, rawPts, attens, chain.closed, 0.5, maxOffset);
+      relaxed = taubinStep(relaxed, rawPts, attens, chain.closed, -0.52, maxOffset);
+    }
+
+    // 2 Chaikin corner-cutting passes give clean C1 curvature with zero sine-wave snake ripples
+    const smoothed = chaikinPass(chaikinPass(relaxed, chain.closed), chain.closed);
+
+    const points: CoastPoint[] = [];
+    let arcLen = 0;
+    let minSx = Infinity;
+    let maxSx = -Infinity;
+    let minSy = Infinity;
+    let maxSy = -Infinity;
+
+    for (let i = 0; i < smoothed.length; i++) {
+      const p = smoothed[i];
+      const sp = tileToScreen(p.x, p.y);
+      if (i > 0) {
+        const prev = points[i - 1];
+        arcLen += Math.hypot(sp.sx - prev.sx, sp.sy - prev.sy);
+      }
+      if (sp.sx < minSx) minSx = sp.sx;
+      if (sp.sx > maxSx) maxSx = sp.sx;
+      if (sp.sy < minSy) minSy = sp.sy;
+      if (sp.sy > maxSy) maxSy = sp.sy;
+      points.push({
+        gx: p.x,
+        gy: p.y,
+        sx: sp.sx,
+        sy: sp.sy,
+        nx: 0,
+        ny: 0,
+        bayFactor: 0,
+        weights: computeTerrainWeights(grid, eastSeaMask, p.x, p.y, taihuMask),
+        arcLen,
+        rawDist: minDistanceToPolyline(p, rawPts),
+      });
+    }
+
+    // Smooth outward (seaward) screen-space normals + signed local bay/headland curvature
+    const n = points.length;
+    for (let i = 0; i < n; i++) {
+      const prev = chain.closed ? points[(i - 1 + n) % n] : points[Math.max(0, i - 1)];
+      const next = chain.closed ? points[(i + 1) % n] : points[Math.min(n - 1, i + 1)];
+      const tx = next.sx - prev.sx;
+      const ty = next.sy - prev.sy;
+      const len = Math.hypot(tx, ty) || 1;
+      // Interior is on the RIGHT; LEFT (ty, -tx) points outward/seaward in y-down screen space
+      points[i].nx = ty / len;
+      points[i].ny = -tx / len;
+    }
+
+    const curvSpan = Math.min(4, Math.floor(n / 4));
+    for (let i = 0; i < n; i++) {
+      const p = points[i];
+      const a = chain.closed ? points[(i - curvSpan + n) % n] : points[Math.max(0, i - curvSpan)];
+      const b = chain.closed ? points[(i + curvSpan) % n] : points[Math.min(n - 1, i + curvSpan)];
+      const chordLen = Math.hypot(b.sx - a.sx, b.sy - a.sy);
+      if (chordLen < 1) {
+        p.bayFactor = 0;
+        continue;
+      }
+      const midX = 0.5 * (a.sx + b.sx);
+      const midY = 0.5 * (a.sy + b.sy);
+      const dot = (midX - p.sx) * p.nx + (midY - p.sy) * p.ny;
+      const rawBay = (dot / chordLen) * 3.0;
+      p.bayFactor = rawBay < -1 ? -1 : rawBay > 1 ? 1 : rawBay;
+    }
+
+    let landClipPoints: { sx: number; sy: number }[];
+    if (chain.closed) {
+      landClipPoints = points.map((p) => ({ sx: p.sx, sy: p.sy }));
+    } else {
+      const start = points[0];
+      const end = points[points.length - 1];
+      const pad = 6;
+      if (start.gy > end.gy) {
+        landClipPoints = [
+          ...points.map((p) => ({ sx: p.sx, sy: p.sy })),
+          tileToScreen(end.gx, -pad),
+          tileToScreen(-pad, -pad),
+          tileToScreen(-pad, h + pad),
+          tileToScreen(start.gx, h + pad),
+        ];
+      } else {
+        landClipPoints = [
+          ...points.map((p) => ({ sx: p.sx, sy: p.sy })),
+          tileToScreen(end.gx, h + pad),
+          tileToScreen(-pad, h + pad),
+          tileToScreen(-pad, -pad),
+          tileToScreen(start.gx, -pad),
+        ];
+      }
+    }
+
+    contours.push({
+      points,
+      closed: chain.closed,
+      minSx,
+      maxSx,
+      minSy,
+      maxSy,
+      landClipPoints,
+    });
+  }
+
+  return contours;
+}
+
+/**
+ * Extracts smooth, non-wavy Marching Squares + Taubin + Chaikin coastline contours separating
+ * land (and rivers/Taihu) from the East Sea, plus offshore shallow↔deep water shelf contours.
+ * Winding keeps land/shallow on the RIGHT side of each segment.
+ */
+export function extractSmoothCoastData(
+  grid: Grid,
+  eastSeaMask: Uint8Array
+): OverworldCoastData {
+  const h = grid.length;
+  const w = h > 0 ? grid[0].length : 0;
+  if (w === 0 || h === 0) return { contours: [], shelfContours: [], lakeContours: [] };
+
+  const taihuMask = buildTaihuLakeMask(grid, eastSeaMask);
+
+  const isLand = (x: number, y: number): number => {
+    if (x < 0) return 1;
+    if (x >= w) return 0;
+    const cy = y < 0 ? 0 : y >= h ? h - 1 : y;
+    return eastSeaMask[cy * w + x] === 1 ? 0 : 1;
+  };
+
+  const isShallowOrLand = (x: number, y: number): number => {
+    if (x < 0) return 1;
+    if (x >= w) return 0;
+    const cy = y < 0 ? 0 : y >= h ? h - 1 : y;
+    return eastSeaMask[cy * w + x] === 0 || grid[cy][x] !== TILES.DEEP_WATER ? 1 : 0;
+  };
+
+  const isLakeWater = (x: number, y: number): number => {
+    if (x < 0 || y < 0 || x >= w || y >= h) return 0;
+    return taihuMask[y * w + x] === 1 ? 1 : 0;
+  };
+
+  return {
+    contours: extractContoursFromField(grid, eastSeaMask, isLand, true, 0.44, taihuMask),
+    shelfContours: extractContoursFromField(grid, eastSeaMask, isShallowOrLand, false, 0.45, taihuMask),
+    lakeContours: extractContoursFromField(grid, eastSeaMask, isLakeWater, true, 0.42, taihuMask),
+  };
+}
+
+export function isContourNearRect(
+  contour: CoastContour,
+  minX: number,
+  minY: number,
+  maxX: number,
+  maxY: number,
+  pad: number
+): boolean {
+  return (
+    contour.maxSx >= minX - pad &&
+    contour.minSx <= maxX + pad &&
+    contour.maxSy >= minY - pad &&
+    contour.minSy <= maxY + pad
+  );
+}
+
+/** Check if a tile lies in the mainland land interior (non-sea) using the East Sea mask. */
+export function isOverworldTileLand(eastSeaMask: Uint8Array, x: number, y: number): boolean {
+  if (x < 0) return true;
+  if (x >= OVERWORLD_SIZE) return false;
+  const cy = y < 0 ? 0 : y >= OVERWORLD_SIZE ? OVERWORLD_SIZE - 1 : y;
+  return eastSeaMask[cy * OVERWORLD_SIZE + x] === 0;
+}
+
+export interface CoastalPropOffset {
+  skip: boolean;
+  dx: number;
+  dy: number;
+}
+
+/**
+ * Pure visual clearance for coastal forest/bamboo/peach-tree sprites along the smoothed East Sea
+ * coastline: removes trunks standing in water/wet sand and nudges borderline trunks inland onto grass/snow.
+ */
+export function resolveCoastalTreeOffset(
+  data: OverworldCoastData,
+  sx: number,
+  sy: number
+): CoastalPropOffset {
+  let nearest: CoastPoint | null = null;
+  let isLake = false;
+  let bestDistSq = 40 * 40;
+
+  for (const contour of data.contours) {
+    if (!isContourNearRect(contour, sx, sy, sx, sy, 60)) continue;
+    const pts = contour.points;
+    for (let i = 0; i < pts.length; i++) {
+      const p = pts[i];
+      const dx = sx - p.sx;
+      const dy = sy - p.sy;
+      const dSq = dx * dx + dy * dy;
+      if (dSq < bestDistSq) {
+        bestDistSq = dSq;
+        nearest = p;
+        isLake = false;
+      }
+    }
+  }
+
+  for (const contour of data.lakeContours) {
+    if (!isContourNearRect(contour, sx, sy, sx, sy, 60)) continue;
+    const pts = contour.points;
+    for (let i = 0; i < pts.length; i++) {
+      const p = pts[i];
+      const dx = sx - p.sx;
+      const dy = sy - p.sy;
+      const dSq = dx * dx + dy * dy;
+      if (dSq < bestDistSq) {
+        bestDistSq = dSq;
+        nearest = p;
+        isLake = true;
+      }
+    }
+  }
+
+  if (!nearest) return { skip: false, dx: 0, dy: 0 };
+
+  // On ocean contours, (nx, ny) points seaward; on lake contours, (nx, ny) points into land.
+  const inlandDirX = isLake ? nearest.nx : -nearest.nx;
+  const inlandDirY = isLake ? nearest.ny : -nearest.ny;
+  const inlandDist = (sx - nearest.sx) * inlandDirX + (sy - nearest.sy) * inlandDirY;
+  const minSkipDist = isLake ? 6 : 11;
+  const safeInlandDist = isLake ? 16 : 24;
+
+  if (inlandDist < minSkipDist) {
+    return { skip: true, dx: 0, dy: 0 };
+  }
+  if (inlandDist < safeInlandDist) {
+    const shift = Math.min(isLake ? 10 : 13, safeInlandDist - inlandDist);
+    return { skip: false, dx: inlandDirX * shift, dy: inlandDirY * shift };
+  }
+  return { skip: false, dx: 0, dy: 0 };
+}
