@@ -86,3 +86,29 @@ test('index.html includes PWA manifest, icons, and viewport-fit=cover', () => {
   assert.match(html, /href="\.\/favicon\.ico"/);
   assert.match(html, /href="\.\/apple-touch-icon\.png"/);
 });
+
+test('preview PWA manifest and runtime switch use (Preview) suffix safely', () => {
+  const previewPath = path.join(PUBLIC_DIR, 'manifest-preview.webmanifest');
+  assert.equal(fs.existsSync(previewPath), true, 'public/manifest-preview.webmanifest must exist');
+
+  const manifest = JSON.parse(fs.readFileSync(previewPath, 'utf8')) as WebManifest & {
+    name: string;
+    short_name: string;
+  };
+  assert.equal(manifest.display, 'standalone');
+  assert.equal(manifest.start_url, './');
+  assert.equal(manifest.scope, './');
+  assert.match(manifest.name, /\(Preview\)/);
+  assert.match(manifest.short_name, /\(Preview\)/);
+  assert.ok(Array.isArray(manifest.icons) && manifest.icons.length >= 3);
+  for (const icon of manifest.icons) {
+    assert.ok(icon.src.startsWith('./'), `icon src must be relative: ${icon.src}`);
+    const iconPath = path.join(PUBLIC_DIR, icon.src.replace(/^\.\//, ''));
+    assert.equal(fs.existsSync(iconPath), true, `icon file must exist: ${iconPath}`);
+    const dims = readPngDimensions(iconPath);
+    assert.equal(`${dims.width}x${dims.height}`, icon.sizes, `${icon.src} dimensions must match sizes`);
+  }
+
+  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  assert.match(html, /\.\/manifest-preview\.webmanifest/);
+});
