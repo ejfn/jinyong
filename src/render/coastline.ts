@@ -463,7 +463,9 @@ function extractContoursFromField(
   isInside: (x: number, y: number) => number,
   pinToDocks: boolean,
   maxOffset: number,
-  taihuMask?: Uint8Array
+  taihuMask?: Uint8Array,
+  taubinPasses = 8,
+  organicLakeShape = false
 ): CoastContour[] {
   const h = grid.length;
   const w = h > 0 ? grid[0].length : 0;
@@ -527,9 +529,40 @@ function extractContoursFromField(
 
     // Shrink-free Taubin smoothing relaxes 1-tile staircase ripples into long sweeping arcs
     let relaxed = rawPts.slice();
-    for (let pass = 0; pass < 8; pass++) {
+    for (let pass = 0; pass < taubinPasses; pass++) {
       relaxed = taubinStep(relaxed, rawPts, attens, chain.closed, 0.5, maxOffset);
       relaxed = taubinStep(relaxed, rawPts, attens, chain.closed, -0.52, maxOffset);
+    }
+
+    // Break Taihu Lake's circular bowl silhouette into natural asymmetric Jiangnan coves & promontories
+    if (organicLakeShape && chain.closed && relaxed.length >= 6) {
+      let cx = 0;
+      let cy = 0;
+      for (const p of relaxed) {
+        cx += p.x;
+        cy += p.y;
+      }
+      cx /= relaxed.length;
+      cy /= relaxed.length;
+      relaxed = relaxed.map((p, i) => {
+        const dx = p.x - cx;
+        const dy = p.y - cy;
+        const r = Math.hypot(dx, dy) || 1;
+        const theta = Math.atan2(dy, dx);
+        let delta =
+          0.48 * Math.sin(3 * theta + 0.35) +
+          0.34 * Math.cos(4 * theta - 0.65) +
+          0.24 * Math.sin(6 * theta + 0.9);
+        const w = computeTerrainWeights(grid, eastSeaMask, p.x, p.y, taihuMask);
+        delta *= attens[i] * (1 - w.riverMouth);
+        // Protect the narrow SE land spit separating Taihu Lake from the East Sea
+        if (p.x > 74.8 && p.y > 71.0) {
+          delta = Math.min(delta, 0.08);
+        }
+        if (delta < -0.72) delta = -0.72;
+        if (delta > 0.52) delta = 0.52;
+        return { x: p.x + (dx / r) * delta, y: p.y + (dy / r) * delta };
+      });
     }
 
     // 2 Chaikin corner-cutting passes give clean C1 curvature with zero sine-wave snake ripples
@@ -674,7 +707,7 @@ export function extractSmoothCoastData(
   return {
     contours: extractContoursFromField(grid, eastSeaMask, isLand, true, 0.44, taihuMask),
     shelfContours: extractContoursFromField(grid, eastSeaMask, isShallowOrLand, false, 0.45, taihuMask),
-    lakeContours: extractContoursFromField(grid, eastSeaMask, isLakeWater, true, 0.42, taihuMask),
+    lakeContours: extractContoursFromField(grid, eastSeaMask, isLakeWater, true, 0.42, taihuMask, 4, true),
   };
 }
 
