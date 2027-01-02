@@ -130,6 +130,17 @@ export class MenuUI implements MenuTabHost {
     this.cb.onRefresh?.();
   }
 
+  invalidateWorldMapCache(): void {
+    if (this.worldMapCache) {
+      this.worldMapCache.width = 0;
+      this.worldMapCache.height = 0;
+      this.worldMapCache = null;
+    }
+    if (!this.screen.classList.contains('hidden') && this.activeTab === 'map') {
+      this.render();
+    }
+  }
+
   render(): void {
     const state = this.cb.getState();
     if (!state) return;
