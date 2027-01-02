@@ -1,6 +1,7 @@
 {
   "name": "jinyong",
   "compatibility_date": "2026-12-31",
+  "preview_urls": true,
   "assets": {
     "directory": "./dist",
     "not_found_handling": "single-page-application"
