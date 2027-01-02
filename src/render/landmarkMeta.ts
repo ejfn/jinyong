@@ -55,8 +55,8 @@ export interface LandmarkHitRect {
 
 export const LANDMARK_SPRITE_METRICS: Record<LandmarkSpriteKey, LandmarkSpriteMetrics> = {
   shaolin_temple: { drawWidth: 112, baseOffsetY: 20, labelOffsetY: 100 },
-  wudang_mountain: { drawWidth: 102, baseOffsetY: 20, labelOffsetY: 127 },
-  huashan_sect: { drawWidth: 98, baseOffsetY: 20, labelOffsetY: 119 },
+  wudang_mountain: { drawWidth: 112, baseOffsetY: 20, labelOffsetY: 108 },
+  huashan_sect: { drawWidth: 102, baseOffsetY: 20, labelOffsetY: 116 },
   huashan_summit: { drawWidth: 106, baseOffsetY: 20, labelOffsetY: 127 },
   bright_peak: { drawWidth: 108, baseOffsetY: 20, labelOffsetY: 107 },
   heimu_cliff: { drawWidth: 100, baseOffsetY: 20, labelOffsetY: 123 },
@@ -88,7 +88,7 @@ export const LANDMARK_SPRITE_METRICS: Record<LandmarkSpriteKey, LandmarkSpriteMe
   wuliang_cave: { drawWidth: 104, baseOffsetY: 18, labelOffsetY: 96 },
   lingshe_island: { drawWidth: 110, baseOffsetY: 20, labelOffsetY: 102 },
   yuelai_inn: { drawWidth: 102, baseOffsetY: 18, labelOffsetY: 88 },
-  siguo_cliff: { drawWidth: 98, baseOffsetY: 20, labelOffsetY: 122 },
+  siguo_cliff: { drawWidth: 100, baseOffsetY: 20, labelOffsetY: 104 },
 };
 
 export function resolveLandmarkSpriteKey(loc: LocationDef | null | undefined): LandmarkSpriteKey {
