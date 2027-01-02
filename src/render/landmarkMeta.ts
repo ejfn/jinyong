@@ -87,7 +87,7 @@ export const LANDMARK_SPRITE_METRICS: Record<LandmarkSpriteKey, LandmarkSpriteMe
   shendiao_cave: { drawWidth: 108, baseOffsetY: 18, labelOffsetY: 77 },
   wuliang_cave: { drawWidth: 104, baseOffsetY: 18, labelOffsetY: 96 },
   lingshe_island: { drawWidth: 110, baseOffsetY: 20, labelOffsetY: 102 },
-  yuelai_inn: { drawWidth: 92, baseOffsetY: 18, labelOffsetY: 97 },
+  yuelai_inn: { drawWidth: 102, baseOffsetY: 18, labelOffsetY: 88 },
   siguo_cliff: { drawWidth: 98, baseOffsetY: 20, labelOffsetY: 122 },
 };
 
