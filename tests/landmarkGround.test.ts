@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { TILES } from '../src/core/constants.ts';
 import { LOCATION_MAP, OVERWORLD_GRID } from '../src/data/overworld.ts';
 import { inferLandmarkGround } from '../src/render/landmarkGround.ts';
 
@@ -45,4 +46,27 @@ test('desert, snow, grass, and island landmarks keep their local ground', () => 
   assert.equal(groundAt('shaolin_temple'), 'grass');
   assert.equal(groundAt('yuanyang_island'), 'grass');
   assert.equal(groundAt('binghuo_island'), 'snow');
+});
+
+test('Lingshe Island drops the rock hidden behind the cave', () => {
+  assert.equal(OVERWORLD_GRID[50][104], TILES.GRASS);
+  assert.equal(OVERWORLD_GRID[49][105], TILES.MOUNTAIN);
+  assert.equal(OVERWORLD_GRID[55][108], TILES.MOUNTAIN);
+});
+
+test('Miao Renfeng home yard stays on snow beside the driveway', () => {
+  const loc = LOCATION_MAP.miaorenfeng_home;
+  assert.ok(loc);
+  for (const dy of [-1, 0]) {
+    for (const dx of [-1, 0]) {
+      const tile = OVERWORLD_GRID[loc.y + dy][loc.x + dx];
+      assert.ok(
+        tile === TILES.SNOW || tile === TILES.LANDMARK,
+        `yard (${loc.x + dx},${loc.y + dy}) is ${tile}`
+      );
+    }
+  }
+  assert.equal(OVERWORLD_GRID[loc.y + 1][loc.x], TILES.ROAD);
+  assert.equal(OVERWORLD_GRID[loc.y + 1][loc.x - 1], TILES.SNOW);
+  assert.equal(OVERWORLD_GRID[loc.y + 2][loc.x], TILES.SNOW);
 });

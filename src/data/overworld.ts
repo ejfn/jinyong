@@ -282,8 +282,9 @@ function buildOverworldInternal(): { grid: Grid; seaMask: Uint8Array; mainlandMa
     grid[by][bx] = TILES.GRASS;
   }
   createIsland(grid, seaMask, 106, 52, 4, 4, 102, 53, TILES.GRASS); // 灵蛇岛
-  // Subtle small mossy rocks (hill_rock under seed 777) framing Lingshe Island
-  for (const [rx, ry] of [[105, 49], [104, 50], [108, 55]]) {
+  // Mossy rocks framing Lingshe Island. The tile directly behind the cave
+  // stays grass: that hill is hidden by the landmark and only peeks out.
+  for (const [rx, ry] of [[105, 49], [108, 55]]) {
     grid[ry][rx] = TILES.MOUNTAIN;
   }
   createIsland(grid, seaMask, 106, 94, 4, 4, 102, 95, TILES.GRASS); // 侠客岛
@@ -468,6 +469,31 @@ function buildOverworldInternal(): { grid: Grid; seaMask: Uint8Array; mainlandMa
     } else if (loc.x + 1 < OVERWORLD_SIZE && (!landmarkOwners.has(eastKey) || landmarkOwners.get(eastKey) === loc.id)) {
       if (!WALKABLE_LAND.has(grid[loc.y][loc.x + 1])) {
         grid[loc.y][loc.x + 1] = fallback;
+      }
+    }
+  }
+
+  // Miao Renfeng's house sits on the snowline. Keep the yard on snow so meadow
+  // tiles do not show under the hut, and leave the south driveway as road.
+  {
+    const home = LOCATION_MAP.miaorenfeng_home;
+    if (home) {
+      for (let dy = -2; dy <= 2; dy++) {
+        for (let dx = -3; dx <= 3; dx++) {
+          const nx = home.x + dx;
+          const ny = home.y + dy;
+          if (nx < 0 || ny < 0 || nx >= OVERWORLD_SIZE || ny >= OVERWORLD_SIZE) continue;
+          const tile = grid[ny][nx];
+          if (
+            tile === TILES.GRASS ||
+            tile === TILES.FOREST ||
+            tile === TILES.FLOWER ||
+            tile === TILES.BAMBOO ||
+            tile === TILES.PEACH_TREE
+          ) {
+            grid[ny][nx] = TILES.SNOW;
+          }
+        }
       }
     }
   }
