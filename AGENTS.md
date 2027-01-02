@@ -87,7 +87,7 @@ When generating, redrawing, or replacing portraits, character sprites, landmarks
 - **Image Generation Quota Hygiene (`image-generator` / Nano Banana)**:
   - Invoke `image-generator` **strictly sequentially** (1 call at a time, 1 generation per subagent call — no extra self-retry framing tweaks when the image is already usable) to avoid HTTP 503 bursts and conserve quota.
   - Note that Nano Banana uses a separate image-gen quota pool (not Antigravity's main reasoning model limit).
-  - On HTTP 429 (`RESOURCE_EXHAUSTED`), stop calling `image-generator` immediately and fall back to `scripts/art/generate_image_fallback.py --env-file /home/eric/repos/jinyong/.env` (with `BypassSandbox: true`; use dedicated `GCP_IMAGE_API_KEY` so coding CLIs don't auto-detect it, see `.env.example`; never print or commit keys). If fallback credentials are not configured (exit code `2`), wrap and commit completed assets cleanly and stop.
+  - On HTTP 429 (`RESOURCE_EXHAUSTED`), stop calling `image-generator` immediately and fall back to `scripts/art/generate_image_fallback.py --env-file /home/eric/repos/jinyong/.env` (`BypassSandbox: true`; reads `GCP_IMAGE_API_KEY`; never print or commit keys). If unconfigured (exit code `2`), wrap completed assets and stop.
 - **Building Orientation**:
   - All houses, sect gates, halls, and caves must **face South (坐北朝南)** — front entrance facing down-left in the isometric grid.
   - Exception: the two roadside inns (`heluo_inn`, `yuelai_inn`) **face East toward the East Sea (面朝大海)** — front entrance facing down-right.
