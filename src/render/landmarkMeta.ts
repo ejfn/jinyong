@@ -34,6 +34,7 @@ export type LandmarkSpriteKey =
   | 'shendiao_cave'
   | 'wuliang_cave'
   | 'lingshe_island'
+  | 'yuanyang_island'
   | 'yuelai_inn'
   | 'siguo_cliff';
 
@@ -87,6 +88,7 @@ export const LANDMARK_SPRITE_METRICS: Record<LandmarkSpriteKey, LandmarkSpriteMe
   shendiao_cave: { drawWidth: 108, baseOffsetY: 18, labelOffsetY: 101 },
   wuliang_cave: { drawWidth: 104, baseOffsetY: 18, labelOffsetY: 96 },
   lingshe_island: { drawWidth: 110, baseOffsetY: 20, labelOffsetY: 102 },
+  yuanyang_island: { drawWidth: 108, baseOffsetY: 20, labelOffsetY: 88 },
   yuelai_inn: { drawWidth: 96, baseOffsetY: 18, labelOffsetY: 99 },
   siguo_cliff: { drawWidth: 100, baseOffsetY: 20, labelOffsetY: 104 },
 };
@@ -117,6 +119,7 @@ export function resolveLandmarkSpriteKey(loc: LocationDef | null | undefined): L
     case 'shendiao_cave':
     case 'wuliang_cave':
     case 'lingshe_island':
+    case 'yuanyang_island':
     case 'yuelai_inn':
     case 'siguo_cliff':
       return loc.id;

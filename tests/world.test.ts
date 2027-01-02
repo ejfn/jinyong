@@ -1725,6 +1725,7 @@ test('overworld connectivity, docks, 2x2 footprints, and exit tiles are all vali
 test('all landmark sprites are valid RGBA PNGs with calibrated plaque clearance', () => {
   const dir = path.resolve('src/assets/landmarks');
   assert.equal(resolveLandmarkSpriteKey(LOCATION_MAP.xueshan_sect), 'xueshan_sect');
+  assert.equal(resolveLandmarkSpriteKey(LOCATION_MAP.yuanyang_island), 'yuanyang_island');
   const seenKeys = new Map<string, string>();
   for (const loc of LOCATIONS) {
     const key = resolveLandmarkSpriteKey(loc);
