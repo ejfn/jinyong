@@ -70,7 +70,7 @@ function buildArenaGrid(arena: BattleArena = 'plains'): Grid {
     island: TILES.GRASS,
     peach: TILES.FLOWER,
     cliff: TILES.STONE_FLOOR,
-    summit: TILES.STONE_FLOOR,
+    summit: TILES.SNOW,
   };
   const obstacleMap: Record<BattleArena, TileId> = {
     plains: TILES.FOREST,
@@ -81,7 +81,7 @@ function buildArenaGrid(arena: BattleArena = 'plains'): Grid {
     island: TILES.BAMBOO,
     peach: TILES.PEACH_TREE,
     cliff: TILES.MOUNTAIN,
-    summit: TILES.PILLAR,
+    summit: TILES.MOUNTAIN,
   };
   const floor = floorMap[arena] ?? TILES.GRASS;
   const obs = obstacleMap[arena] ?? TILES.MOUNTAIN;

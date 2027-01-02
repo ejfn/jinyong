@@ -866,6 +866,34 @@ export class GameRenderer {
         }
       }
     } else {
+      const sceneBiomeOverride = (() => {
+        if (!scene) return undefined;
+        const loc = LOCATIONS.find((l) => l.sceneId === scene.id);
+        if (!loc) return undefined;
+        let snow = 0;
+        let desert = 0;
+        let grass = 0;
+        for (let dy = -2; dy <= 2; dy++) {
+          for (let dx = -2; dx <= 2; dx++) {
+            if (dx === 0 && dy === 0) continue;
+            const nt = OVERWORLD_GRID[loc.y + dy]?.[loc.x + dx];
+            if (nt === TILES.SNOW) snow++;
+            else if (nt === TILES.DESERT) desert++;
+            else if (
+              nt === TILES.GRASS ||
+              nt === TILES.FLOWER ||
+              nt === TILES.FOREST ||
+              nt === TILES.BAMBOO ||
+              nt === TILES.PEACH_TREE
+            ) {
+              grass++;
+            }
+          }
+        }
+        if (snow >= desert && snow >= grass && snow > 0) return 'snow' as const;
+        if (desert > grass && desert > 0) return 'desert' as const;
+        return 'grass' as const;
+      })();
       const isSceneOpenSea = (nx: number, ny: number): boolean => {
         if (nx < 0 || ny < 0 || nx >= w || ny >= h) return false;
         if (!isWaterTile(grid[ny][nx])) return false;
@@ -907,6 +935,7 @@ export class GameRenderer {
             hasUncollectedBook: false,
             neighbors,
             isIndoor: !isOverworld,
+            biomeOverride: sceneBiomeOverride,
           });
 
           if (!this.lowPowerMode && isOverworld && tile === TILES.MOUNTAIN) {

@@ -397,7 +397,7 @@ export function buildScenes(): Record<string, SceneDef> {
 
   // 18. 回族部落 (Book 09 书剑恩仇录)
   {
-    const g = createRoom(16, 14, TILES.DESERT, TILES.WALL);
+    const g = createRoom(16, 14, TILES.DESERT, TILES.MOUNTAIN);
     addProps(g, TILES.GRASS, [[5, 3], [6, 3], [7, 3], [8, 3], [9, 3], [10, 3], [6, 4], [7, 4], [8, 4], [9, 4]]);
     scenes.hui_tribe = {
       id: 'hui_tribe',
@@ -417,7 +417,7 @@ export function buildScenes(): Record<string, SceneDef> {
 
   // 19. 光明顶 (Book 12 倚天屠龙记)
   {
-    const g = createRoom(18, 16, TILES.STONE_FLOOR, TILES.MOUNTAIN);
+    const g = createRoom(18, 16, TILES.STONE_FLOOR, TILES.WALL);
     addProps(g, TILES.ALTAR, [[9, 2]]);
     scenes.bright_peak = {
       id: 'bright_peak',
@@ -601,7 +601,7 @@ export function buildScenes(): Record<string, SceneDef> {
 
   // 28. 华山圣堂 (Endgame: 华山论剑 + 圣堂)
   {
-    const g = createRoom(16, 16, TILES.STONE_FLOOR, TILES.MOUNTAIN);
+    const g = createRoom(16, 16, TILES.STONE_FLOOR, TILES.WALL);
     addProps(g, TILES.ALTAR, [[8, 3]]);
     addPillars(g, [[4, 5], [12, 5], [4, 10], [12, 10]]);
     scenes.huashan_summit = {
@@ -640,7 +640,7 @@ export function buildScenes(): Record<string, SceneDef> {
 
   // 30. 大轮寺
   {
-    const g = createRoom(16, 14, TILES.STONE_FLOOR, TILES.MOUNTAIN);
+    const g = createRoom(16, 14, TILES.STONE_FLOOR, TILES.WALL);
     addProps(g, TILES.ALTAR, [[8, 2]]);
     addPillars(g, [[4, 5], [12, 5]]);
     scenes.xueshan_sect = {
