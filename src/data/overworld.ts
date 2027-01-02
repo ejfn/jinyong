@@ -472,6 +472,31 @@ function buildOverworldInternal(): { grid: Grid; seaMask: Uint8Array; mainlandMa
     }
   }
 
+  // Miao Renfeng's house sits on the snowline. Keep the yard on snow so meadow
+  // tiles do not show under the hut, and leave the south driveway as road.
+  {
+    const home = LOCATION_MAP.miaorenfeng_home;
+    if (home) {
+      for (let dy = -2; dy <= 2; dy++) {
+        for (let dx = -3; dx <= 3; dx++) {
+          const nx = home.x + dx;
+          const ny = home.y + dy;
+          if (nx < 0 || ny < 0 || nx >= OVERWORLD_SIZE || ny >= OVERWORLD_SIZE) continue;
+          const tile = grid[ny][nx];
+          if (
+            tile === TILES.GRASS ||
+            tile === TILES.FOREST ||
+            tile === TILES.FLOWER ||
+            tile === TILES.BAMBOO ||
+            tile === TILES.PEACH_TREE
+          ) {
+            grid[ny][nx] = TILES.SNOW;
+          }
+        }
+      }
+    }
+  }
+
   // Stamp all landmark center tiles last
   for (const loc of LOCATIONS) {
     grid[loc.y][loc.x] = TILES.LANDMARK;
