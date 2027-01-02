@@ -36,9 +36,17 @@ jobs:
       - name: Build bundle
         run: npm run build:bundle
 
+      - name: Prepare deploy message
+        id: meta
+        run: |
+          SHORT_SHA="${GITHUB_SHA:0:7}"
+          SUBJECT="$(git log -1 --pretty=%s | tr -d "\"'\`\$\\\\" | cut -c1-72)"
+          echo "message=main ($SHORT_SHA): $SUBJECT" >> "$GITHUB_OUTPUT"
+
       - name: Deploy to Cloudflare Workers
         id: deploy
         uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy --message "${{ steps.meta.outputs.message }}"
