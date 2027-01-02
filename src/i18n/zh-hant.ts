@@ -1245,6 +1245,7 @@ export const ZH_HANT: Record<string, string> = {
   "ui.discovered_hidden_location": "意外發現隱秘入口：{name}！",
   "char.dalun_lama.name": "護法喇嘛",
   "char.dalun_lama.title": "大輪寺護法",
+  "char.xueshan_guide.name": "知客喇嘛",
   "char.jinhua_popo.name": "金花婆婆",
   "char.jinhua_popo.title": "靈蛇島老嫗",
   "char.daiqisi.name": "黛綺絲",

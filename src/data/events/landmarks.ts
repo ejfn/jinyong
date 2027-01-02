@@ -74,7 +74,7 @@ export const LANDMARK_EVENTS = {
       type: 'checkFlag',
       flag: 'book_04_done',
       onFalse: [
-        { type: 'dialogue', speaker: 'char.monk_guide.name', profile: 'xueshan_guide', text: 'ev.xueshan_sect_event.line_6' },
+        { type: 'dialogue', speaker: 'char.xueshan_guide.name', profile: 'xueshan_guide', text: 'ev.xueshan_sect_event.line_6' },
         {
           type: 'choice',
           options: [
@@ -88,10 +88,10 @@ export const LANDMARK_EVENTS = {
           type: 'checkFlag',
           flag: 'xueshan_spar_won',
           onTrue: [
-            { type: 'dialogue', speaker: 'char.monk_guide.name', profile: 'xueshan_guide', text: 'ev.xueshan_sect_event.done' },
+            { type: 'dialogue', speaker: 'char.xueshan_guide.name', profile: 'xueshan_guide', text: 'ev.xueshan_sect_event.done' },
           ],
           onFalse: [
-            { type: 'dialogue', speaker: 'char.monk_guide.name', profile: 'xueshan_guide', text: 'ev.xueshan_sect_event.line_2' },
+            { type: 'dialogue', speaker: 'char.xueshan_guide.name', profile: 'xueshan_guide', text: 'ev.xueshan_sect_event.line_2' },
           ],
         },
         {

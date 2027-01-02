@@ -222,6 +222,8 @@ export function resolvePortraitKey(name: string, portrait?: Partial<PortraitSpec
   if (n.includes('murong_fu')) return 'murong_fu';
   if (n.includes('jiumozhi')) return 'jiumozhi';
   if (n.includes('jinlun')) return 'jinlun_fawang';
+  // TODO(art): replace temporary stand-in with dedicated Tibetan lama portrait(s) once Nano Banana resets
+  if (n.includes('dalun_lama') || n.includes('xueshan_guide')) return 'jinlun_fawang';
   if (n.includes('huo_du')) return 'huo_du';
   if (n.includes('ren_woxing')) return 'ren_woxing';
   if (n.includes('ding_chunqiu')) return 'ding_chunqiu';

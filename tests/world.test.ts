@@ -2047,6 +2047,17 @@ test('all steles, plaques, named NPCs, and enemies resolve to exact character sp
   const postNpc = getSceneNpcs('lingshe_island', lingsheAfter).find((n) => n.id === 'npc_jinhua_popo');
   assert.equal(postNpc?.name, 'char.daiqisi.name');
   assert.equal(postNpc?.enemyProfile, 'daiqisi');
+
+  // Great Wheel Monastery lamas (both Guardian Lama and Host Lama) must never use Shaolin monk art or duplicate Jiumozhi
+  assert.notEqual(resolvePortraitKey('char.dalun_lama.name', ENEMIES.dalun_lama.portrait), 'shaolin_monk');
+  assert.notEqual(resolveCharacterSpriteKey('char.dalun_lama.name', ENEMIES.dalun_lama.sprite, ENEMIES.dalun_lama.portrait), 'shaolin_monk');
+  assert.notEqual(resolvePortraitKey('char.dalun_lama.name', ENEMIES.dalun_lama.portrait), 'jiumozhi');
+  assert.notEqual(resolveCharacterSpriteKey('char.dalun_lama.name', ENEMIES.dalun_lama.sprite, ENEMIES.dalun_lama.portrait), 'jiumozhi');
+  assert.notEqual(resolvePortraitKey('char.xueshan_guide.name', NPC_PROFILES.xueshan_guide.portrait), 'shaolin_monk');
+  assert.notEqual(resolveCharacterSpriteKey('char.xueshan_guide.name', NPC_PROFILES.xueshan_guide.sprite, NPC_PROFILES.xueshan_guide.portrait), 'shaolin_monk');
+  assert.ok(SCENES.xueshan_sect.npcs.some((n) => n.id === 'npc_xueshan_guide' && n.name === 'char.xueshan_guide.name'));
+  assert.deepEqual(BATTLES.xueshan_monk_spar.enemies, ['dalun_lama', 'dalun_lama']);
+  assert.deepEqual(BATTLES.xueshan_spar.enemies, ['jiumozhi', 'dalun_lama']);
 });
 
 test('leigu_zhenlong_battle drops manual_six_meridian and evil puzzle path also awards it', () => {
