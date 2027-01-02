@@ -263,6 +263,41 @@ export function buildTaihuLakeMask(grid: Grid, eastSeaMask: Uint8Array): Uint8Ar
       mask[y * w + x] = 1;
     }
   }
+  if (w === 0 || h === 0) return mask;
+
+  // Fill enclosed interior lake island pockets (Yanziwu's footprint + south landing) so continuous
+  // lake water sits cleanly beneath yanziwu.png's own stone base, lotus pond, and pier.
+  const exterior = new Uint8Array(w * h);
+  const queue: number[] = [];
+  const trySeed = (x: number, y: number): void => {
+    const idx = y * w + x;
+    if (mask[idx] === 1 || exterior[idx] === 1) return;
+    exterior[idx] = 1;
+    queue.push(idx);
+  };
+  for (let x = 0; x < w; x++) {
+    trySeed(x, 0);
+    trySeed(x, h - 1);
+  }
+  for (let y = 0; y < h; y++) {
+    trySeed(0, y);
+    trySeed(w - 1, y);
+  }
+  let head = 0;
+  while (head < queue.length) {
+    const idx = queue[head++];
+    const cx = idx % w;
+    const cy = (idx - cx) / w;
+    if (cx > 0) trySeed(cx - 1, cy);
+    if (cx < w - 1) trySeed(cx + 1, cy);
+    if (cy > 0) trySeed(cx, cy - 1);
+    if (cy < h - 1) trySeed(cx, cy + 1);
+  }
+  for (let i = 0; i < mask.length; i++) {
+    if (mask[i] === 0 && exterior[i] === 0) {
+      mask[i] = 1;
+    }
+  }
   return mask;
 }
 

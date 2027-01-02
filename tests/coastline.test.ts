@@ -131,16 +131,17 @@ test('extractSmoothCoastData classifies all #244 terrain types and stays faithfu
     }
   }
 
-  // Taihu Lake mask isolates lake water and excludes Yanziwu island & narrow river mouths
+  // Taihu Lake mask isolates lake water, fills enclosed Yanziwu island visually, and excludes narrow river mouths
   const taihu = buildTaihuLakeMask(OVERWORLD_GRID, mask);
   assert.equal(taihu[70 * OVERWORLD_SIZE + 73], 1);
   assert.equal(taihu[74 * OVERWORLD_SIZE + 71], 1);
-  assert.equal(taihu[74 * OVERWORLD_SIZE + 73], 0); // Yanziwu island
+  assert.equal(taihu[74 * OVERWORLD_SIZE + 73], 1); // Yanziwu footprint covered smoothly by lake water
+  assert.equal(taihu[75 * OVERWORLD_SIZE + 73], 1); // South landing grass triangle covered smoothly
   assert.equal(taihu[70 * OVERWORLD_SIZE + 78], 0); // Yangtze/Taihu east estuary
   assert.equal(taihu[47 * OVERWORLD_SIZE + 79], 0); // Yellow River mouth
 
-  // Taihu Lake produces 2 closed loops: outer shore + inner Yanziwu garden isle
-  assert.equal(data.lakeContours.length, 2);
+  // Taihu Lake produces 1 clean closed outer shoreline loop
+  assert.equal(data.lakeContours.length, 1);
   assert.ok(data.lakeContours.every((c) => c.closed && c.points.length >= 20));
 });
 
