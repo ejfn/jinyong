@@ -41,6 +41,7 @@ import shendiaoCaveUrl from '../assets/landmarks/shendiao_cave.png';
 import wuliangCaveUrl from '../assets/landmarks/wuliang_cave.png';
 import lingsheIslandUrl from '../assets/landmarks/lingshe_island.png';
 import yuanyangIslandUrl from '../assets/landmarks/yuanyang_island.png';
+import huiTribeUrl from '../assets/landmarks/hui_tribe.png';
 import yuelaiInnUrl from '../assets/landmarks/yuelai_inn.png';
 import siguoCliffUrl from '../assets/landmarks/siguo_cliff.png';
 
@@ -92,6 +93,7 @@ const LANDMARK_URLS: Record<LandmarkSpriteKey, string> = {
   wuliang_cave: wuliangCaveUrl,
   lingshe_island: lingsheIslandUrl,
   yuanyang_island: yuanyangIslandUrl,
+  hui_tribe: huiTribeUrl,
   yuelai_inn: yuelaiInnUrl,
   siguo_cliff: siguoCliffUrl,
 };
