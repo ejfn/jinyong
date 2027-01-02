@@ -16,6 +16,7 @@ import {
 import { getCharacterSpriteImage } from './characterSprites.ts';
 import { inferMountainBiome } from './mountainBiome.ts';
 import { inferLandmarkGround } from './landmarkGround.ts';
+import { grassBeachSides, grassBeachStyle, type CoastSide } from './coastShore.ts';
 
 function drawDiamond(ctx: CanvasRenderingContext2D, sx: number, sy: number, w = TILE_W, h = TILE_H): void {
   ctx.beginPath();
@@ -400,6 +401,99 @@ function fillWaterWedge(
   ctx.moveTo(m1x, m1y);
   ctx.quadraticCurveTo(ctrlX, ctrlY, m2x, m2y);
   ctx.stroke();
+}
+
+function coastEdgePoints(
+  side: CoastSide,
+  sx: number,
+  sy: number
+): [number, number, number, number] {
+  const hw = TILE_W / 2;
+  const hh = TILE_H / 2;
+  if (side === 'n') return [sx, sy - hh, sx + hw, sy];
+  if (side === 'e') return [sx + hw, sy, sx, sy + hh];
+  if (side === 's') return [sx - hw, sy, sx, sy + hh];
+  return [sx, sy - hh, sx - hw, sy];
+}
+
+function insetToward(x: number, y: number, sx: number, sy: number, dist: number): [number, number] {
+  const dx = sx - x;
+  const dy = sy - y;
+  const len = Math.hypot(dx, dy) || 1;
+  return [x + (dx / len) * dist, y + (dy / len) * dist];
+}
+
+/** Varied sand shelf on grass that faces open sea. Drawn before corner rounding. */
+function drawGrassSeaBeach(
+  ctx: CanvasRenderingContext2D,
+  sx: number,
+  sy: number,
+  tx: number,
+  ty: number,
+  neighbors?: TileNeighbors
+): void {
+  const sides = grassBeachSides(neighbors);
+  if (sides.length === 0) return;
+  const style = grassBeachStyle(tx, ty);
+  const sand =
+    style.warmth > 0.66
+      ? 'rgba(222, 198, 138, 0.96)'
+      : style.warmth > 0.33
+        ? 'rgba(206, 182, 126, 0.95)'
+        : 'rgba(190, 170, 122, 0.94)';
+  const wet = 'rgba(148, 126, 84, 0.72)';
+
+  ctx.save();
+  drawDiamond(ctx, sx, sy, TILE_W + 0.6, TILE_H + 0.4);
+  ctx.clip();
+
+  for (const side of sides) {
+    const [x1, y1, x2, y2] = coastEdgePoints(side, sx, sy);
+    const [ix1, iy1] = insetToward(x1, y1, sx, sy, style.width);
+    const [ix2, iy2] = insetToward(x2, y2, sx, sy, style.width * (0.86 + style.warmth * 0.2));
+    const mx = (x1 + x2) * 0.5;
+    const my = (y1 + y2) * 0.5;
+    const bulge = (style.warmth - 0.5) * 2.4;
+    const [bx, by] = insetToward(mx, my, sx, sy, style.width + bulge);
+
+    ctx.fillStyle = sand;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.lineTo(ix2, iy2);
+    ctx.quadraticCurveTo(bx, by, ix1, iy1);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = wet;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+
+    if (style.grassLip) {
+      ctx.strokeStyle = 'rgba(92, 128, 62, 0.55)';
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(ix1, iy1);
+      ctx.quadraticCurveTo(bx, by, ix2, iy2);
+      ctx.stroke();
+    }
+
+    for (let i = 0; i < style.pebbles; i++) {
+      const t = hash2D(tx + i * 3, ty - i * 5, 3331 + i);
+      const px = x1 + (x2 - x1) * (0.22 + t * 0.56);
+      const py = y1 + (y2 - y1) * (0.22 + t * 0.56);
+      const [qx, qy] = insetToward(px, py, sx, sy, 1.6 + t * 2.2);
+      ctx.fillStyle = i % 2 === 0 ? 'rgba(122, 112, 92, 0.8)' : 'rgba(168, 154, 126, 0.85)';
+      ctx.beginPath();
+      ctx.ellipse(qx, qy, 1.3 + t, 0.8 + t * 0.4, t * 1.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  ctx.restore();
 }
 
 function drawLandCoastRounding(
@@ -1525,6 +1619,7 @@ export function drawIsoTile(
     case TILES.GRASS: {
       fillGroundDiamond(ctx, sx, sy, 'grass', n > 0.5 ? '#587e42' : '#50753c');
       drawBiomeTransitions(ctx, 'grass', sx, sy, tx, ty, options.neighbors, !options.isIndoor);
+      drawGrassSeaBeach(ctx, sx, sy, tx, ty, options.neighbors);
       drawLandCoastRounding(ctx, sx, sy, tx, ty, time, options.neighbors);
 
       // Subtle painterly grass tufts on scattered tiles
@@ -1549,6 +1644,7 @@ export function drawIsoTile(
     case TILES.FLOWER: {
       fillGroundDiamond(ctx, sx, sy, 'grass', n > 0.5 ? '#618748' : '#597f43');
       drawBiomeTransitions(ctx, 'grass', sx, sy, tx, ty, options.neighbors, !options.isIndoor);
+      drawGrassSeaBeach(ctx, sx, sy, tx, ty, options.neighbors);
       drawLandCoastRounding(ctx, sx, sy, tx, ty, time, options.neighbors);
       const sway = Math.sin(time * 0.0028 + tx * 0.9 + ty) * 1.1;
       const petals = n > 0.6 ? ['#f09ab0', '#ffd0dc'] : n > 0.3 ? ['#f6c85f', '#ffe8a3'] : ['#f5a9c4', '#ffffff'];
