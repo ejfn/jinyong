@@ -29,7 +29,7 @@ jobs:
     timeout-minutes: 10
     environment:
       name: cloudflare-preview
-      url: ${{ steps.deploy.outputs.deployment-url }}
+      url: ${{ steps.meta.outputs.preview_url }}
     steps:
       - name: Resolve PR metadata
         id: meta
@@ -43,6 +43,8 @@ jobs:
           fi
           echo "pr_number=$PR_NUMBER_RAW" >> "$GITHUB_OUTPUT"
           echo "short_sha=${COMMIT_SHA:0:7}" >> "$GITHUB_OUTPUT"
+          echo "alias=pr-$PR_NUMBER_RAW" >> "$GITHUB_OUTPUT"
+          echo "preview_url=https://pr-$PR_NUMBER_RAW-jinyong.absee.workers.dev" >> "$GITHUB_OUTPUT"
 
       - name: Checkout PR head
         uses: actions/checkout@v4
@@ -67,13 +69,13 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: versions upload --message "PR #${{ steps.meta.outputs.pr_number }} (${{ steps.meta.outputs.short_sha }})"
+          command: versions upload --preview-alias ${{ steps.meta.outputs.alias }} --message "PR #${{ steps.meta.outputs.pr_number }} (${{ steps.meta.outputs.short_sha }})"
 
       - name: Comment preview URL on PR
         uses: actions/github-script@v7
         env:
           PR_NUMBER: ${{ steps.meta.outputs.pr_number }}
-          PREVIEW_URL: ${{ steps.deploy.outputs.deployment-url }}
+          PREVIEW_URL: ${{ steps.meta.outputs.preview_url }}
           COMMIT_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         with:
           script: |
