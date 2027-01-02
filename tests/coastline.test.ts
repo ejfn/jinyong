@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { OVERWORLD_SIZE, TILES } from '../src/core/constants.ts';
 import { MAINLAND_HARBORS, OVERWORLD_GRID } from '../src/data/overworld.ts';
 import { tileToScreen } from '../src/core/iso.ts';
-import { buildEastSeaMask, extractSmoothCoastData, resolveCoastalTreeOffset } from '../src/render/coastline.ts';
+import { buildEastSeaMask, buildTaihuLakeMask, extractSmoothCoastData, resolveCoastalTreeOffset } from '../src/render/coastline.ts';
 
 test('buildEastSeaMask isolates East Sea and excludes Taihu Lake and rivers', () => {
   const mask = buildEastSeaMask(OVERWORLD_GRID);
@@ -73,12 +73,12 @@ test('extractSmoothCoastData classifies all #244 terrain types and stays faithfu
     assert.ok(nearDock, `expected dock weight > 0.3 near harbor (${dx},${dy})`);
   }
 
-  // River mouths (Yellow River 79,47 and Yangtze 78,70)
+  // River mouths (Yellow River 79,47 and Yangtze 78,70) must fully open (> 0.9)
   for (const [rx, ry] of [[79, 47], [78, 70]] as const) {
     const nearRiver = mainland.points.some(
-      (p) => Math.hypot(p.gx - rx, p.gy - ry) < 1.4 && p.weights.riverMouth > 0.3
+      (p) => Math.hypot(p.gx - rx, p.gy - ry) < 1.0 && p.weights.riverMouth > 0.9
     );
-    assert.ok(nearRiver, `expected riverMouth > 0.3 near (${rx},${ry})`);
+    assert.ok(nearRiver, `expected riverMouth > 0.9 near (${rx},${ry})`);
   }
 
   // Coastal mountains on mainland (87,35 and 88,18)
@@ -123,6 +123,18 @@ test('extractSmoothCoastData classifies all #244 terrain types and stays faithfu
       assert.ok(Number.isFinite(p.nx) && Number.isFinite(p.ny));
     }
   }
+
+  // Taihu Lake mask isolates lake water and excludes Yanziwu island & narrow river mouths
+  const taihu = buildTaihuLakeMask(OVERWORLD_GRID, mask);
+  assert.equal(taihu[70 * OVERWORLD_SIZE + 73], 1);
+  assert.equal(taihu[74 * OVERWORLD_SIZE + 71], 1);
+  assert.equal(taihu[74 * OVERWORLD_SIZE + 73], 0); // Yanziwu island
+  assert.equal(taihu[70 * OVERWORLD_SIZE + 78], 0); // Yangtze/Taihu east estuary
+  assert.equal(taihu[47 * OVERWORLD_SIZE + 79], 0); // Yellow River mouth
+
+  // Taihu Lake produces 2 closed loops: outer shore + inner Yanziwu garden isle
+  assert.equal(data.lakeContours.length, 2);
+  assert.ok(data.lakeContours.every((c) => c.closed && c.points.length >= 20));
 });
 
 test('resolveCoastalTreeOffset clears or nudges shoreline trees and leaves inland trees intact', () => {

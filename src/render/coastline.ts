@@ -41,6 +41,7 @@ export interface CoastContour {
 export interface OverworldCoastData {
   contours: CoastContour[];
   shelfContours: CoastContour[];
+  lakeContours: CoastContour[];
 }
 
 function isPureWater(tile: TileId | undefined): boolean {
@@ -246,11 +247,31 @@ function isSnowZoneTile(grid: Grid, x: number, y: number): boolean {
   return snowCount >= 2;
 }
 
+/**
+ * Marks inland wide lake water (Taihu Lake surrounding Yanziwu), excluding both the East Sea
+ * and narrow river channels so rivers keep their existing organic banks until handled separately.
+ */
+export function buildTaihuLakeMask(grid: Grid, eastSeaMask: Uint8Array): Uint8Array {
+  const h = grid.length;
+  const w = h > 0 ? grid[0].length : 0;
+  const mask = new Uint8Array(w * h);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      if (eastSeaMask[y * w + x] === 1) continue;
+      if (grid[y][x] !== TILES.WATER) continue;
+      if (isNarrowRiverAt(grid, x, y)) continue;
+      mask[y * w + x] = 1;
+    }
+  }
+  return mask;
+}
+
 function computeTerrainWeights(
   grid: Grid,
   eastSeaMask: Uint8Array,
   gx: number,
-  gy: number
+  gy: number,
+  taihuMask?: Uint8Array
 ): CoastTerrainWeights {
   const h = grid.length;
   const w = h > 0 ? grid[0].length : 0;
@@ -276,7 +297,11 @@ function computeTerrainWeights(
       if (t === TILES.DOCK && dist < minDockDist) {
         minDockDist = dist;
       }
-      if ((t === TILES.WATER || t === TILES.DEEP_WATER || t === TILES.BRIDGE) && dist < minRiverDist) {
+      if (
+        (t === TILES.WATER || t === TILES.DEEP_WATER || t === TILES.BRIDGE) &&
+        (!taihuMask || taihuMask[y * w + x] === 0) &&
+        dist < minRiverDist
+      ) {
         minRiverDist = dist;
       }
       if (dist > radius) continue;
@@ -332,9 +357,9 @@ function computeTerrainWeights(
     grassBeach = 1;
   }
 
-  // Smooth attenuation around harbor docks and river mouths
+  // Smooth attenuation around harbor docks and river mouths (full cutout across the 1-tile mouth)
   const dock = minDockDist === Infinity ? 0 : clamp01(1 - (minDockDist - 0.5) / 0.85);
-  const riverMouth = minRiverDist === Infinity ? 0 : clamp01(1 - (minRiverDist - 0.45) / 0.85);
+  const riverMouth = minRiverDist === Infinity ? 0 : clamp01(1 - (minRiverDist - 0.85) / 0.75);
 
   return { grassBeach, woodlandBeach, snow, mountain, snowMountain, riverMouth, dock };
 }
@@ -402,7 +427,8 @@ function extractContoursFromField(
   eastSeaMask: Uint8Array,
   isInside: (x: number, y: number) => number,
   pinToDocks: boolean,
-  maxOffset: number
+  maxOffset: number,
+  taihuMask?: Uint8Array
 ): CoastContour[] {
   const h = grid.length;
   const w = h > 0 ? grid[0].length : 0;
@@ -500,7 +526,7 @@ function extractContoursFromField(
         nx: 0,
         ny: 0,
         bayFactor: 0,
-        weights: computeTerrainWeights(grid, eastSeaMask, p.x, p.y),
+        weights: computeTerrainWeights(grid, eastSeaMask, p.x, p.y, taihuMask),
         arcLen,
         rawDist: minDistanceToPolyline(p, rawPts),
       });
@@ -587,7 +613,9 @@ export function extractSmoothCoastData(
 ): OverworldCoastData {
   const h = grid.length;
   const w = h > 0 ? grid[0].length : 0;
-  if (w === 0 || h === 0) return { contours: [], shelfContours: [] };
+  if (w === 0 || h === 0) return { contours: [], shelfContours: [], lakeContours: [] };
+
+  const taihuMask = buildTaihuLakeMask(grid, eastSeaMask);
 
   const isLand = (x: number, y: number): number => {
     if (x < 0) return 1;
@@ -603,9 +631,15 @@ export function extractSmoothCoastData(
     return eastSeaMask[cy * w + x] === 0 || grid[cy][x] !== TILES.DEEP_WATER ? 1 : 0;
   };
 
+  const isLakeWater = (x: number, y: number): number => {
+    if (x < 0 || y < 0 || x >= w || y >= h) return 0;
+    return taihuMask[y * w + x] === 1 ? 1 : 0;
+  };
+
   return {
-    contours: extractContoursFromField(grid, eastSeaMask, isLand, true, 0.44),
-    shelfContours: extractContoursFromField(grid, eastSeaMask, isShallowOrLand, false, 0.45),
+    contours: extractContoursFromField(grid, eastSeaMask, isLand, true, 0.44, taihuMask),
+    shelfContours: extractContoursFromField(grid, eastSeaMask, isShallowOrLand, false, 0.45, taihuMask),
+    lakeContours: extractContoursFromField(grid, eastSeaMask, isLakeWater, true, 0.42, taihuMask),
   };
 }
 
@@ -649,6 +683,7 @@ export function resolveCoastalTreeOffset(
   sy: number
 ): CoastalPropOffset {
   let nearest: CoastPoint | null = null;
+  let isLake = false;
   let bestDistSq = 40 * 40;
 
   for (const contour of data.contours) {
@@ -662,22 +697,42 @@ export function resolveCoastalTreeOffset(
       if (dSq < bestDistSq) {
         bestDistSq = dSq;
         nearest = p;
+        isLake = false;
+      }
+    }
+  }
+
+  for (const contour of data.lakeContours) {
+    if (!isContourNearRect(contour, sx, sy, sx, sy, 60)) continue;
+    const pts = contour.points;
+    for (let i = 0; i < pts.length; i++) {
+      const p = pts[i];
+      const dx = sx - p.sx;
+      const dy = sy - p.sy;
+      const dSq = dx * dx + dy * dy;
+      if (dSq < bestDistSq) {
+        bestDistSq = dSq;
+        nearest = p;
+        isLake = true;
       }
     }
   }
 
   if (!nearest) return { skip: false, dx: 0, dy: 0 };
 
-  const inlandDist = -((sx - nearest.sx) * nearest.nx + (sy - nearest.sy) * nearest.ny);
-  const minSkipDist = 11;
-  const safeInlandDist = 24;
+  // On ocean contours, (nx, ny) points seaward; on lake contours, (nx, ny) points into land.
+  const inlandDirX = isLake ? nearest.nx : -nearest.nx;
+  const inlandDirY = isLake ? nearest.ny : -nearest.ny;
+  const inlandDist = (sx - nearest.sx) * inlandDirX + (sy - nearest.sy) * inlandDirY;
+  const minSkipDist = isLake ? 6 : 11;
+  const safeInlandDist = isLake ? 16 : 24;
 
   if (inlandDist < minSkipDist) {
     return { skip: true, dx: 0, dy: 0 };
   }
   if (inlandDist < safeInlandDist) {
-    const shift = Math.min(13, safeInlandDist - inlandDist);
-    return { skip: false, dx: -nearest.nx * shift, dy: -nearest.ny * shift };
+    const shift = Math.min(isLake ? 10 : 13, safeInlandDist - inlandDist);
+    return { skip: false, dx: inlandDirX * shift, dy: inlandDirY * shift };
   }
   return { skip: false, dx: 0, dy: 0 };
 }

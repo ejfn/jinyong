@@ -17,6 +17,7 @@ import { tileToScreen, screenToTile, tileKey, getAffectedTiles, manhattan } from
 import { drawIsoTile, drawChest, drawTileOverlay, drawWorldTargetMarker, getLandmarkLabelOffset, isNarrowRiverChannel } from './tiles.ts';
 import {
   buildEastSeaMask,
+  buildTaihuLakeMask,
   extractSmoothCoastData,
   isContourNearRect,
   resolveCoastalTreeOffset,
@@ -164,6 +165,7 @@ for (let y = 0; y < OVERWORLD_SIZE; y++) {
 }
 
 const OVERWORLD_EAST_SEA_MASK = buildEastSeaMask(OVERWORLD_GRID);
+const OVERWORLD_TAIHU_MASK = buildTaihuLakeMask(OVERWORLD_GRID, OVERWORLD_EAST_SEA_MASK);
 const OVERWORLD_COAST_DATA = extractSmoothCoastData(OVERWORLD_GRID, OVERWORLD_EAST_SEA_MASK);
 
 function clamp01(v: number): number {
@@ -177,6 +179,25 @@ function isEastSeaCell(x: number, y: number): boolean {
   return OVERWORLD_EAST_SEA_MASK[cy * OVERWORLD_SIZE + x] === 1;
 }
 
+function isTaihuLakeCell(x: number, y: number): boolean {
+  if (x < 0 || y < 0 || x >= OVERWORLD_SIZE || y >= OVERWORLD_SIZE) return false;
+  return OVERWORLD_TAIHU_MASK[y * OVERWORLD_SIZE + x] === 1;
+}
+
+function isNarrowRiverCell(x: number, y: number): boolean {
+  if (x < 0 || y < 0 || x >= OVERWORLD_SIZE || y >= OVERWORLD_SIZE) return false;
+  return OVERWORLD_GRID[y][x] === TILES.WATER && !isEastSeaCell(x, y) && !isTaihuLakeCell(x, y);
+}
+
+function isNearTaihuLake(tx: number, ty: number, radius = 2): boolean {
+  for (let dy = -radius; dy <= radius; dy++) {
+    for (let dx = -radius; dx <= radius; dx++) {
+      if (isTaihuLakeCell(tx + dx, ty + dy)) return true;
+    }
+  }
+  return false;
+}
+
 function inferCoveFillBiome(tx: number, ty: number): TileTextureKey {
   let snow = 0;
   let desert = 0;
@@ -186,9 +207,9 @@ function inferCoveFillBiome(tx: number, ty: number): TileTextureKey {
       if (dx === 0 && dy === 0) continue;
       const nx = tx + dx;
       const ny = ty + dy;
-      if (isEastSeaCell(nx, ny)) continue;
+      if (isEastSeaCell(nx, ny) || isTaihuLakeCell(nx, ny)) continue;
       const t = OVERWORLD_GRID[ny]?.[nx];
-      if (t === undefined) continue;
+      if (t === undefined || t === TILES.WATER || t === TILES.DEEP_WATER) continue;
       const w = dx === 0 || dy === 0 ? 2 : 1;
       if (t === TILES.SNOW || ((t === TILES.MOUNTAIN || t === TILES.FOREST) && ny < 24)) snow += w;
       else if (t === TILES.DESERT) desert += w;
@@ -806,6 +827,15 @@ export class GameRenderer {
       return false;
     };
 
+    const touchesTaihuLake = (tx: number, ty: number): boolean => {
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          if (isTaihuLakeCell(tx + dx, ty + dy)) return true;
+        }
+      }
+      return false;
+    };
+
     const intersectingContours = this.smoothCoastEnabled
       ? OVERWORLD_COAST_DATA.contours.filter((c) =>
           isContourNearRect(c, groundOriginX, groundOriginY, groundMaxX, groundMaxY, 56)
@@ -816,8 +846,14 @@ export class GameRenderer {
           isContourNearRect(c, groundOriginX, groundOriginY, groundMaxX, groundMaxY, 56)
         )
       : [];
+    const intersectingLakeContours = this.smoothCoastEnabled
+      ? OVERWORLD_COAST_DATA.lakeContours.filter((c) =>
+          isContourNearRect(c, groundOriginX, groundOriginY, groundMaxX, groundMaxY, 48)
+        )
+      : [];
 
-    if (intersectingContours.length > 0 || intersectingShelfContours.length > 0) {
+    const hasSeaOrShelf = intersectingContours.length > 0 || intersectingShelfContours.length > 0;
+    if (hasSeaOrShelf || intersectingLakeContours.length > 0) {
       // Exact 10x10 chunk isometric diamond clip so neighboring chunks join with zero seams
       const ct = tileToScreen(x0 - 0.5, y0 - 0.5);
       const cr = tileToScreen(x1 + 0.5, y0 - 0.5);
@@ -846,6 +882,7 @@ export class GameRenderer {
       gctx.clip();
 
       // Layer 1: Seamless deep↔shallow water fill + subtle ripples (eliminates diamond depth triangles)
+      if (hasSeaOrShelf) {
       let deepCount = 0;
       let shallowCount = 0;
       for (let ty = my0; ty <= my1; ty++) {
@@ -917,6 +954,48 @@ export class GameRenderer {
             skipSeaCoastDecor: true,
             skipWaterFill: true,
           });
+        }
+      }
+      } // end if (hasSeaOrShelf)
+
+      // Taihu-only chunk: paint normal land ground first so smooth lake pass sits cleanly on top
+      if (!hasSeaOrShelf && intersectingLakeContours.length > 0) {
+        for (let ty = my0; ty <= my1; ty++) {
+          for (let tx = mx0; tx <= mx1; tx++) {
+            if (!isTaihuLakeCell(tx, ty)) continue;
+            const biome = inferCoveFillBiome(tx, ty);
+            const p = tileToScreen(tx, ty);
+            const pat = getTileTexturePattern(gctx, biome);
+            gctx.fillStyle = pat || (biome === 'snow' ? '#d6e3ed' : biome === 'desert' ? '#c89e5d' : '#557b40');
+            gctx.beginPath();
+            gctx.moveTo(p.sx, p.sy - 17);
+            gctx.lineTo(p.sx + 34, p.sy);
+            gctx.lineTo(p.sx, p.sy + 17);
+            gctx.lineTo(p.sx - 34, p.sy);
+            gctx.closePath();
+            gctx.fill();
+          }
+        }
+        for (let sum = mx0 + my0; sum <= mx1 + my1; sum++) {
+          const txStart = Math.max(mx0, sum - my1);
+          const txEnd = Math.min(mx1, sum - my0);
+          for (let tx = txStart; tx <= txEnd; tx++) {
+            const ty = sum - tx;
+            if (isTaihuLakeCell(tx, ty)) continue;
+            const p = tileToScreen(tx, ty);
+            const tile = grid[ty][tx];
+            const loc = tile === TILES.LANDMARK ? getLocationAt(tx, ty) : null;
+            const drawTile = loc?.hidden ? TILES.DESERT : tile;
+            const nearLake = touchesTaihuLake(tx, ty);
+            drawIsoTile(gctx, drawTile, p.sx, p.sy, tx, ty, 0, {
+              location: loc?.hidden ? null : loc,
+              hasUncollectedBook: false,
+              neighbors: buildNeighbors(tx, ty),
+              isIndoor: false,
+              layer: 'ground',
+              skipSeaCoastDecor: nearLake,
+            });
+          }
         }
       }
 
@@ -996,6 +1075,15 @@ export class GameRenderer {
       for (let ty = my0; ty <= my1; ty++) {
         for (let tx = mx0; tx <= mx1; tx++) {
           if (!isEastSeaCell(tx, ty)) continue;
+          // Never cove-fill an East Sea cell bordering a river mouth (keeps estuaries wide open)
+          if (
+            isNarrowRiverCell(tx + 1, ty) ||
+            isNarrowRiverCell(tx - 1, ty) ||
+            isNarrowRiverCell(tx, ty + 1) ||
+            isNarrowRiverCell(tx, ty - 1)
+          ) {
+            continue;
+          }
           let touchesLand = false;
           for (let dy = -1; dy <= 1 && !touchesLand; dy++) {
             for (let dx = -1; dx <= 1; dx++) {
@@ -1026,12 +1114,27 @@ export class GameRenderer {
         for (let tx = txStart; tx <= txEnd; tx++) {
           const ty = sum - tx;
           if (isEastSeaCell(tx, ty)) continue;
+          if (isTaihuLakeCell(tx, ty)) {
+            const biome = inferCoveFillBiome(tx, ty);
+            const lp = tileToScreen(tx, ty);
+            const lpat = getTileTexturePattern(gctx, biome);
+            gctx.fillStyle = lpat || (biome === 'snow' ? '#d6e3ed' : biome === 'desert' ? '#c89e5d' : '#557b40');
+            gctx.beginPath();
+            gctx.moveTo(lp.sx, lp.sy - 17);
+            gctx.lineTo(lp.sx + 34, lp.sy);
+            gctx.lineTo(lp.sx, lp.sy + 17);
+            gctx.lineTo(lp.sx - 34, lp.sy);
+            gctx.closePath();
+            gctx.fill();
+            continue;
+          }
           const p = tileToScreen(tx, ty);
           const tile = grid[ty][tx];
           const loc = tile === TILES.LANDMARK ? getLocationAt(tx, ty) : null;
           const drawTile = loc?.hidden ? TILES.DESERT : tile;
           const nb = buildNeighbors(tx, ty);
           const nearEastSea = touchesEastSea(tx, ty);
+          const nearLake = touchesTaihuLake(tx, ty);
           drawIsoTile(gctx, drawTile, p.sx, p.sy, tx, ty, 0, {
             location: loc?.hidden ? null : loc,
             hasUncollectedBook: false,
@@ -1046,7 +1149,7 @@ export class GameRenderer {
               : nb,
             isIndoor: false,
             layer: 'ground',
-            skipSeaCoastDecor: nearEastSea,
+            skipSeaCoastDecor: nearEastSea || nearLake,
           });
         }
       }
@@ -1365,6 +1468,145 @@ export class GameRenderer {
       }
       } // end if (intersectingContours.length > 0)
 
+      // Smooth Taihu Lake (太湖) & Yanziwu garden isle pass (serene Jiangnan bank + jade shallows)
+      if (intersectingLakeContours.length > 0) {
+        // Delicate earthy-mossy bank verge onto land along (nx, ny)
+        for (const lc of intersectingLakeContours) {
+          for (let i = 0; i < 8; i++) {
+            const t = i / 7;
+            const maxD = 8.5 - t * 6.5;
+            fillCoastRibbon(
+              gctx,
+              lc,
+              (p) => {
+                const m = openCoastMask(p);
+                if (m <= 0.08) return null;
+                return [-1, maxD * m];
+              },
+              'rgba(154, 144, 108, 0.055)'
+            );
+          }
+        }
+
+        // Clip to smooth Taihu Lake polygon (evenodd carves out Yanziwu island cleanly)
+        gctx.save();
+        traceContourClipPath(gctx, intersectingLakeContours);
+        gctx.clip('evenodd');
+
+        gctx.fillStyle = getTileTexturePattern(gctx, 'water') || '#30779e';
+        gctx.fillRect(groundOriginX - 2, groundOriginY - 2, groundWorldW + 4, groundWorldH + 4);
+
+        // Soft 10-step Jiangnan jade-teal shallow lake margin inward (-13px..+1px)
+        for (const lc of intersectingLakeContours) {
+          for (let i = 0; i < 10; i++) {
+            const t = i / 9;
+            const dIn = 13 - t * 10;
+            fillCoastRibbon(
+              gctx,
+              lc,
+              (p) => {
+                const m = openCoastMask(p);
+                if (m <= 0.08) return null;
+                return [-dIn * m, 1.5];
+              },
+              'rgba(116, 186, 182, 0.042)'
+            );
+          }
+        }
+
+        // Subtle animated ripples & glints inside Taihu Lake
+        for (let sum = mx0 + my0; sum <= mx1 + my1; sum++) {
+          const txStart = Math.max(mx0, sum - my1);
+          const txEnd = Math.min(mx1, sum - my0);
+          for (let tx = txStart; tx <= txEnd; tx++) {
+            const ty = sum - tx;
+            if (!isTaihuLakeCell(tx, ty)) continue;
+            const lp = tileToScreen(tx, ty);
+            drawIsoTile(gctx, TILES.WATER, lp.sx, lp.sy, tx, ty, 0, {
+              location: null,
+              hasUncollectedBook: false,
+              neighbors: buildNeighbors(tx, ty),
+              isIndoor: false,
+              layer: 'ground',
+              skipSeaCoastDecor: true,
+              skipWaterFill: true,
+            });
+          }
+        }
+
+        // Delicate broken lakeside water shimmer (attenuated at docks and river inlets/outlets)
+        for (const lc of intersectingLakeContours) {
+          fillCoastRibbon(
+            gctx,
+            lc,
+            (p) => {
+              const m = openCoastMask(p);
+              if (m <= 0.35) return null;
+              const signal = smoothNoise(p.gx, p.gy, 2.8, 9127) * 2 - 1;
+              const t = clamp01((signal + 0.1) / 0.6);
+              if (t <= 0.04) return null;
+              const halfW = (0.3 + t * 0.65) * m;
+              const center = -1.1 - t * 0.4;
+              return [center - halfW, center + halfW];
+            },
+            'rgba(228, 248, 255, 0.36)'
+          );
+        }
+
+        gctx.restore(); // release lake clip
+      }
+
+      // Open flared estuary / river-mouth pass so rivers flow unobstructed into East Sea & Taihu Lake
+      const waterPat = getTileTexturePattern(gctx, 'water') || '#30779e';
+      const estuaryDirs: [number, number, number, number][] = [
+        [1, 0, 32, 32],
+        [-1, 0, -32, -32],
+        [0, -1, 32, -32],
+        [0, 1, -32, 32],
+      ];
+      for (let ty = my0; ty <= my1; ty++) {
+        for (let tx = mx0; tx <= mx1; tx++) {
+          if (!isNarrowRiverCell(tx, ty)) continue;
+          const rp = tileToScreen(tx, ty);
+          for (const [dx, dy, ux, uy] of estuaryDirs) {
+            const nx = tx + dx;
+            const ny = ty + dy;
+            if (!isEastSeaCell(nx, ny) && !isTaihuLakeCell(nx, ny)) continue;
+            const len = Math.hypot(ux, uy);
+            const fx = ux / len;
+            const fy = uy / len;
+            const px = -fy;
+            const py = fx;
+            const ext = 1.38;
+            const innerHalf = 13.25;
+            const outerHalf = 22.5;
+            const toWorld = (lx: number, ly: number): [number, number] => [rp.sx + lx, rp.sy + ly * 0.5];
+
+            const fillEstuaryChannel = (extraHalf: number, style: string | CanvasPattern): void => {
+              const iH = innerHalf + extraHalf;
+              const oH = outerHalf + extraHalf * 0.6;
+              const a1 = toWorld(-px * iH, -py * iH);
+              const a2 = toWorld(px * iH, py * iH);
+              const b1 = toWorld(ux * ext - px * oH, uy * ext - py * oH);
+              const b2 = toWorld(ux * ext + px * oH, uy * ext + py * oH);
+              const c1 = toWorld(ux * 0.55 - px * (iH + (oH - iH) * 0.35), uy * 0.55 - py * (iH + (oH - iH) * 0.35));
+              const c2 = toWorld(ux * 0.55 + px * (iH + (oH - iH) * 0.35), uy * 0.55 + py * (iH + (oH - iH) * 0.35));
+              gctx.fillStyle = style;
+              gctx.beginPath();
+              gctx.moveTo(a1[0], a1[1]);
+              gctx.quadraticCurveTo(c1[0], c1[1], b1[0], b1[1]);
+              gctx.lineTo(b2[0], b2[1]);
+              gctx.quadraticCurveTo(c2[0], c2[1], a2[0], a2[1]);
+              gctx.closePath();
+              gctx.fill();
+            };
+
+            // Wide uninterrupted world-space water body flaring cleanly into sea/lake (no protruding foam whiskers)
+            fillEstuaryChannel(0, waterPat);
+          }
+        }
+      }
+
       gctx.restore(); // release chunk diamond clip
 
       // Props pass stays identical in back-to-front isometric order for [x0..x1, y0..y1]
@@ -1387,7 +1629,7 @@ export class GameRenderer {
             const p = tileToScreen(tx, ty);
             let px = p.sx;
             let py = p.sy;
-            if (isCoastalTreeTile(drawTile) && isNearEastSea(tx, ty)) {
+            if (isCoastalTreeTile(drawTile) && (isNearEastSea(tx, ty) || isNearTaihuLake(tx, ty))) {
               const adj = resolveCoastalTreeOffset(OVERWORLD_COAST_DATA, px, py);
               if (adj.skip) continue;
               px += adj.dx;
@@ -1431,7 +1673,7 @@ export class GameRenderer {
           ) {
             let px = p.sx;
             let py = p.sy;
-            if (this.smoothCoastEnabled && isCoastalTreeTile(drawTile) && isNearEastSea(tx, ty)) {
+            if (this.smoothCoastEnabled && isCoastalTreeTile(drawTile) && (isNearEastSea(tx, ty) || isNearTaihuLake(tx, ty))) {
               const adj = resolveCoastalTreeOffset(OVERWORLD_COAST_DATA, px, py);
               if (adj.skip) continue;
               px += adj.dx;
@@ -1764,7 +2006,7 @@ export class GameRenderer {
           if (p.sy < playerDrawScreen.sy - 8 || p.sy > playerDrawScreen.sy + 145) continue;
           let px = p.sx;
           let py = p.sy;
-          if (this.smoothCoastEnabled && isCoastalTreeTile(tile) && isNearEastSea(tx, ty)) {
+          if (this.smoothCoastEnabled && isCoastalTreeTile(tile) && (isNearEastSea(tx, ty) || isNearTaihuLake(tx, ty))) {
             const adj = resolveCoastalTreeOffset(OVERWORLD_COAST_DATA, px, py);
             if (adj.skip) continue;
             px += adj.dx;
