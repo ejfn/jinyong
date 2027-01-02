@@ -247,15 +247,15 @@ function traceContourClipPath(ctx: CanvasRenderingContext2D, contours: CoastCont
 function fillCoastRibbon(
   ctx: CanvasRenderingContext2D,
   contour: CoastContour,
-  getOffsets: (p: CoastPoint) => [number, number] | null,
+  getOffsets: (p: CoastPoint, idx: number) => [number, number] | null,
   fillStyle: string
 ): void {
   const pts = contour.points;
   const n = pts.length;
   if (n < 2) return;
 
-  const sample = (p: CoastPoint): [number, number] | null => {
-    const o = getOffsets(p);
+  const sample = (p: CoastPoint, idx: number): [number, number] | null => {
+    const o = getOffsets(p, idx);
     if (!o || Math.abs(o[1] - o[0]) < 0.08) return null;
     return o;
   };
@@ -264,7 +264,7 @@ function fillCoastRibbon(
   const allOffsets: ([number, number] | null)[] = new Array(n);
   let activeCount = 0;
   for (let i = 0; i < n; i++) {
-    const s = sample(pts[i]);
+    const s = sample(pts[i], i);
     allOffsets[i] = s;
     if (s) activeCount++;
   }
@@ -953,31 +953,31 @@ export class GameRenderer {
         gctx.fillStyle = getTileTexturePattern(gctx, 'deep_water') || '#1b4867';
         gctx.fillRect(groundOriginX - 2, groundOriginY - 2, groundWorldW + 4, groundWorldH + 4);
 
-        const shelfCanvas = this.getCoastScratchCanvas(groundCanvas.width, groundCanvas.height);
+        const maskW = Math.max(1, Math.ceil(groundWorldW));
+        const maskH = Math.max(1, Math.ceil(groundWorldH));
+        const shelfCanvas = this.getCoastScratchCanvas(maskW, maskH);
         const sctx = shelfCanvas.getContext('2d');
         if (sctx) {
           sctx.setTransform(1, 0, 0, 1, 0, 0);
           sctx.globalCompositeOperation = 'source-over';
-          sctx.clearRect(0, 0, shelfCanvas.width, shelfCanvas.height);
-          sctx.setTransform(desiredScale, 0, 0, desiredScale, -groundOriginX * desiredScale, -groundOriginY * desiredScale);
-          // Fill shallow interior solid white, then feather outward into deep water with 10 smooth steps
+          sctx.clearRect(0, 0, maskW, maskH);
+          sctx.setTransform(1, 0, 0, 1, -groundOriginX, -groundOriginY);
+          // Fill shallow interior solid white, then feather outward into deep water with 6 smooth steps
           sctx.fillStyle = '#ffffff';
           traceContourClipPath(sctx, clipShelfContours);
           sctx.fill();
 
-          const shelfSteps = 10;
+          const shelfSteps = 6;
           for (const sc of localShelfSlices) {
+            const mods = sc.points.map((p) => 0.88 + smoothNoise(p.gx, p.gy, 4.5, 8117) * 0.28);
             for (let i = 0; i < shelfSteps; i++) {
               const t = i / (shelfSteps - 1);
               const maxD = 26 - t * 23.5;
-              const alpha = i === shelfSteps - 1 ? 0.54 : 0.065 + t * t * 0.16;
+              const alpha = i === shelfSteps - 1 ? 0.62 : 0.11 + t * t * 0.24;
               fillCoastRibbon(
                 sctx,
                 sc,
-                (p) => {
-                  const mod = 0.88 + smoothNoise(p.gx, p.gy, 4.5, 8117) * 0.28;
-                  return [-3, maxD * mod];
-                },
+                (_p, idx) => [-3, maxD * mods[idx]],
                 `rgba(255, 255, 255, ${alpha.toFixed(3)})`
               );
             }
@@ -1060,44 +1060,42 @@ export class GameRenderer {
       const hasSnowCoast = localCoastSlices.some((c) => c.points.some((p) => snowShoalStrength(p) > 0.05));
       const hasCliffCoast = localCoastSlices.some((c) => c.points.some((p) => cliffStrength(p) > 0.05));
 
-      const shoalSteps = 10;
+      const shoalSteps = 6;
       for (const c of localCoastSlices) {
+        const factors = c.points.map((p) => {
+          const s = flatSandStrength(p);
+          return s <= 0.04 ? 0 : (0.85 + smoothNoise(p.gx, p.gy, 4.2, 5209) * 0.35) * s;
+        });
         for (let i = 0; i < shoalSteps; i++) {
           const t = i / (shoalSteps - 1);
           const maxD = 28 - t * 24;
           const color =
-            t < 0.5 ? 'rgba(72, 168, 182, 0.054)' : 'rgba(148, 212, 198, 0.06)';
+            t < 0.5 ? 'rgba(72, 168, 182, 0.088)' : 'rgba(148, 212, 198, 0.095)';
           fillCoastRibbon(
             gctx,
             c,
-            (p) => {
-              const s = flatSandStrength(p);
-              if (s <= 0.04) return null;
-              const mod = 0.85 + smoothNoise(p.gx, p.gy, 4.2, 5209) * 0.35;
-              return [-2, maxD * mod * s];
-            },
+            (_p, idx) => (factors[idx] === 0 ? null : [-2, maxD * factors[idx]]),
             color
           );
         }
       }
 
       if (hasSnowCoast) {
-        const snowShoalSteps = 10;
+        const snowShoalSteps = 6;
         for (const c of localCoastSlices) {
+          const factors = c.points.map((p) => {
+            const s = snowShoalStrength(p);
+            return s <= 0.04 ? 0 : (0.85 + smoothNoise(p.gx, p.gy, 4.0, 5813) * 0.35) * s;
+          });
           for (let i = 0; i < snowShoalSteps; i++) {
             const t = i / (snowShoalSteps - 1);
             const maxD = 26 - t * 22;
             const color =
-              t < 0.5 ? 'rgba(104, 162, 198, 0.052)' : 'rgba(176, 214, 234, 0.064)';
+              t < 0.5 ? 'rgba(104, 162, 198, 0.085)' : 'rgba(176, 214, 234, 0.10)';
             fillCoastRibbon(
               gctx,
               c,
-              (p) => {
-                const s = snowShoalStrength(p);
-                if (s <= 0.04) return null;
-                const mod = 0.85 + smoothNoise(p.gx, p.gy, 4.0, 5813) * 0.35;
-                return [-2, maxD * mod * s];
-              },
+              (_p, idx) => (factors[idx] === 0 ? null : [-2, maxD * factors[idx]]),
               color
             );
           }
@@ -1213,33 +1211,34 @@ export class GameRenderer {
       // Layer 3A: Stages 1 & 2 — Continuous warm sand beach (grass/flower/bamboo/forest)
       const hasFlatSand = localCoastSlices.some((c) => c.points.some((p) => flatSandStrength(p) > 0.04));
       if (hasFlatSand) {
-        const maskCanvas = this.getCoastScratchCanvas(groundCanvas.width, groundCanvas.height);
+        const maskW = Math.max(1, Math.ceil(groundWorldW));
+        const maskH = Math.max(1, Math.ceil(groundWorldH));
+        const maskCanvas = this.getCoastScratchCanvas(maskW, maskH);
         const mctx = maskCanvas.getContext('2d');
         if (mctx) {
           mctx.setTransform(1, 0, 0, 1, 0, 0);
           mctx.globalCompositeOperation = 'source-over';
-          mctx.clearRect(0, 0, maskCanvas.width, maskCanvas.height);
-          mctx.setTransform(desiredScale, 0, 0, desiredScale, -groundOriginX * desiredScale, -groundOriginY * desiredScale);
+          mctx.clearRect(0, 0, maskW, maskH);
+          mctx.setTransform(1, 0, 0, 1, -groundOriginX, -groundOriginY);
           mctx.save();
           traceContourClipPath(mctx, clipCoastContours);
           mctx.clip();
 
-          const beachSteps = 12;
+          const beachSteps = 7;
           for (const c of localCoastSlices) {
+            const widths = c.points.map((p) => {
+              const s = flatSandStrength(p);
+              return s <= 0.02 ? 0 : s * beachWidthFactor(p);
+            });
             for (let i = 0; i < beachSteps; i++) {
               const t = i / (beachSteps - 1);
               const maxW = 24.0 - t * 19.2;
-              const alpha = i === beachSteps - 1 ? 0.92 : 0.09 + t * t * 0.2;
+              const alpha = i === beachSteps - 1 ? 0.94 : 0.15 + t * t * 0.28;
               const white = `rgba(255, 255, 255, ${alpha.toFixed(3)})`;
               fillCoastRibbon(
                 mctx,
                 c,
-                (p) => {
-                  const s = flatSandStrength(p);
-                  if (s <= 0.02) return null;
-                  const w = maxW * s * beachWidthFactor(p);
-                  return [-w, 3];
-                },
+                (_p, idx) => (widths[idx] === 0 ? null : [-maxW * widths[idx], 3]),
                 white
               );
             }
@@ -1338,30 +1337,32 @@ export class GameRenderer {
 
       // Layer 3B: Stage 3 — Cold snow shingle shoal (snow.jpg + cool slate-blue wash, zero yellow sand)
       if (hasSnowCoast) {
-        const snowCanvas = this.getCoastScratchCanvas(groundCanvas.width, groundCanvas.height);
+        const maskW = Math.max(1, Math.ceil(groundWorldW));
+        const maskH = Math.max(1, Math.ceil(groundWorldH));
+        const snowCanvas = this.getCoastScratchCanvas(maskW, maskH);
         const nctx = snowCanvas.getContext('2d');
         if (nctx) {
           nctx.setTransform(1, 0, 0, 1, 0, 0);
           nctx.globalCompositeOperation = 'source-over';
-          nctx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
-          nctx.setTransform(desiredScale, 0, 0, desiredScale, -groundOriginX * desiredScale, -groundOriginY * desiredScale);
+          nctx.clearRect(0, 0, maskW, maskH);
+          nctx.setTransform(1, 0, 0, 1, -groundOriginX, -groundOriginY);
           nctx.save();
           traceContourClipPath(nctx, clipCoastContours);
           nctx.clip();
-          const snowSteps = 10;
+          const snowSteps = 6;
           for (const c of localCoastSlices) {
+            const widths = c.points.map((p) => {
+              const s = snowShoalStrength(p);
+              return s <= 0.02 ? 0 : s * beachWidthFactor(p);
+            });
             for (let i = 0; i < snowSteps; i++) {
               const t = i / (snowSteps - 1);
               const maxW = 22 - t * 17.5;
-              const alpha = i === snowSteps - 1 ? 0.90 : 0.1 + t * t * 0.2;
+              const alpha = i === snowSteps - 1 ? 0.92 : 0.16 + t * t * 0.28;
               fillCoastRibbon(
                 nctx,
                 c,
-                (p) => {
-                  const s = snowShoalStrength(p);
-                  if (s <= 0.02) return null;
-                  return [-maxW * s * beachWidthFactor(p), 3];
-                },
+                (_p, idx) => (widths[idx] === 0 ? null : [-maxW * widths[idx], 3]),
                 `rgba(255, 255, 255, ${alpha.toFixed(3)})`
               );
             }
@@ -1527,28 +1528,29 @@ export class GameRenderer {
       // Smooth Taihu Lake (太湖) & Yanziwu garden isle pass (textured Jiangnan earthen bank + reeds + jade shallows)
       if (localLakeSlices.length > 0) {
         // Feathered world-space road.jpg earthen-pebble bank verge onto land along (nx, ny)
-        const bankCanvas = this.getCoastScratchCanvas(groundCanvas.width, groundCanvas.height);
+        const maskW = Math.max(1, Math.ceil(groundWorldW));
+        const maskH = Math.max(1, Math.ceil(groundWorldH));
+        const bankCanvas = this.getCoastScratchCanvas(maskW, maskH);
         const bctx = bankCanvas.getContext('2d');
         if (bctx) {
           bctx.setTransform(1, 0, 0, 1, 0, 0);
           bctx.globalCompositeOperation = 'source-over';
-          bctx.clearRect(0, 0, bankCanvas.width, bankCanvas.height);
-          bctx.setTransform(desiredScale, 0, 0, desiredScale, -groundOriginX * desiredScale, -groundOriginY * desiredScale);
-          const bankSteps = 10;
+          bctx.clearRect(0, 0, maskW, maskH);
+          bctx.setTransform(1, 0, 0, 1, -groundOriginX, -groundOriginY);
+          const bankSteps = 6;
           for (const lc of localLakeSlices) {
+            const factors = lc.points.map((p) => {
+              const m = openCoastMask(p);
+              return m <= 0.08 ? 0 : (0.78 + smoothNoise(p.gx, p.gy, 3.0, 9413) * 0.48) * m;
+            });
             for (let i = 0; i < bankSteps; i++) {
               const t = i / (bankSteps - 1);
               const maxD = 14.5 - t * 12;
-              const alpha = i === bankSteps - 1 ? 0.88 : 0.1 + t * t * 0.2;
+              const alpha = i === bankSteps - 1 ? 0.90 : 0.16 + t * t * 0.28;
               fillCoastRibbon(
                 bctx,
                 lc,
-                (p) => {
-                  const m = openCoastMask(p);
-                  if (m <= 0.08) return null;
-                  const mod = 0.78 + smoothNoise(p.gx, p.gy, 3.0, 9413) * 0.48;
-                  return [-1.5, maxD * mod * m];
-                },
+                (_p, idx) => (factors[idx] === 0 ? null : [-1.5, maxD * factors[idx]]),
                 `rgba(255, 255, 255, ${alpha.toFixed(3)})`
               );
             }
@@ -1588,20 +1590,20 @@ export class GameRenderer {
         gctx.fillStyle = getTileTexturePattern(gctx, 'water') || '#30779e';
         gctx.fillRect(groundOriginX - 2, groundOriginY - 2, groundWorldW + 4, groundWorldH + 4);
 
-        // Soft 8-step Jiangnan jade-teal shallow lake margin inward (-13px..+1px)
+        // Soft 5-step Jiangnan jade-teal shallow lake margin inward (-13px..+1px)
         for (const lc of localLakeSlices) {
-          for (let i = 0; i < 8; i++) {
-            const t = i / 7;
+          const masks = lc.points.map((p) => {
+            const m = openCoastMask(p);
+            return m <= 0.08 ? 0 : m;
+          });
+          for (let i = 0; i < 5; i++) {
+            const t = i / 4;
             const dIn = 13 - t * 10;
             fillCoastRibbon(
               gctx,
               lc,
-              (p) => {
-                const m = openCoastMask(p);
-                if (m <= 0.08) return null;
-                return [-dIn * m, 1.5];
-              },
-              'rgba(116, 186, 182, 0.056)'
+              (_p, idx) => (masks[idx] === 0 ? null : [-dIn * masks[idx], 1.5]),
+              'rgba(116, 186, 182, 0.086)'
             );
           }
         }
@@ -1881,6 +1883,7 @@ export class GameRenderer {
     const numChunks = Math.ceil(OVERWORLD_SIZE / CHUNK_TILES);
     const visible: OverworldChunk[] = [];
     const visibleKeys = new Set<string>();
+    let bakedThisFrame = 0;
 
     for (let csum = 0; csum <= (numChunks - 1) * 2; csum++) {
       const cxStart = Math.max(0, csum - (numChunks - 1));
@@ -1899,10 +1902,13 @@ export class GameRenderer {
         const cMaxY = tileToScreen(x1, y1).sy + CHUNK_PAD_BOTTOM;
         if (cMaxY < minSy || cMinY > maxSy) continue;
 
+        const key = `${cx},${cy}`;
+        const wasCached = this.chunkCache.has(key);
         const chunk = this.getOrBuildOverworldChunk(cx, cy, true);
         if (!chunk) return false;
+        if (!wasCached) bakedThisFrame++;
         visible.push(chunk);
-        visibleKeys.add(`${cx},${cy}`);
+        visibleKeys.add(key);
       }
     }
     if (visible.length === 0) return false;
@@ -1922,6 +1928,46 @@ export class GameRenderer {
       if (chunk.propsCanvas.width === 0 || chunk.propsCanvas.height === 0) continue;
       ctx.drawImage(chunk.propsCanvas, chunk.originX, chunk.originY, chunk.worldW, chunk.worldH);
     }
+
+    // Idle-frame pre-warm: bake at most 1 nearest border chunk so walking avoids boundary hitches
+    if (bakedThisFrame === 0) {
+      const pMinSx = minSx - 340;
+      const pMaxSx = maxSx + 340;
+      const pMinSy = minSy - 180;
+      const pMaxSy = maxSy + 180;
+      let bestDistSq = Infinity;
+      let bestCx = -1;
+      let bestCy = -1;
+      for (let cy = 0; cy < numChunks; cy++) {
+        for (let cx = 0; cx < numChunks; cx++) {
+          const key = `${cx},${cy}`;
+          if (this.chunkCache.has(key)) continue;
+          const x0 = cx * CHUNK_TILES;
+          const y0 = cy * CHUNK_TILES;
+          const x1 = Math.min(OVERWORLD_SIZE - 1, x0 + CHUNK_TILES - 1);
+          const y1 = Math.min(OVERWORLD_SIZE - 1, y0 + CHUNK_TILES - 1);
+          const cMinX = tileToScreen(x0, y1).sx - CHUNK_PAD_X;
+          const cMaxX = tileToScreen(x1, y0).sx + CHUNK_PAD_X;
+          if (cMaxX < pMinSx || cMinX > pMaxSx) continue;
+          const cMinY = tileToScreen(x0, y0).sy - CHUNK_PAD_TOP;
+          const cMaxY = tileToScreen(x1, y1).sy + CHUNK_PAD_BOTTOM;
+          if (cMaxY < pMinSy || cMinY > pMaxSy) continue;
+          const midX = (cMinX + cMaxX) * 0.5;
+          const midY = (cMinY + cMaxY) * 0.5;
+          const dSq = (midX - this.camX) * (midX - this.camX) + (midY - this.camY) * (midY - this.camY);
+          if (dSq < bestDistSq) {
+            bestDistSq = dSq;
+            bestCx = cx;
+            bestCy = cy;
+          }
+        }
+      }
+      if (bestCx >= 0) {
+        this.getOrBuildOverworldChunk(bestCx, bestCy, true);
+        visibleKeys.add(`${bestCx},${bestCy}`);
+      }
+    }
+
     this.pruneChunkCache(visibleKeys);
     return true;
   }
